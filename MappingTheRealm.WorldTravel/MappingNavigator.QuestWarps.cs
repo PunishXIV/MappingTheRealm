@@ -1,0 +1,152 @@
+using Lumina.Excel;
+using Lumina.Excel.Sheets;
+using MappingTheRealm.WorldTravel.Enums;
+using MappingTheRealm.WorldTravel.Models;
+using MappingTheRealm.WorldTravel.Runtime;
+using Warp = MappingTheRealm.WorldTravel.Models.Warp;
+
+namespace MappingTheRealm.WorldTravel;
+
+internal partial class MappingNavigator
+{
+    private const uint FestiveEndeavorsQuestId = 65984;
+    private const uint ReclamationQuestId = 66056;
+
+    private const uint ResonatoriumQuestId = 68502;
+    private const uint ResonatoriumPromptRow = 58;
+
+    internal static bool IsScriptedQuestWarp(uint id) => (id & 0xFFF00000u) == 0xFFE00000u;
+
+    internal static uint ScriptedQuestId(uint id) => id & 0x1FFFFu;
+
+    private static readonly Dictionary<(uint Quest, uint City), (uint Prompt, byte[] Steps)> Landings = new()
+    {
+        [(ReclamationQuestId, 130)] = (99, [0]),
+        [(66489, 132)] = (74, [0]),
+        [(66488, 132)] = (100, [255]),
+        [(66511, 132)] = (58, [255]),
+        [(66055, 132)] = (197, [0, 1]),
+        [(66055, 130)] = (199, [255]),
+        [(66043, 132)] = (90, [2, 3]),
+        [(66043, 128)] = (190, [6, 7]),
+        [(66064, 130)] = (91, [2, 3]),
+        [(66064, 128)] = (161, [6, 7]),
+        [(66082, 128)] = (90, [2, 3]),
+        [(66082, 132)] = (158, [6, 7]),
+    };
+
+    private void AddScriptedQuestWarps(uint actor, uint sourceTerritory, uint destinationTerritory, uint replacedWarpId = 0)
+    {
+        if (_questSheet is null || !ENpcs.TryGetValue(actor, out var npc) ||
+            !_territorySheet.TryGetRow(destinationTerritory, out var territory))
+            return;
+
+        var sources = npc.Location.Where(location => location.TerritoryId == sourceTerritory).ToArray();
+        if (sources.Length == 0) return;
+
+        var place = territory.PlaceName.Value.Name.ExtractText();
+        if (string.IsNullOrWhiteSpace(place)) return;
+        var levels = _gameData.GetExcelSheet<Level>()!;
+        var questions = _warpSheet.Where(warp => warp.TerritoryType.RowId == destinationTerritory)
+            .Select(warp => warp.Question.ExtractText()).Where(text => text.Length > 0).ToHashSet(StringComparer.Ordinal);
+        var sheetNames = _gameData.Excel.SheetNames.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var owner = WarpNpcs.GetValueOrDefault(actor) ?? new WarpNPC(actor, npc.Name);
+        var hasActorRow = _enpcBaseSheet.TryGetRow(actor, out var actorRow);
+        foreach (var quest in _questSheet)
+        {
+            var landing = sourceTerritory == destinationTerritory;
+            uint? promptRow = quest.RowId == ResonatoriumQuestId ? ResonatoriumPromptRow : null;
+            var sequences = Array.Empty<byte>();
+            if (landing)
+            {
+                if (!Landings.TryGetValue((quest.RowId, sourceTerritory), out var stop)) continue;
+                (promptRow, sequences) = stop;
+            }
+
+            var parameters = quest.QuestParams;
+            if (!parameters.Any(p => p.ScriptArg == actor && p.ScriptInstruction.ExtractText().StartsWith("ACTOR", StringComparison.Ordinal)) ||
+                (sourceTerritory != destinationTerritory &&
+                 !parameters.Any(p => p.ScriptArg == destinationTerritory && p.ScriptInstruction.ExtractText().StartsWith("TERRITORYTYPE", StringComparison.Ordinal))))
+                continue;
+
+            var visible = GetPortalQuestSequences(quest.RowId, actor);
+            if (!landing) sequences = visible;
+            else if (!sequences.All(visible.Contains)) continue;
+            if (sequences.Length == 0)
+            {
+                if (!hasActorRow ||
+                    !actorRow.ENpcData.Any(handler => handler.Is<Quest>() && handler.RowId == quest.RowId))
+                    continue;
+                sequences = quest.QuestListenerParams
+                    .Where(listener => listener.VisibleBool && ENpcs.TryGetValue(listener.Listener, out var target) &&
+                        target.Location.Any(location => location.TerritoryId == destinationTerritory))
+                    .Select(listener => listener.ActorSpawnSeq)
+                    .Distinct()
+                    .Take(2)
+                    .ToArray();
+                if (sequences.Length != 1) continue;
+            }
+
+            var arrivals = parameters
+                .Where(p => p.ScriptInstruction.ExtractText().StartsWith("POPRANGE", StringComparison.Ordinal))
+                .Select(p => levels.GetRowOrDefault(p.ScriptArg))
+                .Where(level => level.HasValue)
+                .Select(level => level.GetValueOrDefault())
+                .Where(level => level.Territory.RowId == destinationTerritory)
+                .Where(level => !landing || level.RowId is 4103351 or 4103392 or 4103402)
+                .DistinctBy(level => level.RowId)
+                .ToArray();
+            if (arrivals.Length != 1) continue;
+
+            var key = quest.Id.ExtractText();
+            if (!int.TryParse(key.AsSpan(key.LastIndexOf('_') + 1), out var number)) continue;
+            var sheetName = $"quest/{number / 100:D3}/{key}";
+            if (!sheetNames.Contains(sheetName)) continue;
+            if (_gameData.GetExcelSheet<RawRow>(name: sheetName) is not { } localized) continue;
+            var question = promptRow is { } row
+                ? localized.GetRowOrDefault(row)?.ReadStringColumn(1).ExtractText()
+                : localized.Select(text => text.ReadStringColumn(1).ExtractText()).FirstOrDefault(questions.Contains);
+            if (string.IsNullOrWhiteSpace(question)) continue;
+
+            var arrival = arrivals[0];
+            var questId = quest.RowId;
+            var id = 0xFFE00000u | questId;
+            if (landing && questId != ReclamationQuestId)
+                id |= sourceTerritory switch { 130 => 1u << 17, 132 => 2u << 17, _ => 3u << 17 };
+            var entryPrerequisites = (questId == FestiveEndeavorsQuestId || landing) && sequences.Contains((byte)0)
+                ? quest.PreviousQuest.Select(previous => previous.RowId).Where(previous => previous != 0).ToArray()
+                : [];
+            var warp = new Warp(id, place, question, 0, entryPrerequisites, 0, 0, 0, false)
+            {
+                DataId = actor,
+                QuestMenuTitle = landing ? quest.Name.ExtractText() : null,
+                PopRange = new PopRange(arrival.RowId)
+                {
+                    Location = new Location(destinationTerritory, arrival.X, arrival.Y, arrival.Z, 0),
+                },
+                WarpType = WarpType.ENpc,
+                AvailabilityCheck = () => GlobalState.Current is { } state &&
+                    (state.ActiveQuestSequences.TryGetValue(questId, out var sequence)
+                        ? sequences.Contains(sequence)
+                        : entryPrerequisites.Length > 0 && !state.AcceptedQuestIds.Contains(questId) &&
+                          !state.CompletedQuestIds.Contains(questId) && entryPrerequisites.All(state.CompletedQuestIds.Contains)),
+            };
+            if (!Warps.TryAdd(id, warp)) continue;
+
+            if (replacedWarpId != 0 && Warps.TryGetValue(replacedWarpId, out var regularWarp))
+            {
+                var regularAvailable = regularWarp.AvailabilityCheck;
+                regularWarp.AvailabilityCheck = () => regularAvailable() && !warp.IsUnlocked;
+            }
+
+            foreach (var source in sources)
+            {
+                warp.Instances.Add(new WarpInstance(source, actor, "npc"));
+                if (!owner.Location.Contains(source))
+                    owner.Location.Add(source);
+            }
+            owner.Warps.Add(warp);
+            WarpNpcs[actor] = owner;
+        }
+    }
+}

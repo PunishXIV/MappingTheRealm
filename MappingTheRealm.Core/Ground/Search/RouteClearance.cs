@@ -1,0 +1,123 @@
+using System.Numerics;
+
+namespace MappingTheRealm.Ground.Search;
+
+public static class RouteClearance
+{
+    private const float Room = 0.3f;
+    private const float LedgeMargin = 0.9f;
+    private const float CornerRadius = 0.5f;
+
+    public static Vector3[] Apply(Vector3[] points, PathTransfer[]? transfers, PointLocator locator, float margin)
+    {
+        ArgumentNullException.ThrowIfNull(points);
+        ArgumentNullException.ThrowIfNull(locator);
+        var moved = (Vector3[])points.Clone();
+        var fixedPoints = new HashSet<int>();
+        foreach (var t in transfers ?? [])
+        {
+            fixedPoints.Add(t.Takeoff);
+            fixedPoints.Add(t.Takeoff + 1);
+        }
+        for (var i = 1; i + 1 < points.Length; i++)
+        {
+            if (fixedPoints.Contains(i))
+                continue;
+            var (into, outOf) = (Flat(points[i]) - Flat(points[i - 1]), Flat(points[i + 1]) - Flat(points[i]));
+            if (into.LengthSquared() < 1e-6f || outOf.LengthSquared() < 1e-6f)
+                continue;
+            var bend = Vector2.Normalize(outOf) - Vector2.Normalize(into);
+            const float minLeg = 2 * LedgeMargin;
+            var ledge = into.LengthSquared() >= minLeg * minLeg && outOf.LengthSquared() >= minLeg * minLeg
+                && locator.AtLedge(points[i]);
+            var shallow = bend.LengthSquared() < 1e-4f;
+            if (bend.LengthSquared() < 1e-8f || shallow && !ledge && locator.ClearForTurn(points[i]))
+                continue;
+            var away = -Vector2.Normalize(bend);
+            const float diameter = 2 * CornerRadius;
+            var clustered = i > 1 && into.LengthSquared() < diameter * diameter && !fixedPoints.Contains(i - 1)
+                || i + 2 < points.Length && outOf.LengthSquared() < diameter * diameter && !fixedPoints.Contains(i + 1);
+            var wide = clustered && !locator.ClearForTurn(points[i]);
+            var preferred = MathF.Max(margin, ledge ? LedgeMargin : wide ? CornerRadius : 0);
+            var checkLegs = wide || shallow || moved[i - 1] != points[i - 1];
+            for (var m = preferred; m > 0 && m >= margin / 4; m = m > margin ? MathF.Max(margin, m / 2) : m / 2)
+            {
+                var q = points[i] with { X = points[i].X + away.X * m, Z = points[i].Z + away.Y * m };
+                var beyond = points[i] with { X = points[i].X + away.X * (m + Room), Z = points[i].Z + away.Y * (m + Room) };
+                if (locator.Locate(q, m > margin ? 0.2f : 0.6f) == PolyRef.None || !OnMesh(locator, beyond))
+                    continue;
+                var clear = checkLegs || m > margin
+                    ? OnMesh(locator, Vector3.Lerp(points[i], q, 0.5f))
+                        && LegOnMesh(locator, q, moved[i - 1]) && LegOnMesh(locator, q, points[i + 1])
+                    : OnMesh(locator, Vector3.Lerp(moved[i - 1], q, 0.5f)) && OnMesh(locator, Vector3.Lerp(q, points[i + 1], 0.5f));
+                if (clear)
+                {
+                    moved[i] = q;
+                    break;
+                }
+            }
+        }
+        return moved;
+    }
+
+    public static void BendOntoRamps(Vector3[] original, ref Vector3[] points, ref PathTransfer[]? transfers, PointLocator locator)
+    {
+        const float minLeg = 2 * LedgeMargin;
+        for (var i = original.Length - 2; i > 0; i--)
+        {
+            var corner = points[i];
+            if (corner != original[i] || transfers?.Any(t => i == t.Takeoff || i == t.Takeoff + 1) == true)
+                continue;
+            var (into, outOf) = (Flat(corner) - Flat(points[i - 1]), Flat(points[i + 1]) - Flat(corner));
+            if (into.LengthSquared() < minLeg * minLeg || outOf.LengthSquared() < minLeg * minLeg || !locator.AtLedge(corner))
+                continue;
+            var bend = Vector2.Normalize(outOf) - Vector2.Normalize(into);
+            if (bend.LengthSquared() < 1e-4f || FindBend(locator, points[i - 1], corner, points[i + 1], -Vector2.Normalize(bend)) is not { } room)
+                continue;
+            points = [.. points[..i], room.Entry, room.Rejoin, .. points[(i + 1)..]];
+            transfers = transfers?.Select(t => t.Takeoff > i ? t with { Takeoff = t.Takeoff + 1 } : t).ToArray();
+        }
+    }
+
+    private static (Vector3 Entry, Vector3 Rejoin)? FindBend(PointLocator locator, Vector3 previous, Vector3 corner, Vector3 next, Vector2 away)
+    {
+        var length = Vector2.Distance(Flat(corner), Flat(next));
+        for (var ahead = 4f; ahead >= 1; ahead /= 2)
+        {
+            if (ahead > length - 0.5f) continue;
+            var rejoin = Vector3.Lerp(corner, next, ahead / length);
+            if (!FollowFloor(locator, corner, rejoin, out rejoin.Y) || rejoin.Y < corner.Y + 0.1f) continue;
+            for (var m = CornerRadius; m >= 0.25f; m /= 2)
+            {
+                var entry = corner with { X = corner.X + away.X * m, Z = corner.Z + away.Y * m };
+                var beyond = corner with { X = corner.X + away.X * (m + Room), Z = corner.Z + away.Y * (m + Room) };
+                var poly = locator.Locate(entry, 0.6f);
+                if (poly == PolyRef.None || !OnMesh(locator, beyond)) continue;
+                entry.Y = locator.HeightAt(poly, entry.X, entry.Z);
+                if (LegOnMesh(locator, entry, previous) && LegOnMesh(locator, entry, rejoin)) return (entry, rejoin);
+            }
+        }
+        return null;
+    }
+
+    private static Vector2 Flat(Vector3 p) => new(p.X, p.Z);
+
+    private static bool LegOnMesh(PointLocator locator, Vector3 a, Vector3 b) =>
+        FollowFloor(locator, a, b, out var height) && MathF.Abs(height - b.Y) <= 0.6f;
+
+    private static bool FollowFloor(PointLocator locator, Vector3 a, Vector3 b, out float height)
+    {
+        int samples = (int)MathF.Ceiling(Vector2.Distance(Flat(a), Flat(b)) / 0.1f);
+        height = a.Y;
+        for (int i = 1; i < samples; i++)
+        {
+            var point = Vector3.Lerp(a, b, (float)i / samples) with { Y = height };
+            var poly = locator.Locate(point, 0.6f);
+            if (poly == PolyRef.None) return false;
+            height = locator.HeightAt(poly, point.X, point.Z);
+        }
+        return true;
+    }
+
+    private static bool OnMesh(PointLocator locator, Vector3 p) => locator.Locate(p, 0.6f) != PolyRef.None;
+}

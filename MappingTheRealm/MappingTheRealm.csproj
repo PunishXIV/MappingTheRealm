@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project Sdk="Dalamud.NET.Sdk/15.0.0">
+  <PropertyGroup>
+    <AssemblyName>MappingTheRealm</AssemblyName>
+    <PathMap Condition="'$(Configuration)' == 'Release' and '$(PathMap)' == ''">$([System.IO.Path]::GetDirectoryName('$(MSBuildProjectDirectory)'))=/_</PathMap>
+    <Version>2.0.0.0</Version>
+	<IconUrl>https://s3.puni.sh/media/plugin/185/icon-5pepsxxn0j.png</IconUrl>
+    <AllowedReferenceRelatedFileExtensions Condition="'$(Configuration)' == 'Release'">.dll.config</AllowedReferenceRelatedFileExtensions>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="SharpDX.D3DCompiler" Version="4.2.0" />
+    <PackageReference Include="SharpDX.Direct3D11" Version="4.2.0" />
+    <Reference Include="Dalamud.Common" Private="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\MappingTheRealm.Core\MappingTheRealm.Core.csproj" />
+    <ProjectReference Include="..\MappingTheRealm.WorldTravel\MappingTheRealm.WorldTravel.csproj" />
+    <Compile Include="..\IPC\MovementOptions.cs" Link="Travel\MovementOptions.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Update="Localization\*.resx" WithCulture="false" LogicalName="MappingTheRealm.Localization.%(Filename).resources" />
+    <Content Include="..\icon_punish.png" Link="Images\icon.png" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\icon_knight.png" Link="Images\icon_knight.png" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\icon_dalamud.png" Link="Images\icon_dalamud.png" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Fonts\*" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

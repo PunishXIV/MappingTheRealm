@@ -1,0 +1,215 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Travel" xml:space="preserve"><value>旅行</value></data>
+  <data name="Navigation" xml:space="preserve"><value>導航</value></data>
+  <data name="Settings" xml:space="preserve"><value>設定</value></data>
+  <data name="Developer" xml:space="preserve"><value>開發</value></data>
+  <data name="Overview" xml:space="preserve"><value>總覽</value></data>
+  <data name="Exploration" xml:space="preserve"><value>探索</value></data>
+  <data name="Unlocks" xml:space="preserve"><value>解鎖</value></data>
+  <data name="Transport network" xml:space="preserve"><value>交通網</value></data>
+  <data name="Fishing" xml:space="preserve"><value>釣魚</value></data>
+  <data name="Aether currents" xml:space="preserve"><value>風脈</value></data>
+  <data name="Sightseeing" xml:space="preserve"><value>探索筆記</value></data>
+  <data name="Address book" xml:space="preserve"><value>通訊錄</value></data>
+  <data name="World Visit" xml:space="preserve"><value>跨界傳送</value></data>
+  <data name="Route planner" xml:space="preserve"><value>路線規劃</value></data>
+  <data name="Zone management" xml:space="preserve"><value>區域管理</value></data>
+  <data name="Reachability" xml:space="preserve"><value>可達範圍</value></data>
+  <data name="Setup" xml:space="preserve"><value>初始設定</value></data>
+  <data name="Shortcuts" xml:space="preserve"><value>快捷鍵</value></data>
+  <data name="Display" xml:space="preserve"><value>顯示</value></data>
+  <data name="Map tools" xml:space="preserve"><value>地圖工具</value></data>
+  <data name="Runtime diagnostics" xml:space="preserve"><value>執行診斷</value></data>
+  <data name="Performance" xml:space="preserve"><value>效能</value></data>
+  <data name="Ground inspector" xml:space="preserve"><value>地面檢查</value></data>
+  <data name="Flight inspector" xml:space="preserve"><value>飛行檢查</value></data>
+  <data name="Collision inspector" xml:space="preserve"><value>碰撞檢查</value></data>
+  <data name="Layout inspector" xml:space="preserve"><value>佈局檢查</value></data>
+  <data name="NPC inspector" xml:space="preserve"><value>NPC 檢查</value></data>
+  <data name="Travel database" xml:space="preserve"><value>旅行資料庫</value></data>
+  <data name="Travel diagnostics" xml:space="preserve"><value>旅行診斷</value></data>
+  <data name="Route" xml:space="preserve"><value>路線</value></data>
+  <data name="Arrival" xml:space="preserve"><value>抵達</value></data>
+  <data name="Zone data" xml:space="preserve"><value>區域資料</value></data>
+  <data name="Teleport" xml:space="preserve"><value>傳送</value></data>
+  <data name="Ready" xml:space="preserve"><value>就緒</value></data>
+  <data name="Not ready" xml:space="preserve"><value>未就緒</value></data>
+  <data name="None" xml:space="preserve"><value>無</value></data>
+  <data name="Stop" xml:space="preserve"><value>停止</value></data>
+  <data name="Language" xml:space="preserve"><value>語言</value></data>
+  <data name="Automatic" xml:space="preserve"><value>自動</value></data>
+  <data name="Choose how MTR works. Changes are saved immediately." xml:space="preserve"><value>自訂 MTR。變更會立即儲存。</value></data>
+  <data name="Build on arrival" xml:space="preserve"><value>進入區域時產生</value></data>
+  <data name="Load or build zone data when you enter. Off requires manual loading." xml:space="preserve"><value>進入時載入或產生資料。關閉後需手動載入。</value></data>
+  <data name="Jumps and drops" xml:space="preserve"><value>跳躍和下落</value></data>
+  <data name="Reach ledges and take shortcuts. Off builds walking routes only. One fresh zone took 21 s for walking and 68 s with jumps on 11 workers. Times vary by zone and CPU." xml:space="preserve"><value>可到達高台並抄近路。關閉後只產生步行路線。某區域首次使用 11 個執行緒時，步行需 21 秒，含跳躍共 68 秒。時間因區域和 CPU 而異。</value></data>
+  <data name="Build fishing spots" xml:space="preserve"><value>產生釣點</value></data>
+  <data name="Generate fishing stands after ground builds. Off saves time and disk space. You can build them later in Zone management." xml:space="preserve"><value>地面產生後計算釣魚站位。關閉可節省時間和空間，之後可在區域管理中產生。</value></data>
+  <data name="Show live route" xml:space="preserve"><value>顯示目前路線</value></data>
+  <data name="Draw the active route on the game map. Off hides the line without stopping travel." xml:space="preserve"><value>在遊戲地圖上顯示路線。關閉僅隱藏路線，移動繼續。</value></data>
+  <data name="Stop on input" xml:space="preserve"><value>手動操作時停止</value></data>
+  <data name="Manual movement stops navigation. Off lets the route continue after your input." xml:space="preserve"><value>手動移動會停止導航。關閉後操作結束會繼續導航。</value></data>
+  <data name="Mesh folder" xml:space="preserve"><value>網格資料夾</value></data>
+  <data name="Choose the same local folder on each client. Reload the plugin to apply. Existing files stay in place." xml:space="preserve"><value>各用戶端選擇同一本機資料夾並重新載入外掛。原檔案不會移動。</value></data>
+  <data name="Choose folder" xml:space="preserve"><value>選擇資料夾</value></data>
+  <data name="Use default" xml:space="preserve"><value>使用預設值</value></data>
+  <data name="Finish setup" xml:space="preserve"><value>完成設定</value></data>
+  <data name="Open quick search" xml:space="preserve"><value>開啟快速搜尋</value></data>
+  <data name="Quick search" xml:space="preserve"><value>快速搜尋</value></data>
+  <data name="Select an action, then press Ctrl, Shift or Alt with a letter or digit. Escape cancels." xml:space="preserve"><value>選擇動作後按 Ctrl、Shift 或 Alt 加字母或數字。Esc 取消。</value></data>
+  <data name="Shortcut already assigned." xml:space="preserve"><value>快捷鍵已被佔用。</value></data>
+  <data name="Clear" xml:space="preserve"><value>清除</value></data>
+  <data name="Off" xml:space="preserve"><value>關閉</value></data>
+  <data name="Zone" xml:space="preserve"><value>區域</value></data>
+  <data name="Territory" xml:space="preserve"><value>地區</value></data>
+  <data name="Ground" xml:space="preserve"><value>地面</value></data>
+  <data name="Jumps" xml:space="preserve"><value>跳躍</value></data>
+  <data name="Flight" xml:space="preserve"><value>飛行</value></data>
+  <data name="State" xml:space="preserve"><value>狀態</value></data>
+  <data name="Build" xml:space="preserve"><value>產生</value></data>
+  <data name="Current zone" xml:space="preserve"><value>目前區域</value></data>
+  <data name="All zones" xml:space="preserve"><value>所有區域</value></data>
+  <data name="Queue filtered zones" xml:space="preserve"><value>將篩選區域加入佇列</value></data>
+  <data name="Clear Eligible to include other layouts. Builds flight, ground and enabled jumps or fishing. Live layouts can require updates." xml:space="preserve"><value>取消推薦可包含其他區域。產生飛行、地面和已啟用的跳躍或釣點。進入後可能需要更新。</value></data>
+  <data name="Eligible" xml:space="preserve"><value>推薦</value></data>
+  <data name="Cached" xml:space="preserve"><value>已快取</value></data>
+  <data name="Queue" xml:space="preserve"><value>加入佇列</value></data>
+  <data name="Remove" xml:space="preserve"><value>移除</value></data>
+  <data name="Stop and clear queue" xml:space="preserve"><value>停止並清空佇列</value></data>
+  <data name="Refresh inventory" xml:space="preserve"><value>重新整理清單</value></data>
+  <data name="Previous" xml:space="preserve"><value>上一頁</value></data>
+  <data name="Next" xml:space="preserve"><value>下一頁</value></data>
+  <data name="Name, ID or layout" xml:space="preserve"><value>名稱、ID 或佈局</value></data>
+  <data name="Reading local territory and cache data..." xml:space="preserve"><value>正在讀取區域和快取…</value></data>
+  <data name="Destination, category or zone" xml:space="preserve"><value>目的地、分類或區域</value></data>
+  <data name="Indexing destinations..." xml:space="preserve"><value>正在索引目的地…</value></data>
+  <data name="Up / Down to select, Enter to travel. Quest results lead to the issuer." xml:space="preserve"><value>上下鍵選擇，Enter 出發。任務結果前往任務發布者。</value></data>
+  <data name="Retry" xml:space="preserve"><value>重試</value></data>
+  <data name="Travel in progress..." xml:space="preserve"><value>旅行中…</value></data>
+  <data name="No matches." xml:space="preserve"><value>無相符項目。</value></data>
+  <data name="Destination" xml:space="preserve"><value>目的地</value></data>
+  <data name="Type" xml:space="preserve"><value>類型</value></data>
+  <data name="Actions" xml:space="preserve"><value>操作</value></data>
+  <data name="Map" xml:space="preserve"><value>地圖</value></data>
+  <data name="Address" xml:space="preserve"><value>地址</value></data>
+  <data name="NPC" xml:space="preserve"><value>NPC</value></data>
+  <data name="Current" xml:space="preserve"><value>目前</value></data>
+  <data name="Vista" xml:space="preserve"><value>探索點</value></data>
+  <data name="Quest start" xml:space="preserve"><value>任務起點</value></data>
+  <data name="Landmark" xml:space="preserve"><value>地標</value></data>
+  <data name="Map label" xml:space="preserve"><value>地圖標籤</value></data>
+  <data name="Bell" xml:space="preserve"><value>傳喚鈴</value></data>
+  <data name="Mender" xml:space="preserve"><value>修理工</value></data>
+  <data name="Step" xml:space="preserve"><value>步驟</value></data>
+  <data name="{0} steps" xml:space="preserve"><value>{0} 步</value></data>
+  <data name="Name" xml:space="preserve"><value>名稱</value></data>
+  <data name="Status" xml:space="preserve"><value>狀態</value></data>
+  <data name="Search" xml:space="preserve"><value>搜尋</value></data>
+  <data name="Save" xml:space="preserve"><value>儲存</value></data>
+  <data name="Cancel" xml:space="preserve"><value>取消</value></data>
+  <data name="Delete" xml:space="preserve"><value>刪除</value></data>
+  <data name="Preview" xml:space="preserve"><value>預覽</value></data>
+  <data name="All" xml:space="preserve"><value>全部</value></data>
+  <data name="Expansion" xml:space="preserve"><value>資料片</value></data>
+  <data name="Weather" xml:space="preserve"><value>天氣</value></data>
+  <data name="Time" xml:space="preserve"><value>時間</value></data>
+  <data name="Position" xml:space="preserve"><value>位置</value></data>
+  <data name="Distance" xml:space="preserve"><value>距離</value></data>
+  <data name="Stop navigation" xml:space="preserve"><value>停止導航</value></data>
+  <data name="Travel to" xml:space="preserve"><value>前往</value></data>
+  <data name="Preview route" xml:space="preserve"><value>預覽路線</value></data>
+  <data name="Start travel" xml:space="preserve"><value>開始旅行</value></data>
+  <data name="Movement" xml:space="preserve"><value>移動</value></data>
+  <data name="Route activity" xml:space="preserve"><value>路線活動</value></data>
+  <data name="Compare profiles" xml:space="preserve"><value>比較設定檔</value></data>
+  <data name="Location" xml:space="preserve"><value>位置</value></data>
+  <data name="Log location" xml:space="preserve"><value>圖鑑位置</value></data>
+  <data name="Territory / Zone" xml:space="preserve"><value>地區 / 區域</value></data>
+  <data name="Travel to nearest uncollected" xml:space="preserve"><value>前往最近未取得的風脈</value></data>
+  <data name="Visit" xml:space="preserve"><value>造訪</value></data>
+  <data name="Water body" xml:space="preserve"><value>水域</value></data>
+  <data name="Active route" xml:space="preserve"><value>目前路線</value></data>
+  <data name="Active waypoints" xml:space="preserve"><value>目前路徑點</value></data>
+  <data name="Align camera to movement" xml:space="preserve"><value>鏡頭跟隨移動</value></data>
+  <data name="Automatic drop limit" xml:space="preserve"><value>自動限制落差</value></data>
+  <data name="Build zone data on zone change" xml:space="preserve"><value>切換區域時產生資料</value></data>
+  <data name="Cancel on input" xml:space="preserve"><value>手動操作時取消</value></data>
+  <data name="Current drop limit" xml:space="preserve"><value>目前落差限制</value></data>
+  <data name="Diagnostic overlays" xml:space="preserve"><value>診斷疊加層</value></data>
+  <data name="Fishing spots" xml:space="preserve"><value>釣點</value></data>
+  <data name="Fishing stands" xml:space="preserve"><value>釣魚站位</value></data>
+  <data name="Game collision" xml:space="preserve"><value>遊戲碰撞</value></data>
+  <data name="Game map" xml:space="preserve"><value>遊戲地圖</value></data>
+  <data name="Ground mesh in this zone" xml:space="preserve"><value>本區域地面網格</value></data>
+  <data name="Ground reachability" xml:space="preserve"><value>地面可達範圍</value></data>
+  <data name="In world" xml:space="preserve"><value>遊戲場景</value></data>
+  <data name="Lowest thread priority" xml:space="preserve"><value>最低執行緒優先順序</value></data>
+  <data name="Max drop depth" xml:space="preserve"><value>最大落差</value></data>
+  <data name="Release memory after builds" xml:space="preserve"><value>產生後釋放記憶體</value></data>
+  <data name="Retry after stop" xml:space="preserve"><value>停止後重試</value></data>
+  <data name="Route preview" xml:space="preserve"><value>路線預覽</value></data>
+  <data name="Stop when stuck" xml:space="preserve"><value>卡住時停止</value></data>
+  <data name="Undiscovered regions" xml:space="preserve"><value>未探索地區</value></data>
+  <data name="Profile" xml:space="preserve"><value>設定檔</value></data>
+  <data name="Use Sprint" xml:space="preserve"><value>使用衝刺</value></data>
+  <data name="Minimum sprint distance" xml:space="preserve"><value>最短衝刺距離</value></data>
+  <data name="Use mount" xml:space="preserve"><value>使用坐騎</value></data>
+  <data name="Mount" xml:space="preserve"><value>坐騎</value></data>
+  <data name="Minimum mount distance" xml:space="preserve"><value>最短騎乘距離</value></data>
+  <data name="Use flying" xml:space="preserve"><value>使用飛行</value></data>
+  <data name="Teleports and transport" xml:space="preserve"><value>傳送和交通</value></data>
+  <data name="Use aetherytes" xml:space="preserve"><value>使用乙太之光</value></data>
+  <data name="Use aethernet" xml:space="preserve"><value>使用都市傳送網</value></data>
+  <data name="Use warps" xml:space="preserve"><value>使用傳送點</value></data>
+  <data name="Use Chocobo Porters" xml:space="preserve"><value>使用陸行鳥運輸</value></data>
+  <data name="Minimum teleport distance" xml:space="preserve"><value>最短傳送距離</value></data>
+  <data name="Cost" xml:space="preserve"><value>費用</value></data>
+  <data name="Loaded" xml:space="preserve"><value>已載入</value></data>
+  <data name="Building" xml:space="preserve"><value>產生中</value></data>
+  <data name="Queued" xml:space="preserve"><value>排隊中</value></data>
+  <data name="Reading layout" xml:space="preserve"><value>讀取佈局</value></data>
+  <data name="Background generation" xml:space="preserve"><value>背景產生</value></data>
+  <data name="{0} new zones queued" xml:space="preserve"><value>已加入 {0} 個區域</value></data>
+  <data name="{0} zones" xml:space="preserve"><value>{0} 個區域</value></data>
+  <data name="Open cache folder" xml:space="preserve"><value>開啟快取資料夾</value></data>
+  <data name="Area" xml:space="preserve"><value>區域名稱</value></data>
+  <data name="Exclude instances" xml:space="preserve"><value>排除副本</value></data>
+  <data name="Instances only" xml:space="preserve"><value>僅副本</value></data>
+  <data name="Layout" xml:space="preserve"><value>佈局</value></data>
+  <data name="No flight volume. Layout and collision files are still used on the ground." xml:space="preserve"><value>無飛行空間。地面仍需佈局和碰撞檔案。</value></data>
+  <data name="Toggle MTR" xml:space="preserve"><value>切換 MTR 顯示</value></data>
+  <data name="Travel to map flag" xml:space="preserve"><value>前往地圖旗標</value></data>
+  <data name="Pick destination and go" xml:space="preserve"><value>點選目的地並前往</value></data>
+  <data name="Add destinations in the address book to assign them shortcuts." xml:space="preserve"><value>在通訊錄新增目的地後即可指定快捷鍵。</value></data>
+  <data name="Save your current travel settings under a name. Select Current settings to use the controls below." xml:space="preserve"><value>為旅行設定命名並儲存。選擇 Current settings 以使用下方設定。</value></data>
+  <data name="Include instances" xml:space="preserve"><value>包含副本</value></data>
+  <data name="Assign" xml:space="preserve"><value>指定</value></data>
+  <data name="Setup.Open" xml:space="preserve"><value>執行設定精靈</value></data>
+  <data name="Setup.Skip" xml:space="preserve"><value>結束教學</value></data>
+  <data name="Setup.Workers" xml:space="preserve"><value>產生效能</value></data>
+  <data name="Setup.NoZone" xml:space="preserve"><value>進入區域後可單獨設定地面網格。</value></data>
+  <data name="Setup.Welcome" xml:space="preserve"><value>自動模式會跟隨 Dalamud 的語言。接著將選擇移動方式、進入區域時的運算量和畫面顯示內容。所有選項皆可保留預設值。&#10;&#10;變更會隨時儲存。首次設定時關閉視窗，下次啟動會從這裡繼續。結束教學會保留選擇並停止自動開啟。可在設定 → 旅行 → 執行設定精靈中重新開啟。</value></data>
+  <data name="Setup.TransportModes" xml:space="preserve"><value>衝刺可加快步行。上坐騎需要時間，建議將騎乘的最短距離設得更長，避免快到目的地才召喚。低於各自門檻時會略過該動作。關閉坐騎就步行，只關飛行則在地面騎乘。&#10;&#10;飛行還需要解鎖當地風脈。登入後可選擇已解鎖的坐騎或使用隨機坐騎。標題畫面修改預設值，登入後修改目前角色的設定。</value></data>
+  <data name="Setup.Transfers" xml:space="preserve"><value>大水晶用於遠端傳送，都市傳送網連接小水晶。區域轉移包括 NPC 和門，陸行鳥運輸走固定路線。關閉某項服務可能導致無法抵達孤島。&#10;&#10;提高最短距離可避免區域內短途傳送。</value></data>
+  <data name="Setup.Fares" xml:space="preserve"><value>持有 1200 金幣並預留 1000 時，300 的費用就超出預算。設為零可用全部餘額。&#10;&#10;開啟時間條件後，只有至少節省指定秒數才優先付費，否則優先免費路線。關閉後少量提速也可付費，預留金額仍生效。</value></data>
+  <data name="Setup.Profiles" xml:space="preserve"><value>保留 Current settings 即可讓從 MTR 發起的旅行使用前面的選擇。無需建立設定檔。&#10;&#10;例如提高預算前，可將省錢方案命名儲存。選取的設定檔可能覆蓋之後的修改，切回 Current settings 即可使用新設定。</value></data>
+  <data name="Setup.Storage" xml:space="preserve"><value>這裡儲存尋路地形。單一用戶端建議保留預設值，同一電腦的多個用戶端可選擇同一個可寫入的本機資料夾以節省空間。&#10;&#10;進度不同可能改變建築，相關地面區塊可儲存多個版本。原檔案不會搬移，選擇空資料夾後重新載入外掛會需要重新產生。</value></data>
+  <data name="Setup.Generation" xml:space="preserve"><value>自動模式在切換區域時檢查快取並補齊資料。關閉可避免進入時在背景產生，改在導航的區域管理中手動載入或產生。關閉本區地面網格後無法規劃當地步行路線。&#10;&#10;釣魚會額外搜尋站位和朝向。不常釣魚可關閉以縮短產生時間，按需產生後再單獨設定顯示。</value></data>
+  <data name="Setup.Jumps" xml:space="preserve"><value>跳躍和落下能連接步行無法抵達的平台，但仍屬實驗功能，可能失誤。某區首次使用 11 個工作執行緒時僅步行約 21 秒，含跳躍共約 68 秒。實際取決於地形和硬體。&#10;&#10;自動模式下戰鬥中限 9 公尺。脫戰且未滿血時估算傷害並預留 10%。脫戰且滿血時已驗證落點不受血量限制，可能只剩 1 點生命。想避免深落差可設定固定上限。</value></data>
+  <data name="Setup.Resources" xml:space="preserve"><value>地面產生與並行飛行搜尋各自使用此執行緒數。0 會留一個邏輯處理器，至少使用一個。掉幀時可調低為較小正數或降低地面產生優先權。&#10;&#10;點擊浮動進度條開啟區域管理。在全部區域中可提前排隊產生。減少執行緒數能為遊戲保留更多處理時間，但可能延長等待。</value></data>
+  <data name="Setup.Flight" xml:space="preserve"><value>飛行地圖產生單獨設定核心數。0 用全部，正數限制數量，負數預留核心。卡頓可試 −2。&#10;&#10;隨機性會影響飛行路徑評分。0 的結果更穩定，提高也不保證每次路線都不同。</value></data>
+  <data name="Setup.Style" xml:space="preserve"><value>Direct 緊跟轉折。Balanced 和 Gentle 會在空間足夠時平滑地面與飛行轉彎，並在地面抵達前減速。窄路、起跳和精確抵達可能沒有差別。&#10;&#10;相機對齊會跟隨移動方向，高度調整俯仰角。關閉後可自由觀察。</value></data>
+  <data name="Setup.Recovery" xml:space="preserve"><value>開啟「手動操作時取消」後，手動移動角色會取消路線。關閉後，路線保持有效，你可以在途中接手操控。放開移動按鍵或搖桿後，MTR 會嘗試回到原路線。如果無法回到原路線，且該路線支援重新規劃，MTR 會從目前位置重新尋路。&#10;&#10;速度持續低於門檻並達到逾時時間就會停止。短暫停頓造成誤判時可延長時間。開啟重試會重新尋路，否則保持停止。</value></data>
+  <data name="Setup.Map" xml:space="preserve"><value>遊戲地圖可分別顯示行進路線和出發前預覽。釣點需已產生的資料，未探索區域可協助補全探索。&#10;&#10;綠色為步行，橙色為轉移，紅色為地面不連通，青色為潛水。停留在樓層上按住 Shift 可檢查路線。隱藏圖層不影響規劃。</value></data>
+  <data name="Setup.World" xml:space="preserve"><value>路徑點讓你無需開啟地圖就能看見轉彎。釣魚資料可顯示站位和朝向。這些開關獨立於地圖。&#10;&#10;碰撞面會遮擋視線。平常建議關閉，檢查階梯或隱形牆時開啟。</value></data>
+  <data name="Setup.Overlays" xml:space="preserve"><value>這兩項僅在本次執行有效。場景遮擋會隱藏牆後圖形，關閉可透過障礙查看。&#10;&#10;介面遮擋讓選單保持清晰。遊戲與介面解析度不同時不可用。兩項均不影響碰撞或路線選擇。</value></data>
+  <data name="Report.Export" xml:space="preserve"><value>儲存診斷報告</value></data>
+  <data name="Report.Privacy" xml:space="preserve"><value>在本機 JSON 檔案中儲存設定、產生耗時、路線事件和近期遊戲內座標。不含姓名、聊天或檔案路徑。分享前請檢查。</value></data>
+  <data name="Report.Saved" xml:space="preserve"><value>已儲存</value></data>
+  <data name="Report.Error" xml:space="preserve"><value>儲存失敗。請在可寫入的資料夾中選擇新檔名。</value></data>
+</root>

@@ -1,0 +1,215 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Travel" xml:space="preserve"><value>이동</value></data>
+  <data name="Navigation" xml:space="preserve"><value>내비게이션</value></data>
+  <data name="Settings" xml:space="preserve"><value>설정</value></data>
+  <data name="Developer" xml:space="preserve"><value>개발</value></data>
+  <data name="Overview" xml:space="preserve"><value>개요</value></data>
+  <data name="Exploration" xml:space="preserve"><value>탐험</value></data>
+  <data name="Unlocks" xml:space="preserve"><value>개방 현황</value></data>
+  <data name="Transport network" xml:space="preserve"><value>교통망</value></data>
+  <data name="Fishing" xml:space="preserve"><value>낚시</value></data>
+  <data name="Aether currents" xml:space="preserve"><value>풍맥</value></data>
+  <data name="Sightseeing" xml:space="preserve"><value>탐험수첩</value></data>
+  <data name="Address book" xml:space="preserve"><value>주소록</value></data>
+  <data name="World Visit" xml:space="preserve"><value>서버 초월 여행</value></data>
+  <data name="Route planner" xml:space="preserve"><value>경로 계획</value></data>
+  <data name="Zone management" xml:space="preserve"><value>지역 관리</value></data>
+  <data name="Reachability" xml:space="preserve"><value>도달 범위</value></data>
+  <data name="Setup" xml:space="preserve"><value>초기 설정</value></data>
+  <data name="Shortcuts" xml:space="preserve"><value>단축키</value></data>
+  <data name="Display" xml:space="preserve"><value>표시</value></data>
+  <data name="Map tools" xml:space="preserve"><value>지도 도구</value></data>
+  <data name="Runtime diagnostics" xml:space="preserve"><value>런타임 진단</value></data>
+  <data name="Performance" xml:space="preserve"><value>성능</value></data>
+  <data name="Ground inspector" xml:space="preserve"><value>지상 검사</value></data>
+  <data name="Flight inspector" xml:space="preserve"><value>비행 검사</value></data>
+  <data name="Collision inspector" xml:space="preserve"><value>충돌 검사</value></data>
+  <data name="Layout inspector" xml:space="preserve"><value>배치 검사</value></data>
+  <data name="NPC inspector" xml:space="preserve"><value>NPC 검사</value></data>
+  <data name="Travel database" xml:space="preserve"><value>이동 데이터</value></data>
+  <data name="Travel diagnostics" xml:space="preserve"><value>이동 진단</value></data>
+  <data name="Route" xml:space="preserve"><value>경로</value></data>
+  <data name="Arrival" xml:space="preserve"><value>도착</value></data>
+  <data name="Zone data" xml:space="preserve"><value>지역 데이터</value></data>
+  <data name="Teleport" xml:space="preserve"><value>텔레포</value></data>
+  <data name="Ready" xml:space="preserve"><value>준비됨</value></data>
+  <data name="Not ready" xml:space="preserve"><value>준비 중</value></data>
+  <data name="None" xml:space="preserve"><value>없음</value></data>
+  <data name="Stop" xml:space="preserve"><value>중지</value></data>
+  <data name="Language" xml:space="preserve"><value>언어</value></data>
+  <data name="Automatic" xml:space="preserve"><value>자동</value></data>
+  <data name="Choose how MTR works. Changes are saved immediately." xml:space="preserve"><value>MTR 설정을 변경하면 즉시 저장됩니다.</value></data>
+  <data name="Build on arrival" xml:space="preserve"><value>지역 진입 시 생성</value></data>
+  <data name="Load or build zone data when you enter. Off requires manual loading." xml:space="preserve"><value>입장 시 데이터를 불러오거나 생성합니다. 끄면 직접 불러와야 합니다.</value></data>
+  <data name="Jumps and drops" xml:space="preserve"><value>점프 및 낙하</value></data>
+  <data name="Reach ledges and take shortcuts. Off builds walking routes only. One fresh zone took 21 s for walking and 68 s with jumps on 11 workers. Times vary by zone and CPU." xml:space="preserve"><value>턱이나 지름길을 이용합니다. 끄면 걷는 경로만 만듭니다. 한 지역의 첫 생성에 스레드 11개로 걷기 21초, 점프 포함 68초가 걸렸습니다. 지역과 CPU에 따라 다릅니다.</value></data>
+  <data name="Build fishing spots" xml:space="preserve"><value>낚시터 생성</value></data>
+  <data name="Generate fishing stands after ground builds. Off saves time and disk space. You can build them later in Zone management." xml:space="preserve"><value>지상 경로 생성 후 낚시 위치를 계산합니다. 끄면 시간과 용량을 아낍니다. 나중에 지역 관리에서 생성할 수 있습니다.</value></data>
+  <data name="Show live route" xml:space="preserve"><value>현재 경로 표시</value></data>
+  <data name="Draw the active route on the game map. Off hides the line without stopping travel." xml:space="preserve"><value>게임 지도에 경로를 표시합니다. 끄면 선만 숨기고 이동은 계속합니다.</value></data>
+  <data name="Stop on input" xml:space="preserve"><value>입력 시 중지</value></data>
+  <data name="Manual movement stops navigation. Off lets the route continue after your input." xml:space="preserve"><value>직접 이동하면 경로 안내가 중지됩니다. 끄면 입력 후 계속 이동합니다.</value></data>
+  <data name="Mesh folder" xml:space="preserve"><value>메시 폴더</value></data>
+  <data name="Choose the same local folder on each client. Reload the plugin to apply. Existing files stay in place." xml:space="preserve"><value>각 클라이언트에서 같은 로컬 폴더를 선택하고 플러그인을 다시 불러오세요. 기존 파일은 이동하지 않습니다.</value></data>
+  <data name="Choose folder" xml:space="preserve"><value>폴더 선택</value></data>
+  <data name="Use default" xml:space="preserve"><value>기본값 사용</value></data>
+  <data name="Finish setup" xml:space="preserve"><value>설정 완료</value></data>
+  <data name="Open quick search" xml:space="preserve"><value>빠른 검색 열기</value></data>
+  <data name="Quick search" xml:space="preserve"><value>빠른 검색</value></data>
+  <data name="Select an action, then press Ctrl, Shift or Alt with a letter or digit. Escape cancels." xml:space="preserve"><value>동작을 선택하고 Ctrl, Shift 또는 Alt와 영문자나 숫자를 누르세요. Esc로 취소합니다.</value></data>
+  <data name="Shortcut already assigned." xml:space="preserve"><value>이미 사용 중인 단축키입니다.</value></data>
+  <data name="Clear" xml:space="preserve"><value>지우기</value></data>
+  <data name="Off" xml:space="preserve"><value>끄기</value></data>
+  <data name="Zone" xml:space="preserve"><value>지역</value></data>
+  <data name="Territory" xml:space="preserve"><value>구역</value></data>
+  <data name="Ground" xml:space="preserve"><value>지상</value></data>
+  <data name="Jumps" xml:space="preserve"><value>점프</value></data>
+  <data name="Flight" xml:space="preserve"><value>비행</value></data>
+  <data name="State" xml:space="preserve"><value>상태</value></data>
+  <data name="Build" xml:space="preserve"><value>생성</value></data>
+  <data name="Current zone" xml:space="preserve"><value>현재 지역</value></data>
+  <data name="All zones" xml:space="preserve"><value>모든 지역</value></data>
+  <data name="Queue filtered zones" xml:space="preserve"><value>필터링한 지역 추가</value></data>
+  <data name="Clear Eligible to include other layouts. Builds flight, ground and enabled jumps or fishing. Live layouts can require updates." xml:space="preserve"><value>추천을 해제하면 다른 지역도 포함됩니다. 비행과 지상, 설정에 따라 점프와 낚시를 생성합니다. 입장 시 갱신될 수 있습니다.</value></data>
+  <data name="Eligible" xml:space="preserve"><value>추천</value></data>
+  <data name="Cached" xml:space="preserve"><value>저장됨</value></data>
+  <data name="Queue" xml:space="preserve"><value>추가</value></data>
+  <data name="Remove" xml:space="preserve"><value>제거</value></data>
+  <data name="Stop and clear queue" xml:space="preserve"><value>중지하고 목록 지우기</value></data>
+  <data name="Refresh inventory" xml:space="preserve"><value>목록 새로 고침</value></data>
+  <data name="Previous" xml:space="preserve"><value>이전</value></data>
+  <data name="Next" xml:space="preserve"><value>다음</value></data>
+  <data name="Name, ID or layout" xml:space="preserve"><value>이름, ID 또는 배치</value></data>
+  <data name="Reading local territory and cache data..." xml:space="preserve"><value>지역 및 캐시 읽는 중…</value></data>
+  <data name="Destination, category or zone" xml:space="preserve"><value>목적지, 분류 또는 지역</value></data>
+  <data name="Indexing destinations..." xml:space="preserve"><value>목적지 색인 중…</value></data>
+  <data name="Up / Down to select, Enter to travel. Quest results lead to the issuer." xml:space="preserve"><value>위아래로 선택 후 Enter로 이동합니다. 퀘스트는 의뢰인에게 이동합니다.</value></data>
+  <data name="Retry" xml:space="preserve"><value>다시 시도</value></data>
+  <data name="Travel in progress..." xml:space="preserve"><value>이동 중…</value></data>
+  <data name="No matches." xml:space="preserve"><value>결과 없음.</value></data>
+  <data name="Destination" xml:space="preserve"><value>목적지</value></data>
+  <data name="Type" xml:space="preserve"><value>유형</value></data>
+  <data name="Actions" xml:space="preserve"><value>동작</value></data>
+  <data name="Map" xml:space="preserve"><value>지도</value></data>
+  <data name="Address" xml:space="preserve"><value>주소</value></data>
+  <data name="NPC" xml:space="preserve"><value>NPC</value></data>
+  <data name="Current" xml:space="preserve"><value>현재</value></data>
+  <data name="Vista" xml:space="preserve"><value>탐험 지점</value></data>
+  <data name="Quest start" xml:space="preserve"><value>퀘스트 시작</value></data>
+  <data name="Landmark" xml:space="preserve"><value>명소</value></data>
+  <data name="Map label" xml:space="preserve"><value>지명</value></data>
+  <data name="Bell" xml:space="preserve"><value>초인종</value></data>
+  <data name="Mender" xml:space="preserve"><value>수리공</value></data>
+  <data name="Step" xml:space="preserve"><value>단계</value></data>
+  <data name="{0} steps" xml:space="preserve"><value>{0}단계</value></data>
+  <data name="Name" xml:space="preserve"><value>이름</value></data>
+  <data name="Status" xml:space="preserve"><value>상태</value></data>
+  <data name="Search" xml:space="preserve"><value>검색</value></data>
+  <data name="Save" xml:space="preserve"><value>저장</value></data>
+  <data name="Cancel" xml:space="preserve"><value>취소</value></data>
+  <data name="Delete" xml:space="preserve"><value>삭제</value></data>
+  <data name="Preview" xml:space="preserve"><value>미리 보기</value></data>
+  <data name="All" xml:space="preserve"><value>전체</value></data>
+  <data name="Expansion" xml:space="preserve"><value>확장팩</value></data>
+  <data name="Weather" xml:space="preserve"><value>날씨</value></data>
+  <data name="Time" xml:space="preserve"><value>시간</value></data>
+  <data name="Position" xml:space="preserve"><value>위치</value></data>
+  <data name="Distance" xml:space="preserve"><value>거리</value></data>
+  <data name="Stop navigation" xml:space="preserve"><value>이동 중지</value></data>
+  <data name="Travel to" xml:space="preserve"><value>목적지</value></data>
+  <data name="Preview route" xml:space="preserve"><value>경로 미리 보기</value></data>
+  <data name="Start travel" xml:space="preserve"><value>이동 시작</value></data>
+  <data name="Movement" xml:space="preserve"><value>이동 방식</value></data>
+  <data name="Route activity" xml:space="preserve"><value>경로 활동</value></data>
+  <data name="Compare profiles" xml:space="preserve"><value>프로필 비교</value></data>
+  <data name="Location" xml:space="preserve"><value>위치</value></data>
+  <data name="Log location" xml:space="preserve"><value>수첩 위치</value></data>
+  <data name="Territory / Zone" xml:space="preserve"><value>지역 / 구역</value></data>
+  <data name="Travel to nearest uncollected" xml:space="preserve"><value>가장 가까운 미획득 풍맥으로</value></data>
+  <data name="Visit" xml:space="preserve"><value>방문</value></data>
+  <data name="Water body" xml:space="preserve"><value>수역</value></data>
+  <data name="Active route" xml:space="preserve"><value>활성 경로</value></data>
+  <data name="Active waypoints" xml:space="preserve"><value>활성 경유지</value></data>
+  <data name="Align camera to movement" xml:space="preserve"><value>이동 방향으로 카메라 맞춤</value></data>
+  <data name="Automatic drop limit" xml:space="preserve"><value>자동 낙하 제한</value></data>
+  <data name="Build zone data on zone change" xml:space="preserve"><value>지역 진입 시 생성</value></data>
+  <data name="Cancel on input" xml:space="preserve"><value>입력 시 취소</value></data>
+  <data name="Current drop limit" xml:space="preserve"><value>현재 낙하 제한</value></data>
+  <data name="Diagnostic overlays" xml:space="preserve"><value>진단 표시</value></data>
+  <data name="Fishing spots" xml:space="preserve"><value>낚시터</value></data>
+  <data name="Fishing stands" xml:space="preserve"><value>낚시 위치</value></data>
+  <data name="Game collision" xml:space="preserve"><value>게임 충돌</value></data>
+  <data name="Game map" xml:space="preserve"><value>게임 지도</value></data>
+  <data name="Ground mesh in this zone" xml:space="preserve"><value>이 지역의 지상 메시</value></data>
+  <data name="Ground reachability" xml:space="preserve"><value>지상 도달 범위</value></data>
+  <data name="In world" xml:space="preserve"><value>필드 표시</value></data>
+  <data name="Lowest thread priority" xml:space="preserve"><value>최저 스레드 우선순위</value></data>
+  <data name="Max drop depth" xml:space="preserve"><value>최대 낙하 높이</value></data>
+  <data name="Release memory after builds" xml:space="preserve"><value>생성 후 메모리 해제</value></data>
+  <data name="Retry after stop" xml:space="preserve"><value>정지 후 재시도</value></data>
+  <data name="Route preview" xml:space="preserve"><value>경로 미리 보기</value></data>
+  <data name="Stop when stuck" xml:space="preserve"><value>막히면 정지</value></data>
+  <data name="Undiscovered regions" xml:space="preserve"><value>미탐험 지역</value></data>
+  <data name="Profile" xml:space="preserve"><value>프로필</value></data>
+  <data name="Use Sprint" xml:space="preserve"><value>전력 질주 사용</value></data>
+  <data name="Minimum sprint distance" xml:space="preserve"><value>최소 전력 질주 거리</value></data>
+  <data name="Use mount" xml:space="preserve"><value>탈것 사용</value></data>
+  <data name="Mount" xml:space="preserve"><value>탈것</value></data>
+  <data name="Minimum mount distance" xml:space="preserve"><value>최소 탑승 거리</value></data>
+  <data name="Use flying" xml:space="preserve"><value>비행 사용</value></data>
+  <data name="Teleports and transport" xml:space="preserve"><value>텔레포와 교통수단</value></data>
+  <data name="Use aetherytes" xml:space="preserve"><value>에테라이트 사용</value></data>
+  <data name="Use aethernet" xml:space="preserve"><value>도시 내 에테라이트 사용</value></data>
+  <data name="Use warps" xml:space="preserve"><value>워프 사용</value></data>
+  <data name="Use Chocobo Porters" xml:space="preserve"><value>초코보 짐꾼 사용</value></data>
+  <data name="Minimum teleport distance" xml:space="preserve"><value>최소 텔레포 거리</value></data>
+  <data name="Cost" xml:space="preserve"><value>비용</value></data>
+  <data name="Loaded" xml:space="preserve"><value>불러옴</value></data>
+  <data name="Building" xml:space="preserve"><value>생성 중</value></data>
+  <data name="Queued" xml:space="preserve"><value>대기 중</value></data>
+  <data name="Reading layout" xml:space="preserve"><value>배치 읽는 중</value></data>
+  <data name="Background generation" xml:space="preserve"><value>백그라운드 생성</value></data>
+  <data name="{0} new zones queued" xml:space="preserve"><value>지역 {0}개 추가됨</value></data>
+  <data name="{0} zones" xml:space="preserve"><value>지역 {0}개</value></data>
+  <data name="Open cache folder" xml:space="preserve"><value>캐시 폴더 열기</value></data>
+  <data name="Area" xml:space="preserve"><value>구역</value></data>
+  <data name="Exclude instances" xml:space="preserve"><value>인스턴스 제외</value></data>
+  <data name="Instances only" xml:space="preserve"><value>인스턴스만</value></data>
+  <data name="Layout" xml:space="preserve"><value>배치</value></data>
+  <data name="No flight volume. Layout and collision files are still used on the ground." xml:space="preserve"><value>비행 영역이 없습니다. 지상에서는 배치와 충돌 데이터를 사용합니다.</value></data>
+  <data name="Toggle MTR" xml:space="preserve"><value>MTR 표시 전환</value></data>
+  <data name="Travel to map flag" xml:space="preserve"><value>지도 깃발로 이동</value></data>
+  <data name="Pick destination and go" xml:space="preserve"><value>목적지를 클릭해 이동</value></data>
+  <data name="Add destinations in the address book to assign them shortcuts." xml:space="preserve"><value>주소록에 목적지를 저장하면 단축키를 지정할 수 있습니다.</value></data>
+  <data name="Save your current travel settings under a name. Select Current settings to use the controls below." xml:space="preserve"><value>이동 설정에 이름을 지정해 저장하세요. 아래 설정을 사용하려면 Current settings를 선택하세요.</value></data>
+  <data name="Include instances" xml:space="preserve"><value>인스턴스 포함</value></data>
+  <data name="Assign" xml:space="preserve"><value>지정</value></data>
+  <data name="Setup.Open" xml:space="preserve"><value>초기 설정 시작</value></data>
+  <data name="Setup.Skip" xml:space="preserve"><value>안내 종료</value></data>
+  <data name="Setup.Workers" xml:space="preserve"><value>생성 성능</value></data>
+  <data name="Setup.NoZone" xml:space="preserve"><value>지역에 들어가면 해당 지상 메시를 설정할 수 있습니다.</value></data>
+  <data name="Setup.Welcome" xml:space="preserve"><value>자동은 Dalamud 언어를 따릅니다. 다음 단계에서 이동 수단, 지역 진입 시 계산량, 화면 표시를 정합니다. 기본값을 그대로 사용해도 됩니다.&#10;&#10;변경 사항은 바로 저장됩니다. 첫 설정 중 창을 닫으면 다음 실행 때 이어집니다. 안내 종료는 설정을 유지하고 자동 표시를 끕니다. 설정 → 이동 → 초기 설정 시작에서 다시 열 수 있습니다.</value></data>
+  <data name="Setup.TransportModes" xml:space="preserve"><value>전력 질주는 도보 이동을 빠르게 합니다. 탑승은 시간이 걸리므로 최소 거리를 길게 두면 도착 직전 탑승을 피할 수 있습니다. 각 거리 미만에서는 동작을 건너뜁니다. 탈것을 끄면 걷고 비행만 끄면 지상으로 달립니다.&#10;&#10;지역 비행을 해금해야 날 수 있습니다. 로그인 후 보유 탈것을 고르거나 무작위를 유지하세요. 제목 화면에서는 기본값을, 접속 후에는 해당 캐릭터 설정을 바꿉니다.</value></data>
+  <data name="Setup.Transfers" xml:space="preserve"><value>에테라이트는 장거리, 도시 내 전송망은 지역 이동용입니다. NPC와 문을 통한 이동이나 초코보 정기 노선도 있습니다. 끄면 섬처럼 고립된 목적지에 갈 수 없을 수 있습니다.&#10;&#10;최소 거리를 늘리면 지역 내 짧은 텔레포를 줄입니다.</value></data>
+  <data name="Setup.Fares" xml:space="preserve"><value>1,200길 중 1,000길을 남기면 300길 경로는 예산을 넘습니다. 0이면 전액 사용 가능합니다.&#10;&#10;시간 조건을 켜면 지정한 초 이상 단축할 때만 무료 대안보다 유료 이동을 선호합니다. 끄면 작은 차이도 허용하며 최소 잔액은 유지합니다.</value></data>
+  <data name="Setup.Profiles" xml:space="preserve"><value>MTR에서 시작하는 이동에 앞의 설정을 쓰려면 Current settings를 유지하세요. 프로필은 선택 사항입니다.&#10;&#10;예산을 높이기 전에 절약용 설정에 이름을 붙여 저장해 보세요. 선택한 프로필은 Current settings로 돌아갈 때까지 이후 변경보다 우선할 수 있습니다.</value></data>
+  <data name="Setup.Storage" xml:space="preserve"><value>경로에 쓰는 지형 저장소입니다. 한 클라이언트는 기본값을 유지하고 여러 클라이언트는 같은 PC에서 쓰기 가능한 로컬 폴더를 공유해 공간을 절약할 수 있습니다.&#10;&#10;진행도에 따라 건물이 달라도 지상 타일의 여러 버전을 저장합니다. 기존 파일은 이동하지 않으므로 빈 폴더는 다시 로드한 뒤 생성해야 합니다.</value></data>
+  <data name="Setup.Generation" xml:space="preserve"><value>자동은 지역 이동 시 캐시를 확인하고 부족한 데이터를 만듭니다. 끄면 내비게이션의 지역 관리에서 직접 불러오거나 생성하세요. 해당 지역 지상 메시를 끄면 도보 경로를 쓸 수 없습니다.&#10;&#10;낚시는 위치와 방향을 추가로 찾습니다. 시간을 아끼려면 끄고 필요할 때 생성하세요. 표시는 별도 설정입니다.</value></data>
+  <data name="Setup.Jumps" xml:space="preserve"><value>도보로 닿지 않는 턱을 연결하지만 실험 기능이라 실패할 수 있습니다. 한 지역을 처음 만들 때 작업자 11개로 도보만 약 21초, 점프 포함 총 68초가 걸렸습니다. 지형과 PC에 따라 달라집니다.&#10;&#10;자동은 전투 중 9m로 제한합니다. 비전투 시 체력이 줄었다면 10% 여유를 두고 추정하며 최대 체력이라면 검증된 낙하에 체력 제한이 없어 1만 남을 수 있습니다. 깊은 낙하를 피하려면 상한을 고정하세요.</value></data>
+  <data name="Setup.Resources" xml:space="preserve"><value>지상 생성과 병렬 비행 검색 각각에 적용합니다. 0은 논리 프로세서 하나를 남기고 최소 하나를 사용합니다. 프레임이 떨어지면 작은 양수나 지상 생성 최저 우선순위를 사용하세요.&#10;&#10;진행 표시를 누르면 지역 관리가 열립니다. 전체 지역에서 이동 전에 생성을 예약할 수 있습니다. 작업자 수를 줄이면 게임에 쓸 CPU 여유가 늘지만 대기 시간이 길어질 수 있습니다.</value></data>
+  <data name="Setup.Flight" xml:space="preserve"><value>비행 지도 생성은 0이면 모든 코어, 양수는 상한, 음수는 남길 수입니다. 느려지면 −2를 시도하세요.&#10;&#10;무작위성은 비행 경로 점수를 바꿉니다. 0은 일관성을 높이며 올려도 매번 달라지지는 않습니다.</value></data>
+  <data name="Setup.Style" xml:space="preserve"><value>Direct는 경로를 그대로 따릅니다. Balanced와 Gentle은 공간이 있으면 지상과 비행 회전을 부드럽게 하고 지상 도착 시 감속합니다. 좁은 길과 점프 접근, 정밀 도착은 같을 수 있습니다.&#10;&#10;카메라 정렬은 이동을 따라가며 높이는 각도입니다. 자유롭게 보려면 끄세요.</value></data>
+  <data name="Setup.Recovery" xml:space="preserve"><value>「입력 시 취소」를 켜면 캐릭터를 직접 움직일 때 경로가 취소됩니다. 끄면 경로를 유지한 채 이동 도중 직접 방향을 조절할 수 있습니다. 이동 입력을 멈추면 MTR이 기존 경로로 복귀를 시도합니다. 복귀할 수 없으면 재탐색을 지원하는 경로에 한해 현재 위치에서 경로를 다시 계산합니다.&#10;&#10;지정 속도 미만이 제한 시간 동안 지속되면 멈춥니다. 오탐 시 시간을 늘리세요. 재시도는 경로를 다시 찾고 끄면 정지 상태를 유지합니다.</value></data>
+  <data name="Setup.Map" xml:space="preserve"><value>지도에서 진행 중인 경로와 출발 전 미리보기를 따로 표시합니다. 낚시는 생성된 데이터가 필요합니다. 미발견 지역으로 탐험 누락을 찾습니다.&#10;&#10;녹색은 도보, 주황은 전환, 빨강은 단절, 청록은 잠수입니다. 바닥 위에서 Shift를 눌러 확인하세요. 숨겨도 경로 계산은 같습니다.</value></data>
+  <data name="Setup.World" xml:space="preserve"><value>경유점은 지도 없이 방향을 보여줍니다. 낚시 데이터가 있으면 위치와 방향을 표시합니다. 지도와 별도입니다.&#10;&#10;충돌 면은 시야를 가릴 수 있습니다. 평소에는 끄고 턱이나 보이지 않는 벽을 조사할 때 켜세요.</value></data>
+  <data name="Setup.Overlays" xml:space="preserve"><value>두 설정은 이번 실행에만 적용됩니다. 지형 뒤 숨기기를 끄면 벽 너머 그림도 보입니다.&#10;&#10;UI 뒤 숨기기는 메뉴를 가리지 않게 합니다. 게임과 UI 해상도가 달라지면 쓸 수 없습니다. 경로에는 영향이 없습니다.</value></data>
+  <data name="Report.Export" xml:space="preserve"><value>진단 보고서 저장</value></data>
+  <data name="Report.Privacy" xml:space="preserve"><value>설정, 생성 시간, 경로 이벤트와 최근 게임 내 좌표를 로컬 JSON에 저장합니다. 이름, 채팅, 파일 경로는 제외됩니다. 공유 전에 확인하세요.</value></data>
+  <data name="Report.Saved" xml:space="preserve"><value>저장 완료</value></data>
+  <data name="Report.Error" xml:space="preserve"><value>저장 실패. 쓰기 가능한 폴더에서 새 파일 이름을 선택하세요.</value></data>
+</root>

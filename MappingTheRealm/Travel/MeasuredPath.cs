@@ -1,0 +1,46 @@
+using MappingTheRealm.Navigation.Movement;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Runtime.InteropServices;
+
+namespace MappingTheRealm;
+
+internal sealed class MeasuredPath : List<Vector3>, IWalkingEndpoint
+{
+    internal List<Waypoint> Route { get; }
+    internal object Scene { get; }
+    private readonly bool endsOnGround;
+
+    public bool HasMeasuredGroundEnd => endsOnGround && Count > 0 && Count == Route.Count &&
+        this[^1] == Route[^1].Position;
+
+    internal MeasuredPath(List<Waypoint> route, object scene) : base(route.Count)
+    {
+        Route = route;
+        Scene = scene;
+        CollectionsMarshal.SetCount(this, route.Count);
+        var source = CollectionsMarshal.AsSpan(route);
+        var target = CollectionsMarshal.AsSpan(this);
+        endsOnGround = route is GroundRoute;
+        for (int i = 0; i < source.Length; i++)
+        {
+            target[i] = source[i].Position;
+            if (source[i].Type == Navigation.WaypointKind.Dive)
+                endsOnGround = false;
+        }
+    }
+
+    internal bool Apply()
+    {
+        var points = CollectionsMarshal.AsSpan(Route);
+        var positions = CollectionsMarshal.AsSpan(this);
+        if (positions.IsEmpty || positions.Length > points.Length || points[positions.Length - 1].Transfer != null)
+            return false;
+        for (int i = 0; i < positions.Length; ++i)
+            if (!points[i].Position.Equals(positions[i]))
+                return false;
+        if (points.Length != positions.Length)
+            Route.RemoveRange(positions.Length, points.Length - positions.Length);
+        return true;
+    }
+}

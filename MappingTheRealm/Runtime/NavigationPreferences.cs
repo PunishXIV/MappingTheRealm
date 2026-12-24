@@ -1,0 +1,91 @@
+using MappingTheRealm.Navigation.Settings;
+using System;
+using System.Collections.Generic;
+
+namespace MappingTheRealm.Navigation;
+
+internal sealed class NavigationPreferences
+{
+    internal static NavigationPreferences Current { get; } = new();
+
+    internal bool AutoLoad = true;
+    internal WorldTravelSettings WorldTravel = new();
+    internal readonly DisplayPreferences Display = new();
+    internal readonly MovementPreferences Movement = new();
+    internal readonly FlightPreferences Flight = new();
+    internal readonly GroundPreferences Ground = new();
+
+    public event Action? Modified;
+    public void NotifyModified() => Modified?.Invoke();
+    public bool GroundMeshWanted(uint territory) => !Ground.DisabledTerritories.Contains(territory);
+
+    internal void SetGroundMesh(uint territory, bool enabled)
+    {
+        if (enabled)
+            Ground.DisabledTerritories.Remove(territory);
+        else
+            Ground.DisabledTerritories.Add(territory);
+        NotifyModified();
+    }
+}
+
+internal sealed class DisplayPreferences
+{
+    internal bool ShowWaypoints;
+    internal bool ShowCollision;
+    internal bool ShowFishingOnGameMap;
+    internal bool ShowExploration;
+    internal bool ShowLiveRoute;
+    internal bool ShowPreviewRoute;
+    internal bool ShowReachable;
+    internal int SearchKey;
+    internal bool ShowFishingInWorld;
+
+    internal bool ShowGuideOnMap(uint territory, long guideStarted, long previewSelected, IReadOnlyList<CoreTravelStep> preview)
+    {
+        if (!ShowLiveRoute) return false;
+        if (!ShowPreviewRoute || previewSelected <= guideStarted) return true;
+        for (int i = 0; i < preview.Count; i++)
+            if (preview[i].FromTerritoryId == territory || preview[i].ToTerritoryId == territory) return false;
+        return true;
+    }
+}
+
+internal sealed class MovementPreferences
+{
+    internal int Style;
+    internal float CornerRadius => Style switch { 1 => 6f, 2 => 12f, _ => 0f };
+    internal float CameraRate => Style switch { 1 => .7f, 2 => .45f, _ => 1f };
+    internal bool AlignCamera;
+    internal float CameraPitch = -15;
+    internal bool CancelOnInput;
+    internal bool StopOnStall = true;
+    internal float MinimumSpeed = 0.05f;
+    internal int StallTimeoutMs = 1500;
+    internal bool RetryOnStall = true;
+}
+
+internal sealed class FlightPreferences
+{
+    internal float Randomness = 1f;
+    internal int BuildCores = 1;
+}
+
+internal readonly record struct RemoteWalkSettings(uint[] Disabled, bool Jumps, int Workers);
+
+internal sealed class GroundPreferences
+{
+    internal RemoteWalkSettings CaptureRemoteWalks() => new([.. DisabledTerritories], AllowJumps, WorkerCount);
+
+    internal bool AutoBuildFishing;
+    internal HashSet<uint> DisabledTerritories = [];
+    internal bool AllowJumps = true;
+    internal float MaxDrop = 9f;
+    internal bool AutomaticDropLimit = true;
+    internal int BuildThreads;
+    internal int WorkerCount => BuildThreads > 0
+        ? Math.Min(BuildThreads, Environment.ProcessorCount)
+        : Math.Max(1, Environment.ProcessorCount - 1);
+    internal bool LowestPriority;
+    internal bool ReleaseMemoryAfterBuild;
+}

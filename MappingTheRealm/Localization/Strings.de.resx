@@ -1,0 +1,215 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Travel" xml:space="preserve"><value>Reisen</value></data>
+  <data name="Navigation" xml:space="preserve"><value>Navigation</value></data>
+  <data name="Settings" xml:space="preserve"><value>Einstellungen</value></data>
+  <data name="Developer" xml:space="preserve"><value>Entwicklung</value></data>
+  <data name="Overview" xml:space="preserve"><value>Übersicht</value></data>
+  <data name="Exploration" xml:space="preserve"><value>Erkundung</value></data>
+  <data name="Unlocks" xml:space="preserve"><value>Freischaltungen</value></data>
+  <data name="Transport network" xml:space="preserve"><value>Verkehrsnetz</value></data>
+  <data name="Fishing" xml:space="preserve"><value>Angeln</value></data>
+  <data name="Aether currents" xml:space="preserve"><value>Windätherquellen</value></data>
+  <data name="Sightseeing" xml:space="preserve"><value>Eorzea Incognita</value></data>
+  <data name="Address book" xml:space="preserve"><value>Adressbuch</value></data>
+  <data name="World Visit" xml:space="preserve"><value>Weltenreise</value></data>
+  <data name="Route planner" xml:space="preserve"><value>Routenplaner</value></data>
+  <data name="Zone management" xml:space="preserve"><value>Gebietsverwaltung</value></data>
+  <data name="Reachability" xml:space="preserve"><value>Erreichbarkeit</value></data>
+  <data name="Setup" xml:space="preserve"><value>Einrichtung</value></data>
+  <data name="Shortcuts" xml:space="preserve"><value>Tastenkürzel</value></data>
+  <data name="Display" xml:space="preserve"><value>Anzeige</value></data>
+  <data name="Map tools" xml:space="preserve"><value>Kartenwerkzeuge</value></data>
+  <data name="Runtime diagnostics" xml:space="preserve"><value>Laufzeitdiagnose</value></data>
+  <data name="Performance" xml:space="preserve"><value>Leistung</value></data>
+  <data name="Ground inspector" xml:space="preserve"><value>Bodenanalyse</value></data>
+  <data name="Flight inspector" xml:space="preserve"><value>Fluganalyse</value></data>
+  <data name="Collision inspector" xml:space="preserve"><value>Kollisionsanalyse</value></data>
+  <data name="Layout inspector" xml:space="preserve"><value>Layoutanalyse</value></data>
+  <data name="NPC inspector" xml:space="preserve"><value>NPC-Analyse</value></data>
+  <data name="Travel database" xml:space="preserve"><value>Reisedatenbank</value></data>
+  <data name="Travel diagnostics" xml:space="preserve"><value>Reisediagnose</value></data>
+  <data name="Route" xml:space="preserve"><value>Route</value></data>
+  <data name="Arrival" xml:space="preserve"><value>Ankunft</value></data>
+  <data name="Zone data" xml:space="preserve"><value>Gebietsdaten</value></data>
+  <data name="Teleport" xml:space="preserve"><value>Telepo</value></data>
+  <data name="Ready" xml:space="preserve"><value>Bereit</value></data>
+  <data name="Not ready" xml:space="preserve"><value>Nicht bereit</value></data>
+  <data name="None" xml:space="preserve"><value>Keine</value></data>
+  <data name="Stop" xml:space="preserve"><value>Stopp</value></data>
+  <data name="Language" xml:space="preserve"><value>Sprache</value></data>
+  <data name="Automatic" xml:space="preserve"><value>Automatisch</value></data>
+  <data name="Choose how MTR works. Changes are saved immediately." xml:space="preserve"><value>Richte MTR ein. Änderungen werden sofort gespeichert.</value></data>
+  <data name="Build on arrival" xml:space="preserve"><value>Beim Gebietswechsel laden</value></data>
+  <data name="Load or build zone data when you enter. Off requires manual loading." xml:space="preserve"><value>Lädt oder erstellt Daten beim Betreten. Sonst musst du sie manuell laden.</value></data>
+  <data name="Jumps and drops" xml:space="preserve"><value>Sprünge und Abgründe</value></data>
+  <data name="Reach ledges and take shortcuts. Off builds walking routes only. One fresh zone took 21 s for walking and 68 s with jumps on 11 workers. Times vary by zone and CPU." xml:space="preserve"><value>Erreicht Absätze und nutzt Abkürzungen. Aus erstellt nur Gehwege. Bei einem Erstaufbau mit 11 Threads war Gehen nach 21 s bereit, mit Sprüngen nach 68 s. Die Zeit hängt von Gebiet und CPU ab.</value></data>
+  <data name="Build fishing spots" xml:space="preserve"><value>Angelplätze erstellen</value></data>
+  <data name="Generate fishing stands after ground builds. Off saves time and disk space. You can build them later in Zone management." xml:space="preserve"><value>Ermittelt Angelpositionen nach dem Bodenaufbau. Aus spart Zeit und Speicher. Später in der Gebietsverwaltung möglich.</value></data>
+  <data name="Show live route" xml:space="preserve"><value>Aktive Route anzeigen</value></data>
+  <data name="Draw the active route on the game map. Off hides the line without stopping travel." xml:space="preserve"><value>Zeigt die Route auf der Spielkarte. Aus blendet die Linie aus, die Reise läuft weiter.</value></data>
+  <data name="Stop on input" xml:space="preserve"><value>Bei Eingabe stoppen</value></data>
+  <data name="Manual movement stops navigation. Off lets the route continue after your input." xml:space="preserve"><value>Manuelle Bewegung beendet die Navigation. Aus lässt sie danach weiterlaufen.</value></data>
+  <data name="Mesh folder" xml:space="preserve"><value>Mesh-Ordner</value></data>
+  <data name="Choose the same local folder on each client. Reload the plugin to apply. Existing files stay in place." xml:space="preserve"><value>Wähle für alle Clients denselben lokalen Ordner. Lade das Plugin neu. Vorhandene Dateien bleiben am bisherigen Ort.</value></data>
+  <data name="Choose folder" xml:space="preserve"><value>Ordner wählen</value></data>
+  <data name="Use default" xml:space="preserve"><value>Standard verwenden</value></data>
+  <data name="Finish setup" xml:space="preserve"><value>Einrichtung abschließen</value></data>
+  <data name="Open quick search" xml:space="preserve"><value>Schnellsuche öffnen</value></data>
+  <data name="Quick search" xml:space="preserve"><value>Schnellsuche</value></data>
+  <data name="Select an action, then press Ctrl, Shift or Alt with a letter or digit. Escape cancels." xml:space="preserve"><value>Wähle eine Aktion und drücke Strg, Umschalt oder Alt mit einem Buchstaben oder einer Ziffer. Esc bricht ab.</value></data>
+  <data name="Shortcut already assigned." xml:space="preserve"><value>Tastenkürzel bereits vergeben.</value></data>
+  <data name="Clear" xml:space="preserve"><value>Löschen</value></data>
+  <data name="Off" xml:space="preserve"><value>Aus</value></data>
+  <data name="Zone" xml:space="preserve"><value>Gebiet</value></data>
+  <data name="Territory" xml:space="preserve"><value>Gebiet</value></data>
+  <data name="Ground" xml:space="preserve"><value>Boden</value></data>
+  <data name="Jumps" xml:space="preserve"><value>Sprünge</value></data>
+  <data name="Flight" xml:space="preserve"><value>Flug</value></data>
+  <data name="State" xml:space="preserve"><value>Status</value></data>
+  <data name="Build" xml:space="preserve"><value>Erstellen</value></data>
+  <data name="Current zone" xml:space="preserve"><value>Aktuelles Gebiet</value></data>
+  <data name="All zones" xml:space="preserve"><value>Alle Gebiete</value></data>
+  <data name="Queue filtered zones" xml:space="preserve"><value>Gefilterte Gebiete einreihen</value></data>
+  <data name="Clear Eligible to include other layouts. Builds flight, ground and enabled jumps or fishing. Live layouts can require updates." xml:space="preserve"><value>Deaktiviere „Empfohlen“ für weitere Gebiete. Erstellt Flug und Boden sowie aktivierte Sprünge oder Angelplätze. Beim Betreten können Aktualisierungen nötig sein.</value></data>
+  <data name="Eligible" xml:space="preserve"><value>Empfohlen</value></data>
+  <data name="Cached" xml:space="preserve"><value>Gespeichert</value></data>
+  <data name="Queue" xml:space="preserve"><value>Einreihen</value></data>
+  <data name="Remove" xml:space="preserve"><value>Entfernen</value></data>
+  <data name="Stop and clear queue" xml:space="preserve"><value>Warteschlange abbrechen</value></data>
+  <data name="Refresh inventory" xml:space="preserve"><value>Bestand aktualisieren</value></data>
+  <data name="Previous" xml:space="preserve"><value>Zurück</value></data>
+  <data name="Next" xml:space="preserve"><value>Weiter</value></data>
+  <data name="Name, ID or layout" xml:space="preserve"><value>Name, ID oder Layout</value></data>
+  <data name="Reading local territory and cache data..." xml:space="preserve"><value>Lese lokale Gebietsdaten und Cache…</value></data>
+  <data name="Destination, category or zone" xml:space="preserve"><value>Ziel, Kategorie oder Gebiet</value></data>
+  <data name="Indexing destinations..." xml:space="preserve"><value>Ziele werden erfasst…</value></data>
+  <data name="Up / Down to select, Enter to travel. Quest results lead to the issuer." xml:space="preserve"><value>Pfeiltasten zum Auswählen, Eingabe zum Reisen. Quests führen zum Auftraggeber.</value></data>
+  <data name="Retry" xml:space="preserve"><value>Erneut versuchen</value></data>
+  <data name="Travel in progress..." xml:space="preserve"><value>Reise läuft…</value></data>
+  <data name="No matches." xml:space="preserve"><value>Keine Treffer.</value></data>
+  <data name="Destination" xml:space="preserve"><value>Ziel</value></data>
+  <data name="Type" xml:space="preserve"><value>Typ</value></data>
+  <data name="Actions" xml:space="preserve"><value>Aktionen</value></data>
+  <data name="Map" xml:space="preserve"><value>Karte</value></data>
+  <data name="Address" xml:space="preserve"><value>Adresse</value></data>
+  <data name="NPC" xml:space="preserve"><value>NPC</value></data>
+  <data name="Current" xml:space="preserve"><value>Aktuell</value></data>
+  <data name="Vista" xml:space="preserve"><value>Aussichtspunkt</value></data>
+  <data name="Quest start" xml:space="preserve"><value>Auftragsbeginn</value></data>
+  <data name="Landmark" xml:space="preserve"><value>Orientierungspunkt</value></data>
+  <data name="Map label" xml:space="preserve"><value>Kartenname</value></data>
+  <data name="Bell" xml:space="preserve"><value>Klingel</value></data>
+  <data name="Mender" xml:space="preserve"><value>Reparateur</value></data>
+  <data name="Step" xml:space="preserve"><value>Schritt</value></data>
+  <data name="{0} steps" xml:space="preserve"><value>{0} Schritte</value></data>
+  <data name="Name" xml:space="preserve"><value>Name</value></data>
+  <data name="Status" xml:space="preserve"><value>Status</value></data>
+  <data name="Search" xml:space="preserve"><value>Suche</value></data>
+  <data name="Save" xml:space="preserve"><value>Speichern</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Abbrechen</value></data>
+  <data name="Delete" xml:space="preserve"><value>Löschen</value></data>
+  <data name="Preview" xml:space="preserve"><value>Vorschau</value></data>
+  <data name="All" xml:space="preserve"><value>Alle</value></data>
+  <data name="Expansion" xml:space="preserve"><value>Erweiterung</value></data>
+  <data name="Weather" xml:space="preserve"><value>Wetter</value></data>
+  <data name="Time" xml:space="preserve"><value>Zeit</value></data>
+  <data name="Position" xml:space="preserve"><value>Position</value></data>
+  <data name="Distance" xml:space="preserve"><value>Entfernung</value></data>
+  <data name="Stop navigation" xml:space="preserve"><value>Navigation stoppen</value></data>
+  <data name="Travel to" xml:space="preserve"><value>Reiseziel</value></data>
+  <data name="Preview route" xml:space="preserve"><value>Route anzeigen</value></data>
+  <data name="Start travel" xml:space="preserve"><value>Reise starten</value></data>
+  <data name="Movement" xml:space="preserve"><value>Bewegung</value></data>
+  <data name="Route activity" xml:space="preserve"><value>Routenaktivität</value></data>
+  <data name="Compare profiles" xml:space="preserve"><value>Profile vergleichen</value></data>
+  <data name="Location" xml:space="preserve"><value>Ort</value></data>
+  <data name="Log location" xml:space="preserve"><value>Eintrag</value></data>
+  <data name="Territory / Zone" xml:space="preserve"><value>Gebiet / Zone</value></data>
+  <data name="Travel to nearest uncollected" xml:space="preserve"><value>Zur nächsten offenen Quelle</value></data>
+  <data name="Visit" xml:space="preserve"><value>Besuchen</value></data>
+  <data name="Water body" xml:space="preserve"><value>Gewässer</value></data>
+  <data name="Active route" xml:space="preserve"><value>Aktive Route</value></data>
+  <data name="Active waypoints" xml:space="preserve"><value>Aktive Wegpunkte</value></data>
+  <data name="Align camera to movement" xml:space="preserve"><value>Kamera ausrichten</value></data>
+  <data name="Automatic drop limit" xml:space="preserve"><value>Automatische Fallgrenze</value></data>
+  <data name="Build zone data on zone change" xml:space="preserve"><value>Gebietsdaten beim Wechsel laden</value></data>
+  <data name="Cancel on input" xml:space="preserve"><value>Bei Eingabe abbrechen</value></data>
+  <data name="Current drop limit" xml:space="preserve"><value>Aktuelle Fallgrenze</value></data>
+  <data name="Diagnostic overlays" xml:space="preserve"><value>Diagnoseanzeigen</value></data>
+  <data name="Fishing spots" xml:space="preserve"><value>Angelplätze</value></data>
+  <data name="Fishing stands" xml:space="preserve"><value>Angelpositionen</value></data>
+  <data name="Game collision" xml:space="preserve"><value>Kollisionen</value></data>
+  <data name="Game map" xml:space="preserve"><value>Spielkarte</value></data>
+  <data name="Ground mesh in this zone" xml:space="preserve"><value>Bodennetz in diesem Gebiet</value></data>
+  <data name="Ground reachability" xml:space="preserve"><value>Am Boden erreichbar</value></data>
+  <data name="In world" xml:space="preserve"><value>Spielwelt</value></data>
+  <data name="Lowest thread priority" xml:space="preserve"><value>Niedrigste Threadpriorität</value></data>
+  <data name="Max drop depth" xml:space="preserve"><value>Maximale Fallhöhe</value></data>
+  <data name="Release memory after builds" xml:space="preserve"><value>Speicher nach Erstellung freigeben</value></data>
+  <data name="Retry after stop" xml:space="preserve"><value>Nach Stopp erneut versuchen</value></data>
+  <data name="Route preview" xml:space="preserve"><value>Routenvorschau</value></data>
+  <data name="Stop when stuck" xml:space="preserve"><value>Bei Stillstand stoppen</value></data>
+  <data name="Undiscovered regions" xml:space="preserve"><value>Unentdeckte Regionen</value></data>
+  <data name="Profile" xml:space="preserve"><value>Profil</value></data>
+  <data name="Use Sprint" xml:space="preserve"><value>Sprint verwenden</value></data>
+  <data name="Minimum sprint distance" xml:space="preserve"><value>Mindeststrecke für Sprint</value></data>
+  <data name="Use mount" xml:space="preserve"><value>Reittier verwenden</value></data>
+  <data name="Mount" xml:space="preserve"><value>Reittier</value></data>
+  <data name="Minimum mount distance" xml:space="preserve"><value>Mindeststrecke für Reittiere</value></data>
+  <data name="Use flying" xml:space="preserve"><value>Fliegen</value></data>
+  <data name="Teleports and transport" xml:space="preserve"><value>Teleporte und Transport</value></data>
+  <data name="Use aetherytes" xml:space="preserve"><value>Ätheryten verwenden</value></data>
+  <data name="Use aethernet" xml:space="preserve"><value>Äthernetz verwenden</value></data>
+  <data name="Use warps" xml:space="preserve"><value>Portale verwenden</value></data>
+  <data name="Use Chocobo Porters" xml:space="preserve"><value>Chocobo-Verleih verwenden</value></data>
+  <data name="Minimum teleport distance" xml:space="preserve"><value>Mindestdistanz für Telepo</value></data>
+  <data name="Cost" xml:space="preserve"><value>Kosten</value></data>
+  <data name="Loaded" xml:space="preserve"><value>Geladen</value></data>
+  <data name="Building" xml:space="preserve"><value>Wird erstellt</value></data>
+  <data name="Queued" xml:space="preserve"><value>Eingereiht</value></data>
+  <data name="Reading layout" xml:space="preserve"><value>Layout wird gelesen</value></data>
+  <data name="Background generation" xml:space="preserve"><value>Hintergrundaufbau</value></data>
+  <data name="{0} new zones queued" xml:space="preserve"><value>{0} neue Gebiete eingereiht</value></data>
+  <data name="{0} zones" xml:space="preserve"><value>{0} Gebiete</value></data>
+  <data name="Open cache folder" xml:space="preserve"><value>Cache-Ordner öffnen</value></data>
+  <data name="Area" xml:space="preserve"><value>Areal</value></data>
+  <data name="Exclude instances" xml:space="preserve"><value>Instanzen ausblenden</value></data>
+  <data name="Instances only" xml:space="preserve"><value>Nur Instanzen</value></data>
+  <data name="Layout" xml:space="preserve"><value>Layout</value></data>
+  <data name="No flight volume. Layout and collision files are still used on the ground." xml:space="preserve"><value>Kein Flugvolumen. Layout und Kollisionen werden am Boden benötigt.</value></data>
+  <data name="Toggle MTR" xml:space="preserve"><value>MTR ein-/ausblenden</value></data>
+  <data name="Travel to map flag" xml:space="preserve"><value>Zur Kartenmarkierung reisen</value></data>
+  <data name="Pick destination and go" xml:space="preserve"><value>Ziel anklicken und losreisen</value></data>
+  <data name="Add destinations in the address book to assign them shortcuts." xml:space="preserve"><value>Speichere Ziele im Adressbuch, um ihnen Tastenkürzel zuzuweisen.</value></data>
+  <data name="Save your current travel settings under a name. Select Current settings to use the controls below." xml:space="preserve"><value>Speichere deine Reiseeinstellungen unter einem Namen. Wähle „Current settings“, um die Einstellungen unten zu verwenden.</value></data>
+  <data name="Include instances" xml:space="preserve"><value>Instanzen einschließen</value></data>
+  <data name="Assign" xml:space="preserve"><value>Zuweisen</value></data>
+  <data name="Setup.Open" xml:space="preserve"><value>Einrichtung starten</value></data>
+  <data name="Setup.Skip" xml:space="preserve"><value>Anleitung beenden</value></data>
+  <data name="Setup.Workers" xml:space="preserve"><value>Rechenleistung</value></data>
+  <data name="Setup.NoZone" xml:space="preserve"><value>Betritt ein Gebiet, um dessen Bodennetz einzustellen.</value></data>
+  <data name="Setup.Welcome" xml:space="preserve"><value>Wähle eine Sprache oder lass „Automatisch“ eingestellt, um Dalamud zu folgen. Danach legst du Reisearten, Rechenaufwand beim Gebietswechsel und Anzeigen fest. Du kannst alle Vorgaben beibehalten.&#10;&#10;Änderungen gelten sofort. Schließe das Fenster bei der Ersteinrichtung, um beim nächsten Start hier fortzufahren. „Anleitung beenden“ behält deine Auswahl und beendet den automatischen Start. Zurück kommst du über Einstellungen → Reisen → Einrichtung starten.</value></data>
+  <data name="Setup.TransportModes" xml:space="preserve"><value>Sprint hilft zu Fuß. Aufsitzen kostet Zeit. Wähle dafür eine längere Mindeststrecke, damit du kurz vor dem Ziel kein Reittier rufst. Unter dem jeweiligen Wert entfällt die Aktion. Ohne Reittiere gehst du zu Fuß, ohne Flug bleibst du beim Reiten am Boden.&#10;&#10;Fliegen muss im Gebiet freigeschaltet sein. Nach der Anmeldung kannst du ein Reittier wählen oder das Roulette nutzen. Am Titelbildschirm änderst du Vorgaben, im Spiel die Einstellungen des Charakters.</value></data>
+  <data name="Setup.Transfers" xml:space="preserve"><value>Ätheryten erlauben weite Teleportationen, das Äthernetz verbindet lokale Splitter. Übergänge nutzen NPCs und Objekte wie Tore, Chocobo-Verleiher feste Strecken. Deaktivierte Dienste können etwa eine Insel unerreichbar machen.&#10;&#10;Eine höhere Mindestentfernung vermeidet kurze Teleportationen im Gebiet.</value></data>
+  <data name="Setup.Fares" xml:space="preserve"><value>Die Reserve schützt dein Gil. Bei 1.200 Gil und 1.000 Reserve ist eine Fahrt für 300 zu teuer. Null gibt das ganze Guthaben frei.&#10;&#10;Mit Zeitvorgabe bevorzugt MTR kostenlose Wege, bis sich die eingestellten Sekunden einsparen lassen. Ohne Vorgabe reichen kleine Zeitgewinne. Die Reserve gilt weiter.</value></data>
+  <data name="Setup.Profiles" xml:space="preserve"><value>„Current settings“ nutzt deine bisherigen Einstellungen für Reisen aus MTR. Ein Profil ist optional.&#10;&#10;Speichere etwa deine sparsamen Vorgaben unter einem Namen, bevor du das Budget erhöhst. Ein gewähltes Profil kann spätere Änderungen übersteuern, bis du wieder „Current settings“ wählst.</value></data>
+  <data name="Setup.Storage" xml:space="preserve"><value>Der Ordner enthält Geländedaten für die Routenplanung. Für einen Client passt die Vorgabe. Mehrere Clients auf diesem PC können über denselben beschreibbaren lokalen Ordner Platz sparen.&#10;&#10;Je nach Spielfortschritt ändern sich Gebäude. Betroffene Bodenkacheln können in mehreren Versionen vorliegen. Alte Dateien bleiben beim Wechsel liegen. Ein leerer Ordner erfordert nach dem Neuladen neue Berechnungen.</value></data>
+  <data name="Setup.Generation" xml:space="preserve"><value>Beim Gebietswechsel prüft MTR den Cache und erzeugt fehlende Daten. Ohne Automatik lädst oder erzeugst du sie unter Navigation → Gebietsverwaltung. Ohne Bodennetz im aktuellen Gebiet gibt es dort keine Fußwege.&#10;&#10;Angeln sucht zusätzlich Standplätze und Blickrichtungen. Ausschalten spart Rechenzeit. Du kannst die Daten später einzeln erzeugen und die Anzeige separat wählen.</value></data>
+  <data name="Setup.Jumps" xml:space="preserve"><value>Sprünge und Stürze verbinden sonst unerreichbare Vorsprünge. Sie sind experimentell und können scheitern. Ein Gebiet ohne Cache brauchte mit 11 Arbeitern rund 21 Sekunden zu Fuß und insgesamt 68 mit Sprüngen. Gelände und Hardware beeinflussen die Zeit. Ohne Sprünge geht es schneller.&#10;&#10;Automatisch gilt im Kampf eine Grenze von 9 m. Außerhalb schätzt MTR bei fehlenden LP den Schaden mit 10 % Reserve. Bei vollen LP sind geprüfte Stürze ohne LP-Grenze möglich, bis auf 1 LP. Eine feste Grenze verhindert tiefe Stürze.</value></data>
+  <data name="Setup.Resources" xml:space="preserve"><value>Bodennetz und parallele Flugsuche nutzen jeweils die gewählte Anzahl. Null nutzt alle logischen Prozessoren bis auf einen, mindestens einen. Bei FPS-Verlust hilft eine kleinere positive Zahl oder die niedrigste Priorität für Bodenberechnungen.&#10;&#10;Klicke auf die Fortschrittsanzeige, um die Gebietsverwaltung zu öffnen. Unter „Alle Gebiete“ kannst du Berechnungen vor der Reise einreihen. Weniger Arbeiter lassen dem Spiel mehr Rechenzeit, verlängern aber die Wartezeit.</value></data>
+  <data name="Setup.Flight" xml:space="preserve"><value>Für Flugkarten nutzt null alle Kerne, eine positive Zahl begrenzt sie und eine negative hält Kerne frei. Probiere −2, wenn der Bau das Spiel bremst.&#10;&#10;Zufall variiert die Wegbewertung. Null macht die Auswahl besser wiederholbar. Auch hohe Werte garantieren keinen anderen Weg.</value></data>
+  <data name="Setup.Style" xml:space="preserve"><value>Direct folgt Kurven eng. Balanced und Gentle runden sie am Boden und in der Luft bei genügend Platz ab und bremsen am Boden vor dem Ziel. Engstellen, Sprunganläufe und präzise Ziele können gleich aussehen.&#10;&#10;Kameraausrichtung folgt der Bewegung. Die Höhe ändert den Blickwinkel. Aus kannst du dich frei umsehen.</value></data>
+  <data name="Setup.Recovery" xml:space="preserve"><value>Ist „Bei Eingabe abbrechen“ aktiviert, brichst du die Route ab, sobald du selbst steuerst. Schalte die Option aus, um unterwegs kurz zu übernehmen, während die Route aktiv bleibt. Sobald du loslässt, versucht MTR, dem bisherigen Weg wieder zu folgen. Gelingt das nicht, berechnet MTR den Weg ab deiner neuen Position neu, sofern die Route das unterstützt.&#10;&#10;Die Blockadeerkennung stoppt nach der eingestellten Dauer unter der Mindestgeschwindigkeit. Erhöhe die Dauer bei Fehlalarmen. Mit Wiederholung sucht MTR einen neuen Weg, sonst bleibt es stehen.</value></data>
+  <data name="Setup.Map" xml:space="preserve"><value>Die aktive Route zeigt die laufende Reise auf der Karte, die Vorschau den Plan vor dem Start. Blende Linien einzeln aus. Angelpunkte brauchen erzeugte Daten. Unentdeckte Gebiete zeigen Erkundungslücken.&#10;&#10;Grün bedeutet zu Fuß, Orange Übergang, Rot getrennten Boden und Cyan Tauchen. Halte Umschalt über einer Fläche zur Wegprüfung. Ausblenden ändert die Planung nicht.</value></data>
+  <data name="Setup.World" xml:space="preserve"><value>Wegpunkte zeigen Kurven direkt in der Welt. Angelplätze zeigen bei vorhandenen Daten Position und Blickrichtung. Beides ist unabhängig von der Karte.&#10;&#10;Kollisionsflächen zeigen die Bewegungsgrenzen und können die Sicht verdecken. Lass sie im Alltag aus und prüfe damit etwa unsichtbare Wände.</value></data>
+  <data name="Setup.Overlays" xml:space="preserve"><value>Diese Einstellungen gelten nur für diese Sitzung. Gelände und Wände können Zeichnungen verdecken. Schalte dies aus, um hinter Hindernisse zu sehen.&#10;&#10;Die zweite Option hält Menüs frei und benötigt gleiche Auflösungen für Spiel und UI. Beide beeinflussen nur die Darstellung.</value></data>
+  <data name="Report.Export" xml:space="preserve"><value>Diagnosebericht speichern</value></data>
+  <data name="Report.Privacy" xml:space="preserve"><value>Speichert lokal eine JSON-Datei mit Einstellungen, Berechnungszeiten, Routenereignissen und letzten Spielkoordinaten. Ohne Namen, Chat und Dateipfade. Vor dem Teilen prüfen.</value></data>
+  <data name="Report.Saved" xml:space="preserve"><value>Bericht gespeichert</value></data>
+  <data name="Report.Error" xml:space="preserve"><value>Speichern fehlgeschlagen. Wähle einen neuen Dateinamen in einem beschreibbaren Ordner.</value></data>
+</root>

@@ -1,0 +1,546 @@
+using System;
+using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.Linq;
+using System.Diagnostics;
+using System.IO;
+using System.Numerics;
+using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
+using MappingTheRealm.Geometry;
+using MappingTheRealm.Ground;
+using MappingTheRealm.Ground.Build;
+using MappingTheRealm.IO;
+using MappingTheRealm.Scene;
+using MappingTheRealm.Transfers;
+
+namespace MappingTheRealm.Navigation.Terrain;
+
+public static class GroundTiles
+{
+    public const int SoupVersion = 1;
+    private const float Height = 5000f;
+    private const float WorldLimit = 1024f;
+
+    public static readonly BodyParams Body = new();
+    public static readonly BuilderSettings Settings = new(Transfers: true);
+    public static readonly BuilderSettings MeshSettings = Settings with { Transfers = false };
+    public static float TileSize => Settings.TileSize;
+
+    public static bool InGroup(ulong key, IReadOnlySet<ulong> groups) =>
+        groups.Contains(key & 0xFFFFFFFF00000000UL) ||
+        groups.Contains(key & 0xFFFFFFFFFF000000UL) ||
+        groups.Contains(key & 0xFFFFFFFFFFFF0000UL) ||
+        groups.Contains(key & 0xFFFFFFFFFFFFFF00UL);
+
+    public static Aabb PosedBounds(SoupInput input, Matrix4x4 transform)
+    {
+        var analytic = input.Instance.Kind is not (InstanceKind.Terrain or InstanceKind.FileMesh);
+        var mesh = analytic ? AnalyticMeshes.Create(input.Instance.Kind, transform) : input.Mesh;
+        if (mesh is null || mesh.Vertices.Length == 0)
+            return input.Instance.Bounds;
+        var box = Aabb.Empty;
+        for (var i = 0; i < mesh.Vertices.Length; i++)
+            box = box.Encapsulate(analytic ? mesh.Vertices[i] : Vector3.Transform(mesh.Vertices[i], transform));
+        return box;
+    }
+
+    public static (int X0, int Z0, int X1, int Z1) TileRange(IReadOnlyList<SoupInput> inputs)
+    {
+        var bounds = Aabb.Empty;
+        for (var i = 0; i < inputs.Count; i++)
+            if (inputs[i].Instance.Source != InstanceSource.ExitRange)
+                bounds = bounds.Union(inputs[i].LayoutBounds ?? inputs[i].Instance.Bounds);
+        if (bounds.Min.X > bounds.Max.X) return (0, 0, -1, -1);
+        var size = TileSize;
+        var last = (int)(WorldLimit / size) - 1;
+        var first = -last - 1;
+        return (Math.Max(first, (int)MathF.Floor(bounds.Min.X / size)),
+            Math.Max(first, (int)MathF.Floor(bounds.Min.Z / size)),
+            Math.Min(last, (int)MathF.Floor(bounds.Max.X / size)),
+            Math.Min(last, (int)MathF.Floor(bounds.Max.Z / size)));
+    }
+
+    public static CollisionSoup Soup(IReadOnlyList<SoupInput> inputs, int x, int z)
+    {
+        return GroundSoupAdapter.Build(inputs, SoupRegion(x, z), Body).Body;
+    }
+
+    public static List<(int X, int Z)> TouchedTiles(IReadOnlyList<(Vector2 Min, Vector2 Max)> areas, int x0, int z0, int x1, int z1)
+    {
+        var size = TileSize;
+        var margin = Settings.SoupMargin;
+        var result = new List<(int X, int Z)>();
+        var seen = new HashSet<(int X, int Z)>();
+        for (var a = 0; a < areas.Count; a++)
+        {
+            var (min, max) = areas[a];
+            int ax0 = Math.Max(x0, (int)MathF.Ceiling((min.X - margin) / size - 1)), ax1 = Math.Min(x1, (int)MathF.Floor((max.X + margin) / size));
+            int az0 = Math.Max(z0, (int)MathF.Ceiling((min.Y - margin) / size - 1)), az1 = Math.Min(z1, (int)MathF.Floor((max.Y + margin) / size));
+            for (var z = az0; z <= az1; z++)
+                for (var x = ax0; x <= ax1; x++)
+                    if (seen.Add((x, z)))
+                        result.Add((x, z));
+        }
+        return result;
+    }
+
+    internal sealed class RecentLiveCaches
+    {
+        private (string Key, LiveCache Cache)? current, previous;
+
+        internal LiveCache Get(string key, bool reset = false)
+        {
+            if (current?.Key != key)
+            {
+                (current, previous) = (previous, current);
+            }
+            if (reset || current?.Key != key)
+                current = (key, new LiveCache());
+            return current.Value.Cache;
+        }
+    }
+
+    internal sealed class LiveCache
+    {
+        internal readonly Variants<NavTile> Meshes = new(4);
+        internal readonly Variants<TileTransfers> Jumps = new(8);
+    }
+
+    internal sealed class Variants<T>(int limit) where T : class
+    {
+        private sealed record Entry(ulong Soup, ulong Mesh, ulong[] Neighbours, T? Value);
+        private readonly ConcurrentDictionary<int, List<Entry>> tiles = new();
+
+        internal bool TryGet(int id, ulong soup, ulong mesh, ulong[] neighbours, out T? value)
+        {
+            if (tiles.TryGetValue(id, out var entries))
+                lock (entries)
+                    foreach (var e in entries)
+                        if (e.Soup == soup && e.Mesh == mesh && e.Neighbours.AsSpan().SequenceEqual(neighbours))
+                        {
+                            value = e.Value;
+                            return true;
+                        }
+            value = null;
+            return false;
+        }
+
+        internal void Save(int id, ulong soup, ulong mesh, ulong[] neighbours, T? value)
+        {
+            var entries = tiles.GetOrAdd(id, static _ => []);
+            lock (entries)
+            {
+                if (TryGet(id, soup, mesh, neighbours, out _)) return;
+                if (entries.Count == limit) entries.RemoveAt(0);
+                entries.Add(new(soup, mesh, neighbours, value));
+            }
+        }
+    }
+
+    internal static void PrepareGate(IReadOnlyList<SoupInput> inputs, SoupInput gate,
+        IReadOnlyList<(int X, int Z)> touched, IReadOnlyDictionary<(int X, int Z), NavTile?> existing,
+        bool withJumps, LiveCache cache, CancellationToken cancel, int workers = 1)
+    {
+        var alternate = new List<SoupInput>(inputs);
+        if (alternate.RemoveAll(i => i.Instance.Source == InstanceSource.Collider && i.Instance.Key == gate.Instance.Key) == 0)
+            alternate.Add(gate);
+        RebuildTouched(alternate, touched, existing, withJumps, cache, workers, out _, out _, cancel);
+        RebuildTouched(inputs, touched, existing, withJumps, cache, workers, out _, out _, cancel);
+    }
+
+    internal static WalkingChange PrepareWalking(IReadOnlyList<SoupInput> inputs, IReadOnlyList<(int X, int Z)> touched,
+        IReadOnlyDictionary<(int X, int Z), NavTile?> existing, IReadOnlyList<(Vector2 Min, Vector2 Max)> areas,
+        LiveCache? cache, int workers, out int reusedMeshes, CancellationToken cancel)
+    {
+        var tiles = touched.ToHashSet();
+        return new(RebuildTouched(inputs, touched, existing, false, cache, workers, out reusedMeshes, out _, cancel)
+            .Where(r => tiles.Contains(r.Tile)).ToDictionary(r => r.Tile, r => r.Mesh), areas);
+    }
+
+    public static List<((int X, int Z) Tile, NavTile Mesh)> RebuildTouched(IReadOnlyList<SoupInput> inputs,
+        IReadOnlyList<(int X, int Z)> touched, IReadOnlyDictionary<(int X, int Z), NavTile?> existing, bool withJumps,
+        CancellationToken cancel) => RebuildTouched(inputs, touched, existing, withJumps, null, 1, out _, out _, cancel);
+
+    internal static List<((int X, int Z) Tile, NavTile Mesh)> RebuildTouched(IReadOnlyList<SoupInput> inputs,
+        IReadOnlyList<(int X, int Z)> touched, IReadOnlyDictionary<(int X, int Z), NavTile?> existing, bool withJumps,
+        LiveCache? cache, int workers, out int reusedMeshes, out int reusedJumps, CancellationToken cancel)
+    {
+        reusedMeshes = 0;
+        var hits = 0;
+        var ids = new HashSet<int>();
+        var touchedSet = new HashSet<(int X, int Z)>();
+        var rebuilt = new Dictionary<(int X, int Z), NavTile>();
+        var soups = new Dictionary<(int X, int Z), (CollisionSoup Body, ulong Hash)>();
+        var order = new List<(int X, int Z)>();
+        foreach (var tile in touched)
+            if (touchedSet.Add(tile))
+            {
+                ids.Add(TileBuilder.TileId(tile.X, tile.Z));
+                order.Add(tile);
+            }
+        var built = new (CollisionSoup Soup, ulong Hash, NavTile? Mesh, bool Reused)[order.Count];
+        Parallel.For(0, order.Count, new ParallelOptions { CancellationToken = cancel, MaxDegreeOfParallelism = Math.Max(1, workers) }, i =>
+        {
+            var tile = order[i];
+            var id = TileBuilder.TileId(tile.X, tile.Z);
+            var soup = Soup(inputs, tile.X, tile.Z);
+            var hash = cache == null ? 0 : SoupHash(soup);
+            NavTile? mesh = null;
+            var reused = cache != null && cache.Meshes.TryGet(id, hash, 0, [], out mesh);
+            if (!reused)
+            {
+                mesh = BuildMesh(soup, tile.X, tile.Z, cancel, out _);
+                cache?.Meshes.Save(id, hash, 0, [], mesh);
+            }
+            built[i] = (soup, hash, mesh, reused);
+        });
+        for (var i = 0; i < built.Length; i++)
+        {
+            var tile = order[i];
+            var (soup, hash, mesh, reused) = built[i];
+            if (reused) reusedMeshes++;
+            if (mesh is null && existing.GetValueOrDefault(tile) is null)
+                continue;
+            rebuilt[tile] = mesh ?? new NavTile(TileBuilder.TileId(tile.X, tile.Z), [], [], [], [0], [], [], []);
+            soups[tile] = (soup, hash);
+        }
+        order.RemoveAll(tile => !rebuilt.ContainsKey(tile));
+        TileTransfers Transfers((int X, int Z) tile, NavTile mesh)
+        {
+            var touchedHere = soups.TryGetValue(tile, out var input);
+            var soup = touchedHere ? input.Body : Soup(inputs, tile.X, tile.Z);
+            var around = new List<NavTile>(8);
+            Span<(int X, int Z)> neighbours = stackalloc (int, int)[8];
+            Neighbours(tile.X, tile.Z, neighbours);
+            for (var n = 0; n < 8; n++)
+                if ((rebuilt.TryGetValue(neighbours[n], out var next) ? next : existing.GetValueOrDefault(neighbours[n])) is { PolyCount: > 0 } neighbour)
+                    around.Add(neighbour);
+            if (cache == null) return GenerateTransfers(soup, mesh, around, cancel).Normal;
+            var hash = touchedHere ? input.Hash : SoupHash(soup);
+            var geometry = MeshHash(mesh);
+            var adjacent = new ulong[around.Count];
+            for (var n = 0; n < around.Count; n++) adjacent[n] = MeshHash(around[n]);
+            if (cache.Jumps.TryGet(mesh.Id, hash, geometry, adjacent, out var saved) && saved != null)
+            {
+                Interlocked.Increment(ref hits);
+                return saved;
+            }
+            var generated = GenerateTransfers(soup, mesh, around, cancel).Normal;
+            cache.Jumps.Save(mesh.Id, hash, geometry, adjacent, generated);
+            return generated;
+        }
+        var jobs = new List<((int X, int Z) Tile, NavTile Mesh)>();
+        if (withJumps)
+        {
+            foreach (var tile in order)
+                if (rebuilt[tile].PolyCount > 0) jobs.Add((tile, rebuilt[tile]));
+            foreach (var (tile, mesh) in existing)
+                if (mesh is { PolyCount: > 0 } && !touchedSet.Contains(tile))
+                    foreach (var t in touchedSet)
+                        if (Math.Abs(tile.X - t.X) <= 1 && Math.Abs(tile.Z - t.Z) <= 1)
+                        {
+                            jobs.Add((tile, mesh));
+                            break;
+                        }
+        }
+        var generated = new TileTransfers[jobs.Count];
+        void Generate(int i) => generated[i] = Transfers(jobs[i].Tile, jobs[i].Mesh);
+        if (workers > 1 && jobs.Count > 1)
+            Parallel.For(0, jobs.Count, new ParallelOptions { CancellationToken = cancel, MaxDegreeOfParallelism = workers }, Generate);
+        else
+            for (var i = 0; i < jobs.Count; ++i) Generate(i);
+        var byTile = new Dictionary<(int X, int Z), TileTransfers>(jobs.Count);
+        for (var i = 0; i < jobs.Count; ++i) byTile.Add(jobs[i].Tile, generated[i]);
+        var result = new List<((int X, int Z) Tile, NavTile Mesh)>();
+        foreach (var tile in order)
+        {
+            var mesh = rebuilt[tile];
+            result.Add((tile, mesh.WithTransfers(byTile.GetValueOrDefault(tile) ?? TileTransfers.Empty(mesh.PolyCount))));
+        }
+        var kept = new List<(int Poly, Vector3 Takeoff, Vector3 Landing, int LandingTile, int LandingPoly, Vector2 Direction,
+            TransferKind Kind, float Cost, float FromRest)>();
+        foreach (var (tile, mesh) in existing)
+        {
+            if (mesh is not { PolyCount: > 0 } || touchedSet.Contains(tile))
+                continue;
+            var near = byTile.GetValueOrDefault(tile);
+            var transfers = mesh.Transfers;
+            var lands = false;
+            for (var i = 0; i < transfers.Count && !lands; i++)
+                lands = ids.Contains(transfers.LandingTile[i]);
+            if (!lands && near == null)
+                continue;
+            kept.Clear();
+            for (var p = 0; p < mesh.PolyCount; p++)
+                for (var i = transfers.PolyStart[p]; i < transfers.PolyStart[p + 1]; i++)
+                    if (!ids.Contains(transfers.LandingTile[i]))
+                        kept.Add((p, transfers.Takeoff[i], transfers.Landing[i], transfers.LandingTile[i], transfers.LandingPoly[i],
+                            transfers.Direction[i], transfers.Kind[i], transfers.Cost[i], transfers.Rest[i]));
+            var unchanged = kept.Count;
+            if (near != null)
+            {
+                cancel.ThrowIfCancellationRequested();
+                for (var p = 0; p < mesh.PolyCount; p++)
+                    for (var i = near.PolyStart[p]; i < near.PolyStart[p + 1]; i++)
+                        if (ids.Contains(near.LandingTile[i]))
+                            kept.Add((p, near.Takeoff[i], near.Landing[i], near.LandingTile[i], near.LandingPoly[i],
+                                near.Direction[i], near.Kind[i], near.Cost[i], near.Rest[i]));
+            }
+            if (!lands && kept.Count == unchanged)
+                continue;
+            result.Add((tile, mesh.WithTransfers(TileTransfers.Group(mesh.PolyCount, kept))));
+        }
+        reusedJumps = hits;
+        return result;
+    }
+
+    private static Aabb SoupRegion(int x, int z)
+    {
+        var size = TileSize;
+        return new Aabb(new(x * size - Settings.SoupMargin, -Height, z * size - Settings.SoupMargin),
+            new((x + 1) * size + Settings.SoupMargin, Height, (z + 1) * size + Settings.SoupMargin));
+    }
+
+    public static TileFingerprint Fingerprint(IReadOnlyList<SoupInput> inputs, int x, int z, List<FingerprintItem>? buffer = null)
+    {
+        buffer ??= new List<FingerprintItem>();
+        buffer.Clear();
+        var region = SoupRegion(x, z);
+        for (var i = 0; i < inputs.Count; i++)
+        {
+            var input = inputs[i];
+            var instance = input.Instance;
+            if (!instance.Bounds.Intersects(region) || instance.Source == InstanceSource.ExitRange ||
+                (instance.Source == InstanceSource.Collider && MaterialRules.Conditional(instance.Material)) ||
+                (instance.Kind is InstanceKind.Terrain or InstanceKind.FileMesh && input.Mesh is null))
+                continue;
+            buffer.Add(TileReuse.Item(instance, input.Mesh, input.InstanceSet, input.InstanceClear, input.TriangleSet));
+        }
+        return TileReuse.Fingerprint(buffer);
+    }
+
+    public static NavTile? BuildMesh(CollisionSoup soup, int x, int z, CancellationToken cancel, out long buildTicks)
+    {
+        buildTicks = 0;
+        var size = TileSize;
+        if (!AnyWalkable(soup, x * size, z * size, (x + 1) * size, (z + 1) * size))
+            return null;
+        cancel.ThrowIfCancellationRequested();
+        var start = Stopwatch.GetTimestamp();
+        var builder = new TileBuilder(new BodyQueries(soup, new CollisionBvh(soup), Body), Body, MeshSettings) { MaxParallelism = 1 };
+        var tile = builder.Build(x, z, soup.Bounds.Min.Y - 1, soup.Bounds.Max.Y + 1, false, cancel).Tile;
+        buildTicks = Stopwatch.GetTimestamp() - start;
+        return tile;
+    }
+
+    public static (TileTransfers Normal, GapFillState State) GenerateTransfers(CollisionSoup soup, NavTile mesh, IReadOnlyList<NavTile> neighbours, CancellationToken cancel) =>
+        new TransferGenerator(new BodyQueries(soup, new CollisionBvh(soup), Body), Body, new JumpPhysics())
+            .GenerateNormal(mesh, neighbours, Settings.SeamHeightTolerance, cancel);
+
+    public static TileTransfers GenerateExtendedTransfers(CollisionSoup soup, NavTile mesh, IReadOnlyList<NavTile> neighbours,
+        GapFillState state, CancellationToken cancel) =>
+        new TransferGenerator(new BodyQueries(soup, new CollisionBvh(soup), Body), Body, new JumpPhysics())
+            .GenerateExtended(mesh, neighbours, Settings.SeamHeightTolerance, state, cancel);
+
+    public static TileTransfers GenerateWaveTransfers(BodyQueries body, NavTile mesh, IReadOnlyList<NavTile> neighbours,
+        bool[] mask, CancellationToken cancel, NavWorld? linkedWorld = null, PointLocator? locator = null)
+    {
+        return new TransferGenerator(body, Body, new JumpPhysics(), linkedWorld, linkedWorld is null ? null : locator)
+            .Generate(mesh, neighbours, Settings.SeamHeightTolerance, mask, cancel);
+    }
+
+    public static void Neighbours(int x, int z, Span<(int X, int Z)> neighbours)
+    {
+        if (neighbours.Length != 8) throw new ArgumentException("Expected eight neighbours", nameof(neighbours));
+        var n = 0;
+        for (var dz = -1; dz <= 1; dz++)
+            for (var dx = -1; dx <= 1; dx++)
+                if (dx != 0 || dz != 0)
+                    neighbours[n++] = (x + dx, z + dz);
+    }
+
+    public static ulong SoupHash(CollisionSoup soup) => TileReuse.SoupHash(soup);
+    public static ulong MeshHash(NavTile tile) => TileReuse.MeshHash(tile);
+    public static Reuse Decide(TileEntry? cached, TileFingerprint fingerprint, ReadOnlySpan<ulong> neighbourHashes) => TileReuse.Decide(cached, fingerprint, neighbourHashes);
+    public static TileEntry Entry(TileFingerprint fingerprint, ulong meshHash, ulong[] neighbourHashes) => new(fingerprint, meshHash, (ulong[])neighbourHashes.Clone());
+
+    public static ulong SceneHash(string baseKey, int customizationVersion)
+    {
+        var bytes = Encoding.UTF8.GetBytes($"{baseKey}|{customizationVersion}|{SoupVersion}");
+        ulong hash = 14695981039346656037;
+        foreach (var b in bytes)
+            hash = unchecked((hash ^ b) * 1099511628211);
+        return hash;
+    }
+
+    public static ulong SeedHash(ulong sceneHash, IReadOnlyList<Vector3> seeds, bool includeNarrowWalks = false)
+    {
+        var hash = includeNarrowWalks ? AddFloat(sceneHash, 3f) : sceneHash;
+        for (var i = 0; i < seeds.Count; i++)
+        {
+            var seed = seeds[i];
+            hash = AddFloat(hash, seed.X);
+            hash = AddFloat(hash, seed.Y);
+            hash = AddFloat(hash, seed.Z);
+        }
+        return hash;
+    }
+
+    private static ulong AddFloat(ulong hash, float value)
+    {
+        var bits = BitConverter.SingleToUInt32Bits(value);
+        for (var i = 0; i < 4; i++) hash = unchecked((hash ^ (byte)(bits >> (8 * i))) * 1099511628211UL);
+        return hash;
+    }
+
+    public static ZoneFileHeader Header(uint territory, ulong sceneHash) =>
+        new(territory, sceneHash, BuilderHash.Compute(Settings, Body), (int)TileSize);
+
+    public static ZoneFileHeader TransferHeader(uint territory, ulong sceneHash)
+    {
+        var header = Header(territory, sceneHash);
+        return header with { BuilderHash = AddFloat(header.BuilderHash, 2f) };
+    }
+
+    public static (string Ground, string Tiles, string Jumps) CacheFiles(string folder, string baseKey)
+    {
+        var ground = Path.Combine(folder, $"{baseKey}.ground");
+        return (ground, ground + "tiles", ground + "jumps");
+    }
+
+    internal static Dictionary<(int X, int Z), NavTile?> ReadCached(string path, ZoneFileReader reader,
+        Dictionary<(int X, int Z), TileEntry> entries, Func<(int X, int Z), bool> inRange,
+        bool withJumps, TileLayerReader? jumps, int workers, CancellationToken cancel,
+        out bool jumpsComplete, out int mismatched)
+    {
+        var keys = reader.Tiles;
+        var staged = new (NavTile? Mesh, bool Valid, bool Mismatch, bool MissingJumps)[keys.Count];
+        int readers = keys.Count < 32 ? 1 : Math.Clamp(workers, 1, 4);
+        void ReadRange(int worker)
+        {
+            cancel.ThrowIfCancellationRequested();
+            using var extra = worker == 0 ? null : ZoneFile.Open(File.OpenRead(path));
+            var source = extra ?? reader;
+            var heights = new ZoneFileReader.HeightBuffer();
+            if (source.Header != reader.Header || source.Format != reader.Format || source.Tiles.Count != keys.Count)
+                throw new InvalidDataException("Ground archive changed while loading");
+            for (int i = keys.Count * worker / readers; i < keys.Count * (worker + 1) / readers; i++)
+            {
+                cancel.ThrowIfCancellationRequested();
+                var t = keys[i];
+                if (!inRange(t) || !entries.TryGetValue(t, out var entry) || !source.TryReadPacked(t.X, t.Z, out var mesh, heights))
+                    continue;
+                if (mesh != null && mesh.Id != TileBuilder.TileId(t.X, t.Z))
+                    throw new InvalidDataException($"tile ({t.X},{t.Z}) carries id {mesh.Id}");
+                if (entry.Mesh != (mesh is null ? TileReuse.Absent : TileReuse.MeshHash(mesh, heights.ForHash(mesh))) || entry.Neighbours is not { Length: 8 })
+                {
+                    staged[i].Mismatch = true;
+                    continue;
+                }
+                bool missing = false;
+                if (mesh != null && withJumps)
+                {
+                    if (entry.Neighbours[0] != TileReuse.NoTransfers && jumps != null &&
+                        jumps.TryRead(t.X, t.Z, out var hash, out var raw) && hash == entry.Mesh)
+                        mesh = mesh.WithTransfers(TransferBlob.Decode(raw, mesh.Id, mesh.PolyCount));
+                    else missing = true;
+                }
+                staged[i] = (mesh, true, false, missing);
+            }
+        }
+
+        if (readers == 1) ReadRange(0);
+        else Parallel.For(0, readers, new ParallelOptions { CancellationToken = cancel, MaxDegreeOfParallelism = readers }, ReadRange);
+        cancel.ThrowIfCancellationRequested();
+        var loaded = new Dictionary<(int X, int Z), NavTile?>(keys.Count);
+        var noJumps = new ulong[8];
+        Array.Fill(noJumps, TileReuse.NoTransfers);
+        jumpsComplete = jumps != null;
+        mismatched = 0;
+        for (int i = 0; i < keys.Count; i++)
+        {
+            var result = staged[i];
+            if (result.Mismatch) { mismatched++; jumpsComplete = false; }
+            if (!result.Valid) continue;
+            var t = keys[i];
+            if (result.MissingJumps)
+            {
+                jumpsComplete = false;
+                entries[t] = entries[t] with { Neighbours = noJumps };
+            }
+            loaded.Add(t, result.Mesh);
+        }
+        return loaded;
+    }
+
+    internal static bool WriteWalkingTiles(string folder, string baseKey, ZoneFileHeader header, int previousCount,
+        Dictionary<(int X, int Z), NavTile?> meshes, Dictionary<(int X, int Z), TileEntry> entries)
+    {
+        if (entries.Count <= previousCount) return false;
+        var path = CacheFiles(folder, baseKey).Ground;
+        if (File.Exists(path))
+        {
+            using var prior = ZoneFile.Open(File.OpenRead(path));
+            if (prior.Header != header || prior.Tiles.Count != previousCount) return false;
+        }
+        var tiles = new List<(int, int, NavTile?)>(entries.Count);
+        foreach (var tile in entries.Keys)
+            tiles.Add((tile.X, tile.Z, meshes[tile]));
+        Write(folder, baseKey, header, null, tiles, entries);
+        return true;
+    }
+
+    public static void Write(string folder, string baseKey, ZoneFileHeader header, ZoneFileHeader? jumpsHeader,
+        IReadOnlyList<(int X, int Z, NavTile? Tile)> tiles, IReadOnlyDictionary<(int X, int Z), TileEntry> entries)
+    {
+        var files = CacheFiles(folder, baseKey);
+        Directory.CreateDirectory(folder);
+        var polygons = new List<(int X, int Z, NavTile? Tile)>(tiles.Count);
+        var jumps = jumpsHeader is null ? null : new List<(int X, int Z, ulong Mesh, byte[] Raw)>(tiles.Count);
+        foreach (var (x, z, tile) in tiles)
+        {
+            polygons.Add((x, z, tile is null || tile.Transfers.Count == 0 ? tile : tile.WithTransfers(TileTransfers.Empty(tile.PolyCount))));
+            if (jumps is not null && tile is not null)
+                jumps.Add((x, z, MeshHash(tile), TransferBlob.Encode(tile.Transfers)));
+        }
+        var tmp = files.Ground + ".tmp";
+        ZoneFileReader? previous = null;
+        if (File.Exists(files.Ground))
+        {
+            try { previous = ZoneFile.Open(File.OpenRead(files.Ground)); }
+            catch (Exception ex) when (ex is InvalidDataException or IOException) { }
+        }
+        using (previous)
+        using (var stream = File.Create(tmp))
+            ZoneFile.Write(stream, header, polygons, previous);
+        Publish(tmp, files.Ground);
+        tmp = files.Tiles + ".tmp";
+        using (var stream = File.Create(tmp))
+            TileReuse.WritePacked(stream, raw => TileReuse.WriteEntries(raw, entries));
+        Publish(tmp, files.Tiles);
+        if (jumps is null)
+            return;
+        tmp = files.Jumps + ".tmp";
+        using (var stream = File.Create(tmp))
+            TileLayerFile.Write(stream, TileLayerKind.Jumps, jumpsHeader!, jumps);
+        Publish(tmp, files.Jumps);
+    }
+
+    internal static void Publish(string temp, string path)
+    {
+        if (File.Exists(path)) File.Replace(temp, path, null);
+        else File.Move(temp, path);
+    }
+
+    private static bool AnyWalkable(CollisionSoup soup, float x0, float z0, float x1, float z1)
+    {
+        var flags = soup.Flags;
+        var bounds = soup.TriangleBounds;
+        for (var i = 0; i < soup.Count; i++)
+            if ((flags[i] & TriangleFlags.Walkable) != 0 && bounds[i].Min.X <= x1 && bounds[i].Max.X >= x0 && bounds[i].Min.Z <= z1 && bounds[i].Max.Z >= z0)
+                return true;
+        return false;
+    }
+}

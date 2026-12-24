@@ -1,0 +1,327 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+
+namespace MappingTheRealm.Navigation;
+
+public sealed partial class TerritoryNavigation
+{
+    internal string CacheDirectory => _cacheDir.FullName;
+    internal string? FlightFile => _colliderCache?.FullName;
+    internal string? FlightHash { get; private set; }
+    internal double LoadSeconds { get; private set; }
+
+    private sealed record PreparedMap(TerritoryMap Map, FlightQuery Query, MappingTheRealm.Scene.DiveRanges Dive,
+        FileInfo Cache, Dictionary<ColliderKey, ColliderSnapshot> Baseline,
+        Dictionary<ColliderKey, ColliderSnapshot> Applied, string Hash, long Bytes, bool Repack);
+
+    private void Retire()
+    {
+        if (_active is not { } previous)
+            return;
+        _active = null;
+        previous.Cancel();
+        _work.Post(_ =>
+        {
+            previous.Dispose();
+            try
+            {
+                OnMapChanged?.Invoke(null, null);
+            }
+            finally
+            {
+                spareSearch = null;
+                Query = null;
+                Map = null;
+                mapLifetime = default;
+                Dive = null;
+            }
+            return Task.CompletedTask;
+        });
+    }
+
+    private TerritoryLoad? sampling;
+    private Dictionary<ulong, ColliderSurvey.AnimatedPart> animations = new();
+    internal bool SamplingLayout => Volatile.Read(ref sampling) != null;
+
+    private Dictionary<ulong, LayoutCollider> fileDoors = [];
+    private HashSet<ulong> fileDoorLeaves = [];
+
+    internal void StabilizeLayout(SceneDefinition scene)
+    {
+        ColliderSurvey.Stabilize(scene, animations);
+        scene.ApplyDoorStates(fileDoors, fileDoorLeaves);
+    }
+
+    private static (Dictionary<ulong, LayoutCollider> Boxes, HashSet<ulong> Leaves) ReadDoors(SceneDefinition scene)
+    {
+        try
+        {
+            var layout = SceneFiles.Fill(scene.TerritoryID, scene.CFCID, scene.FilterKey,
+                scene.FestivalPhases(), scene.ZoneSGs, SceneFiles.CacheLayoutReads(static path => Svc.Data.GetFile(path)?.Data));
+            var doors = new Dictionary<ulong, LayoutCollider>();
+            foreach (var box in layout.Colliders)
+                if (box.ClosedDoor || box.AutoDoor) doors[box.Key] = box;
+            return (doors, layout.AutoDoorLeaves);
+        }
+        catch (Exception ex)
+        {
+            Svc.Log.Warning(ex, "Could not read door states for territory {Territory}", scene.TerritoryID);
+            return ([], []);
+        }
+    }
+
+    private async Task LoadAsync(TerritoryLoad load, bool useCache, CancellationToken token)
+    {
+        load.Start();
+        try
+        {
+            await WaitForLayoutAsync(token);
+            long start = Stopwatch.GetTimestamp();
+            var (key, diskKey, scene, captureBytes) = await Svc.Framework.Run(CaptureScene, token);
+            var saved = await Task.Run(() =>
+            {
+                var cache = new FileInfo(Path.Combine(_cacheDir.FullName, diskKey + ".navmesh"));
+                if (!useCache || !cache.Exists) return null;
+                try { return ReadColliderBaseline(cache); }
+                catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException)
+                {
+                    Log($"No prior animation poses: {ex.Message}");
+                    return null;
+                }
+            }, token);
+            if (scene.BgParts.Count > 0 && (saved == null || ColliderSurvey.PartsMoved(scene, saved)))
+            {
+                var first = scene;
+                await Task.Delay(100, token);
+                var middle = await Svc.Framework.Run(CaptureScene, token);
+                await Task.Delay(100, token);
+                var last = await Svc.Framework.Run(CaptureScene, token);
+                if (key == middle.Key && key == last.Key)
+                {
+                    var poses = await Task.Run(() => ColliderSurvey.AnimatedParts(first, middle.Scene, last.Scene, saved), token);
+                    await Svc.Framework.Run(() =>
+                    {
+                        if (_active != load) return;
+                        animations = poses;
+                        StabilizeLayout(last.Scene);
+                        if (animations.Count > 0) Log($"Stabilized {animations.Count} animated background parts");
+                    }, token);
+                }
+                captureBytes += middle.Bytes + last.Bytes;
+                (key, diskKey, scene) = (last.Key, last.DiskKey, last.Scene);
+            }
+            if (scene.Colliders.Exists(box => box.IsDoorBox))
+            {
+                var (doors, leaves) = await Task.Run(() => ReadDoors(scene), token);
+                await Svc.Framework.Run(() =>
+                {
+                    if (_active != load) return;
+                    fileDoors = doors;
+                    fileDoorLeaves = leaves;
+                    HasDutyGates = Svc.Condition[Dalamud.Game.ClientState.Conditions.ConditionFlag.BoundByDuty] ||
+                        Svc.Condition[Dalamud.Game.ClientState.Conditions.ConditionFlag.BoundByDuty56];
+                    scene.ApplyDoorStates(doors, leaves);
+                }, token);
+            }
+            var housing = TravelTerritories.IsHousing(scene.TerritoryID);
+            if (!housing) Interlocked.CompareExchange(ref sampling, null, load);
+            HousingLayout? plots = null;
+            SceneDefinition? furniture = null;
+            Terrain.FurnitureCollision? collision = null;
+            await load.PrepareAsync(() =>
+            {
+                if (housing)
+                {
+                    plots = HousingLayout.Read(scene);
+                    furniture = scene.TakeOutdoorFurniture(plots);
+                    collision = BuildFurniture(furniture, plots);
+                }
+                return PrepareMap(scene, plots == null ? key : diskKey, useCache, load);
+            }, result =>
+            {
+                if (!ReferenceEquals(_active, load))
+                    return;
+
+                if (furniture != null)
+                {
+                    Plots = plots;
+                    _furnitureStates = ColliderSurvey.Capture(furniture);
+                    Ground?.SetFurniture(collision);
+                }
+                _colliderBaseline = result.Baseline;
+                _appliedColliders = result.Applied;
+                _colliderCache = result.Cache;
+                _colliderTerritory = scene.TerritoryID;
+                mapLifetime = load.Token;
+                FlightHash = result.Hash;
+                LoadSeconds = Stopwatch.GetElapsedTime(start).TotalSeconds;
+                Map = result.Map;
+                Query = result.Query;
+                Dive = result.Dive;
+                LogInfo($"Mesh loaded: '{key}' (scene {captureBytes / 1048576.0:F1} MB, load {result.Bytes / 1048576.0:F1} MB, {Stopwatch.GetElapsedTime(start).TotalMilliseconds:F0} ms), volume {result.Hash}");
+                OnMapChanged?.Invoke(Map, Query);
+                if (result.Repack)
+                    _ = Task.Run(() =>
+                    {
+                        try { FlightCache.Repack(result.Cache.FullName, result.Map.CustomizationVersion, load.Token); }
+                        catch (OperationCanceledException) when (load.Token.IsCancellationRequested) { }
+                        catch (Exception ex) { Svc.Log.Warning(ex, "Keeping the existing flight cache for {Key}", key); }
+                    }, load.Token);
+            });
+        }
+        finally
+        {
+            Interlocked.CompareExchange(ref sampling, null, load);
+            load.Finish();
+        }
+    }
+
+    private async Task WaitForLayoutAsync(CancellationToken token)
+    {
+        long start = Stopwatch.GetTimestamp();
+        while (InCutscene || LayoutDeferred)
+        {
+            if (Stopwatch.GetElapsedTime(start).TotalSeconds >= 5)
+            {
+                Log("waiting for cutscene");
+                start = Stopwatch.GetTimestamp();
+            }
+            await Svc.Framework.DelayTicks(1, token);
+        }
+
+        if (!HousingWardPending(Svc.ClientState.TerritoryType))
+            return;
+        start = Stopwatch.GetTimestamp();
+        while (HousingWardPending(Svc.ClientState.TerritoryType) && Stopwatch.GetElapsedTime(start).TotalSeconds < 20)
+            await Svc.Framework.DelayTicks(1, token);
+        Log($"Waited {Stopwatch.GetElapsedTime(start).TotalMilliseconds:F0} ms for housing ward data{(HousingWardPending(Svc.ClientState.TerritoryType) ? ", giving up" : "")}");
+    }
+
+    private static (string Key, string DiskKey, SceneDefinition Scene, long Bytes) CaptureScene()
+    {
+        long before = GC.GetAllocatedBytesForCurrentThread();
+        var scene = new SceneDefinition();
+        scene.FillFromActiveLayout();
+        var layout = TerritoryIdentity.CacheKey(scene);
+        var key = layout + HousingWardSuffix(scene.TerritoryID);
+        var diskKey = TravelTerritories.IsHousing(scene.TerritoryID) ? layout + "_district" : key;
+        return (key, diskKey, scene, GC.GetAllocatedBytesForCurrentThread() - before);
+    }
+
+    internal static void PrebuildFlight(DirectoryInfo directory, string key, SceneDefinition scene, FlightMapBuilder builder, CancellationToken token, Action onColumn)
+    {
+        var cache = new FileInfo(Path.Combine(directory.FullName, key + ".navmesh"));
+        using var guard = new MeshFileLock(cache.FullName, token);
+        if (cache.Exists)
+        {
+            try
+            {
+                using var reader = new BinaryReader(cache.OpenRead());
+                FlightCache.Header(reader, builder.Map.CustomizationVersion);
+                ValidateColliderFile(cache.FullName);
+                return;
+            }
+            catch (Exception ex) when (ex is InvalidDataException or EndOfStreamException)
+            {
+                Log($"Rebuilding outdated flight cache: {ex.Message}");
+            }
+        }
+        builder.BuildTiles(onColumn, NavigationPreferences.Current.Flight.BuildCores, token);
+        token.ThrowIfCancellationRequested();
+        PublishFlight(cache, scene, builder);
+        ValidateColliderFile(cache.FullName);
+    }
+
+    private static Dictionary<ColliderKey, ColliderSnapshot> PublishFlight(FileInfo cache, SceneDefinition scene, FlightMapBuilder builder)
+    {
+        var temp = cache.FullName + ".tmp";
+        using (var writer = new BinaryWriter(File.Create(temp)))
+            builder.Map.Serialize(writer);
+        File.Move(temp, cache.FullName, true);
+        return SaveColliderBaseline(cache, scene, builder.Scene);
+    }
+
+    private PreparedMap PrepareMap(SceneDefinition scene, string key, bool useCache, TerritoryLoad load)
+    {
+        long before = GC.GetAllocatedBytesForCurrentThread();
+        scene.RemoveRuntimeFurnishings(scene.IsCosmicExploration);
+        var cache = new FileInfo(Path.Combine(_cacheDir.FullName, key + ".navmesh"));
+
+        void ApplyLayout(TerritoryMap map)
+        {
+            TerritoryRules.AddLinks(map, scene, LayoutRides.Table, scene.IsDuty);
+            RegisterExitRanges(map, scene);
+            LayoutRides.RegisterRanges(map, scene, LayoutRides.Table);
+        }
+
+        bool repack = false;
+        (TerritoryMap, Dictionary<ColliderKey, ColliderSnapshot>) ReadOrBuild()
+        {
+            using var guard = new MeshFileLock(cache.FullName, load.Token);
+            cache.Refresh();
+            FlightMapBuilder? builder = null;
+            HashSet<(int X, int Z)>? changed = null;
+            if (useCache && cache.Exists)
+            {
+                try
+                {
+                    TerritoryMap cached;
+                    using (var reader = new BinaryReader(cache.OpenRead()))
+                    {
+                        cached = FlightCache.Read(reader, TerritoryRules.Version, out var version, token: load.Token);
+                        repack = version == 1;
+                    }
+                    var saved = LoadColliderBaseline(cache, scene);
+                    if (cached.Volume is { } volume)
+                    {
+                        var live = ColliderSurvey.Capture(scene);
+                        if (live.Count != saved.Count || live.Any(pair => !saved.TryGetValue(pair.Key, out var old) ||
+                            !ColliderState.SameStatic(pair.Value, old.State)))
+                        {
+                            builder = new FlightMapBuilder(scene);
+                            var axis = builder.ColumnAxis;
+                            changed = ChangedTiles(saved, ColliderSurvey.Snapshot(scene, builder.Scene), builder.BoundsMin,
+                                axis.Width, axis.Width, axis.Count, axis.Border);
+                            builder.Map = builder.Map with { Volume = volume };
+                            Log($"Refreshing {changed.Count} of {builder.ColumnCount} flight columns for live layout");
+                        }
+                    }
+                    if (builder == null)
+                    {
+                        ApplyLayout(cached);
+                        return (cached, saved);
+                    }
+                }
+                catch (Exception ex) when (ex is not OperationCanceledException)
+                {
+                    builder = null;
+                    changed = null;
+                    Log($"Failed to load cache: {ex}");
+                }
+            }
+
+            load.Token.ThrowIfCancellationRequested();
+            builder ??= new FlightMapBuilder(scene);
+            if (!load.Finished)
+                load.Start(builder.ColumnCount);
+            builder.BuildTiles(load.Finished ? null : load.TileFinished, NavigationPreferences.Current.Flight.BuildCores, load.Token, changed);
+            load.Token.ThrowIfCancellationRequested();
+            repack = false;
+            var baseline = PublishFlight(cache, scene, builder);
+            ApplyLayout(builder.Map);
+            return (builder.Map, baseline);
+        }
+
+        var (map, baseline) = ReadOrBuild();
+        load.Token.ThrowIfCancellationRequested();
+        string hash = map.VolumeHash();
+        load.Token.ThrowIfCancellationRequested();
+        return new(map, new FlightQuery(map), scene.DiveRanges(), cache, baseline, new(baseline), hash,
+            GC.GetAllocatedBytesForCurrentThread() - before, repack && map.Volume != null);
+    }
+}

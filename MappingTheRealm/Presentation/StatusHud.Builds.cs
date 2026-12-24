@@ -1,0 +1,135 @@
+﻿using System;
+using System.Diagnostics;
+using System.Numerics;
+using Dalamud.Bindings.ImGui;
+using Dalamud.Interface;
+using MappingTheRealm.Navigation.Terrain;
+using static MappingTheRealm.Navigation.TravelUI.UiWidgets;
+using static MappingTheRealm.Navigation.TravelUI.WorldTravelTheme;
+
+namespace MappingTheRealm.Navigation;
+
+internal sealed partial class StatusHud
+{
+    private readonly NavigationSession session;
+    private readonly Action<bool> openZones;
+    private readonly BuildRow flight = new(), ground = new(), queue = new();
+
+    private sealed class BuildRow
+    {
+        private readonly Stopwatch clock = new();
+        private long ended;
+        internal uint Territory;
+        internal string Zone = "", Phase = "", Detail = "";
+        internal float Fraction;
+        internal int Index, Total;
+        internal bool Running => clock.IsRunning;
+        internal bool Visible => Running || ended != 0 && Stopwatch.GetElapsedTime(ended).TotalSeconds < 2;
+        internal string Time => Clock(clock.Elapsed);
+
+        internal void Show(uint territory, string phase, float fraction, string detail = "")
+        {
+            if (!Running || Territory != territory)
+            {
+                clock.Restart();
+                Territory = territory;
+                Zone = territory == 0 ? "" : TravelTerritories.TerritoryName(territory);
+            }
+            else if (Phase != phase) clock.Restart();
+            Phase = phase;
+            Fraction = Math.Clamp(fraction, -1, 1);
+            Detail = detail;
+        }
+
+        internal void End(string detail = "")
+        {
+            if (!Running) return;
+            clock.Stop();
+            ended = clock.ElapsedMilliseconds < 250 ? 0 : Stopwatch.GetTimestamp();
+            Detail = detail;
+        }
+    }
+
+    private void UpdateBuilds()
+    {
+        var nav = session.Territory;
+        var mesh = session.Ground;
+        var here = Svc.ClientState.TerritoryType;
+        var progress = nav.LoadTaskProgress;
+        if (progress >= 0)
+            flight.Show(here, "Flight", progress);
+        else flight.End();
+
+        var fishing = mesh.FishingProgress;
+        if (fishing is { Finished: false } || mesh.GenerationState == BuildState.Busy)
+            ShowMesh(ground, here, mesh.Progress, fishing);
+        else if (mesh.PreparingGround)
+            ground.Show(here, "Ground", -1);
+        else ground.End(ground.Phase == "Fishing" ? fishing?.Stage ?? "" : "");
+
+        var active = mesh.BackgroundTerritory;
+        if (active == null && mesh.QueuedZones == 0)
+        {
+            if (queue.Running) queue.End(mesh.BackgroundResult(queue.Territory));
+            return;
+        }
+        queue.Index = mesh.BatchProcessed + (active.HasValue ? 1 : 0);
+        queue.Total = queue.Index + mesh.QueuedZones;
+        if (active is not { } territory)
+            queue.Show(0, "Queued", -1, mesh.QueueWait);
+        else if (mesh.BackgroundProgress is { } tiles)
+            ShowMesh(queue, territory, tiles, mesh.BackgroundFishingProgress);
+        else if (mesh.BackgroundPhase == "Flight")
+            queue.Show(territory, "Flight", mesh.BackgroundFlightProgress);
+        else
+            queue.Show(territory, "Building", -1, mesh.BackgroundPhase ?? "");
+    }
+
+    private static void ShowMesh(BuildRow row, uint territory, MeshProgress tiles, FishingBuildActivity.Snapshot? fishing)
+    {
+        if (fishing is { Finished: false } f)
+            row.Show(territory, "Fishing", f.Total > 0 ? (float)f.Done / f.Total : -1, f.Stage);
+        else if (tiles.Phase == MeshPhase.Ready)
+            row.Show(territory, "Zone data", -1);
+        else
+        {
+            bool jumps = tiles.WalkReadySeconds >= 0;
+            int done = jumps ? tiles.Done : tiles.Meshed;
+            row.Show(territory, jumps ? "Jumps" : "Ground", tiles.Total > 0 ? (float)done / tiles.Total : -1);
+        }
+    }
+
+    private void DrawBuild(BuildRow row, string id)
+    {
+        var start = ImGui.GetCursorScreenPos();
+        var size = new Vector2(Px(400), Px(34));
+        var end = start + size;
+        var draw = ImGui.GetWindowDrawList();
+        var label = L.T(row.Phase);
+        if (row.Zone.Length > 0) label += $" · {row.Zone}";
+        if (row == queue) label = $"{row.Index}/{row.Total}  {label}";
+        var info = row.Running && row.Fraction >= 0 ? $"{row.Fraction * 100:F0}%   {row.Time}" : row.Time;
+        var y = start.Y + (size.Y - ImGui.GetTextLineHeight()) / 2;
+        var right = end.X - Px(16) - ImGui.CalcTextSize(info).X;
+        draw.AddRectFilled(start, end, U32(Pane), size.Y / 2);
+        draw.AddRect(start, end, U32(Line2), size.Y / 2);
+        var center = start + new Vector2(size.Y / 2);
+        if (row.Running) Spinner(center, Px(8), Px(2));
+        else Glyph(center, FontAwesomeIcon.Clock, Text3, Px(14));
+        draw.PushClipRect(start, new Vector2(right - Px(8), end.Y), true);
+        Bold(draw, new Vector2(start.X + size.Y, y), Text, label);
+        draw.PopClipRect();
+        draw.AddText(new Vector2(right, y), U32(Accent), info);
+        if (row.Running && row.Fraction > 0)
+            draw.AddRectFilled(new Vector2(center.X, end.Y - Px(3)), new Vector2(center.X + (size.X - size.Y) * row.Fraction, end.Y - Px(1)), U32(Accent), Px(1));
+
+        if (DragButton(id, size)) openZones(row == queue);
+        if (ImGui.IsItemHovered())
+        {
+            ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);
+            var detail = row.Detail.Length == 0 ? "" : $"\n{row.Detail}";
+            ImGui.SetTooltip($"{label}{detail}\n{L.T("Zone management")} › {L.T(row == queue ? "All zones" : "Current zone")}");
+            if (ImGui.IsMouseClicked(ImGuiMouseButton.Right)) openZones(row == queue);
+        }
+    }
+}

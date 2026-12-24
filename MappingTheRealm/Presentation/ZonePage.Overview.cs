@@ -1,0 +1,128 @@
+using MappingTheRealm.Navigation.TravelUI;
+using Dalamud.Bindings.ImGui;
+using Dalamud.Interface.Utility.Raii;
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Numerics;
+using static MappingTheRealm.Navigation.TravelUI.UiWidgets;
+using static MappingTheRealm.Navigation.TravelUI.WorldTravelTheme;
+
+namespace MappingTheRealm.Navigation;
+
+internal sealed partial class ZonePage
+{
+    private static readonly string[] Scopes = ["Current", "All"];
+    private static readonly string[] Headers = ["ZONE", "GROUND", "JUMPS", "FLIGHT", "CACHE"];
+    private const int OverviewRows = 8;
+    private readonly List<Area> overviewRows = [];
+    private Dictionary<string, ZoneFiles>? overviewSource;
+    private uint overviewTerritory;
+    private int overviewScope = 1, cachedZones;
+
+    internal static float ScopeWidth => SegmentedWidth(Scopes);
+
+    internal void DrawScope() => Segmented("##zoneScope", Scopes, ref overviewScope);
+
+    internal string OverviewMeta => overviewSource == null ? string.Empty : $"{cachedZones} of {catalog!.Result.Count}";
+
+    internal void DrawOverview(Action manage)
+    {
+        EnsureInventory();
+        if (catalog is not { IsCompletedSuccessfully: true } || inventory is not { IsCompletedSuccessfully: true })
+        {
+            ImGui.TextColored(Text4, catalog?.Exception != null || inventory?.Exception != null ? "Zone data could not be read." : "Reading zone data...");
+            if (Button(L.T("Zone management"), ButtonKind.Normal, 0, ImGui.GetFrameHeight())) manage();
+            return;
+        }
+        var counts = inventory.Result.Files;
+        var current = Svc.ClientState.TerritoryType;
+        if (!ReferenceEquals(overviewSource, counts) || overviewTerritory != current)
+        {
+            overviewSource = counts;
+            overviewTerritory = current;
+            overviewRows.Clear();
+            cachedZones = 0;
+            Area? here = null;
+            foreach (var area in catalog.Result)
+            {
+                if (area.Id == current) here = area;
+                else if (counts.ContainsKey(area.Key)) overviewRows.Add(area);
+                if (counts.ContainsKey(area.Key)) cachedZones++;
+            }
+            overviewRows.Sort(static (a, b) => string.Compare(a.Name, b.Name, StringComparison.CurrentCulture));
+            if (here != null) overviewRows.Insert(0, here);
+        }
+
+        var shown = overviewScope == 0 ? Math.Min(1, overviewRows.Count) : Math.Min(OverviewRows, overviewRows.Count);
+        using (ImRaii.PushStyle(ImGuiStyleVar.CellPadding, new Vector2(Px(7), Px(3))))
+        using (var table = ImRaii.Table("##zoneSummary", 5, ImGuiTableFlags.BordersOuter | ImGuiTableFlags.BordersInnerH | ImGuiTableFlags.SizingStretchProp))
+            if (table)
+            {
+                ImGui.TableSetupColumn("ZONE", ImGuiTableColumnFlags.WidthStretch, 2.4f);
+                ImGui.TableSetupColumn("GROUND", ImGuiTableColumnFlags.WidthStretch, 1);
+                ImGui.TableSetupColumn("JUMPS", ImGuiTableColumnFlags.WidthStretch, 1);
+                ImGui.TableSetupColumn("FLIGHT", ImGuiTableColumnFlags.WidthStretch, 1);
+                ImGui.TableSetupColumn("CACHE", ImGuiTableColumnFlags.WidthStretch, 0.9f);
+                ImGui.TableNextRow(ImGuiTableRowFlags.Headers);
+                for (var column = 0; column < 5; column++)
+                {
+                    ImGui.TableNextColumn();
+                    ImGui.TableSetBgColor(ImGuiTableBgTarget.CellBg, U32(Bar));
+                    var name = Headers[column];
+                    if (column == 4) RightAlign(ImGui.CalcTextSize(name).X);
+                    ImGui.TextColored(Text4, name);
+                }
+                var progress = session.Territory.LoadTaskProgress;
+                for (var i = 0; i < shown; i++)
+                {
+                    var area = overviewRows[i];
+                    var files = counts.GetValueOrDefault(area.Key);
+                    ImGui.TableNextRow();
+                    var here = area.Id == current;
+                    if (here) ImGui.TableSetBgColor(ImGuiTableBgTarget.RowBg0, U32(AccentSoft));
+                    ImGui.TableNextColumn();
+                    if (here) BoldText(area.Name);
+                    else ImGui.TextUnformatted(area.Name);
+                    ImGui.SameLine(0, Px(5));
+                    ImGui.TextColored(Text4, area.Id.ToString(System.Globalization.CultureInfo.InvariantCulture));
+                    StateCell(files.Ground, here && progress >= 0 ? progress : -1);
+                    StateCell(files.Jumps, -1);
+                    if (files.FlightBytes(area.SupportsFlight) is { } flight) StateCell(flight, -1);
+                    else NoFlightCell();
+                    ImGui.TableNextColumn();
+                    var size = files.Bytes > 0 ? Size(files.Bytes) : "-";
+                    RightAlign(ImGui.CalcTextSize(size).X);
+                    ImGui.TextColored(files.Bytes > 0 ? Text3 : Text4, size);
+                }
+            }
+
+        var ground = session.Ground;
+        using (ImRaii.Disabled(ground.BackgroundTerritory == null && ground.QueuedZones == 0))
+            if (Button("Stop queue", ButtonKind.Normal, 0, ImGui.GetFrameHeight())) { ground.StopPrebuild(); checkedAt = 0; }
+        ImGui.SameLine(0, Px(4));
+        using (ImRaii.Disabled(inventory is { IsCompleted: false }))
+            if (Button("Refresh", ButtonKind.Normal, 0, ImGui.GetFrameHeight())) ScanFiles();
+        ImGui.SameLine(0, Px(4));
+        if (Button(L.T("Open cache folder"), ButtonKind.Quiet, 0, ImGui.GetFrameHeight()))
+            try { Process.Start(new ProcessStartInfo(session.Territory.CacheDirectory) { UseShellExecute = true }); }
+            catch (Exception error) { Svc.Log.Warning(error, "Opening the cache folder failed"); }
+        var label = "Zone management";
+        var width = ImGui.CalcTextSize(label).X + ImGui.GetStyle().FramePadding.X * 2;
+        ImGui.SameLine(MathF.Max(ImGui.GetCursorPosX(), ImGui.GetWindowContentRegionMax().X - width));
+        if (Button(label, ButtonKind.Normal, width, ImGui.GetFrameHeight())) manage();
+    }
+
+    private static void StateCell(long bytes, float progress)
+    {
+        ImGui.TableNextColumn();
+        if (progress >= 0) Chip($"{progress * 100:F0}%", Tint(1));
+        else if (bytes > 0) Chip("Ready", Success);
+        else Chip("Missing", Text3);
+    }
+
+    private static string Size(long bytes) => bytes < 1048576 ? $"{bytes / 1024d:N0} KB" : $"{bytes / 1048576d:N0} MB";
+
+    private static void RightAlign(float width) =>
+        ImGui.SetCursorPosX(ImGui.GetCursorPosX() + MathF.Max(0, ImGui.GetContentRegionAvail().X - width));
+}

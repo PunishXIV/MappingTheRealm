@@ -1,0 +1,10 @@
+<Project>
+  <ItemGroup>
+    <EmbeddedResource Include="$(MSBuildThisFileDirectory)Data\walk-reachability.json"
+                      LogicalName="walk-reachability.json" />
+    <EmbeddedResource Include="$(MSBuildThisFileDirectory)Data\mapping-snapshot.bin.gz"
+                      LogicalName="mapping-snapshot.bin.gz"
+                      WithCulture="false"
+                      Condition="Exists('$(MSBuildThisFileDirectory)Data\mapping-snapshot.bin.gz')" />
+  </ItemGroup>
+</Project>

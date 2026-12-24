@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <PathMap Condition="'$(Configuration)' == 'Release' and '$(PathMap)' == ''">$(MSBuildProjectDirectory)=/_/$(MSBuildProjectName)</PathMap>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <DalamudHome Condition="'$(DalamudHome)' == '' and '$(DALAMUD_HOME)' != ''">$(DALAMUD_HOME)</DalamudHome>
+    <DalamudHome Condition="'$(DalamudHome)' == ''">$(APPDATA)\XIVLauncher\addon\Hooks\dev</DalamudHome>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="MappingTheRealm" />
+    <Reference Include="Lumina" HintPath="$(DalamudHome)\Lumina.dll" />
+    <Reference Include="Lumina.Excel" HintPath="$(DalamudHome)\Lumina.Excel.dll" />
+    <Reference Include="FFXIVClientStructs" HintPath="$(DalamudHome)\FFXIVClientStructs.dll" />
+    <Reference Include="InteropGenerator.Runtime" HintPath="$(DalamudHome)\InteropGenerator.Runtime.dll" />
+  </ItemGroup>
+  <Import Project="CoreResources.props" />
+</Project>

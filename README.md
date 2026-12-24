@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="icon_knight.png" alt="MappingTheRealm icon" width="160">
+  <img src="icon_punish.png" alt="MappingTheRealm icon" width="160">
 </p>
 
 # MappingTheRealm

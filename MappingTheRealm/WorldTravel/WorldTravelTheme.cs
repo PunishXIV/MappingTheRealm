@@ -4,7 +4,7 @@ using System.Numerics;
 
 namespace MappingTheRealm.Navigation.TravelUI;
 
-internal enum UiThemeKind { Knight, Punish, Dalamud }
+internal enum UiThemeKind { Knight, Punish, Dalamud, Pride }
 
 internal static class WorldTravelTheme
 {
@@ -19,6 +19,15 @@ internal static class WorldTravelTheme
     private static readonly Palette Knight = new(Hex(0x0E0E0E), Hex(0x141414), Hex(0x1A1A1A), Hex(0x262626), Hex(0x2E2E2E), Hex(0x333333),
         Hex(0x2C2C2C), Hex(0x404040), Hex(0xE0E0E0), Hex(0xC8C8C8), Hex(0xB0B0B0), Hex(0x8C8C8C), Hex(0xFF6B9E), Hex(0x1A0A10),
         Hex(0x4ADE80), Hex(0xE6B326), Hex(0xF04545), 5);
+
+    internal static readonly Vector4[] Rainbow =
+        [Hex(0xFF707C), Hex(0xFFA452), Hex(0xFFDC61), Hex(0x52DB99), Hex(0x68B5FF), Hex(0xC295FF)];
+    private static readonly Vector4[] RainbowBackground =
+        [Hex(0x8B1334), Hex(0x793400), Hex(0x5D4A00), Hex(0x00512A), Hex(0x033E99), Hex(0x5F1BA6)];
+
+    private static readonly Palette Pride = new(Hex(0x070A10), Hex(0x090D14), Hex(0x0C111A), Hex(0x111823), Hex(0x233141), Hex(0x354A61),
+        Hex(0x516374), Hex(0x7487A3), Hex(0xFFFFFF), Hex(0xF5F7FE), Hex(0xE2E9F4), Hex(0xD6E0F0), Hex(0x85C6FF), Hex(0x0B1018),
+        Rainbow[3], Rainbow[2], Hex(0xFFA8B0), 5);
 
     private static Palette current = Punish;
 
@@ -49,7 +58,8 @@ internal static class WorldTravelTheme
 
     private static readonly Vector4[] PunishTints = [Hex(0x6FD1C0), Hex(0xB9A2F0), Hex(0x8EBDF2)];
     private static readonly Vector4[] KnightTints = [Hex(0x2DD4BF), Hex(0xA78BFA), Hex(0x7DB4F5)];
-    internal static Vector4 Tint(int index) => (index & 3) == 0 ? Accent
+    internal static Vector4 Tint(int index) => Kind == UiThemeKind.Pride ? Rainbow[index % Rainbow.Length]
+        : (index & 3) == 0 ? Accent
         : (Kind == UiThemeKind.Punish ? PunishTints : KnightTints)[(index & 3) - 1];
 
     internal static Vector4 Selected => AccentSoft;
@@ -61,6 +71,58 @@ internal static class WorldTravelTheme
 
     internal static uint U32(Vector4 color) => ImGui.GetColorU32(color);
 
+    internal static uint RainbowColor(float fraction)
+    {
+        var scaled = fraction * (Rainbow.Length - 1);
+        var index = Math.Min((int)scaled, Rainbow.Length - 2);
+        return U32(Vector4.Lerp(Rainbow[index], Rainbow[index + 1], scaled - index));
+    }
+
+    internal static void RainbowFill(ImDrawListPtr draw, Vector2 min, Vector2 max, float rounding = 0)
+    {
+        if (max.X <= min.X || max.Y <= min.Y) return;
+        if (rounding > 0 && max.X - min.X > 2 * (rounding + 1))
+        {
+            var cap = rounding + 1;
+            draw.AddRectFilled(min, max with { X = min.X + cap }, U32(Rainbow[0]), rounding, ImDrawFlags.RoundCornersLeft);
+            draw.AddRectFilled(min with { X = max.X - cap }, max, U32(Rainbow[^1]), rounding, ImDrawFlags.RoundCornersRight);
+            min.X += cap;
+            max.X -= cap;
+        }
+        var span = (max.X - min.X) / (Rainbow.Length - 1);
+        for (var i = 0; i < Rainbow.Length - 1; i++)
+        {
+            var left = U32(Rainbow[i]);
+            var right = U32(Rainbow[i + 1]);
+            draw.AddRectFilledMultiColor(new(min.X + i * span, min.Y), new(min.X + (i + 1) * span, max.Y),
+                left, right, right, left);
+        }
+    }
+
+    private static float RainbowPhase => (float)(ImGui.GetTime() / 5 % Rainbow.Length);
+
+    internal static void DrawWindowBackground()
+    {
+        if (Kind != UiThemeKind.Pride) return;
+        var draw = ImGui.GetWindowDrawList();
+        var start = ImGui.GetWindowPos();
+        var size = ImGui.GetWindowSize();
+        var span = size.X / Rainbow.Length;
+        var phase = RainbowPhase;
+        var index = (int)phase;
+        var x = start.X - (phase - index) * span;
+        var left = RainbowBackground[index % Rainbow.Length];
+        for (var i = 1; i <= Rainbow.Length + 1; i++)
+        {
+            var right = RainbowBackground[(index + i) % Rainbow.Length];
+            var next = RainbowBackground[(index + i + 1) % Rainbow.Length];
+            draw.AddRectFilledMultiColor(new(x, start.Y), new(x + span, start.Y + size.Y),
+                U32(left), U32(right), U32(Darker(next)), U32(Darker(right)));
+            left = right;
+            x += span;
+        }
+    }
+
     internal static IDisposable Push()
     {
         if (Kind == UiThemeKind.Dalamud)
@@ -68,24 +130,42 @@ internal static class WorldTravelTheme
             current = FromStyle();
             return Scope.Empty;
         }
-        current = Kind == UiThemeKind.Knight ? Knight : Punish;
+        current = Kind switch
+        {
+            UiThemeKind.Knight => Knight,
+            UiThemeKind.Pride => Pride,
+            _ => Punish
+        };
         var p = current;
+        var title = p.Bar;
+        var border = p.Line2;
+        if (Kind == UiThemeKind.Pride)
+        {
+            var phase = RainbowPhase;
+            var index = (int)phase;
+            var next = (index + 1) % Rainbow.Length;
+            title = Vector4.Lerp(RainbowBackground[index % Rainbow.Length], RainbowBackground[next], phase - index);
+            border = Vector4.Lerp(Rainbow[index % Rainbow.Length], Rainbow[next], phase - index);
+        }
+        var check = Kind == UiThemeKind.Pride ? Rainbow[3] : p.Accent;
+        var slider = Kind == UiThemeKind.Pride ? Rainbow[1] : p.Accent;
+        var plot = Kind == UiThemeKind.Pride ? Rainbow[2] : p.Accent;
         ReadOnlySpan<(ImGuiCol, Vector4)> colors =
         [
             (ImGuiCol.WindowBg, p.Window), (ImGuiCol.ChildBg, Vector4.Zero), (ImGuiCol.PopupBg, p.Pane),
-            (ImGuiCol.Border, p.Line2), (ImGuiCol.BorderShadow, Vector4.Zero),
+            (ImGuiCol.Border, border), (ImGuiCol.BorderShadow, Vector4.Zero),
             (ImGuiCol.FrameBg, p.Field), (ImGuiCol.FrameBgHovered, p.FieldHovered), (ImGuiCol.FrameBgActive, p.FieldHovered),
-            (ImGuiCol.TitleBg, p.Bar), (ImGuiCol.TitleBgActive, p.Bar), (ImGuiCol.TitleBgCollapsed, p.Bar), (ImGuiCol.MenuBarBg, p.Bar),
+            (ImGuiCol.TitleBg, title), (ImGuiCol.TitleBgActive, title), (ImGuiCol.TitleBgCollapsed, title), (ImGuiCol.MenuBarBg, p.Bar),
             (ImGuiCol.ScrollbarBg, Vector4.Zero), (ImGuiCol.ScrollbarGrab, p.Line2), (ImGuiCol.ScrollbarGrabHovered, p.Text4),
-            (ImGuiCol.ScrollbarGrabActive, p.Accent), (ImGuiCol.CheckMark, p.Accent), (ImGuiCol.SliderGrab, p.Accent),
-            (ImGuiCol.SliderGrabActive, p.Accent), (ImGuiCol.Button, p.Field), (ImGuiCol.ButtonHovered, p.FieldHovered),
+            (ImGuiCol.ScrollbarGrabActive, p.Accent), (ImGuiCol.CheckMark, check), (ImGuiCol.SliderGrab, slider),
+            (ImGuiCol.SliderGrabActive, plot), (ImGuiCol.Button, p.Field), (ImGuiCol.ButtonHovered, p.FieldHovered),
             (ImGuiCol.ButtonActive, p.Line2), (ImGuiCol.Header, p.Accent with { W = 0.16f }),
             (ImGuiCol.HeaderHovered, p.Field), (ImGuiCol.HeaderActive, p.Accent with { W = 0.24f }),
             (ImGuiCol.Separator, p.Line), (ImGuiCol.SeparatorHovered, p.Accent), (ImGuiCol.SeparatorActive, p.Accent),
             (ImGuiCol.ResizeGrip, Vector4.Zero), (ImGuiCol.ResizeGripHovered, p.Accent with { W = 0.5f }), (ImGuiCol.ResizeGripActive, p.Accent),
             (ImGuiCol.Tab, p.Bar), (ImGuiCol.TabHovered, p.Field), (ImGuiCol.TabActive, p.Window),
             (ImGuiCol.TabUnfocused, p.Bar), (ImGuiCol.TabUnfocusedActive, p.Window),
-            (ImGuiCol.PlotLines, p.Accent), (ImGuiCol.PlotHistogram, p.Accent),
+            (ImGuiCol.PlotLines, p.Accent), (ImGuiCol.PlotHistogram, plot),
             (ImGuiCol.TableHeaderBg, p.Bar), (ImGuiCol.TableBorderStrong, p.Line), (ImGuiCol.TableBorderLight, p.Line),
             (ImGuiCol.TableRowBg, Vector4.Zero), (ImGuiCol.TableRowBgAlt, p.Pane with { W = 0.6f }),
             (ImGuiCol.Text, p.Text), (ImGuiCol.TextDisabled, p.Text4), (ImGuiCol.TextSelectedBg, p.Accent with { W = 0.3f }),

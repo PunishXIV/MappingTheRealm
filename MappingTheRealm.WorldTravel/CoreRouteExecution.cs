@@ -91,7 +91,7 @@ internal sealed class CoreRouteExecution
         {
             CoreTravelMode.Teleport when TryOne(step.MetadataId, out var aetheryteId) =>
                 new(MappingCommandType.Teleport, default, null, aetheryteId,
-                    0, 0, step.From.TerritoryId, step.To.TerritoryId),
+                    step.TeleportSubIndex, 0, step.From.TerritoryId, step.To.TerritoryId),
             CoreTravelMode.ExitRange => new(MappingCommandType.WaitForTerritory, default, null,
                 step.To.MetadataId, 0, 0, step.From.TerritoryId, step.To.TerritoryId),
             CoreTravelMode.Aethernet when TryThree(step.MetadataId, out var sourceId, out var targetId, out var sourceType) =>

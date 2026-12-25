@@ -550,6 +550,8 @@ internal sealed partial class WorldTravelUI(
             var step = steps[i];
             var done = stepIndex >= 0 && i < stepIndex;
             var current = i == stepIndex;
+            var pride = WorldTravelTheme.Kind == UiThemeKind.Pride;
+            var accent = pride ? WorldTravelTheme.Tint(i) : WorldTravelTheme.Accent;
             var start = ImGui.GetCursorScreenPos();
             ImGui.PushID(i);
             ImGui.InvisibleButton("##step", new Vector2(width, row));
@@ -565,8 +567,8 @@ internal sealed partial class WorldTravelUI(
             }
             else
             {
-                if (current) draw.AddCircleFilled(center, circle / 2, WorldTravelTheme.U32(WorldTravelTheme.Accent), 20);
-                else draw.AddCircle(center, circle / 2 - Px(0.75f), WorldTravelTheme.U32(WorldTravelTheme.Line2), 20, Px(1.5f));
+                if (current) draw.AddCircleFilled(center, circle / 2, WorldTravelTheme.U32(accent), 20);
+                else draw.AddCircle(center, circle / 2 - Px(0.75f), WorldTravelTheme.U32(pride ? accent : WorldTravelTheme.Line2), 20, Px(1.5f));
                 var size = ImGui.CalcTextSize(number) * 0.75f;
                 draw.AddText(ImGui.GetFont(), ImGui.GetFontSize() * 0.75f, center - size / 2,
                     WorldTravelTheme.U32(current ? WorldTravelTheme.Ink : WorldTravelTheme.Text3), number);
@@ -586,8 +588,8 @@ internal sealed partial class WorldTravelUI(
             if (current)
             {
                 var chip = new Vector2(metaX, start.Y + (row - Px(17)) / 2);
-                draw.AddRectFilled(chip, chip + new Vector2(metaWidth, Px(17)), WorldTravelTheme.U32(WorldTravelTheme.AccentSoft), Px(8.5f));
-                draw.AddText(UiWidgets.Snap(new Vector2(metaX + Px(6), textY)), WorldTravelTheme.U32(WorldTravelTheme.Accent), meta);
+                draw.AddRectFilled(chip, chip + new Vector2(metaWidth, Px(17)), WorldTravelTheme.U32(accent with { W = 0.16f }), Px(8.5f));
+                draw.AddText(UiWidgets.Snap(new Vector2(metaX + Px(6), textY)), WorldTravelTheme.U32(accent), meta);
             }
             else draw.AddText(new Vector2(metaX, textY), WorldTravelTheme.U32(WorldTravelTheme.Text4), meta);
 

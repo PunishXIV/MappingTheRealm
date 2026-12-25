@@ -4,6 +4,7 @@ using System.Numerics;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface;
 using MappingTheRealm.Navigation.Terrain;
+using MappingTheRealm.Navigation.TravelUI;
 using static MappingTheRealm.Navigation.TravelUI.UiWidgets;
 using static MappingTheRealm.Navigation.TravelUI.WorldTravelTheme;
 
@@ -121,7 +122,12 @@ internal sealed partial class StatusHud
         draw.PopClipRect();
         draw.AddText(new Vector2(right, y), U32(Accent), info);
         if (row.Running && row.Fraction > 0)
-            draw.AddRectFilled(new Vector2(center.X, end.Y - Px(3)), new Vector2(center.X + (size.X - size.Y) * row.Fraction, end.Y - Px(1)), U32(Accent), Px(1));
+        {
+            var left = new Vector2(center.X, end.Y - Px(3));
+            var filled = new Vector2(center.X + (size.X - size.Y) * row.Fraction, end.Y - Px(1));
+            if (Kind == UiThemeKind.Pride) RainbowFill(draw, left, filled);
+            else draw.AddRectFilled(left, filled, U32(Accent), Px(1));
+        }
 
         if (DragButton(id, size)) openZones(row == queue);
         if (ImGui.IsItemHovered())

@@ -132,6 +132,8 @@ internal sealed class WorldDiagnostics : IDisposable
     {
         if ((fixedStart ?? Svc.Objects.LocalPlayer?.Position) is not { } startPosition) return;
         var accent = ImGui.GetColorU32(WorldTravelTheme.Accent);
+        var pride = WorldTravelTheme.Kind == UiThemeKind.Pride;
+        var firstLine = overlay.LineCount;
         var ink = ImGui.GetColorU32(WorldTravelTheme.Card);
         var light = ImGui.GetColorU32(WorldTravelTheme.TextPrimary);
         var lift = Vector3.UnitY * 0.1f;
@@ -147,18 +149,19 @@ internal sealed class WorldDiagnostics : IDisposable
                 end = overlay.Vertex(position(points[i]) + lift);
                 var arc = waypoints != null && i > 0 &&
                     (waypoints[i - 1].Transfer != null || waypoints[i].Type == WaypointKind.ClientPathEnd);
-                overlay.RouteSegment(from, end, arc, pass == 0, accent, ink, light);
+                overlay.RouteSegment(from, end, arc, pass == 0, pride ? null : accent, ink, light);
             }
+            if (pride && pass == 0) overlay.FillRouteGradient(firstLine, WorldTravelTheme.RainbowColor);
         }
         if (fixedStart == null && first < points.Count)
         {
             overlay.Heart(start, 12, ink);
-            overlay.Heart(start, 9.5f, accent);
+            overlay.Heart(start, 9.5f, pride ? WorldTravelTheme.RainbowColor(0) : accent);
             overlay.Heart(start, 6, ink);
             overlay.Heart(start, 3.5f, light);
         }
         overlay.Marker(end, 10, ink);
-        overlay.Marker(end, 8, accent);
+        overlay.Marker(end, 8, pride ? WorldTravelTheme.RainbowColor(1) : accent);
         overlay.Marker(end, 5, ink);
         overlay.Marker(end, 3, light);
     }

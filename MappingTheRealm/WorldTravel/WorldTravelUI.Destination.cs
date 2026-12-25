@@ -12,7 +12,8 @@ internal enum DestinationKind { MapFlag, Zone, Coordinates, Housing }
 
 internal sealed partial class WorldTravelUI
 {
-    private static readonly string[] KindLabels = ["Map flag", "Zone", "Coordinates", "Housing"];
+    private static readonly string[] AllKindLabels = ["Map flag", "Zone", "Coordinates", "Housing"];
+    private ReadOnlySpan<string> KindLabels => service.Shared.ShowWorldAndHousingUI ? AllKindLabels : AllKindLabels.AsSpan(0, (int)DestinationKind.Housing);
     private DestinationKind destinationKind;
 
     internal DestinationKind Destination => destinationKind;
@@ -55,7 +56,7 @@ internal sealed partial class WorldTravelUI
         }
     }
 
-    internal static float DestinationKindsWidth => SegmentedWidth(KindLabels);
+    internal float DestinationKindsWidth => SegmentedWidth(KindLabels);
 
     internal void DrawDestinationKinds(bool busy)
     {

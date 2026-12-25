@@ -39,7 +39,7 @@ internal sealed class RealmCommands : IDisposable
         Add("flydir", "<X> <Y> <Z> Fly by a world-space offset", movement.Execute);
         Add("flytarget", "Fly to the current target", movement.Execute, showInPublicHelp: true);
         Add("flyflag", "Fly to the map flag", movement.Execute, showInPublicHelp: true);
-        Add("stop", "Cancel world travel and local movement", _ => session.Stop(), showInPublicHelp: true);
+        Add("stop", "Cancel travel and local movement", _ => session.Stop(), showInPublicHelp: true);
         Add("reload", "Load the current territory from cache", _ => session.Territory.Reload(true));
         Add("rebuild", "[all|flight|ground|jumps|changed|status|stop] Rebuild current zone data", args =>
         {
@@ -91,9 +91,6 @@ internal sealed class RealmCommands : IDisposable
                     /mtr find [text] - Search destinations.
                     /mtr flag — Travel to the current map flag.
                     /mtr address <number> — Travel to a saved address.
-                    /mtr <district> <ward> — Travel to a housing ward.
-                    /mtr <district> <ward> <plot> — Travel to a housing plot.
-                    /mtr <world> — Request a World Visit by full name or a unique prefix of at least four characters.
                     """ + "\n" + string.Join("\n", help),
             });
         }

@@ -98,8 +98,10 @@ internal sealed partial class RouteExecutor
 
     private bool TrySubmitPlannedApproach(Vector3 destination, uint movementMode)
     {
-        if (triedPlannedApproach || !TrySubmitMove(destination, movementMode))
-            return false;
+        if (triedPlannedApproach) return false;
+        var walked = movementMode != 2 && destination == localInteractionApproach && plannedDoorWalk is { } door &&
+            Svc.Objects.LocalPlayer?.Position == door.Start && TrySubmitMove(destination, movementMode, path: door.Path);
+        if (!walked && !TrySubmitMove(destination, movementMode)) return false;
 
         triedPlannedApproach = true;
         return true;

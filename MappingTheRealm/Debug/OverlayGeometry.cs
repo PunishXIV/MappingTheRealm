@@ -92,10 +92,39 @@ public sealed partial class WorldOverlay
             lines.Add((from, to, color, thickness));
     }
 
-    internal void RouteEdge(in OverlayVertex start, in OverlayVertex end, uint accent, uint ink, uint light)
+    internal int LineCount => lines.Count;
+
+    internal void FillRouteGradient(int first, Func<float, uint> color)
+    {
+        var end = lines.Count;
+        float Length(int i) => new Vector2(lines[i].To.X - lines[i].From.X, lines[i].To.Y - lines[i].From.Y).Length();
+        var total = 0f;
+        for (var i = first; i < end; i++) total += Length(i);
+        if (!(total > 0) || !float.IsFinite(total)) return;
+
+        var repeats = MathF.Max(1, MathF.Round(total / 280));
+        var distance = 0f;
+        for (var i = first; i < end; i++)
+        {
+            var line = lines[i];
+            var length = Length(i);
+            var count = Math.Clamp((int)MathF.Ceiling(length / 3), 1, 512);
+            var from = line.From;
+            for (var j = 1; j <= count; j++)
+            {
+                var to = j == count ? line.To : Vector3.Lerp(line.From, line.To, (float)j / count);
+                var t = (distance + length * (j - 0.5f) / count) * repeats / total;
+                lines.Add((from, to, color(t - MathF.Floor(t)), 3));
+                from = to;
+            }
+            distance += length;
+        }
+    }
+
+    internal void RouteEdge(in OverlayVertex start, in OverlayVertex end, uint? accent, uint ink, uint light)
     {
         if (!ProjectEdge(start, end, out var a, out var b, out float first, out float last)) return;
-        lines.Add((a, b, accent, 3));
+        if (accent is { } solid) lines.Add((a, b, solid, 3));
         var delta = b - a;
         float length = new Vector2(delta.X, delta.Y).Length();
         float worldLength = Vector3.Distance(start.World, end.World);
@@ -232,7 +261,7 @@ public sealed partial class WorldOverlay
         lines.Add((point, middle - wing, color, thickness));
     }
 
-    internal void RouteSegment(OverlayVertex start, OverlayVertex end, bool arc, bool outline, uint accent, uint ink, uint light)
+    internal void RouteSegment(OverlayVertex start, OverlayVertex end, bool arc, bool outline, uint? accent, uint ink, uint light)
     {
         var previous = start;
         if (arc)

@@ -25,7 +25,7 @@ internal sealed partial class DebugGroundMesh(WorldOverlay drawer, TerritoryNavi
     private IReadOnlyList<Waypoint>? previewRoute;
     private string previewKey = "";
     private float radius = 30;
-    private bool outlines, fill, transfers, guards, followingRoute, preview, detail, keepDrawing;
+    private bool outlines, fill, transfers, guards, furnitureBounds, followingRoute, preview, detail, keepDrawing;
     private int edgesDrawn;
     private bool capped;
     private double frameMs;
@@ -114,6 +114,10 @@ internal sealed partial class DebugGroundMesh(WorldOverlay drawer, TerritoryNavi
                     : "Preparing fishing stands...");
         }
         UiWidgets.SwitchLabel("Collider guard areas", ref guards);
+        UiWidgets.SwitchLabel("Show furniture AABBs", ref furnitureBounds);
+        if (furnitureBounds)
+            ImGui.TextDisabled(ground?.Furniture is null ? "No housing collision data loaded." :
+                "Orange shows placed items. Cyan shows plot exteriors. Boxes show bounds only.");
         UiWidgets.SwitchLabel("Following route", ref followingRoute);
         UiWidgets.SwitchLabel("Last ground jump preview route", ref preview);
         UiWidgets.SwitchLabel("Located polygon detail heights", ref detail);
@@ -249,6 +253,20 @@ internal sealed partial class DebugGroundMesh(WorldOverlay drawer, TerritoryNavi
                 if (overlayCount + 4 > MaxEdges) { capped = true; break; }
                 drawer.DrawWorldQuad(a, b, c, d, 0xff0080ff);
                 overlayCount += 4;
+            }
+        }
+        if (furnitureBounds && manager.Ground?.Furniture is { } furniture)
+        {
+            for (var i = 0; i < furniture.Inputs.Count; i++)
+            {
+                var part = furniture.Inputs[i].Instance;
+                var bounds = part.Bounds;
+                if (DistanceToBoundsSquared(position.X, position.Z, bounds.Min.X, bounds.Max.X, bounds.Min.Z, bounds.Max.Z) > radiusSquared)
+                    continue;
+                if (overlayCount + 12 > MaxEdges) { capped = true; break; }
+                var exterior = manager.Plots?.IsExterior(part.Key) == true;
+                drawer.DrawBounds((bounds.Min, bounds.Max), exterior ? 0xffffdd36u : 0xff409fffu);
+                overlayCount += 12;
             }
         }
         if (detail)

@@ -11,6 +11,7 @@ internal sealed class NavItem(string name, FontAwesomeIcon icon, Action draw, Ac
     public readonly Action Draw = draw;
     public readonly Action? Inspector = inspector;
     public readonly string InspectorTitle = inspectorTitle ?? name;
+    public bool Hidden { get; init; }
     public string Id { get; private set; } = name;
     public NavCategory Category { get; private set; } = null!;
     public int Tint { get; private set; }

@@ -606,7 +606,8 @@ internal sealed partial class RouteExecutor : IDisposable
         CancellationToken cancellationToken,
         float interactableRange = 0,
         bool followUniqueLiveNpc = false,
-        Predicate<Vector3>? areaContains = null)
+        Predicate<Vector3>? areaContains = null,
+        bool preferCloseInteraction = true)
     {
         ObjectDisposedException.ThrowIf(disposed, this);
         if (ActiveReport is { } report) report.Goal=(territoryId,position);
@@ -644,7 +645,7 @@ internal sealed partial class RouteExecutor : IDisposable
             await ExecuteWithWarpRetryAsync(from, start,
                 (source, current, excluded) => BeginPathAsync(source, current, territoryId, position, cancellationToken, excluded, areaContains),
                 $"{TerritoryLabels.ForLog(territoryId)} {position}", cancellationToken).ConfigureAwait(false);
-            if (terminalInteractableBaseId != 0 && interactableRange == 0 && !terminalNpcArrivedByFlight)
+            if (preferCloseInteraction && terminalInteractableBaseId != 0 && interactableRange == 0 && !terminalNpcArrivedByFlight)
                 await FinishCloseInteractionAsync(cancellationToken).ConfigureAwait(false);
         }
         finally
@@ -691,6 +692,7 @@ internal sealed partial class RouteExecutor : IDisposable
                     var planning = System.Diagnostics.Stopwatch.StartNew();
                     RecordRouteActivity("Planning route", $"From {TerritoryLabels.ForLog(from)} {start} to {destination}");
                     initialFlight = null;
+                    plannedDoorWalk = null;
                     routeFlightChecks.FailedDirect = null;
                     var (source, origin) = (from, start);
                     var planned = await SprintWaitFilter.PlanAsync(routeFlightChecks, () => begin(source, origin, excluded))
@@ -750,6 +752,7 @@ internal sealed partial class RouteExecutor : IDisposable
             if (ReferenceEquals(routeCompletion, completion)) routeCompletion = null;
             routeFlightChecks = null;
             initialFlight = null;
+            plannedDoorWalk = null;
             sprintReservations = null;
             routeFlightToken = default;
         }

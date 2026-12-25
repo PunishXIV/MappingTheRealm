@@ -80,6 +80,7 @@ internal sealed class SetupWindow : Window
 
     public override void Draw()
     {
+        WorldTravelTheme.DrawWindowBackground();
         using var font = UiFonts.PushText();
         var page = pages[step];
         ImGui.TextColored(WorldTravelTheme.Accent, $"{T(page.Section)}    /    {T(page.Title)}");

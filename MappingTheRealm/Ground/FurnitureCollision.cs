@@ -50,6 +50,7 @@ internal sealed class FurnitureCollision
 
     internal int FirstHit(Vector3 from, IReadOnlyList<Waypoint> path, bool checkTransfers = false)
     {
+        var ground = (path is RouteCursor cursor ? cursor.Source : path) as GroundRoute;
         for (var i = 0; i < path.Count; i++)
         {
             var to = path[i].Position;
@@ -72,10 +73,30 @@ internal sealed class FurnitureCollision
                 }
             }
             else if (body.SweepFirstHit(from, to, 0, out _, out _, out var triangle))
-                return triangle;
+            {
+                if (ground?.Floor is not { } floor) return triangle;
+                var hit = WalkHit(from, to, floor, triangle);
+                if (hit >= 0) return hit;
+            }
             from = to;
         }
         return -1;
+    }
+
+    private int WalkHit(Vector3 from, Vector3 to, Func<Vector3, float?> floor, int fallback)
+    {
+        var steps = (int)MathF.Ceiling(Vector3.Distance(from, to) / GroundTiles.Body.Radius);
+        var previous = from;
+        for (var i = 1; i < steps; i++)
+        {
+            var point = Vector3.Lerp(from, to, (float)i / steps);
+            if (floor(point with { Y = previous.Y }) is not { } height) return fallback;
+            point.Y = height;
+            if (body.SweepFirstHit(previous, point, 0, out _, out _, out var hit)) return hit;
+            previous = point;
+        }
+        if (MathF.Abs(previous.Y - to.Y) > GroundTiles.Body.StepHeight) return fallback;
+        return body.SweepFirstHit(previous, to, 0, out _, out _, out var last) ? last : -1;
     }
 
     internal AvoidCut? Cut(NavWorld world, PointLocator locator, int triangle)

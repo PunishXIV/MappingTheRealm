@@ -6,15 +6,20 @@ using System.Threading;
 using System.Threading.Tasks;
 using Dalamud.Game.ClientState.Conditions;
 using FFXIVClientStructs.FFXIV.Client.Game;
+using FFXIVClientStructs.FFXIV.Client.Game.UI;
 using FFXIVClientStructs.FFXIV.Client.UI;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using Lumina.Excel;
 using Lumina.Excel.Sheets;
+using MappingTheRealm.WorldTravel.GameInterop;
+using TravelCost = MappingTheRealm.WorldTravel.MappingNavigator.TravelCostModel;
 
 namespace MappingTheRealm;
 
 internal sealed partial class RouteExecutor
 {
+    private const uint EstateEntrance = 2002737;
+    private (Vector3 Start, MeasuredPath Path)? plannedDoorWalk;
     private volatile bool enteringResidence;
     private string? residenceError;
 
@@ -38,6 +43,56 @@ internal sealed partial class RouteExecutor
                 (type, address.id)).ConfigureAwait(false);
     }
 
+    private static unsafe TeleportInfo? ResidenceTeleport(EstateType type, HouseId id)
+    {
+        var telepo = Telepo.Instance();
+        return telepo == null || HousingManager.GetOwnedHouseId(type) != id
+            ? null : HousingWarpUi.FindTeleport(telepo->TeleportList.AsSpan(), type, id);
+    }
+
+    private async Task TryTeleportToResidenceAsync(EstateType type, HouseId id, Vector3 marker, CancellationToken token)
+    {
+        if (!useAetherytes) return;
+        var (from, origin) = await ReadRouteOriginAsync(token).ConfigureAwait(false);
+        if (origin is not { } start) return;
+        var destination = await Svc.Framework.RunOnFrameworkThread(() =>
+        {
+            token.ThrowIfCancellationRequested();
+            if (from == id.TerritoryTypeId && core.CurrentHousingWard == id.WardIndex)
+            {
+                var distance = Vector3.Distance(start, marker);
+                if (TravelCost.WalkingBeatsTeleport(distance) ||
+                    TeleportTiming.IsBelowMinimumDistance(distance, movementConfiguration.MinimumTeleportDistance))
+                    return null;
+            }
+            return ResidenceTeleport(type, id);
+        }).WaitAsync(token).ConfigureAwait(false);
+        if (destination is not { } entry || movementConfiguration.ExcludedAetheryteIds.Contains(entry.AetheryteId)) return;
+        var fare = await RunSnapshotQueryAsync(from, start, snapshot =>
+        {
+            var (tickets, mode, allowance) = snapshot.TeleportTickets;
+            var cost = ClientStructsRuntime.GetPlannedTeleportFare(entry.GilCost, tickets, mode, allowance);
+            return snapshot.TeleportUnlocked && !snapshot.TeleportBlocked &&
+                cost <= Math.Max(0L, snapshot.Gil - movementConfiguration.MinimumGilReserve) ? cost : (uint?)null;
+        }, token).ConfigureAwait(false);
+        if (fare == null) return;
+
+        await ExecuteWithWarpRetryAsync(from, start, async (source, current, _) =>
+        {
+            var started = await Svc.Framework.RunOnFrameworkThread(() =>
+            {
+                token.ThrowIfCancellationRequested();
+                if (source != from || Svc.ClientState.TerritoryType != from ||
+                    ResidenceTeleport(type, id) is not { } live || live.AetheryteId != entry.AetheryteId ||
+                    live.SubIndex != entry.SubIndex || live.GilCost != entry.GilCost)
+                    return false;
+                return core.BeginTeleportExecution(source, current, id.TerritoryTypeId, marker, entry.AetheryteId, entry.SubIndex, fare.Value);
+            }).WaitAsync(token).ConfigureAwait(false);
+            await ResetExecutionStateAsync(started, token).ConfigureAwait(false);
+            return started;
+        }, type.ToString(), token).ConfigureAwait(false);
+    }
+
     internal async Task EnterHousingAsync(uint territory, int ward, int plot, int room, CancellationToken token,
         (EstateType Type, HouseId Id)? owner = null)
     {
@@ -59,24 +114,28 @@ internal sealed partial class RouteExecutor
         var markers = group.OrderBy(m => m.SubrowId).Select(m => new Vector3(m.X, m.Y, m.Z)).ToArray();
         if (markers.Length != 62) throw new RouteFailure("UnknownLocation", "Incomplete housing map markers.");
 
+        if (!apartment && owner is { } estate)
+            await TryTeleportToResidenceAsync(estate.Type, estate.Id, markers[plot - 1], token).ConfigureAwait(false);
         if (!currentWardOnly) await EnsureHousingWardAsync(territory, ward, token).ConfigureAwait(false);
         var expectedRoom = await Svc.Framework.RunOnFrameworkThread(() =>
             CheckResidenceAccess(territory, ward, plot, room)).WaitAsync(token).ConfigureAwait(false);
-        var entrance = apartment ? 2007402u : 2002737u;
-        if (apartment)
-            await PathToAreaAsync(territory, markers[plot - 1], 18, true, token).ConfigureAwait(false);
-        else
-            await PathToHousingPlotAsync(territory, ward, plot, token).ConfigureAwait(false);
-
-        var door = await Svc.Framework.RunOnFrameworkThread(() =>
+        var entrance = apartment ? 2007402u : EstateEntrance;
+        (ulong GameObjectId, Vector3 Position)? FindDoor()
         {
             token.ThrowIfCancellationRequested();
             var target = Svc.Objects.FirstOrDefault(o => o.BaseId == entrance && o.IsTargetable &&
                 HousingWarpUi.MatchesEntrance(o.Position, markers, plot - 1));
-            if (target == null) throw new RouteFailure("TargetNotLoaded", "The requested entrance is not loaded.");
-            return (target.GameObjectId, target.Position);
-        }).WaitAsync(token).ConfigureAwait(false);
-        await PathToAsync(territory, door.Position, entrance, token).ConfigureAwait(false);
+            return target == null ? null : (target.GameObjectId, target.Position);
+        }
+
+        var loaded = apartment ? null : await Svc.Framework.RunOnFrameworkThread(FindDoor).WaitAsync(token).ConfigureAwait(false);
+        if (loaded == null)
+        {
+            await PathToAreaAsync(territory, markers[plot - 1], 18, true, token).ConfigureAwait(false);
+            loaded = await Svc.Framework.RunOnFrameworkThread(FindDoor).WaitAsync(token).ConfigureAwait(false);
+        }
+        var door = loaded ?? throw new RouteFailure("TargetNotLoaded", "The requested entrance is not loaded.");
+        await PathToAsync(territory, door.Position, [entrance], token, preferCloseInteraction: apartment).ConfigureAwait(false);
         await LandAndDismountAsync(territory, "the residential entrance", token).ConfigureAwait(false);
 
         var stage = 0;

@@ -284,8 +284,21 @@ internal sealed partial class RouteExecutor
 
     private async Task<(Vector3 Position, float Length, bool Flying, bool UsesPlacement)?> FindLocalInteractionApproachAsync(
         Vector3 start, Vector3? partialEnd, Vector3? crystalApproach, CancellationToken token, bool retryCrystal = false,
-        float? preferredRange = null, bool landingChecked = false)
+        float? preferredRange = null, bool landingChecked = false, bool walkToDoor = false)
     {
+        if (walkToDoor)
+        {
+            var meshWait = default(DateTime);
+            while (!await Svc.Framework.RunOnFrameworkThread(() =>
+            {
+                if (Svc.ClientState.TerritoryType != terminalInteractableTerritoryId || disposed)
+                    throw new InvalidOperationException("The residential entrance is no longer available.");
+                if (localNavigation.CanSampleArea(terminalInteractableTerritoryId)) return true;
+                localNavigation.CheckMeshWait(ref meshWait, "the residential entrance");
+                return false;
+            }).WaitAsync(token).ConfigureAwait(false))
+                await Task.Delay(100, token).ConfigureAwait(false);
+        }
         var (positions, flying, usesPlacement, npc) = await Svc.Framework.RunOnFrameworkThread(() =>
         {
             if (disposed || !localNavigation.IsReady)
@@ -307,6 +320,11 @@ internal sealed partial class RouteExecutor
                 crystalCombinedRadius = crystalRadius + playerRadius;
             var floors = GetInteractionApproachFloors(position, radius, preferred, crystalApproach?.Y ?? position.Y,
                 crystalCombinedRadius);
+            if (walkToDoor && target is { BaseId: EstateEntrance })
+            {
+                floors = floors.Where(point => IsInsideInteractionRange(target, position - point, diving: false));
+                preferred = start;
+            }
             var points = crystalApproach.HasValue
                 ? floors.Where(point => Vector3.DistanceSquared(start, point) >= 0.25f * 0.25f)
                     .Skip(retryCrystal ? 4 : 0)
@@ -329,13 +347,17 @@ internal sealed partial class RouteExecutor
                     continue;
 
                 var destination = flying ? point with { Y = point.Y + WalkingPathValidation.InteractionHoverHeight } : point;
-                var path = await localNavigation.Pathfind(start, destination, flying, token).ConfigureAwait(false);
+                var path = await localNavigation.Pathfind(start, destination, flying, token, walkOnly: walkToDoor).ConfigureAwait(false);
                 var last = WalkingPathValidation.LastMeasuredIndex(path, destination);
                 var reachable = flying
                     ? last >= 0 && Vector3.DistanceSquared(path[last], destination) <= 1f
                     : WalkingPathValidation.ReachesDestination(path, start, destination, snapTolerance: 0.5f);
                 if (reachable)
+                {
+                    if (walkToDoor && !flying && !usesPlacement && path is MeasuredPath measured)
+                        plannedDoorWalk = (start, measured);
                     return (point, RouteLength.Measure(path, start, destination), flying, usesPlacement);
+                }
             }
         }
         catch (Exception exception) when (exception is not OperationCanceledException)

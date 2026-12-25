@@ -17,6 +17,19 @@ internal sealed partial class MappingTheRealmCore
 
     internal void BeginCompletedExecution() => execution.BeginCompleted();
 
+    internal bool BeginTeleportExecution(uint from, Vector3 start, uint territory, Vector3 destination,
+        uint aetheryte, byte subIndex, uint fare) =>
+        execution.Begin([new PathStep
+        {
+            From = Node(from, start),
+            To = Node(territory, destination),
+            Mode = TravelMode.Teleport,
+            MetadataId = aetheryte.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            TeleportSubIndex = subIndex,
+            Cost = MappingNavigator.TravelCostModel.TeleportFixedCost,
+            GilCost = fare
+        }]);
+
     internal bool BeginExecutionToTerritory(
         RuntimeQueryContext snapshot, uint startTerritory, Vector3 start, uint targetTerritory,
         int[]? reachableNodeIds, ulong excludedWarp, TerritoryApproach? approachArea) =>

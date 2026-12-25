@@ -23,6 +23,13 @@ internal static class UiWidgets
             ButtonKind.Quiet => (Vector4.Zero, Field, Text2),
             _ => (Field, FieldHovered, Text),
         };
+        if (kind == ButtonKind.Primary && Kind == UiThemeKind.Pride && width > 0 && height > 0)
+        {
+            var start = ImGui.GetCursorScreenPos();
+            RainbowFill(ImGui.GetWindowDrawList(), start, start + new Vector2(width, height), Rounding);
+            background = Vector4.Zero;
+            hovered = Vector4.One with { W = 0.22f };
+        }
         using var colors = ImRaii.PushColor(ImGuiCol.Button, background)
             .Push(ImGuiCol.ButtonHovered, hovered)
             .Push(ImGuiCol.ButtonActive, hovered)
@@ -66,7 +73,8 @@ internal static class UiWidgets
         var top = start + new Vector2(0, (height - track.Y) / 2);
         var draw = ImGui.GetWindowDrawList();
         var fill = value ? Accent : hovered ? FieldHovered : Line2;
-        draw.AddRectFilled(top, top + track, U32(fill with { W = fill.W * alpha }), track.Y / 2);
+        if (value && Kind == UiThemeKind.Pride) RainbowFill(draw, top, top + track, track.Y / 2);
+        else draw.AddRectFilled(top, top + track, U32(fill with { W = fill.W * alpha }), track.Y / 2);
         var knob = value ? Ink : Text3;
         var radius = track.Y / 2 - Px(2.5f);
         var x = value ? top.X + track.X - track.Y / 2 : top.X + track.Y / 2;
@@ -98,7 +106,8 @@ internal static class UiWidgets
         var rounding = ImGui.GetStyle().FrameRounding;
         var draw = ImGui.GetWindowDrawList();
         draw.AddRectFilled(start, end, U32(Field), rounding);
-        if (fraction > 0) draw.AddRectFilled(start, split, U32(Accent), rounding);
+        if (Kind == UiThemeKind.Pride) RainbowFill(draw, start, split, rounding);
+        else if (fraction > 0) draw.AddRectFilled(start, split, U32(Accent), rounding);
         var textSize = ImGui.CalcTextSize(label);
         var text = start + (size - textSize) / 2;
         draw.PushClipRect(start, split, true);
@@ -161,9 +170,10 @@ internal static class UiWidgets
             }
             var hovered = ImGui.IsItemHovered();
             var on = selected == i;
-            if (on) draw.AddRectFilled(min, min + button, U32(Field with { W = alpha }), Rounding);
+            if (on && Kind == UiThemeKind.Pride) RainbowFill(draw, min, min + button, Rounding);
+            else if (on) draw.AddRectFilled(min, min + button, U32(Field with { W = alpha }), Rounding);
             var pos = min + (button - text) / 2;
-            var color = (on || hovered ? Text : Text3) with { W = alpha };
+            var color = (on && Kind == UiThemeKind.Pride ? Ink : on || hovered ? Text : Text3) with { W = alpha };
             if (on) Bold(draw, pos, color, labels[i]);
             else draw.AddText(pos, U32(color), labels[i]);
             x += button.X + Px(1);
@@ -295,6 +305,15 @@ internal static class UiWidgets
 
     internal static Card BeginCard(string title, string? meta = null, bool inline = false) => new(title, meta, inline);
 
+    internal static void DrawPanel(ImDrawListPtr draw, Vector2 min, Vector2 max)
+    {
+        var radius = Rounding + 1;
+        draw.AddRectFilled(min, max, U32(Kind == UiThemeKind.Pride ? Pane with { W = 0.38f } : Pane), radius);
+        draw.AddRect(min, max, U32(Line), radius);
+        if (Kind == UiThemeKind.Pride)
+            RainbowFill(draw, min + new Vector2(radius, 0), new(max.X - radius, min.Y + Px(2)));
+    }
+
     internal readonly struct Card : IDisposable
     {
         private readonly float top, header;
@@ -332,8 +351,7 @@ internal static class UiWidgets
             var left = ImGui.GetWindowPos().X + ImGui.GetWindowContentRegionMin().X - padding;
             var right = Right + padding;
             draw.ChannelsSetCurrent(0);
-            draw.AddRectFilled(new Vector2(left, top), new Vector2(right, bottom), U32(Pane), Rounding + 1);
-            draw.AddRect(new Vector2(left, top), new Vector2(right, bottom), U32(Line), Rounding + 1);
+            DrawPanel(draw, new(left, top), new(right, bottom));
             draw.ChannelsMerge();
             ImGui.SetCursorScreenPos(new Vector2(ImGui.GetCursorScreenPos().X, bottom + Px(8)));
             ImGui.Dummy(Vector2.Zero);

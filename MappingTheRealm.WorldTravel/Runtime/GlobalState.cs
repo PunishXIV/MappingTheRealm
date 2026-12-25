@@ -18,6 +18,7 @@ internal class RuntimeQueryContext
     public Dictionary<uint, byte> ActiveQuestSequences = new();
     public HashSet<uint> AttunedAetheryteIds = new();
     public Dictionary<uint, uint> AetheryteCosts = new();
+    internal (int Count, uint? Mode, uint? Allowance) TeleportTickets;
     public HashSet<uint> CompletedAetherCurrentZoneIds = new();
     public HashSet<uint> ChocoboPorterUnlockedStandIds = new();
     public HashSet<uint> VisibleWarpOwnerIds = new();
@@ -61,6 +62,7 @@ internal class RuntimeQueryContext
         ActiveQuestSequences = new Dictionary<uint, byte>(ActiveQuestSequences),
         AttunedAetheryteIds = new HashSet<uint>(AttunedAetheryteIds),
         AetheryteCosts = new Dictionary<uint, uint>(AetheryteCosts),
+        TeleportTickets = TeleportTickets,
         CompletedAetherCurrentZoneIds = new HashSet<uint>(CompletedAetherCurrentZoneIds),
         ChocoboPorterUnlockedStandIds = new HashSet<uint>(ChocoboPorterUnlockedStandIds),
         VisibleWarpOwnerIds = new HashSet<uint>(VisibleWarpOwnerIds),

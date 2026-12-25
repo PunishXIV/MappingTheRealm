@@ -18,6 +18,7 @@ internal class PathStep
     public Func<bool>? IsAvailable;
     public string MetadataId = string.Empty;
     public TravelMode Mode;
+    internal byte TeleportSubIndex;
     public GroundMovementMode GroundMovement;
     public NodeType DestinationType;
     public TerritoryNode To;

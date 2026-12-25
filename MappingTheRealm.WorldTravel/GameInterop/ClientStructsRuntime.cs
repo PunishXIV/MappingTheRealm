@@ -135,6 +135,7 @@ internal static unsafe class ClientStructsRuntime
             catch { }
         }
 
+        context.TeleportTickets = (aetheryteTickets, ticketMode, ticketGilAllowance);
         try
         {
             var telepo = context.TeleportUnlocked ? Telepo.Instance() : null;

@@ -192,8 +192,11 @@ internal sealed partial class RouteExecutor : IDisposable
                         .ConfigureAwait(false))
                     return true;
                 var crystalApproach = terminal ? core.GetAetheryteApproach(goalTerritoryId, terminalInteractableBaseId) : null;
-                var interactionApproach = crystalApproach.HasValue
-                    ? await FindLocalInteractionApproachAsync(start, null, crystalApproach, queryCancellation.Token).ConfigureAwait(false)
+                var walkToDoor = terminal && terminalInteractableBaseId == EstateEntrance && terminalInteractableRange == 0 &&
+                    Vector3.Distance(start, goal) <= localWalkThreshold;
+                var interactionApproach = crystalApproach.HasValue || walkToDoor
+                    ? await FindLocalInteractionApproachAsync(start, null, crystalApproach, queryCancellation.Token,
+                        walkToDoor: walkToDoor).ConfigureAwait(false)
                     : null;
                 if (airborneNpc && crystalApproach is null)
                     interactionApproach = await TryNpcLandingAsync(start, queryCancellation.Token).ConfigureAwait(false);

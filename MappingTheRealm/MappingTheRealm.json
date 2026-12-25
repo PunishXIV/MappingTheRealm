@@ -3,6 +3,7 @@
   "Name": "MappingTheRealm",
   "Punchline": "Plan and follow local and world travel routes.",
   "Description": "Preview routes, navigate on foot or in flight, and plan travel between territories, housing districts and worlds.",
+  "Changelog": "Initial release.",
   "IconUrl": "https://s3.puni.sh/media/plugin/185/icon-5pepsxxn0j.png",
   "InternalName": "MappingTheRealm",
   "ApplicableVersion": "any"

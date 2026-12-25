@@ -46,7 +46,7 @@ internal sealed partial class RouteExecutor
             teleportSawTicketPrompt = false;
             commandLastAttempt = DateTime.UtcNow;
             commandIssued = true;
-            var result = core.Teleport(command.PrimaryId, 0);
+            var result = core.Teleport(command.PrimaryId, checked((byte)command.SecondaryId));
             commandIssued = result > 0 || teleportRejectedWhileOccupied;
             if (result == TeleportUnavailableResult)
             {

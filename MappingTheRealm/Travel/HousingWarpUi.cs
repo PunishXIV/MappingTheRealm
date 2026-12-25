@@ -1,10 +1,20 @@
 using System;
 using System.Numerics;
+using FFXIVClientStructs.FFXIV.Client.Game;
+using FFXIVClientStructs.FFXIV.Client.Game.UI;
 
 namespace MappingTheRealm;
 
 internal struct HousingWarpUi
 {
+    internal static TeleportInfo? FindTeleport(ReadOnlySpan<TeleportInfo> destinations, EstateType type, HouseId id)
+    {
+        foreach (ref readonly var entry in destinations)
+            if (entry.AetheryteId != 0 && entry.TerritoryId == id.TerritoryTypeId && entry.EstateType == type && entry.HouseId == id)
+                return entry;
+        return null;
+    }
+
     internal static bool MatchesEntrance(Vector3 door, Vector3[] markers, int index)
     {
         if ((uint)index >= markers.Length) return false;

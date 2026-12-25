@@ -29,6 +29,7 @@ public sealed class MappingPluginConfiguration : MappingTheRealm.Navigation.Sett
     public bool MapSave { get; set; }
     public bool MapInspector { get; set; }
     public bool MenuTravel { get; set; }
+    public bool ShowWorldAndHousingUI { get; init; }
     public Navigation.UiLayout Layout { get; set; } = new();
     public bool ShouldSerializeLayout() => Layout.Version != 0;
     public string ActiveProfile { get; set; } = "Current settings";

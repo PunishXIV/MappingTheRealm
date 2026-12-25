@@ -323,6 +323,7 @@ internal sealed partial class MapTools(NavigationSession session, WorldTravelUI 
 
     public override void Draw()
     {
+        WorldTravelTheme.DrawWindowBackground();
         using var font = UiFonts.PushText();
         ImGui.TextWrapped($"{TravelTerritories.TerritoryName(territory)}   T{territory}   Map {map}   {DestinationTable.Location(map,new(point.X,point.Z))}");
         if (selection is { Action: MapAction.Inspect } && floorLookup is { IsCompleted: false })

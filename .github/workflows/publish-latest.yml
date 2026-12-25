@@ -1,0 +1,79 @@
+name: Build and publish MappingTheRealm
+
+on:
+  release:
+    types: [released]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Four-part version for a build-only check
+        required: true
+        type: string
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      DALAMUD_HOME: /tmp/dalamud
+      PROJECT: MappingTheRealm/MappingTheRealm.csproj
+      PACKAGE: MappingTheRealm/bin/x64/Release/MappingTheRealm/latest.zip
+      ICON_URL: https://s3.puni.sh/media/plugin/197/icon-ie2il0e42ca.png
+      TAG: ${{ github.event.release.tag_name || inputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Download Dalamud
+        run: |
+          curl -fsSL --retry 3 https://goatcorp.github.io/dalamud-distrib/latest.zip -o "$DALAMUD_HOME.zip"
+          unzip -q "$DALAMUD_HOME.zip" -d "$DALAMUD_HOME"
+
+      - name: Build and verify the x64 package
+        id: package
+        shell: bash
+        run: |
+          version="${TAG#v}"
+          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Use a version such as 2.0.0.1 or v2.0.0.1"
+            exit 1
+          fi
+          dotnet build "$PROJECT" -c Release -p:Platform=x64 -p:EnableWindowsTargeting=true \
+            -p:Version="$version" -p:AssemblyVersion="$version" -p:FileVersion="$version"
+          python3 - "$PACKAGE" "$version" <<'PY'
+          import json, sys, zipfile
+          with zipfile.ZipFile(sys.argv[1]) as package:
+              for name in ("MappingTheRealm.dll", "MappingTheRealm.Core.dll", "MappingTheRealm.WorldTravel.dll"):
+                  if not package.getinfo(name).file_size:
+                      raise SystemExit(f"Empty assembly: {name}")
+              manifest = json.loads(package.read("MappingTheRealm.json"))
+              if (manifest["InternalName"], manifest["AssemblyVersion"], manifest["DalamudApiLevel"]) != ("MappingTheRealm", sys.argv[2], 15):
+                  raise SystemExit("Package name, version or Dalamud API level does not match the release")
+          PY
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Publish to Dynamis Latest
+        if: github.event_name == 'release'
+        uses: PunishXIV/dynamis-action@v1
+        with:
+          plugin_id: 197
+          internal_name: MappingTheRealm
+          version_number: ${{ steps.package.outputs.version }}
+          path: ${{ env.PACKAGE }}
+          type: latest
+          dalamud_version: "15"
+          changelog: ${{ github.event.release.body }}
+        env:
+          PUBLISHER_KEY: ${{ secrets.PUBLISHER_KEY }}
+
+      - name: Attach latest.zip to the GitHub release
+        if: github.event_name == 'release'
+        run: gh release upload "$TAG" "$PACKAGE"
+        env:
+          GH_TOKEN: ${{ github.token }}

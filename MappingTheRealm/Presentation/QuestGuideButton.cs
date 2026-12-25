@@ -18,7 +18,6 @@ namespace MappingTheRealm.Navigation;
 
 internal sealed class QuestGuideButton(GuidedTravel guide, WorldTravelUI travel)
 {
-    private const uint QuestLinkNode = 53;
     private static readonly uint[] MapLabelRows = [467, 670, 4039, 7018, 16932];
     private HashSet<string>? mapLabels;
     private GuideDestination[] choices = [];
@@ -78,7 +77,7 @@ internal sealed class QuestGuideButton(GuidedTravel guide, WorldTravelUI travel)
             AgentQuestJournal.Instance() == null || AgentQuestJournal.Instance()->SelectedQuestType is not (1 or 2))
             return false;
         var map = addon->AcceptMapButton;
-        var linkButton = addon->GetComponentButtonById(QuestLinkNode);
+        var linkButton = addon->AtkComponentButton2C8;
         if (map == null || map->OwnerNode == null || !map->OwnerNode->AtkResNode.IsVisible() ||
             !map->IsEnabled || map->ButtonTextNode == null || linkButton == null || linkButton->OwnerNode == null)
             return false;

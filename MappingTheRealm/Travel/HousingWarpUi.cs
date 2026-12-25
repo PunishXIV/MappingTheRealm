@@ -5,7 +5,17 @@ namespace MappingTheRealm;
 
 internal struct HousingWarpUi
 {
-    internal static readonly TimeSpan WardSelectionDelay = TimeSpan.FromMilliseconds(700);
+    internal static bool MatchesEntrance(Vector3 door, Vector3[] markers, int index)
+    {
+        if ((uint)index >= markers.Length) return false;
+        var distance = Vector3.DistanceSquared(door, markers[index]);
+        if (!float.IsFinite(distance) || distance > 25 * 25) return false;
+        for (var i = 0; i < markers.Length; i++)
+            if (i != index && Vector3.DistanceSquared(door, markers[i]) <= distance) return false;
+        return true;
+    }
+
+    internal static bool CanVisitRoom(uint flags) => (flags & 2) != 0;
 
     private int wardAction;
     private DateTime nextActionAt;
@@ -38,11 +48,7 @@ internal struct HousingWarpUi
 
         var wardResult = advanceWard(wardAction);
         if (wardResult == wardAction + 1)
-        {
-            if (wardAction == 1)
-                nextActionAt = now + WardSelectionDelay;
             wardAction++;
-        }
         return wardResult;
     }
 }

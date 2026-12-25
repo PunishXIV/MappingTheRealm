@@ -5,7 +5,7 @@ namespace MappingTheRealm.Scene;
 
 public sealed class DiveRanges
 {
-    public readonly record struct Range(InstanceKind Shape, Matrix4x4 Transform, ushort Priority, bool Divable);
+    public readonly record struct Range(InstanceKind Shape, Matrix4x4 Transform, ushort Priority, bool Divable, bool Underwater = false);
 
     private readonly Range[] ranges;
     private readonly Matrix4x4[] inverse;
@@ -40,6 +40,9 @@ public sealed class DiveRanges
     public ReadOnlySpan<Range> Ranges => ranges;
 
     public bool Divable(Vector3 point) => Deciding(point) is var i && i >= 0 && ranges[i].Divable;
+
+    public bool IsSubmergedLand(Vector3 point) =>
+        Deciding(point) is var i && i >= 0 && ranges[i] is { Divable: false, Underwater: true };
 
     public int Deciding(Vector3 point)
     {

@@ -5,7 +5,9 @@ using System.Numerics;
 using System.Threading;
 using System.Threading.Tasks;
 using Dalamud.Game.ClientState.Conditions;
+using FFXIVClientStructs.FFXIV.Client.UI;
 using FFXIVClientStructs.FFXIV.Component.GUI;
+using Lumina.Excel;
 
 namespace MappingTheRealm;
 
@@ -56,22 +58,17 @@ internal sealed partial class RouteExecutor
         {
             var result = isScriptedShard
                 ? core.AdvanceScriptedShardUi(command.PrimaryId, command.SecondaryId)
-                : isHousingAethernet
-                    ? core.AdvanceHousingAethernetUi(command.SecondaryId)
-                    : core.AdvanceWksAethernetUi(command.SecondaryId);
+                : core.AdvanceAethernetUi(command.SecondaryId);
             if (result > 0)
             {
                 commandPhase = 2;
                 commandStarted = DateTime.UtcNow;
             }
-            else if (isWksAethernet && result < 0)
+            else if (result < 0)
             {
                 outcome.Failed = true;
-            }
-            else if (isScriptedShard && result < 0)
-            {
-                outcome.Failed = true;
-                outcome.FailureReason = "The shard menu did not offer the planned unlocked destination.";
+                if (!isWksAethernet)
+                    outcome.FailureReason = "The shard menu did not offer the planned unlocked destination.";
             }
             else if (isWksAethernet && observedWksAttunement &&
                      !Svc.Condition[ConditionFlag.OccupiedInEvent])
@@ -171,18 +168,31 @@ internal sealed partial class RouteExecutor
             return complete;
         }
 
-        var sourceIsMain = (command.Flags & 1) != 0;
-        var menuName = sourceIsMain ? "SelectString" : "TelepotTown";
         if (aethernetInteractionAt != default && Svc.Targets.Target?.BaseId == command.PrimaryId &&
-            (Svc.Condition[ConditionFlag.OccupiedInQuestEvent] || Svc.Condition[ConditionFlag.OccupiedInEvent]) &&
-            AddonHelper.TryGetAddonByName(menuName, out AtkUnitBase* menu) && AddonHelper.IsAddonReady(menu))
+            Svc.Condition.Any(ConditionFlag.OccupiedInQuestEvent, ConditionFlag.OccupiedInEvent))
         {
-            observedTransition = false;
-            commandIssued = UseAethernet((ushort)command.PrimaryId, command.SecondaryId, sourceIsMain);
-            commandStarted = now;
-            if (!commandIssued)
-                failure = $"Could not select destination {command.SecondaryId} in the Aethernet menu for crystal {command.PrimaryId}.";
-            return false;
+            if ((command.Flags & 1) != 0 && commandPhase != 3 &&
+                AddonHelper.TryGetAddonByName("SelectString", out AddonSelectString* menu) &&
+                AddonHelper.IsAddonReady(&menu->AtkUnitBase))
+            {
+                var text = Svc.Data.GetExcelSheet<RawRow>(name: "transport/Aetheryte")
+                    .GetRow(1).ReadStringColumn(1).ExtractText().NormalizeWhitespaces();
+                if (!TrySelectMenuEntry(menu, text, StringComparison.OrdinalIgnoreCase))
+                    failure = $"The Aethernet option was unavailable for crystal {command.PrimaryId}.";
+                commandPhase = 3;
+                return false;
+            }
+
+            var result = core.AdvanceAethernetUi(command.SecondaryId, command.PrimaryId);
+            if (result != 0)
+            {
+                observedTransition = false;
+                commandIssued = result > 0;
+                commandStarted = now;
+                if (!commandIssued)
+                    failure = $"Could not select destination {command.SecondaryId} in the Aethernet menu for crystal {command.PrimaryId}.";
+                return false;
+            }
         }
 
         var target = FindLiveInteractionTarget([command.PrimaryId], Svc.Objects.LocalPlayer?.Position);
@@ -197,7 +207,7 @@ internal sealed partial class RouteExecutor
             return false;
         }
 
-        if (!IsReadyForMovement() || !AddonHelper.IsScreenReady() || !IsGroundedForInteraction() ||
+        if (commandPhase == 3 || !IsReadyForMovement() || !AddonHelper.IsScreenReady() || !IsGroundedForInteraction() ||
             Svc.Objects.LocalPlayer is not { } player || target is not { IsTargetable: true })
             return false;
 

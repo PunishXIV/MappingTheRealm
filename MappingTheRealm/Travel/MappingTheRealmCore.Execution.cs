@@ -96,17 +96,15 @@ internal sealed partial class MappingTheRealmCore
     internal int GetObjectInteractRangeResult(ulong objectId) => ClientStructsRuntime.IsObjectInInteractRange(objectId);
     internal bool InteractWithTarget(bool checkLineOfSight = false) =>
         ClientStructsRuntime.InteractWithTarget(checkLineOfSight ? 1 : 0) > 0;
-    internal bool UseAethernet(ushort sourceId, uint targetId, bool sourceIsMainAetheryte) =>
-        ClientStructsRuntime.UseAethernet(sourceId, targetId, sourceIsMainAetheryte ? 1 : 0) > 0;
 
     internal uint? FindClosestAetheryte(uint territoryId, Vector3 position) =>
         navigator.FindClosestAetheryte(territoryId, position);
 
     internal int AdvanceWarpUi(uint warpId) => AddonRuntime.AdvanceWarpUi(navigator, warpId);
-    internal int AdvanceWksAethernetUi(uint destinationIndex) => AddonRuntime.AdvanceWksAethernetUi(destinationIndex);
+    internal int AdvanceAethernetUi(uint destination, uint? sourceId = null) =>
+        AddonRuntime.AdvanceAethernetUi(destination, sourceId);
     internal int AdvanceScriptedShardUi(uint sourceBaseId, uint destinationPlaceNameId) =>
         AddonRuntime.AdvanceOccultAethernetUi(navigator, sourceBaseId, destinationPlaceNameId);
-    internal int AdvanceHousingAethernetUi(uint destinationIndex) => AddonRuntime.AdvanceHousingAethernetUi(destinationIndex);
     internal int AdvanceHousingWardUi(uint territoryId, uint wardIndex, int action) =>
         AddonRuntime.AdvanceHousingWardUi(navigator, territoryId, wardIndex, action);
     internal int CurrentHousingWard => AddonRuntime.GetCurrentHousingWard();
@@ -162,6 +160,7 @@ internal sealed partial class MappingTheRealmCore
 
     internal static void Configure(MappingConfiguration configuration)
     {
+        MappingConfig.StayInZone = configuration.StayInZone;
         MappingConfig.UseAetherytes = configuration.UseAetherytes;
         MappingConfig.UseAethernet = configuration.UseAethernet;
         MappingConfig.UseMount = configuration.UseMount;

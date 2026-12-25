@@ -35,8 +35,8 @@ internal sealed partial class ZonePage
     private string search = "", queueMessage = "";
     private long checkedAt;
     private string summary = "";
-    private object? lastGeneration;
-    private BuildState lastState;
+    private object? lastGeneration, lastFlightOwner;
+    private BuildState lastState, lastFlightState;
     private bool lastWalkingSaved;
 
     private static List<Area> ReadAreas(CancellationToken token)
@@ -100,6 +100,8 @@ internal sealed partial class ZonePage
         lastGeneration = session.Ground.GenerationId;
         lastState = session.Ground.GenerationState;
         lastWalkingSaved = session.Ground.WalkingSaved;
+        lastFlightOwner = session.Territory.LoadOwner;
+        lastFlightState = session.Territory.LoadState;
         inventory = Task.Run(() =>
         {
             var buildCache = new Dictionary<string, ZoneBuildCache>(StringComparer.OrdinalIgnoreCase);
@@ -114,7 +116,8 @@ internal sealed partial class ZonePage
         EnsureCatalog();
         if (inventory == null || inventory.IsCompleted && (revision != ground.PrebuildRevision ||
             lastGeneration != ground.GenerationId || lastState != ground.GenerationState ||
-            lastWalkingSaved != ground.WalkingSaved)) ScanFiles();
+            lastWalkingSaved != ground.WalkingSaved || lastFlightOwner != session.Territory.LoadOwner ||
+            lastFlightState != session.Territory.LoadState)) ScanFiles();
     }
 
     private void EnsureCatalog()

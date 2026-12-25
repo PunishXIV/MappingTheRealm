@@ -15,7 +15,7 @@ namespace MappingTheRealm;
 
 internal sealed partial class RouteExecutor
 {
-    private async Task<(bool? Reachable, float? Length, Vector3? PartialEnd, float? PartialLength)> FindDirectPath(
+    private async Task<(bool? Reachable, float? Length, Vector3? PartialEnd, float? PartialLength, MeasuredPath? Path)> FindDirectPath(
         Vector3 from,
         Vector3 to,
         CancellationToken cancellationToken)
@@ -39,13 +39,13 @@ internal sealed partial class RouteExecutor
                 return !disposed && localNavigation.IsReady
                     ? FindCompleteWalkingPathAsync(from, to, cancellationToken, RecordPartial) : null;
             })).ConfigureAwait(false);
-            if (pending == null) return (null, null, null, null);
+            if (pending == null) return default;
             var path = await pending.ConfigureAwait(false);
             if (path.Count == 0)
-                return (false, null, partialEnd, partialLength);
+                return (false, null, partialEnd, partialLength, null);
 
             var length = RouteLength.Measure(path, from, to);
-            return float.IsFinite(length) ? (true, length, null, null) : (null, null, null, null);
+            return float.IsFinite(length) ? (true, length, null, null, path as MeasuredPath) : default;
         }
         catch (OperationCanceledException)
         {
@@ -55,7 +55,7 @@ internal sealed partial class RouteExecutor
         {
             Svc.Log.Warning(exception,
                 "local navigation direct local path failed; using full transport search");
-            return (null, null, null, null);
+            return default;
         }
     }
 
@@ -63,7 +63,8 @@ internal sealed partial class RouteExecutor
         List<Vector3>? measuredPath = null, bool respectMinimumMountDistance = true, FlightRouteChecks? checks = null,
         bool walkChecked = false, float? walkLength = null)
     {
-        if (!useFlight)
+        var options = PlanningOptions;
+        if (!options.UseFlight || !options.UseMount)
         {
             ActiveReport?.Record("Direct flight skipped", "Flight is disabled in the route settings.", updateStatus: false);
             return null;
@@ -77,7 +78,7 @@ internal sealed partial class RouteExecutor
                 if (!TravelPlayer.CanFly) return MountAccess.ReadMapRestrictions().FlightDisabled
                     ? "the game disables flight here" : "flight is unavailable for the character in this territory";
                 if (!CanMountHere()) return "mounting is unavailable for the character here";
-                if (respectMinimumMountDistance && !TravelPlayer.Mounted && !(Vector3.Distance(from, to) >= minMountDistance))
+                if (respectMinimumMountDistance && !TravelPlayer.Mounted && !(Vector3.Distance(from, to) >= options.MinMountDistance))
                     return "the destination is closer than the configured minimum mounting distance";
                 return null;
             }
@@ -192,7 +193,7 @@ internal sealed partial class RouteExecutor
             if (last < 0 || Vector3.DistanceSquared(flight[last], hover) > 0.5f * 0.5f ||
                 MovementRestrictionVolume.FindFirst(volumes, MovementRestriction.Flight, start, flight) is not null)
                 continue;
-            var canMount = movementConfiguration.UseMount &&
+            var canMount = PlanningOptions.UseMount &&
                            MovementRestrictionVolume.FindFirst(volumes, MovementRestriction.Mount, ground, walk) is null;
             var candidate = new RestrictedFlightLanding(hover, ground, RouteLength.Measure(flight, start, hover),
                 RouteLength.Measure(walk, ground, goal), canMount);
@@ -292,7 +293,7 @@ internal sealed partial class RouteExecutor
     {
         if (checks.PlannedLocalTeleport is not { } teleport || teleport.From.TerritoryId != territory)
             return false;
-        var minimumDistance = movementConfiguration.MinimumTeleportDistance;
+        var minimumDistance = PlanningOptions.MinimumTeleportDistance;
         var straightLine = Vector3.Distance(origin, teleport.To.Position);
         var canBeBelowMinimum = TeleportTiming.IsBelowMinimumDistance(straightLine, minimumDistance);
         if (!canBeBelowMinimum && !WorldTravel.MappingNavigator.TravelCostModel.WalkingBeatsTeleport(straightLine))
@@ -319,7 +320,7 @@ internal sealed partial class RouteExecutor
         if (skipTeleport)
         {
             var reason = walkingIsFaster ? "Walking is faster than teleporting." : "The approach is shorter than the minimum teleport distance.";
-            ActiveReport?.Record("Nearby teleport skipped",
+            if (QueryOptions.Value == null) ActiveReport?.Record("Nearby teleport skipped",
                 $"Aetheryte {teleport.MetadataId}. {reason} Walk {walk.Length:F1} m, flight {flightLength:F1} m, minimum {minimumDistance} m.",
                 updateStatus: false);
             Svc.Log.Debug("MappingTheRealm skipped nearby teleport to aetheryte {AetheryteId}; walk {Walk:F1}, flight {Flight:F1}, minimum {Minimum}",

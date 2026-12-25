@@ -36,6 +36,8 @@ internal sealed partial class RouteExecutor
             if (captured is not { } state)
                 return (false, false, false);
 
+            if (PlanningOptions.StayInZone && state.Territory != goalTerritoryId)
+                return (true, false, false);
             var snapshot = await ConfirmTeleportAvailabilityAsync(state.Snapshot, linked.Token).ConfigureAwait(false);
             var reachable = state.Territory == goalTerritoryId &&
                             Vector3.DistanceSquared(state.Position, goal) < 1f ||
@@ -94,7 +96,7 @@ internal sealed partial class RouteExecutor
         var probeResults = new Dictionary<(Vector3 Origin, Vector3 Anchor, bool Reverse, bool ScriptedShard, int MeasuredNode), bool>();
         (Vector3, Vector3, bool, bool, int) ProbeKey(Vector3 origin, ReachabilityProbe probe, bool reverse) =>
             (origin, probe.Position, reverse, probe.IsScriptedShard,
-                reverse && useAethernet && probe.IsAethernetArrival ? probe.NodeId : -1);
+                reverse ? probe.NodeId : -1);
         async Task<bool> CheckProbeAsync(Vector3 origin, ReachabilityProbe probe, bool reverse)
         {
             var key = ProbeKey(origin, probe, reverse);
@@ -130,10 +132,13 @@ internal sealed partial class RouteExecutor
                 }
 
                 var replan = false;
-                if (pass == 0 && useAethernet && localGoal is { } target && goals != null &&
+                var arrivalFirst = directReachable == true && checks != null && dependencies is [>= 0, < 0];
+                if (arrivalFirst)
+                    Array.Reverse(dependencies);
+                else if (pass == 0 && useAethernet && localGoal is { } target && goals != null &&
                     ReachabilityProbe.AethernetPair(dependencies, starts, goals) is { } pair)
                 {
-                    var before = checks?.AethernetGoalWalkLengths.Count;
+                    var before = checks?.GoalWalkLengths.Count;
                     var batch = await Svc.Framework.RunOnFrameworkThread<Task<bool[]>>(RouteMetrics.Timed(() =>
                     {
                         token.ThrowIfCancellationRequested();
@@ -146,7 +151,7 @@ internal sealed partial class RouteExecutor
                     var connectedPair = await batch.ConfigureAwait(false);
                     probeResults[ProbeKey(start, pair.Departure, false)] = connectedPair[0];
                     probeResults[ProbeKey(target, pair.Arrival, true)] = connectedPair[1];
-                    replan = checks?.AethernetGoalWalkLengths.Count != before;
+                    replan = checks?.GoalWalkLengths.Count != before;
                     if (usedInitial && replan && connectedPair[0] && connectedPair[1])
                     {
                         if (checks!.TryKeepMeasuredShard(initial.Runtime, pair.Arrival.NodeId, target))
@@ -170,11 +175,11 @@ internal sealed partial class RouteExecutor
                     var connected = false;
                     foreach (var probe in candidates[id])
                     {
-                        var measuredCount = checks?.AethernetGoalWalkLengths.Count;
+                        var measuredCount = checks?.GoalWalkLengths.Count;
                         if (!await CheckProbeAsync(reverse ? localGoal!.Value : start, probe, reverse)
                                 .ConfigureAwait(false))
                             continue;
-                        replan |= checks?.AethernetGoalWalkLengths.Count != measuredCount;
+                        replan |= checks?.GoalWalkLengths.Count != measuredCount;
                         connected = true;
                         break;
                     }
@@ -185,6 +190,13 @@ internal sealed partial class RouteExecutor
                     {
                         allowed.Remove(id);
                         replan = true;
+                    }
+
+                    if (arrivalFirst && reverse && replan)
+                    {
+                        if (!connected || !usedInitial || !checks!.TryKeepMeasuredShard(initial.Runtime, id, localGoal!.Value))
+                            break;
+                        replan = false;
                     }
                 }
 
@@ -292,7 +304,7 @@ internal sealed partial class RouteExecutor
 
         var from = reverse ? probe.Position : origin;
         var to = reverse ? origin : probe.Position;
-        var lengths = reverse && useAethernet && probe.IsAethernetArrival ? checks?.AethernetGoalWalkLengths : null;
+        var lengths = reverse ? checks?.GoalWalkLengths : null;
         if (Vector3.DistanceSquared(from, to) < 0.01f)
         {
             lengths?.TryAdd((probe.NodeId, origin), Vector3.Distance(from, to));

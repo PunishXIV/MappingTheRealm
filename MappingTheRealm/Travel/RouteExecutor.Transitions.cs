@@ -9,6 +9,7 @@ using Dalamud.Game.ClientState.Objects.Types;
 using FFXIVClientStructs.FFXIV.Client.Game;
 using FFXIVClientStructs.FFXIV.Client.Game.Control;
 using FFXIVClientStructs.FFXIV.Client.Game.Event;
+using FFXIVClientStructs.FFXIV.Client.Game.UI;
 using MappingTheRealm.WorldTravel;
 using MappingTheRealm.WorldTravel.Runtime;
 using NodeType = MappingTheRealm.WorldTravel.Enums.NodeType;
@@ -19,6 +20,17 @@ namespace MappingTheRealm;
 
 internal sealed partial class RouteExecutor
 {
+    private static unsafe string? OccultCrescentEntryError(uint territoryId)
+    {
+        if (Svc.Objects.LocalPlayer is not { } player || !player.ClassJob.IsValid)
+            return null;
+
+        var duty = Svc.Data.GetExcelSheet<Lumina.Excel.Sheets.TerritoryType>().GetRowOrDefault(territoryId)?.ContentFinderCondition.ValueNullable;
+        var ui = UIState.Instance();
+        return MappingCommand.OccultCrescentEntryError(player.Level, player.ClassJob.Value.Role,
+            ui == null ? 0 : ui->CurrentItemLevel, duty?.ClassJobLevelRequired ?? 100, duty?.ItemLevelRequired ?? 0);
+    }
+
     private void UpdateWarp(MappingCommand command, bool betweenAreas, ref CommandResult outcome)
     {
         if (command.PrimaryId == MappingNavigator.IslandSanctuaryWarpId &&
@@ -54,11 +66,10 @@ internal sealed partial class RouteExecutor
         var occultCrescentEntry = MappingNavigator.IsOccultCrescentWarp(command.PrimaryId);
         if (occultCrescentEntry && !commandIssued)
         {
-            if (Svc.Objects.LocalPlayer is { } entrant && entrant.ClassJob.IsValid &&
-                !MappingCommand.MeetsOccultCrescentJobRequirement(entrant.Level, entrant.ClassJob.Value.Role))
+            if (OccultCrescentEntryError(command.TargetTerritoryId) is { } error)
             {
                 outcome.Failed = true;
-                outcome.FailureReason = "Entering the Occult Crescent requires a level 100 Disciple of War or Magic.";
+                outcome.FailureReason = error;
                 return;
             }
 
@@ -331,10 +342,11 @@ internal sealed partial class RouteExecutor
                     return (territory, player.Position);
 
                 if (!requested && territory == from && !Svc.Condition[ConditionFlag.InCombat] &&
-                    (Svc.Condition[ConditionFlag.BoundByDuty] || Svc.Condition[ConditionFlag.BoundByDuty56]))
+                    (Svc.Condition[ConditionFlag.BoundByDuty] || Svc.Condition[ConditionFlag.BoundByDuty56]) &&
+                    EventFramework.CanLeaveCurrentContent())
                 {
-                    const int leaveDuty = 819;
-                    requested = GameMain.ExecuteCommand(leaveDuty);
+                    EventFramework.LeaveCurrentContent();
+                    requested = true;
                 }
                 return null;
             }).WaitAsync(token).ConfigureAwait(false);

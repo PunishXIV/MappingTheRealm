@@ -135,7 +135,7 @@ public class SceneDefinition
                 ColliderType.Mesh => MappingTheRealm.Scene.InstanceKind.FileMesh,
                 _ => MappingTheRealm.Scene.InstanceKind.PlaneOneSided,
             };
-            ranges.Add(new(kind, transform.Compose(), priority, (flags & 1) != 0));
+            ranges.Add(new(kind, transform.Compose(), priority, (flags & 1) != 0, (flags & 2) != 0));
         }
         return new(ranges);
     }

@@ -146,6 +146,39 @@ internal partial class MappingNavigator : IDisposable
         AddScriptedQuestWarps(1002695, 128, 128);
         AddScriptedQuestWarps(1024113, 621, 738);
         AddScriptedQuestWarps(1054936, 1186, 1299, replacedWarpId: 131610);
+        AddScriptedQuestWarps(1001029, 129, 198, doors:
+        [
+            new(1356, [1], 4628787, 55),
+            new(1360, [1, 2], 4628787, 52),
+            new(4014, [1], 4081378, 58),
+            new(545, [255], 4146949, 93),
+        ]);
+        AddScriptedQuestWarps(1024974, 759, 744, doors:
+        [
+            new(3070, [1], 7226900, 64),
+            new(3148, [3], 7226900, 51),
+            new(3028, [255], 7226900, 65),
+            new(3073, [255], 7226900, 52),
+            new(3074, [255], 7226900, 52),
+            new(3143, [255], 7226900, 110),
+            new(3145, [255], 7226900, 52),
+            new(3180, [255], 7226900, 66),
+        ]);
+        AddScriptedQuestWarps(1009944, 129, 129, doors: [new(102, [255], 5341051, 75)]);
+        AddScriptedQuestWarps(1043865, 960, 960, doors:
+        [
+            new(4603, [1], 9386936, 51),
+            new(4604, [1], 9386936, 51),
+            new(4605, [1], 9386936, 52),
+            new(4606, [1], 9386936, 52),
+        ]);
+        AddScriptedQuestWarps(1043864, 960, 960, doors:
+        [
+            new(4603, [255], 9417134, 215),
+            new(4604, [255], 9417134, 158),
+            new(4605, [255], 9417134, 166),
+            new(4606, [255], 9417134, 87),
+        ]);
         ApplyStoryVisibility();
         FirmamentShards = ReadFirmamentShards();
 

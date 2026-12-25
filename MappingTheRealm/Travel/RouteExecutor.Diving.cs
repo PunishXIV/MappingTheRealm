@@ -26,6 +26,8 @@ internal sealed partial class RouteExecutor
                 return ((Vector3?)null, false, false, "the navmesh is unavailable");
             if (!DiveMovement.IsUnlocked())
                 return ((Vector3?)null, false, false, "diving is locked");
+            if (localNavigation.IsSubmergedLand(start) || localNavigation.IsSubmergedLand(goal))
+                return ((Vector3?)null, false, false, "the route includes a dry underwater area");
             if (Svc.Condition[ConditionFlag.InFlight] && !Svc.Condition[ConditionFlag.Diving])
                 return ((Vector3?)null, false, false, "the character is in flight");
             return (DiveMovement.FindSurfaceAbove(goal), Svc.Condition[ConditionFlag.Swimming],

@@ -93,6 +93,12 @@ internal sealed class RemoteMapPaths
             {
                 var leg = legs[i];
                 if (!Eligible(leg)) continue;
+                if (leg.WalkPreview is { } walk && walk.Matches(leg, navigation.Ground?.Current,
+                    navigation.Ground?.CollisionVersion(), navigation.Restrictions, navigation.Ground?.Furniture?.Version))
+                {
+                    paths[i] = new(walk.Length) { Points = walk.Points };
+                    continue;
+                }
                 var goal = leg.PreviewDestination;
                 try
                 {

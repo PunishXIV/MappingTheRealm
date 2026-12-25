@@ -30,6 +30,8 @@ internal readonly record struct RouteRequest(Vector3 From, Vector3 To, bool Flyi
 
         bool start = ranges.Divable(From);
         bool end = ranges.Divable(To);
+        if (start != end && ranges.IsSubmergedLand(start ? To : From))
+            return WaterLeg.None;
         if (start != end) return end ? WaterLeg.Dive : WaterLeg.Surface;
         return start ? WaterLeg.Underwater : WaterLeg.None;
     }

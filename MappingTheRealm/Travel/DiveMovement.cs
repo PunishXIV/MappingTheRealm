@@ -42,8 +42,8 @@ internal sealed unsafe class DiveMovement
             return null;
 
         var hit = new RaycastHit();
-        var filter = stackalloc int[] { material, 0, material, 0 };
-        return framework->BGCollisionModule->RaycastMaterialFilter(&hit, &origin, &direction, distance, layer, filter) &&
+        var filter = new RaycastMaterialFilter { Mask = (uint)material, Value = (uint)material };
+        return framework->BGCollisionModule->RaycastMaterialFilter(&hit, &origin, &direction, distance, layer, (int*)&filter) &&
                (hit.Material & (uint)material) == (uint)material ? hit.Point : null;
     }
 

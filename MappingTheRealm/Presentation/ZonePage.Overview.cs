@@ -73,7 +73,6 @@ internal sealed partial class ZonePage
                     if (column == 4) RightAlign(ImGui.CalcTextSize(name).X);
                     ImGui.TextColored(Text4, name);
                 }
-                var progress = session.Territory.LoadTaskProgress;
                 for (var i = 0; i < shown; i++)
                 {
                     var area = overviewRows[i];
@@ -86,9 +85,11 @@ internal sealed partial class ZonePage
                     else ImGui.TextUnformatted(area.Name);
                     ImGui.SameLine(0, Px(5));
                     ImGui.TextColored(Text4, area.Id.ToString(System.Globalization.CultureInfo.InvariantCulture));
-                    StateCell(files.Ground, here && progress >= 0 ? progress : -1);
-                    StateCell(files.Jumps, -1);
-                    if (files.FlightBytes(area.SupportsFlight) is { } flight) StateCell(flight, -1);
+                    CurrentStatus? live = here ? ReadCurrentZone(current) : null;
+                    StateCell(files.Ground, live?.Ground);
+                    StateCell(files.Jumps, live?.Jumps);
+                    if (files.FlightBytes(area.SupportsFlight) is { } flight)
+                        StateCell(flight, live?.Flight, session.Territory.LoadTaskProgress);
                     else NoFlightCell();
                     ImGui.TableNextColumn();
                     var size = files.Bytes > 0 ? Size(files.Bytes) : "-";
@@ -113,12 +114,12 @@ internal sealed partial class ZonePage
         if (Button(label, ButtonKind.Normal, width, ImGui.GetFrameHeight())) manage();
     }
 
-    private static void StateCell(long bytes, float progress)
+    private static void StateCell(long bytes, string? live, float progress = -1)
     {
         ImGui.TableNextColumn();
-        if (progress >= 0) Chip($"{progress * 100:F0}%", Tint(1));
-        else if (bytes > 0) Chip("Ready", Success);
-        else Chip("Missing", Text3);
+        if (live == nameof(BuildState.Busy) && progress >= 0) Chip($"{progress * 100:F0}%", Tint(1));
+        else if (live == null ? bytes > 0 : IsReady(live)) Chip("Ready", Success);
+        else Chip(live ?? "Missing", Text3);
     }
 
     private static string Size(long bytes) => bytes < 1048576 ? $"{bytes / 1024d:N0} KB" : $"{bytes / 1048576d:N0} MB";

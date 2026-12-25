@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Numerics;
+using Dalamud.Game.ClientState.Objects.Enums;
 using System.Threading;
 using System.Threading.Tasks;
 using MappingTheRealm.Ground.Build;
@@ -17,6 +18,7 @@ internal sealed class LocalNavigation(TerritoryNavigation manager, RouteFollower
     internal object AvoidanceAreas => manager.Restrictions;
     internal bool IsCurrent(MeasuredPath path) => ReferenceEquals(path.Scene, manager.CurrentMap);
     internal bool IsDivePosition(Vector3 position) => manager.Dive?.Divable(position) == true;
+    internal bool IsSubmergedLand(Vector3 position) => manager.Dive?.IsSubmergedLand(position) == true;
 
     public bool IsReady => manager.CurrentMap != null;
     internal void CheckMeshWait(ref DateTime started, string? destination = null)
@@ -133,7 +135,62 @@ internal sealed class LocalNavigation(TerritoryNavigation manager, RouteFollower
         return movement.FollowDirect(route, !fly, retry) && follower.Follows(route);
     }
 
-    internal async Task FollowAsync(uint territory, Vector3[] points, bool fly, bool plan, CancellationToken token)
+    internal async Task FollowNpcAsync(uint baseId, float minDistance, float maxDistance, CancellationToken token,
+        ulong objectId = 0, bool approach = false)
+    {
+        if (objectId == 0) ArgumentOutOfRangeException.ThrowIfZero(baseId);
+        var range = new FollowRange(minDistance, maxDistance);
+        var territory = await Svc.Framework.RunOnFrameworkThread(() => Svc.ClientState.TerritoryType).WaitAsync(token);
+        ulong? instance = null;
+        Vector3 playerPosition = default;
+
+        Vector3? Target()
+        {
+            token.ThrowIfCancellationRequested();
+            if (territory != Svc.ClientState.TerritoryType || Svc.Objects.LocalPlayer is not { } player)
+                throw new InvalidOperationException("The player left the follow territory.");
+
+            playerPosition = player.Position;
+            Vector3? nearest = null;
+            ulong? selected = null;
+            var distance = float.PositiveInfinity;
+            foreach (var obj in Svc.Objects)
+            {
+                if (objectId != 0 ? obj.GameObjectId != objectId :
+                    obj.BaseId != baseId || obj.ObjectKind is not (ObjectKind.EventNpc or ObjectKind.BattleNpc)) continue;
+                var d = Vector3.Distance(playerPosition, obj.Position);
+                if (obj.GameObjectId != instance && d >= distance) continue;
+                nearest = obj.Position;
+                selected = obj.GameObjectId;
+                distance = d;
+                if (obj.GameObjectId == instance) break;
+            }
+            if (objectId != 0 && selected == null)
+            {
+                if (IsPathRunning) movement.Stop();
+                throw new RouteFailure("TargetNotLoaded", $"Object {objectId} is no longer loaded.");
+            }
+            instance = selected;
+            return range.Pursue(distance) ? nearest : null;
+        }
+
+        while (true)
+        {
+            if (await Svc.Framework.RunOnFrameworkThread(Target).WaitAsync(token) is not { } goal)
+            {
+                if (approach) return;
+                await Task.Delay(100, token);
+                continue;
+            }
+
+            await FollowAsync(territory, [goal], false, true, token,
+                () => Target() is not { } current || FollowRange.ShouldReplan(playerPosition, goal, current));
+            await Task.Delay(50, token);
+        }
+    }
+
+    internal async Task FollowAsync(uint territory, Vector3[] points, bool fly, bool plan, CancellationToken token,
+        Func<bool>? stopEarly = null)
     {
         Vector3 Origin()
         {
@@ -148,12 +205,15 @@ internal sealed class LocalNavigation(TerritoryNavigation manager, RouteFollower
         var cursor = await Svc.Framework.RunOnFrameworkThread(() =>
         {
             Origin();
+            if (stopEarly?.Invoke() == true) return null;
+            if (path.Count == 0) throw new RouteFailure("NoRoute", "No local path reaches the target.");
             if (IsPathRunning || !StartPath(path, fly, false))
                 throw new InvalidOperationException("Could not start the local path.");
             follower.Cursor.AllowStallRetry = false;
             return follower.Cursor;
         }).WaitAsync(token);
 
+        if (cursor is null) return;
         while (await Svc.Framework.RunOnFrameworkThread(() =>
         {
             token.ThrowIfCancellationRequested();
@@ -162,7 +222,9 @@ internal sealed class LocalNavigation(TerritoryNavigation manager, RouteFollower
                 movement.Stop();
             if (!ReferenceEquals(cursor, follower.Cursor))
                 throw new InvalidOperationException("Local movement ended before arrival.");
-            return true;
+            if (stopEarly?.Invoke() != true) return true;
+            movement.Stop();
+            return false;
         }).WaitAsync(token))
             await Task.Delay(50, token);
     }

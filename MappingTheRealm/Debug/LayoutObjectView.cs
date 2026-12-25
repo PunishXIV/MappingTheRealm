@@ -127,7 +127,7 @@ internal readonly unsafe struct LayoutObjectView(InspectorTree tree, CollisionIn
         {
             int index = 0;
             foreach (var point in path)
-                ImGui.Text($"[{index++}] {point.Position} {point.UnkWord:X2} {point.UnkByte:X1}");
+                ImGui.Text($"[{index++}] {point.Position} {point.Id:X2} {(point.Select ? 1 : 0)}");
         }
         if (list.Highlighted)
             collision.DrawPath(path);

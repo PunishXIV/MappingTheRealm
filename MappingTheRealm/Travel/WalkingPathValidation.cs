@@ -59,6 +59,14 @@ internal static class WalkingPathValidation
 
     internal static float AetheryteApproachRange(float combinedRadius) => ApplyInteractionMargin(combinedRadius + AetheryteRange);
 
+    internal static float AetheryteProbeRadius(float combinedRadius) => AetheryteApproachRange(combinedRadius) - 0.5f;
+
+    internal static float InteractionCorrectionDistance(float distance, float? aetheryteCombinedRadius)
+    {
+        var step = aetheryteCombinedRadius is { } radius ? MathF.Max(1.5f, distance - AetheryteProbeRadius(radius)) : 1.5f;
+        return MathF.Min(step, distance);
+    }
+
     private const float AetheryteRange = 8.5f;
 
     private static float ApplyInteractionMargin(float reach) => reach - MathF.Min(0.5f, reach * 0.5f);

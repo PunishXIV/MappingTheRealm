@@ -7,6 +7,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Dalamud.Game.ClientState.Conditions;
 using Dalamud.Game.ClientState.Objects.Types;
+using FFXIVClientStructs.FFXIV.Common.Component.BGCollision;
 using MappingTheRealm.WorldTravel.Models;
 using MappingTheRealm.WorldTravel.Runtime;
 
@@ -179,7 +180,7 @@ internal sealed partial class RouteExecutor
         }
         if (aetheryteCombinedRadius is { } combinedRadius)
         {
-            var distance = WalkingPathValidation.AetheryteApproachRange(combinedRadius) - 0.5f;
+            var distance = WalkingPathValidation.AetheryteProbeRadius(combinedRadius);
             for (var index = 0; index < 8; index++)
             {
                 var angle = index * MathF.Tau / 8f;
@@ -269,10 +270,10 @@ internal sealed partial class RouteExecutor
         if (framework == null || framework->BGCollisionModule == null)
             return null;
 
-        var hit = default(FFXIVClientStructs.FFXIV.Common.Component.BGCollision.RaycastHit);
+        var hit = default(RaycastHit);
         var down = -Vector3.UnitY;
-        var filter = stackalloc int[] { 0x2800, 0, 0x2000, 0 };
-        return framework->BGCollisionModule->RaycastMaterialFilter(&hit, &probe, &down, 3f, 1, filter) &&
+        var filter = new RaycastMaterialFilter { Mask = 0x2800, Value = 0x2000 };
+        return framework->BGCollisionModule->RaycastMaterialFilter(&hit, &probe, &down, 3f, 1, (int*)&filter) &&
                hit.Normal.Y >= 0.7f ? hit.Point : null;
     }
 

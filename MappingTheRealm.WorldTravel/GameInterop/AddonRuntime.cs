@@ -106,32 +106,21 @@ internal static unsafe class AddonRuntime
         return 0;
     }
 
-    public static int AdvanceWksAethernetUi(uint destinationIndex)
+    internal static byte? ResolveAethernetIndex(AgentTelepotTownData* data, uint destination, uint? sourceId)
     {
-        if (destinationIndex > byte.MaxValue)
-            return -1;
-        try
+        var entries = data->Entries;
+        var count = Math.Min(data->AetheryteCount, entries.Length);
+        var current = data->CurrentAetheryte;
+        if (sourceId.HasValue)
         {
-            var module = AgentModule.Instance();
-            if (module is null)
-                return 0;
-            var agent = (AgentTelepotTown*)module->GetAgentByInternalId(AgentId.TelepotTown);
-            if (agent is null || !agent->AgentInterface.IsAgentActive() || agent->Data is null)
-                return 0;
-
-            var data = agent->Data;
-            var entries = data->Entries;
-            if (destinationIndex >= data->AetheryteCount || destinationIndex >= entries.Length ||
-                destinationIndex == data->CurrentAetheryte || entries[(int)destinationIndex].IsLocked)
-                return -2;
-
-            agent->TeleportToAetheryte((byte)destinationIndex);
-            return 1;
+            if (current >= count || entries[current].AetheryteId != sourceId.Value || entries[current].IsLocked)
+                return null;
+            var index = 0;
+            while (index < count && entries[index].AetheryteId != destination) index++;
+            destination = (uint)index;
         }
-        catch
-        {
-            return -100;
-        }
+        return destination >= count || destination == current || entries[(int)destination].IsLocked
+            ? null : (byte)destination;
     }
 
     public static int AdvanceOccultAethernetUi(MappingNavigator navigator, uint sourceBaseId, uint destinationPlaceNameId)
@@ -148,34 +137,7 @@ internal static unsafe class AddonRuntime
                 ? navigator.FirmamentShards.Find(shard => shard.Source.MetadataId == sourceBaseId)?.PlaceNameId
                 : navigator.OccultAethernetShards.Find(shard =>
                     shard.Node.TerritoryId == territory && shard.Node.MetadataId == sourceBaseId)?.PlaceNameId;
-            if (!sourcePlaceNameId.HasValue)
-                return -2;
-
-            var module = AgentModule.Instance();
-            if (module is null)
-                return 0;
-            var agent = (AgentTelepotTown*)module->GetAgentByInternalId(AgentId.TelepotTown);
-            if (agent is null || !agent->AgentInterface.IsAgentActive() || !agent->AgentInterface.IsAddonReady() ||
-                agent->Data is null)
-                return 0;
-
-            var data = agent->Data;
-            var entries = data->Entries;
-            var count = Math.Min(data->AetheryteCount, entries.Length);
-            var current = data->CurrentAetheryte;
-            if (current >= count || entries[current].AetheryteId != sourcePlaceNameId.Value || entries[current].IsLocked)
-                return -2;
-
-            for (var index = 0; index < count; index++)
-            {
-                if (entries[index].AetheryteId != destinationPlaceNameId)
-                    continue;
-                if (index == current || entries[index].IsLocked)
-                    return -2;
-                agent->TeleportToAetheryte((byte)index);
-                return 1;
-            }
-            return -2;
+            return sourcePlaceNameId.HasValue ? AdvanceAethernetUi(destinationPlaceNameId, sourcePlaceNameId) : -2;
         }
         catch
         {
@@ -183,20 +145,18 @@ internal static unsafe class AddonRuntime
         }
     }
 
-    public static int AdvanceHousingAethernetUi(uint destinationIndex)
+    public static int AdvanceAethernetUi(uint destination, uint? sourceId = null)
     {
-        if (destinationIndex > byte.MaxValue)
-            return -1;
         try
         {
-            var module = AgentModule.Instance();
-            if (module is null)
-                return 0;
-            var agent = (AgentTelepotTown*)module->GetAgentByInternalId(AgentId.TelepotTown);
-            if (agent is null || !agent->AgentInterface.IsAgentActive() || agent->Data is null)
+            var agent = AgentTelepotTown.Instance();
+            if (agent is null || !agent->IsAgentActive() || agent->Data is null ||
+                (sourceId.HasValue && !agent->IsAddonReady()))
                 return 0;
 
-            agent->TeleportToAetheryte((byte)destinationIndex);
+            if (ResolveAethernetIndex(agent->Data, destination, sourceId) is not { } index)
+                return -2;
+            agent->TeleportToAetheryte(index);
             return 1;
         }
         catch
@@ -246,9 +206,15 @@ internal static unsafe class AddonRuntime
                 return 0;
             }
 
+            var portal = AgentHousingPortal.Instance();
+            if (portal == null || !portal->IsAgentActive() || portal->TerritoryType != territoryId ||
+                action != 1 && portal->SelectedWardIndex != wardIndex)
+                return 0;
+
             if (action == 3)
             {
-                if (!TryGetAddon("SelectYesno"u8, out AddonSelectYesno* yesNo) || !IsReady(&yesNo->AtkUnitBase))
+                if (portal->ConfirmAddonId == 0 || !TryGetAddon("SelectYesno"u8, out AddonSelectYesno* yesNo) ||
+                    portal->ConfirmAddonId != yesNo->AtkUnitBase.Id || !IsReady(&yesNo->AtkUnitBase))
                     return 0;
                 var place = navigator.DistrictPlaceId(territoryId);
                 var text = RaptureTextModule.Instance();
@@ -262,12 +228,7 @@ internal static unsafe class AddonRuntime
 
             if (action == 1)
             {
-                var values = stackalloc AtkValue[2];
-                values[0].Type = AtkValueType.Int;
-                values[0].Int = 1;
-                values[1].Type = AtkValueType.Int;
-                values[1].Int = (int)wardIndex;
-                addon->FireCallback(2, values, false);
+                portal->SelectWard((int)wardIndex);
                 return 2;
             }
 
@@ -477,7 +438,7 @@ internal static unsafe class AddonRuntime
         {
             Listener = (AtkEventListener*)addon,
             Target = &AtkStage.Instance()->AtkEventTarget,
-            State = new AtkEventState { StateFlags = (AtkEventStateFlags)132 },
+            State = new AtkEventState { StateFlags = AtkEventStateFlags.Unk3 | AtkEventStateFlags.Pooled },
         };
         var data = stackalloc AtkEventData[1];
         *data = default;

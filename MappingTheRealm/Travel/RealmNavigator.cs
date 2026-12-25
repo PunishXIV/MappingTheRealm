@@ -25,8 +25,8 @@ internal sealed class RealmNavigator : IDisposable
     internal void RecordRouteActivity(string summary, string? detail = null) =>
         executor.RecordRouteActivity(summary, detail);
 
-    public Task PathToAreaAsync(uint territoryId, Vector3 center, float radius, bool includeHeight, CancellationToken token = default) =>
-        executor.PathToAreaAsync(territoryId, center, radius, includeHeight, token);
+    public Task PathToAreaAsync(uint territoryId, Vector3 center, float radius, bool includeHeight, CancellationToken token = default, bool landAndDismount = false) =>
+        executor.PathToAreaAsync(territoryId, center, radius, includeHeight, token, landAndDismount: landAndDismount);
 
     internal Task<bool> PathToVistaAsync(uint territory, Vector3 position, float radius, CancellationToken token) =>
         executor.PathToVistaAsync(territory, position, radius, token);
@@ -51,6 +51,14 @@ internal sealed class RealmNavigator : IDisposable
 
     public Task PathToHousingWardAsync(uint territoryId, int ward, CancellationToken token = default) =>
         executor.PathToHousingWardAsync(territoryId, ward, token);
+
+    internal Task EnterOwnedResidenceAsync(FFXIVClientStructs.FFXIV.Client.Game.EstateType type, CancellationToken token) =>
+        executor.EnterOwnedResidenceAsync(type, token);
+
+    internal Task EnterHousingAsync(uint territory, int ward, int plot, int room, CancellationToken token) =>
+        executor.EnterHousingAsync(territory, ward, plot, room, token);
+
+    internal Task TravelToVesperBayAsync(CancellationToken token) => executor.TravelToVesperBayAsync(token);
 
     public Task PathToHousingPlotAsync(uint territoryId, int ward, int plot, CancellationToken token = default) =>
         executor.PathToHousingPlotAsync(territoryId, ward, plot, token);

@@ -1,5 +1,6 @@
 using System;
 using System.Runtime.InteropServices;
+using FFXIVClientStructs.FFXIV.Component.Exd;
 using Lumina.Excel.Sheets;
 
 namespace MappingTheRealm.Navigation;
@@ -47,13 +48,8 @@ internal unsafe struct ExdZoneSharedGroup
 
 internal static unsafe class ZoneRequirements
 {
-    private static readonly Lazy<nint> Selector = new(() => Svc.SigScanner.ScanText(Signatures.GetEnabledRequirementIndex));
-
-    public static uint Select(ExdZoneSharedGroup packed)
-    {
-        var select = (delegate* unmanaged<ExdZoneSharedGroup*, uint>)Selector.Value;
-        return select(&packed);
-    }
+    public static uint Select(ExdZoneSharedGroup packed) =>
+        ExdModule.GetEnabledZoneSharedGroupRequirementIndex(&packed);
 
     public static uint[] Active(uint territory)
     {

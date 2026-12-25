@@ -26,8 +26,8 @@ internal sealed partial class RouteExecutor
         {
             if (Svc.Condition[ConditionFlag.InCombat])
             {
-                outcome.Failed = true;
-                outcome.FailureReason = "Cannot start teleport while the character is in combat.";
+                commandStarted = DateTime.UtcNow;
+                teleportBlockedSince = default;
                 return;
             }
             if (!IsReadyForMovement(requireNavmesh: false) || !AddonHelper.IsScreenReady() || TravelPlayer.IsMoving)
@@ -121,6 +121,15 @@ internal sealed partial class RouteExecutor
                 zoningStarted, teleportSawTicketPrompt, teleportErrorToast is not null);
             var idle = now - commandLastAttempt;
             var inCombat = Svc.Condition[ConditionFlag.InCombat];
+            if (inCombat && !teleportCastAcknowledged && (interrupted || silentRequest) && !castingTeleport &&
+                !zoningStarted && !ticketPromptOpen && !teleportSawTicketPrompt)
+            {
+                commandIssued = false;
+                commandStarted = now;
+                commandPhase = 0;
+                teleportBlockedSince = default;
+                return;
+            }
             var shouldRetry = rejectedWhileOccupied || interrupted && teleportErrorToast is null || silentRequest;
             var retryReady = TeleportTiming.IsHandoffSettled(ref teleportRetryIdleSince, now,
                 !shouldRetry || Svc.ClientState.TerritoryType != command.FromTerritoryId ||
@@ -150,6 +159,7 @@ internal sealed partial class RouteExecutor
                 : TeleportTiming.GetFailure(now - commandStarted, idle, commandPhase != 0,
                     zoningStarted, ticketPromptOpen);
             outcome.Failed = outcome.FailureReason is not null;
+            if (outcome.Failed && inCombat) outcome.FailureCode = "InCombat";
             if (outcome.Failed && !inCombat)
             {
                 if (rejectedWhileOccupied)

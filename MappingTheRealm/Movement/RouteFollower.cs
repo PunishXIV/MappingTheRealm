@@ -180,6 +180,12 @@ public sealed class RouteFollower : IDisposable
                 sample.Before, sample.MaxHp, sample.Before - sample.Lost, sample.Lost, sample.Percent, sample.Takeoff, sample.Landing,
                 sample.EstimatedLoss, sample.Lost - sample.EstimatedLoss);
         transfers.RecordManual(frame, route.Count != 0);
+        if (route.Count != 0 && (Svc.Condition[ConditionFlag.BetweenAreas] || Svc.Condition[ConditionFlag.BetweenAreas51]))
+        {
+            progress.ResetStall();
+            ReleaseControls();
+            return;
+        }
         if (route.RetiredGroundLeg && !(route[0].Type == WaypointKind.Dive &&
             (driver.DivePending || Svc.Condition[ConditionFlag.Diving])))
         {

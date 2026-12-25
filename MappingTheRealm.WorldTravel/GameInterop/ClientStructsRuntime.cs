@@ -4,7 +4,6 @@ using FFXIVClientStructs.FFXIV.Client.Game.Control;
 using FFXIVClientStructs.FFXIV.Client.Game.Object;
 using FFXIVClientStructs.FFXIV.Client.Game.Event;
 using FFXIVClientStructs.FFXIV.Client.Game.InstanceContent;
-using FFXIVClientStructs.FFXIV.Client.Network;
 using FFXIVClientStructs.FFXIV.Client.Game.WKS;
 using FFXIVClientStructs.FFXIV.Client.System.Framework;
 using FFXIVClientStructs.FFXIV.Client.UI.Misc;
@@ -25,8 +24,6 @@ internal static unsafe class ClientStructsRuntime
     private const uint ActionUnavailable = 579;
     private const uint TeleportUnavailable = 1672;
     private const int WksAethernetAttunementsOffset = 0xE7C;
-    private const int OccultStateLoadedOffset = 0x339D;
-    private const int OccultAttunementsOffset = 0x3138 + 0x8E;
     private static bool resolved;
 
     internal static bool TryResolve()
@@ -207,7 +204,7 @@ internal static unsafe class ClientStructsRuntime
 
         if (TerritoryAccess.IsOccultCrescentTerritory(context.CurrentTerritory))
         {
-            try { context.OccultAethernetAttunements = ReadOccultAttunements(); }
+            try { context.OccultAethernetAttunements = ReadOccultAttunements(PublicContentOccultCrescent.GetInstance()); }
             catch { }
         }
 
@@ -241,15 +238,12 @@ internal static unsafe class ClientStructsRuntime
         catch { }
     }
 
-    internal static uint? ReadOccultAttunements()
+    internal static uint? ReadOccultAttunements(PublicContentOccultCrescent* director)
     {
-        var framework = EventFramework.Instance();
-        var director = framework == null ? null : framework->GetPublicContentDirector();
-        if (director == null || director->Type != PublicContentDirectorType.OccultCrescent ||
-            ((byte*)director)[OccultStateLoadedOffset] == 0)
+        if (director == null || !director->StateLoaded)
             return null;
 
-        var mask = (byte*)director + OccultAttunementsOffset;
+        var mask = director->State.UnlockedTeleportBitmask;
         return (uint)(mask[0] | (mask[1] << 8) | (mask[2] << 16));
     }
 
@@ -489,33 +483,6 @@ internal static unsafe class ClientStructsRuntime
             if (target is null)
                 return 0;
             targets->InteractWithObject(target, checkLineOfSight != 0);
-            return 1;
-        }
-        catch
-        {
-            return -1;
-        }
-    }
-
-    public static int UseAethernet(ushort sourceAetheryteId, uint targetAetheryteId, int sourceIsMainAetheryte)
-    {
-        try
-        {
-            var eventId = new EventId
-            {
-                EntryId = sourceAetheryteId,
-                ContentId = EventHandlerContent.Aetheryte,
-            };
-            var payload = stackalloc uint[2];
-            payload[0] = sourceIsMainAetheryte != 0 ? 4u : targetAetheryteId;
-            payload[1] = targetAetheryteId;
-            PacketDispatcher.SendEventCompletePacket(
-                eventId,
-                sourceIsMainAetheryte != 0 ? (short)0 : (short)2,
-                0,
-                payload,
-                sourceIsMainAetheryte != 0 ? (byte)2 : (byte)1,
-                null);
             return 1;
         }
         catch

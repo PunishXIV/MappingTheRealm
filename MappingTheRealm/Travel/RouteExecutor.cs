@@ -19,6 +19,15 @@ internal enum ActorSearch { Enpc, Eobj, Interactable }
 internal sealed partial class RouteExecutor : IDisposable
 {
     private readonly MappingTheRealmCore core;
+    internal static readonly AsyncLocal<MappingConfiguration?> QueryOptions = new();
+    private MappingConfiguration PlanningOptions => QueryOptions.Value ?? movementConfiguration;
+
+    private void CheckTerritory(uint current, uint target)
+    {
+        if (movementConfiguration.StayInZone && current != target)
+            throw new RouteFailure("ZoneChange", "The requested route would leave the current territory.");
+    }
+
     internal MappingTheRealm.WorldTravel.MappingNavigator TravelData => core.TravelData;
     private readonly LocalNavigation localNavigation;
     private FlightRouteChecks? routeFlightChecks;
@@ -157,8 +166,8 @@ internal sealed partial class RouteExecutor : IDisposable
     }
 
     private sealed class RouteStepFailedException(string message, ulong unavailableWarp = 0, MappingCommandType? replanAfter = null,
-        bool rejectedFlight = false, bool restrictionCleared = false)
-        : InvalidOperationException(message)
+        bool rejectedFlight = false, bool restrictionCleared = false, string code = "Failed")
+        : RouteFailure(code, message)
     {
         internal ulong UnavailableWarp { get; } = unavailableWarp;
         internal MappingCommandType? ReplanAfter { get; } = replanAfter;
@@ -166,8 +175,8 @@ internal sealed partial class RouteExecutor : IDisposable
         internal bool RestrictionCleared { get; } = restrictionCleared;
     }
 
-    private sealed class RouteNotFoundException(string message) : InvalidOperationException(message);
-    internal sealed class AreaRouteNotFoundException(string message) : InvalidOperationException(message);
+    private sealed class RouteNotFoundException(string message) : RouteFailure("NoRoute", message);
+    internal sealed class AreaRouteNotFoundException(string message) : RouteFailure("NoRoute", message);
 
     internal async Task<bool> PathToVistaAsync(uint territory, Vector3 position, float radius, CancellationToken token, bool landForEmote = false)
     {
@@ -190,7 +199,7 @@ internal sealed partial class RouteExecutor : IDisposable
     }
 
     internal async Task PathToAreaAsync(uint territoryId, Vector3 center, float radius, bool includeHeight, CancellationToken token,
-        bool vista = false, bool landForEmote = false)
+        bool vista = false, bool landForEmote = false, bool landAndDismount = false)
     {
         if (!float.IsFinite(radius) || radius <= 0)
             throw new ArgumentOutOfRangeException(nameof(radius), radius, "Radius must be finite and positive.");
@@ -198,17 +207,34 @@ internal sealed partial class RouteExecutor : IDisposable
             throw new ArgumentOutOfRangeException(nameof(center), center, "Center must be finite.");
 
         bool InRange(Vector3 point) => AreaGroundSearch.InRange(point, center, radius, includeHeight);
-        bool AtApproach(Vector3 position, Vector3 target) => InRange(position) &&
-            (!vista || IsGroundedForInteraction() || AreaGroundSearch.InRange(position, target, 0.25f, includeHeight: false));
+        bool AtApproach(Vector3 position, Vector3 target)
+        {
+            if (!InRange(position)) return false;
+            if (landAndDismount)
+                return IsGroundedForInteraction() || WalkingPathValidation.StaysOverInteractionFloor(position, target);
+            return !vista || IsGroundedForInteraction() || AreaGroundSearch.InRange(position, target, 0.25f, includeHeight: false);
+        }
 
         await PathToTerritoryAsync(territoryId, token, new TerritoryApproach(center, radius, ResolveFloor: !includeHeight)).ConfigureAwait(false);
         var (start, arrived) = await Svc.Framework.RunOnFrameworkThread(() =>
         {
             var position = Svc.Objects.LocalPlayer?.Position ??
                 throw new InvalidOperationException("The local player is not available.");
-            return (position, InRange(position) && (!vista || Svc.Condition[ConditionFlag.Diving] || IsGroundedForInteraction()));
+            var ready = landAndDismount ? IsGroundedForInteraction() :
+                !vista || Svc.Condition[ConditionFlag.Diving] || IsGroundedForInteraction();
+            return (position, InRange(position) && ready);
         }).WaitAsync(token).ConfigureAwait(false);
-        if (arrived) return;
+        if (arrived && (!landAndDismount || await FinishAreaAsync().ConfigureAwait(false))) return;
+
+        async Task<bool> FinishAreaAsync()
+        {
+            await LandAndDismountAsync(territoryId, "the target area", token).ConfigureAwait(false);
+            var (territory, position) = await ReadRouteOriginAsync(token).ConfigureAwait(false);
+            if (territory != territoryId || position is not { } current)
+                throw new InvalidOperationException("The player left the destination territory while landing.");
+            start = current;
+            return InRange(current);
+        }
 
         DateTime meshWait = default;
         Vector3? diveGoal = null;
@@ -250,8 +276,6 @@ internal sealed partial class RouteExecutor : IDisposable
 
         async Task<bool?> HasApproachFlightAsync(Vector3 point)
         {
-            if (!vista)
-                return await FindDirectFlightLengthAsync(territoryId, start, point, token).ConfigureAwait(false) is not null;
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
             timeout.CancelAfter(TimeSpan.FromSeconds(2.5));
             try
@@ -260,7 +284,7 @@ internal sealed partial class RouteExecutor : IDisposable
             }
             catch (OperationCanceledException) when (timeout.IsCancellationRequested && !token.IsCancellationRequested)
             {
-                Svc.Log.Debug("MappingTheRealm timed out checking a vista flight to {Point}", point);
+                Svc.Log.Debug("MappingTheRealm timed out checking an area flight to {Point}", point);
                 return null;
             }
         }
@@ -366,7 +390,7 @@ internal sealed partial class RouteExecutor : IDisposable
             if (currentTerritory != territoryId || currentPosition is not { } position)
                 throw new InvalidOperationException("The player left the destination territory during the area route.");
             start = position;
-            return completed && InRange(position);
+            return completed && InRange(position) && (!landAndDismount || await FinishAreaAsync().ConfigureAwait(false));
         }
 
         var transportCandidates = new List<Vector3>(3);
@@ -478,6 +502,7 @@ internal sealed partial class RouteExecutor : IDisposable
             throw new InvalidOperationException("MappingTheRealm is already executing a route.");
 
         Vector3? goal = approachArea?.Center;
+        CheckTerritory(from, territoryId);
         (from, origin) = await LeaveOccultCrescentAsync(from, origin, territoryId, goal, cancellationToken).ConfigureAwait(false);
         if (from == territoryId) return;
 
@@ -532,7 +557,7 @@ internal sealed partial class RouteExecutor : IDisposable
             FindLiveInteractionTarget([baseId], Svc.Objects.LocalPlayer?.Position) is { IsTargetable: true } live
                 ? (Vector3?)live.Position : null).WaitAsync(cancellationToken).ConfigureAwait(false) : location.Position;
         if (position is null)
-            throw new InvalidOperationException($"MappingTheRealm has no indexed location for base ID {baseId} in {TerritoryLabels.ForLog(territoryId)}.");
+            throw new RouteFailure("UnknownLocation", $"MappingTheRealm has no indexed location for base ID {baseId} in {TerritoryLabels.ForLog(territoryId)}.");
 
         await PathToSingleInteractableAsync(territoryId, position.Value, baseId, cancellationToken, range,
             followUniqueLiveNpc: locations.Length == 1).ConfigureAwait(false);
@@ -589,6 +614,7 @@ internal sealed partial class RouteExecutor : IDisposable
         if (IsExecuting || routeCompletion is not null)
             throw new InvalidOperationException("MappingTheRealm is already executing a route.");
 
+        CheckTerritory(from, territoryId);
         (from, origin) = await LeaveOccultCrescentAsync(from, origin, territoryId, position, cancellationToken).ConfigureAwait(false);
         if (from != territoryId && useAethernet &&
             Svc.Data.GetExcelSheet<WKSTerritoryInfo>().Any(row => row.TerritoryType.RowId == territoryId && row.Unknown4 != 0))
@@ -744,7 +770,7 @@ internal sealed partial class RouteExecutor : IDisposable
             location = locations.FirstOrDefault(x => IsAutomaticDestination(x.TerritoryId, currentTerritory, territories));
         }
         if (location == default)
-            throw new InvalidOperationException($"MappingTheRealm has no eligible location for ENPC {enpcId}.");
+            throw new RouteFailure("UnknownLocation", $"MappingTheRealm has no eligible location for ENPC {enpcId}.");
         return PathToInteractableAsync(location.TerritoryId, location.Position, enpcId, cancellationToken);
     }
 
@@ -774,7 +800,7 @@ internal sealed partial class RouteExecutor : IDisposable
         var destinations = candidates.Select(candidate => (candidate.Location.TerritoryId, candidate.Location.Position)).ToArray();
         var index = await FindClosestDestinationFromOriginAsync(territory, start, destinations, cancellationToken).ConfigureAwait(false);
         if (index < 0)
-            throw new InvalidOperationException($"No reachable {kind} was found by MappingTheRealm.");
+            throw new RouteFailure("NoRoute", $"No reachable {kind} was found by MappingTheRealm.");
 
         var destination = candidates[index];
         await PathToInteractableAsync(destination.Location.TerritoryId, destination.Location.Position, destination.Id, cancellationToken)
@@ -791,7 +817,7 @@ internal sealed partial class RouteExecutor : IDisposable
         var destinations = candidates.Select(mender => (mender.TerritoryId, mender.ApproachPosition)).ToArray();
         var index = await FindClosestDestinationFromOriginAsync(territory, start, destinations, token).ConfigureAwait(false);
         if (index < 0)
-            throw new InvalidOperationException("No reachable mender was found by MappingTheRealm.");
+            throw new RouteFailure("NoRoute", "No reachable mender was found by MappingTheRealm.");
 
         var destination = candidates[index];
         await PathToInteractableAsync(destination.TerritoryId, destination.Position, destination.BaseId, token)
@@ -864,7 +890,7 @@ internal sealed partial class RouteExecutor : IDisposable
             {
                 token.ThrowIfCancellationRequested();
                 var (targetTerritory, position) = destinations[index];
-                if (rejected.Contains(index) || targetTerritory == 0 || !float.IsFinite(position.X) ||
+                if (PlanningOptions.StayInZone && targetTerritory != territory || rejected.Contains(index) || targetTerritory == 0 || !float.IsFinite(position.X) ||
                     !float.IsFinite(position.Y) || !float.IsFinite(position.Z))
                     continue;
 
@@ -943,8 +969,4 @@ internal sealed partial class RouteExecutor : IDisposable
     public bool TargetNearestByBaseId(uint baseId) => core.TargetNearestByBaseId(baseId);
 
     public bool InteractWithTarget(bool checkLineOfSight = false) => core.InteractWithTarget(checkLineOfSight);
-
-    public bool UseAethernet(ushort sourceId, uint targetId, bool sourceIsMainAetheryte) =>
-        core.UseAethernet(sourceId, targetId, sourceIsMainAetheryte);
-
 }

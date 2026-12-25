@@ -112,6 +112,7 @@ internal sealed partial class RouteExecutor : IDisposable
     {
         public bool Complete, Failed, LandingFailed, LandingTimedOut;
         public string? FailureReason;
+        public string? FailureCode;
         public ulong UnavailableWarp;
         public bool ReplanFromLiveOrigin, RejectedFlight, RestrictionCleared;
     }
@@ -135,7 +136,7 @@ internal sealed partial class RouteExecutor : IDisposable
     {
         if (disposed)
             return;
-        automationLocks.SetActive(IsExecuting || selectingHousingWard);
+        automationLocks.SetActive(IsExecuting || selectingHousingWard || enteringResidence);
         if (!IsExecuting)
             return;
 
@@ -177,6 +178,14 @@ internal sealed partial class RouteExecutor : IDisposable
                     routeCompletion?.TrySetResult(0);
                 else
                     routeCompletion?.TrySetException(new InvalidOperationException("MappingTheRealm route execution failed."));
+                return;
+            }
+            if (movementConfiguration.StayInZone && next.TargetTerritoryId != 0 &&
+                next.TargetTerritoryId != Svc.ClientState.TerritoryType)
+            {
+                core.CancelExecution();
+                IsExecuting = false;
+                routeCompletion?.TrySetException(new RouteFailure("ZoneChange", "The next step would leave the current territory."));
                 return;
             }
             if (next.Type == MappingCommandType.Move && next.GroundMovement == (uint)GroundMovementMode.Sprint &&
@@ -431,7 +440,7 @@ internal sealed partial class RouteExecutor : IDisposable
         {
             IsExecuting = false;
             routeCompletion?.TrySetException(new RouteStepFailedException(failureMessage, outcome.UnavailableWarp,
-                outcome.ReplanFromLiveOrigin ? command.Type : null, outcome.RejectedFlight, outcome.RestrictionCleared));
+                outcome.ReplanFromLiveOrigin ? command.Type : null, outcome.RejectedFlight, outcome.RestrictionCleared, outcome.FailureCode ?? "Failed"));
         }
     }
 
@@ -482,6 +491,7 @@ internal sealed partial class RouteExecutor : IDisposable
 
     private void OnRouteErrorToast(ref SeString message, ref bool isHandled)
     {
+        if (enteringResidence && message.TextValue.Length > 0) residenceError = message.TextValue;
         if (IsExecuting && message.TextValue is { Length: > 0 } text && text != lastErrorToast)
         {
             lastErrorToast = text;

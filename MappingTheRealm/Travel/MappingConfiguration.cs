@@ -5,6 +5,7 @@ namespace MappingTheRealm;
 
 internal sealed record MappingConfiguration
 {
+    public bool StayInZone { get; init; }
     public bool UseAetherytes { get; init; } = true;
     public int MinimumTeleportDistance { get; init; }
     public bool UseAethernet { get; init; } = true;
@@ -21,11 +22,11 @@ internal sealed record MappingConfiguration
     public uint MinRunDistance { get; init; } = 30;
     public uint MinMountDistance { get; init; }
     public int MinimumGilReserve { get; init; }
-    internal int MinimumPaidTravelSavingsSeconds { get; init; }
+    public int MinimumPaidTravelSavingsSeconds { get; init; }
     public float LocalWalkThreshold { get; init; } = 30;
     public HashSet<uint> ExcludedAetheryteIds { get; init; } = [];
-    internal bool PreferCheapest { get; init; }
-    internal bool PreferFastest { get; init; }
+    public bool PreferCheapest { get; init; }
+    public bool PreferFastest { get; init; }
     internal bool RequireGroundTravel { get; init; }
     internal bool RequireUnmountedTravel { get; init; }
 
@@ -40,6 +41,7 @@ internal sealed record MappingConfiguration
         var useMount = options.UseMount ?? UseMount;
         return this with
         {
+            StayInZone = options.StayInZone ?? StayInZone,
             PreferCheapest = options.PreferCheapest ?? PreferCheapest,
             PreferFastest = options.PreferFastest ?? PreferFastest,
             MinimumPaidTravelSavingsSeconds = options.MinimumPaidTravelSavingsSeconds ?? MinimumPaidTravelSavingsSeconds,

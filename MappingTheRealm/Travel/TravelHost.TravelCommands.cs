@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using System.Threading.Tasks;
 using Dalamud.Game;
+using FFXIVClientStructs.FFXIV.Client.Game;
 using Lumina.Excel.Sheets;
 
 namespace MappingTheRealm;
@@ -16,6 +17,17 @@ internal sealed partial class TravelHost
     private Task HandleTravelCommand(string args)
     {
         var words = args.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+        EstateType? residence = args.Trim().ToLowerInvariant() switch
+        {
+            "fc" => EstateType.FreeCompanyEstate,
+            "private" => EstateType.PersonalEstate,
+            "apartment" => EstateType.ApartmentRoom,
+            _ => null
+        };
+        if (residence is { } type)
+            return RunRouteAsync(UiOwner, "EnterResidence", type.ToString(),
+                (nav, token) => nav.EnterOwnedResidenceAsync(type, token));
+
         if (words[0].Equals("address", StringComparison.OrdinalIgnoreCase))
         {
             if (words.Length != 2 || !int.TryParse(words[1], out var id) || id < 1)

@@ -74,6 +74,15 @@ public sealed class MappingTheRealmIpc
     private readonly ICallGateSubscriber<uint, Vector3, CancellationToken, MovementOptions?, Task<bool>> canReach;
     private readonly ICallGateSubscriber<uint[], MovementOptions?, Task> pathToNearestEobj;
     private readonly ICallGateSubscriber<(uint TerritoryId, Vector3 Position)[], CancellationToken, Task<int>> findClosestDestination;
+    private readonly ICallGateSubscriber<uint, float, float, Task> followNpc;
+    private readonly ICallGateSubscriber<uint, int, bool, int, MovementOptions?, Task> apartment;
+    private readonly ICallGateSubscriber<MovementOptions?, Task> vesper;
+    private readonly ICallGateSubscriber<Vector3, bool, MovementOptions?, Task> moveWithOptions;
+    private readonly ICallGateSubscriber<ulong, float, float, bool, MovementOptions?, Task> followObject;
+    private readonly ICallGateSubscriber<uint, CancellationToken, Task<(uint TerritoryId, Vector3 Position)[]>> locations;
+    private readonly ICallGateSubscriber<(string Code, string Message, string Report)> lastFailure;
+    private readonly ICallGateSubscriber<string> travelSettings;
+    private readonly ICallGateSubscriber<Task> stopAsync;
     private readonly ICallGateSubscriber<object> stop;
 
     public MappingTheRealmIpc(IDalamudPluginInterface pluginInterface)
@@ -135,6 +144,15 @@ public sealed class MappingTheRealmIpc
         pathToNearestEobj = pluginInterface.GetIpcSubscriber<uint[], MovementOptions?, Task>("MappingTheRealm.PathToNearestEobj");
         findClosestDestination = pluginInterface.GetIpcSubscriber<(uint TerritoryId, Vector3 Position)[], CancellationToken, Task<int>>(
             "MappingTheRealm.FindClosestDestination");
+        followNpc = pluginInterface.GetIpcSubscriber<uint, float, float, Task>("MappingTheRealm.FollowNpc");
+        apartment = pluginInterface.GetIpcSubscriber<uint, int, bool, int, MovementOptions?, Task>("MappingTheRealm.PathToApartment");
+        vesper = pluginInterface.GetIpcSubscriber<MovementOptions?, Task>("MappingTheRealm.TravelToVesperBay");
+        moveWithOptions = pluginInterface.GetIpcSubscriber<Vector3, bool, MovementOptions?, Task>("MappingTheRealm.MoveToWithOptions");
+        followObject = pluginInterface.GetIpcSubscriber<ulong, float, float, bool, MovementOptions?, Task>("MappingTheRealm.FollowObject");
+        locations = pluginInterface.GetIpcSubscriber<uint, CancellationToken, Task<(uint TerritoryId, Vector3 Position)[]>>("MappingTheRealm.GetObjectLocations");
+        lastFailure = pluginInterface.GetIpcSubscriber<(string Code, string Message, string Report)>("MappingTheRealm.GetLastRouteFailure");
+        travelSettings = pluginInterface.GetIpcSubscriber<string>("MappingTheRealm.GetTravelSettings");
+        stopAsync = pluginInterface.GetIpcSubscriber<Task>("MappingTheRealm.StopAsync");
         stop = pluginInterface.GetIpcSubscriber<object>("MappingTheRealm.Stop");
     }
 
@@ -238,7 +256,7 @@ public sealed class MappingTheRealmIpc
         token.ThrowIfCancellationRequested();
         RequireVersion();
         var route = pathToAllowPartial.InvokeFunc(territory, position, movementOptions);
-        using var cancellation = token.Register(Stop);
+        using var cancellation = token.Register(() => { if (!route.IsCompleted) Stop(); });
         return await route.WaitAsync(token);
     }
 
@@ -249,6 +267,13 @@ public sealed class MappingTheRealmIpc
     public Task PathToHousingAsync(uint territory, Vector3 position, int ward, CancellationToken token,
         MovementOptions? movementOptions = null) =>
         RunRouteAsync(() => pathToHousing.InvokeFunc(territory, position, ward, movementOptions), token);
+
+    public Task PathToApartmentAsync(uint territory, int ward, bool subdivision, int room, CancellationToken token = default,
+        MovementOptions? movementOptions = null) =>
+        RunRouteAsync(() => apartment.InvokeFunc(territory, ward, subdivision, room, movementOptions), token);
+
+    public Task TravelToVesperBayAsync(CancellationToken token = default, MovementOptions? movementOptions = null) =>
+        RunRouteAsync(() => vesper.InvokeFunc(movementOptions), token);
 
     public Task PathToHousingPlotAsync(uint territory, int ward, int plot, CancellationToken token,
         MovementOptions? movementOptions = null) =>
@@ -327,7 +352,7 @@ public sealed class MappingTheRealmIpc
         token.ThrowIfCancellationRequested();
         RequireVersion();
         var route = start();
-        using var cancellation = token.Register(Stop);
+        using var cancellation = token.Register(() => { if (!route.IsCompleted) Stop(); });
         await route.WaitAsync(token);
     }
 
@@ -335,6 +360,28 @@ public sealed class MappingTheRealmIpc
     {
         if (ApiVersion < 1)
             throw new InvalidOperationException("This call requires MappingTheRealm IPC version 1 or later.");
+    }
+
+    public Task MoveToAsync(Vector3 point, bool fly, CancellationToken token, MovementOptions options) =>
+        RunRouteAsync(() => moveWithOptions.InvokeFunc(point, fly, options), token);
+
+    public Task FollowObjectAsync(ulong objectId, float minDistance, float maxDistance, bool approachOnly = false,
+        CancellationToken token = default, MovementOptions? options = null) =>
+        RunRouteAsync(() => followObject.InvokeFunc(objectId, minDistance, maxDistance, approachOnly, options), token);
+
+    public Task<(uint TerritoryId, Vector3 Position)[]> GetObjectLocationsAsync(uint baseId, CancellationToken token = default) =>
+        locations.InvokeFunc(baseId, token);
+
+    public (string Code, string Message, string Report) GetLastRouteFailure() => lastFailure.InvokeFunc();
+    public string GetTravelSettings() => travelSettings.InvokeFunc();
+
+    public Task FollowNpcAsync(uint baseId, float minDistance, float maxDistance, CancellationToken token = default) =>
+        RunRouteAsync(() => followNpc.InvokeFunc(baseId, minDistance, maxDistance), token);
+
+    public Task StopAsync()
+    {
+        RequireVersion();
+        return stopAsync.InvokeFunc();
     }
 
     public void Stop()

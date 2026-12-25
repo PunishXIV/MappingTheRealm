@@ -78,12 +78,12 @@ internal sealed partial class TravelHost
         });
     }
 
-    private Task Move(string? owner, Vector3[] points, bool fly, bool plan)
+    private Task Move(string? owner, Vector3[] points, bool fly, bool plan, Ipc.MovementOptions? options = null)
     {
         if (points.Length == 0) throw new ArgumentException("Supply at least one waypoint.", nameof(points));
         var territory = Svc.ClientState.TerritoryType;
         return RunRouteAsync(owner, plan ? "MoveTo" : "MoveAlongPath", points[^1].ToString(),
-            (_, token) => localNavigation.FollowAsync(territory, points, fly, plan, token));
+            (_, token) => localNavigation.FollowAsync(territory, points, fly, plan, token), options);
     }
 
     private async Task<List<Vector3>> QueryPathAsync(Vector3 from, Vector3 to, bool fly, CancellationToken token)

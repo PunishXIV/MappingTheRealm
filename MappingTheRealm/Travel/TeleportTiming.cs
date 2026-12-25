@@ -1,4 +1,5 @@
 using System;
+using System.Numerics;
 
 namespace MappingTheRealm;
 
@@ -10,6 +11,9 @@ internal static class TeleportTiming
     internal static readonly TimeSpan RestrictionConfirmation = TimeSpan.FromMilliseconds(500);
     internal static readonly TimeSpan CastHandoffGrace = TimeSpan.FromSeconds(1.5);
     private static readonly TimeSpan ArrivalTimeout = TimeSpan.FromMinutes(1);
+
+    internal static bool VesperTicketArrival(Vector3 position, int before, int after) =>
+        after < before && Vector3.DistanceSquared(position, new(-394.465f, 23f, -351.01f)) < 15 * 15;
 
     internal static Exception? MeshWaitFailure(ref DateTime started, DateTime now, bool failed, bool building, string? destination = null)
     {

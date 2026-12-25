@@ -32,6 +32,15 @@ internal sealed class SprintReservations
     }
 }
 
+internal sealed record DirectWalkPreview(Vector3 Goal, Vector3[] Points, float Length,
+    System.WeakReference<object> Mesh, object Collision, object Areas, object? Furniture)
+{
+    internal bool Matches(CoreTravelStep step, object? mesh, object? collision, object areas, object? furniture) =>
+        Points.Length > 1 && step.IsDirectWalk(Points[0], Goal) &&
+        Mesh.TryGetTarget(out var source) && ReferenceEquals(source, mesh) &&
+        ReferenceEquals(Collision, collision) && ReferenceEquals(Areas, areas) && ReferenceEquals(Furniture, furniture);
+}
+
 internal readonly record struct CoreTravelStep(
     uint FromTerritoryId,
     Vector3 From,
@@ -45,9 +54,14 @@ internal readonly record struct CoreTravelStep(
     GroundMovementMode GroundMovement = GroundMovementMode.Foot, ulong GilCost = 0)
 {
     internal bool RideAround { get; init; }
+    internal DirectWalkPreview? WalkPreview { get; init; }
     internal bool IsWardChange => Mode == TravelMode.Warp && MetadataId.StartsWith("ward:", System.StringComparison.Ordinal);
 
     internal Vector3 PreviewDestination => Mode == TravelMode.Walk ? DistancedTo ?? To : To;
+
+    internal bool IsDirectWalk(Vector3 from, Vector3 goal) =>
+        Mode == TravelMode.Walk && GroundMovement is GroundMovementMode.Foot or GroundMovementMode.Sprint &&
+        !RideAround && From == from && PreviewDestination == goal;
 
     internal bool CanPreviewPath(uint territory, bool local) =>
         FromTerritoryId == territory && ToTerritoryId == territory && Mode == TravelMode.Walk &&

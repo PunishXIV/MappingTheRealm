@@ -41,6 +41,10 @@ internal readonly record struct ZoneFiles(long Ground, long Jumps, long Layout, 
                 if (second > 0) key = stem[..second];
             }
             else if (ext is not (".ground" or ".groundtiles" or ".groundvariants" or ".groundjumps" or ".groundwaves")) continue;
+            else if (stem.EndsWith("_district", StringComparison.OrdinalIgnoreCase) ||
+                stem.EndsWith("_division1", StringComparison.OrdinalIgnoreCase) ||
+                stem.EndsWith("_division2", StringComparison.OrdinalIgnoreCase))
+                key = stem[..stem.LastIndexOf('_')];
             var row = index.GetValueOrDefault(key);
             index[key] = ext switch
             {

@@ -135,7 +135,9 @@ internal sealed partial class RouteExecutor
                 restrictions.MountsDisabled ? "Mounts are restricted in this subarea." : "Flight is restricted in this subarea.");
             return;
         }
-        if (useDiveMovement || requiresInteractionRange && !command.LandBeforeMove && Svc.Condition[ConditionFlag.InFlight])
+        if (useDiveMovement)
+            groundMovement = diveExitApproach || groundMovement == 2 || localNavigation.IsDivePosition(command.Position) ? 2u : 0u;
+        else if (requiresInteractionRange && !command.LandBeforeMove && Svc.Condition[ConditionFlag.InFlight])
             groundMovement = 2;
         var interactionFlight = requiresInteractionRange && groundMovement == 2 && !useDiveMovement &&
                                 !Svc.Condition[ConditionFlag.Swimming];
@@ -570,6 +572,7 @@ internal sealed partial class RouteExecutor
                 if (targetWaitStarted != default)
                 {
                     outcome.Failed = true;
+                    outcome.FailureCode = "TargetNotLoaded";
                     outcome.FailureReason = $"Reached the approach, but target {interactionRangeBaseId} was missing or untargetable after 5 seconds.";
                     return;
                 }

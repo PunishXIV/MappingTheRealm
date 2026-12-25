@@ -102,6 +102,17 @@ internal sealed partial class ZonePage(NavigationSession session, Action inspect
         SelectQueue = null;
     }
 
+    private readonly record struct CurrentStatus(GroundStatistics Stats, MeshProgress Progress, bool Enabled, BuildState State, BuildState FlightState)
+    {
+        internal string Ground => !Enabled ? "Disabled" : State == BuildState.Failed ? "Failed" :
+            Progress.WalkReadySeconds >= 0 ? "Walkable" : State.ToString();
+        internal string Jumps => !Enabled || !Stats.WithJumps ? "Disabled" : State.ToString();
+        internal string Flight => FlightState.ToString();
+    }
+
+    private CurrentStatus ReadCurrentZone(uint id) => new(session.Ground.Statistics, session.Ground.Progress,
+        NavigationPreferences.Current.GroundMeshWanted(id), session.Ground.GenerationState, session.Territory.LoadState);
+
     private void CurrentZone()
     {
         var nav = session.Territory;
@@ -121,22 +132,20 @@ internal sealed partial class ZonePage(NavigationSession session, Action inspect
             fishingBuild = null;
             files = null;
         }
-        var stats = ground.Statistics;
-        var progress = ground.Progress;
-        var state = ground.GenerationState;
+        var current = ReadCurrentZone(id);
+        var (stats, progress, enabled, state, flightState) = current;
         if (files == null || !ReferenceEquals(groundOwner, ground.GenerationId) ||
-            !ReferenceEquals(flightOwner, nav.LoadOwner) || files.GroundState != state || files.FlightState != nav.LoadState)
+            !ReferenceEquals(flightOwner, nav.LoadOwner) || files.GroundState != state || files.FlightState != flightState)
         {
             groundOwner = ground.GenerationId;
             flightOwner = nav.LoadOwner;
-            Refresh(new(stats.File, nav.FlightFile, state, nav.LoadState));
+            Refresh(new(stats.File, nav.FlightFile, state, flightState));
         }
 
         var bytes = sizes is { IsCompletedSuccessfully: true } ? sizes.Result : null;
         bool active = generation.Active != null;
-        bool busy = active || nav.LoadState == BuildState.Busy || state == BuildState.Busy;
-        bool enabled = NavigationPreferences.Current.GroundMeshWanted(id);
-        bool canCheck = !busy && nav.LoadState == BuildState.Ready &&
+        bool busy = active || flightState == BuildState.Busy || state == BuildState.Busy;
+        bool canCheck = !busy && flightState == BuildState.Ready &&
             (!enabled || ground.HasArchive) && validation is not { IsCompleted: false };
 
         ImGui.TextUnformatted($"{name}   /   T{id}");
@@ -157,12 +166,12 @@ internal sealed partial class ZonePage(NavigationSession session, Action inspect
                 ImGui.TableSetupColumn("Cache", ImGuiTableColumnFlags.WidthFixed, ImGui.GetFontSize() * 6);
                 ImGui.TableSetupColumn(L.T("Actions"), ImGuiTableColumnFlags.WidthFixed, ImGui.GetFontSize() * 11);
                 ImGui.TableHeadersRow();
-                Row(L.T("Ground"), !enabled ? "Disabled" : state == BuildState.Failed ? "Failed" : progress.WalkReadySeconds >= 0 ? "Walkable" : state.ToString(),
+                Row(L.T("Ground"), current.Ground,
                     bytes?.Ground, RebuildScope.Ground, inspectGround, busy || !enabled);
-                Row("Jumps & drops", !enabled || !stats.WithJumps ? "Disabled" : state.ToString(),
+                Row("Jumps & drops", current.Jumps,
                     bytes?.Jumps, RebuildScope.Jumps, inspectGround, busy || !enabled || !stats.WithJumps);
                 FishingRow(id, name, bytes?.Fishing, busy);
-                Row(nav.LoadState == BuildState.Ready && nav.Map?.Volume == null ? L.T("Layout") : L.T("Flight"), nav.LoadState.ToString(),
+                Row(flightState == BuildState.Ready && nav.Map?.Volume == null ? L.T("Layout") : L.T("Flight"), current.Flight,
                     bytes?.Flight, RebuildScope.Flight, inspectFlight, busy);
             }
         }
@@ -194,7 +203,7 @@ internal sealed partial class ZonePage(NavigationSession session, Action inspect
         ImGui.Spacing();
         using (ImRaii.Disabled(busy))
         {
-            using (ImRaii.Disabled(!enabled || state == BuildState.Unavailable || nav.LoadState != BuildState.Ready))
+            using (ImRaii.Disabled(!enabled || state == BuildState.Unavailable || flightState != BuildState.Ready))
                 if (ImGui.Button("Refresh changed tiles")) notice = generation.RefreshGround();
             if (ImGui.IsItemHovered())
                 ImGui.SetTooltip("Rescan ground geometry and reuse matching tiles and jump jobs. Flight data stays unchanged.");
@@ -276,6 +285,8 @@ internal sealed partial class ZonePage(NavigationSession session, Action inspect
         }
     }
 
+    private static bool IsReady(string state) => state is "Walkable" or nameof(BuildState.Ready);
+
     private void Row(string label, string state, string? size, RebuildScope scope, Action inspect, bool disabled)
     {
         using var id = ImRaii.PushId(label);
@@ -286,7 +297,7 @@ internal sealed partial class ZonePage(NavigationSession session, Action inspect
         if (state == nameof(BuildState.Busy)) ImGui.TextUnformatted(state);
         else
         {
-            var ready = state is "Walkable" or nameof(BuildState.Ready);
+            var ready = IsReady(state);
             DestinationTable.StatusIcon(ready, state, state, inline: !ready);
             if (!ready)
             {

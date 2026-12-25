@@ -150,6 +150,8 @@ internal sealed partial class RouteExecutor
         var district = HousingDistricts[territoryId];
         if (alreadyInWard)
             return;
+        if (movementConfiguration.StayInZone)
+            throw new RouteFailure("ZoneChange", "The requested housing ward requires a zone change.");
 
         selectingHousingWard = true;
         try
@@ -375,7 +377,6 @@ internal sealed partial class RouteExecutor
 
         await RunHousingUiActionAsync(territoryId, ward, 1, TimeSpan.FromSeconds(5), token)
             .ConfigureAwait(false);
-        await Task.Delay(HousingWarpUi.WardSelectionDelay, token).ConfigureAwait(false);
         await RunHousingUiActionAsync(territoryId, ward, 2, TimeSpan.FromSeconds(5), token)
             .ConfigureAwait(false);
         await RunHousingUiActionAsync(territoryId, ward, 3, TimeSpan.FromSeconds(10), token)

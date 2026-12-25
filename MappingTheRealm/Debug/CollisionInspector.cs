@@ -4,6 +4,7 @@ using FFXIVClientStructs.FFXIV.Client.System.Framework;
 using FFXIVClientStructs.FFXIV.Common.Component.BGCollision;
 using System;
 using System.Numerics;
+using ControlPoint = FFXIVClientStructs.FFXIV.Client.LayoutEngine.Layer.PathLayoutInstance.ControlPointData.ControlPoint;
 
 namespace MappingTheRealm.Navigation.Debug;
 
@@ -36,7 +37,7 @@ public unsafe sealed partial class CollisionInspector : IDisposable
         overlay.Flush();
     }
 
-    internal void DrawPath(ReadOnlySpan<PathSegment> points)
+    internal void DrawPath(ReadOnlySpan<ControlPoint> points)
     {
         if (points.Length < 2) return;
         var previous = View.Vertex(points[0].Position);

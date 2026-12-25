@@ -84,14 +84,14 @@ internal sealed class FlightRouteChecks
         length = failed.WalkLength;
         return true;
     }
-    internal Dictionary<(int NodeId, Vector3 Goal), float> AethernetGoalWalkLengths { get; } = [];
+    internal Dictionary<(int NodeId, Vector3 Goal), float> GoalWalkLengths { get; } = [];
     internal readonly record struct ShardPrice(PathStep Step, float Prefix, float Alternative, bool CanMount);
     internal ShardPrice? ShardFinish { get; set; }
 
     internal bool TryKeepMeasuredShard(RuntimeQueryContext snapshot, int node, Vector3 goal)
     {
         if (ShardFinish is not { } price || price.Step.GoalProbeNodeId != node || price.Step.To.Position != goal ||
-            !AethernetGoalWalkLengths.TryGetValue((node, goal), out var length) || !float.IsFinite(length))
+            !GoalWalkLengths.TryGetValue((node, goal), out var length) || !float.IsFinite(length))
             return false;
         var step = price.Step;
         if (Transfers.ContainsKey(new(step.From.TerritoryId, step.From.Position, goal))) return false;

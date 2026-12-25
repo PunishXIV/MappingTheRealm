@@ -42,10 +42,12 @@ internal sealed class MotionDriver : IDisposable
         return actions != null && actions->UseAction(ActionType.GeneralAction, id);
     }
 
-    private void TakeOff()
+    private unsafe void TakeOff()
     {
         if (DateTime.Now < takeoffAfter || Svc.Condition[ConditionFlag.Diving]) return;
-        UseAction(2);
+        var actions = ActionManager.Instance();
+        if (actions == null || actions->GetActionStatus(ActionType.GeneralAction, 2) != 0) return;
+        actions->UseAction(ActionType.GeneralAction, 2);
         takeoffAfter = DateTime.Now.AddMilliseconds(100);
     }
 

@@ -25,13 +25,16 @@ internal sealed partial class RouteExecutor
         if (distance <= 0.25f || distance > MathF.Max(12f + target.HitboxRadius, range + 2f))
             return false;
 
-        var probe = playerPosition + delta * (MathF.Min(1.5f, distance) / distance);
+        var movementMode = Svc.Condition[ConditionFlag.InFlight] ? 2u : 0u;
+        var combinedRadius = movementMode == 0 && range <= 0 && (NativeObjectKind)target.ObjectKind == NativeObjectKind.Aetheryte
+            ? ReadInteractionGeometry(Svc.Objects.LocalPlayer).Radius + ReadInteractionGeometry(target).Radius
+            : null;
+        var probe = playerPosition + delta * (WalkingPathValidation.InteractionCorrectionDistance(distance, combinedRadius) / distance);
         if (localNavigation.FindNearbyGround(probe) is not { } ground ||
             Vector3.DistanceSquared(playerPosition, ground) <= 0.35f * 0.35f ||
             Vector3.DistanceSquared(targetPosition, ground) >= distance * distance)
             return false;
 
-        var movementMode = Svc.Condition[ConditionFlag.InFlight] ? 2u : 0u;
         if (!TrySubmitMove(ground, movementMode, rangeCorrection: true))
             return false;
 

@@ -41,8 +41,8 @@ internal partial class MappingNavigator
     internal bool IsRestrictedTerritory(uint territoryId) => _restrictedTerritories.Contains(territoryId);
 
     internal bool CanEnterTerritory(uint from, uint to, uint goal, TravelMode mode) =>
-        from == to || !IsRestrictedTerritory(to) ||
-        (to == goal && mode is TravelMode.Warp or TravelMode.Portal);
+        from == to || !MappingConfig.StayInZone &&
+        (!IsRestrictedTerritory(to) || to == goal && mode is TravelMode.Warp or TravelMode.Portal);
 
     internal bool CanUseInferredPortal(uint to, uint questId) =>
         questId != 0 && _territorySheet.TryGetRow(to, out var territory) &&

@@ -17,14 +17,15 @@ namespace MappingTheRealm;
 internal sealed partial class TravelHost : IDisposable
 {
     private const string UiOwner = "MappingTheRealm.UI";
+    private readonly SemaphoreSlim queryGate = new(1, 1);
     private readonly SemaphoreSlim gate = new(1, 1);
     private readonly CancellationTokenSource lifetime = new();
     private readonly LocalNavigation localNavigation;
     private readonly MappingPluginConfiguration configuration;
     private readonly ShutdownPlan shutdown = new();
     private Task<RealmNavigator>? navigator;
-    private sealed record ActiveRoute(string Owner, CancellationTokenSource Cancellation, DateTime StartedAt);
-    private ActiveRoute? activeRoute;
+    private readonly RouteQueue routeQueue = new();
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<string, (string Code, string Message, string Report)> failures = new();
     private TravelReport? latestReport;
     private volatile bool disposed;
 
@@ -125,16 +126,23 @@ internal sealed partial class TravelHost : IDisposable
     private async Task<T> RunRouteAsync<T>(string? owner, string request, string destination,
         Func<RealmNavigator, CancellationToken, Task<T>> run, MovementOptions? movementOptions)
     {
-        var caller = owner ?? "<unknown>";
+        if (string.IsNullOrWhiteSpace(owner))
+            throw new InvalidOperationException("The route caller could not be identified.");
+        using var route = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token);
+        var active = new ActiveRoute(owner, route);
+        var caller = owner;
+        TravelReport? report = null;
+        var origin = "<unavailable>";
         var start = Stopwatch.GetTimestamp();
-        var requestedAt = StopGeneration;
-        var origin = await RequestOriginAsync(lifetime.Token);
-        Svc.Log.Information("MappingTheRealm {Request} requested by {Caller}: from {Origin} to {Destination}",
-            request, caller, origin, destination);
         try
         {
-            var report = new TravelReport(request, caller, origin, destination);
-            var result = await ExecuteRouteAsync(owner, run, report, requestedAt, movementOptions);
+            await routeQueue.Enqueue(active, movementOptions?.ReplaceOwnRoute == true, movementOptions?.QueueIfBusy == true);
+            route.Token.ThrowIfCancellationRequested();
+            origin = await RequestOriginAsync(route.Token);
+            Svc.Log.Information("MappingTheRealm {Request} requested by {Caller}: from {Origin} to {Destination}",
+                request, caller, origin, destination);
+            report = new TravelReport(request, caller, origin, destination);
+            var result = await ExecuteRouteAsync(owner, run, report, movementOptions, route);
             Svc.Log.Information("MappingTheRealm {Request} completed for {Caller} in {ElapsedMs} ms: from {Origin} to {Destination}",
                 request, caller, (long)Stopwatch.GetElapsedTime(start).TotalMilliseconds, origin, destination);
             return result;
@@ -147,16 +155,48 @@ internal sealed partial class TravelHost : IDisposable
         }
         catch (Exception exception)
         {
+            var code = exception is RouteFailure failure ? failure.Code :
+                exception is ArgumentException ? "InvalidRequest" : "Failed";
+            exception.Data["MappingTheRealm.Code"] = code;
+            failures[owner] = (code, exception.Message, report?.Format() ?? string.Empty);
             Svc.Log.Error(exception, "MappingTheRealm {Request} failed for {Caller} after {ElapsedMs} ms: from {Origin} to {Destination}. {Reason}",
                 request, caller, (long)Stopwatch.GetElapsedTime(start).TotalMilliseconds, origin, destination, exception.Message);
             throw;
+        }
+        finally
+        {
+            routeQueue.Release(active);
+        }
+    }
+
+    private async Task<T> QueryAsync<T>(string? owner, Func<RealmNavigator, CancellationToken, Task<T>> query,
+        CancellationToken token, bool needsNavmesh = true, MovementOptions? movementOptions = null)
+    {
+        if (string.IsNullOrWhiteSpace(owner)) throw new InvalidOperationException("Unknown caller.");
+        if (needsNavmesh) await WaitForReadyAsync(token);
+        await queryGate.WaitAsync(token);
+        try
+        {
+            ObjectDisposedException.ThrowIf(disposed, this);
+            var nav = await (navigator ?? throw new InvalidOperationException("Navigation unavailable.")).WaitAsync(token);
+            var options = Resolve(owner, movementOptions);
+            RouteExecutor.QueryOptions.Value = options;
+            WorldTravel.Runtime.MappingConfig.BeginQuery();
+            MappingTheRealmCore.Configure(options);
+            return await query(nav, token);
+        }
+        finally
+        {
+            WorldTravel.Runtime.MappingConfig.EndQuery();
+            RouteExecutor.QueryOptions.Value = null;
+            queryGate.Release();
         }
     }
 
     private async Task<Mender[]> GetMendersFromIpcAsync(string? caller, CancellationToken token)
     {
         using var request = CancellationTokenSource.CreateLinkedTokenSource(token, lifetime.Token);
-        return await WithNavigatorAsync(caller, (nav, ct) => Task.Run(() => nav.GetMenders()
+        return await QueryAsync(caller, (nav, ct) => Task.Run(() => nav.GetMenders()
                 .Select(mender => (mender.BaseId, mender.Name, mender.TerritoryId, mender.Position))
                 .ToArray(), ct), request.Token, needsNavmesh: false)
             .ConfigureAwait(false);
@@ -166,7 +206,7 @@ internal sealed partial class TravelHost : IDisposable
         string? caller, (uint TerritoryId, Vector3 Position)[] destinations, CancellationToken token)
     {
         using var request = CancellationTokenSource.CreateLinkedTokenSource(token, lifetime.Token);
-        return await WithNavigatorAsync(caller, (nav, ct) => nav.FindClosestDestinationAsync(destinations, ct), request.Token)
+        return await QueryAsync(caller, (nav, ct) => nav.FindClosestDestinationAsync(destinations, ct), request.Token)
             .ConfigureAwait(false);
     }
 
@@ -181,7 +221,7 @@ internal sealed partial class TravelHost : IDisposable
             caller, origin, destination, position);
         try
         {
-            var reachable = await WithNavigatorAsync(caller, (nav, ct) => nav.CanReachAsync(territory, position, ct), token,
+            var reachable = await QueryAsync(caller, (nav, ct) => nav.CanReachAsync(territory, position, ct), token,
                 movementOptions: movementOptions);
             Svc.Log.Debug("MappingTheRealm CanReach result for {Caller}: from {Origin} to {Territory:l} {Position}, reachable={Reachable}",
                 caller, origin, destination, position, reachable);
@@ -196,26 +236,20 @@ internal sealed partial class TravelHost : IDisposable
     }
 
     private async Task<T> ExecuteRouteAsync<T>(string? owner, Func<RealmNavigator, CancellationToken, Task<T>> run, TravelReport report,
-        int requestedAt, MovementOptions? movementOptions)
+        MovementOptions? movementOptions, CancellationTokenSource route)
     {
-        if (string.IsNullOrWhiteSpace(owner))
-            throw new InvalidOperationException("The route caller could not be identified.");
-        using var route = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token);
-        var active = new ActiveRoute(owner, route, DateTime.UtcNow);
-        if (Interlocked.CompareExchange(ref activeRoute, active, null) is not null)
-            throw new InvalidOperationException("MappingTheRealm is already executing a route.");
         Volatile.Write(ref latestReport, report);
         try
         {
-            if (requestedAt != StopGeneration) route.Cancel();
             route.Token.ThrowIfCancellationRequested();
-            var ready = await Svc.Framework.RunOnFrameworkThread(() =>
+            while (await Svc.Framework.RunOnFrameworkThread(() =>
+                localNavigation.IsPathRunning || localNavigation.IsSimplePathfindInProgress).WaitAsync(route.Token))
             {
-                route.Token.ThrowIfCancellationRequested();
-                if (localNavigation.IsPathRunning || localNavigation.IsSimplePathfindInProgress)
-                    throw new InvalidOperationException("Local movement is active. Stop it before starting travel.");
-                return localNavigation.IsReady;
-            }).WaitAsync(route.Token);
+                if (movementOptions?.QueueIfBusy != true)
+                    throw new RouteFailure("Busy", "Local movement is active. Stop it before starting travel.");
+                await Task.Delay(100, route.Token);
+            }
+            var ready = await Svc.Framework.RunOnFrameworkThread(() => localNavigation.IsReady).WaitAsync(route.Token);
             if (!ready)
             {
                 report.Record("Waiting for the local mesh");
@@ -274,10 +308,6 @@ internal sealed partial class TravelHost : IDisposable
             SaveFailureReport(report);
             Volatile.Write(ref lastRouteFailure, error.GetBaseException().Message);
             throw;
-        }
-        finally
-        {
-            Interlocked.CompareExchange(ref activeRoute, null, active);
         }
     }
 
@@ -357,23 +387,20 @@ internal sealed partial class TravelHost : IDisposable
 
     private void OnPluginsChanged(IActivePluginsChangedEventArgs args)
     {
-        if (args.Kind == PluginListInvalidationKind.Unloaded &&
-            Volatile.Read(ref activeRoute) is { Owner: not UiOwner } route &&
-            args.AffectedInternalNames.Contains(route.Owner))
-            CancelRoute(route);
+        if (args.Kind != PluginListInvalidationKind.Unloaded) return;
+        foreach (var owner in args.AffectedInternalNames)
+        {
+            if (owner == UiOwner) continue;
+            _ = routeQueue.StopAsync(owner);
+            failures.TryRemove(owner, out _);
+        }
     }
 
-    private static void CancelRoute(ActiveRoute? route)
-    {
-        try { route?.Cancellation.Cancel(); }
-        catch (ObjectDisposedException) { }
-    }
-
-    internal bool Stopping => Volatile.Read(ref activeRoute)?.Cancellation.IsCancellationRequested == true;
+    internal bool Stopping => routeQueue.Current?.Cancellation.IsCancellationRequested == true;
     internal string? LastRouteFailure => Volatile.Read(ref lastRouteFailure);
     private string? lastRouteFailure;
 
-    internal bool IsPathing => Volatile.Read(ref activeRoute) is not null;
+    internal bool IsPathing => routeQueue.Current is not null;
     internal TravelReport? LatestReport => Volatile.Read(ref latestReport);
 
     internal bool IsNavigatorReady => navigator is { IsCompletedSuccessfully: true };
@@ -384,7 +411,7 @@ internal sealed partial class TravelHost : IDisposable
 
     internal bool IsNavigatorUnavailable => navigator is { IsFaulted: true } or { IsCanceled: true };
 
-    internal string? RouteOwner => Volatile.Read(ref activeRoute)?.Owner is { } owner && owner != UiOwner ? owner : null;
+    internal string? RouteOwner => routeQueue.Current?.Owner is { } owner && owner != UiOwner ? owner : null;
 
     internal MappingCommand? UiCurrentCommand => IsPathing && navigator is { IsCompletedSuccessfully: true }
         ? navigator.Result.CurrentCommand : null;
@@ -487,7 +514,7 @@ internal sealed partial class TravelHost : IDisposable
     internal void StopActiveRoute()
     {
         Interlocked.Increment(ref stopGeneration);
-        CancelRoute(Volatile.Read(ref activeRoute));
+        routeQueue.StopAll();
     }
 
     public void Dispose()
@@ -501,6 +528,7 @@ internal sealed partial class TravelHost : IDisposable
     private async Task DisposeNavigatorAsync()
     {
         await gate.WaitAsync().ConfigureAwait(false);
+        await queryGate.WaitAsync().ConfigureAwait(false);
         try
         {
             if (navigator is not { } task) return;
@@ -513,6 +541,6 @@ internal sealed partial class TravelHost : IDisposable
         {
             Svc.Log.Error(exception, "MappingTheRealm navigator shutdown failed.");
         }
-        finally { gate.Release(); }
+        finally { queryGate.Release(); gate.Release(); }
     }
 }

@@ -213,8 +213,7 @@ internal partial class PathfindGraph
                 {
                     if (currentId != startId && checkedGoal.GroundMovement != GroundMovementMode.Flight &&
                         GlobalState.Current?.FlightChecks?.Transfers.ContainsKey(new(currentNode.TerritoryId, currentNode.Position, goalNeighbor.Position)) != true &&
-                        MappingConfig.UseAethernet &&
-                        GlobalState.Current?.FlightChecks?.AethernetGoalWalkLengths.TryGetValue(
+                        GlobalState.Current?.FlightChecks?.GoalWalkLengths.TryGetValue(
                             (currentId, goalNeighbor.Position), out var measuredLength) == true &&
                         float.IsFinite(measuredLength))
                     {

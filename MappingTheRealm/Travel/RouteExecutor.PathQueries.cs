@@ -47,11 +47,15 @@ internal sealed partial class RouteExecutor : IDisposable
         var flightChecks = new FlightRouteChecks { Restrictions = await ReadRestrictionVolumesAsync(start.Territory, cancellationToken).ConfigureAwait(false) };
         float? directWalkLength = null;
         bool? directWalkReachable = null;
+        MeasuredPath? directPath = null;
+        var collision = localNavigation.Ground?.CollisionVersion();
+        var areas = localNavigation.AvoidanceAreas;
         if (useFlight && goal is { } flightGoal && start.Territory == goalTerritoryId)
         {
             var directWalk = await FindDirectPath(start.Position, flightGoal, cancellationToken).ConfigureAwait(false);
             directWalkReachable = directWalk.Reachable;
             directWalkLength = directWalk.Length;
+            directPath = directWalk.Path;
             directFlightLength = await FindDirectFlightLengthAsync(start.Territory, start.Position, flightGoal, cancellationToken,
                     checks: flightChecks, walkChecked: directWalkReachable.HasValue, walkLength: directWalkLength)
                 .ConfigureAwait(false);
@@ -74,7 +78,17 @@ internal sealed partial class RouteExecutor : IDisposable
             Svc.Log.Information("Preview T{Territory} {Goal} via {Legs}, measured remote walks {Measured}/{Total}",
                 goalTerritoryId, previewGoal, string.Join(", ",steps.Select(s => $"{s.Mode} {s.MetadataId} {s.Cost:F1}s")),
                 flightChecks.RemoteWalks.Count(p => p.Value.HasValue), flightChecks.RemoteWalks.Count);
-        return found ? MappingTheRealmCore.ConvertSteps(steps) : [];
+        if (!found) return [];
+        var result = MappingTheRealmCore.ConvertSteps(steps);
+        if (result is [var leg] && goal is { } point && leg.IsDirectWalk(start.Position, point) && collision != null &&
+            directPath is { Route: Navigation.Movement.GroundRoute { Snapshot: { } mesh } route, HasMeasuredGroundEnd: true } &&
+            Vector3.DistanceSquared(directPath[^1], leg.PreviewDestination) <= 9 && localNavigation.IsCurrent(directPath))
+        {
+            var length = RouteLength.Measure(directPath, leg.From, directPath[^1]);
+            result[0] = leg with { WalkPreview = new(leg.PreviewDestination, directPath.Prepend(leg.From).ToArray(),
+                length, new(mesh), collision, areas, route.FurnitureVersion) };
+        }
+        return result;
     }
 
     private async Task<bool> BeginPathToTerritoryAsync(
@@ -392,7 +406,7 @@ internal sealed partial class RouteExecutor : IDisposable
     private async Task<RuntimeQueryContext> ConfirmTeleportAvailabilityAsync(
         RuntimeQueryContext snapshot, CancellationToken token)
     {
-        if (!useAetherytes || !snapshot.TeleportBlocked)
+        if (!PlanningOptions.UseAetherytes || !snapshot.TeleportBlocked)
             return snapshot;
 
         var territory = snapshot.CurrentTerritory;

@@ -52,7 +52,7 @@ internal static unsafe class LayoutCapture
                 break;
             case InstanceType.CollisionBox:
                 var box = (CollisionBoxLayoutInstance*)instance;
-                if ((box->Flags3 & 0x10) == 0)
+                if (!instance->IsActive)
                     break;
                 RememberPath(scene, layout, box->PcbPathCrc);
                 var collider = new LayoutCollider(key, box->Transform, box->PcbPathCrc,
@@ -76,7 +76,7 @@ internal static unsafe class LayoutCapture
                 break;
             case InstanceType.ClientPath:
                 var segments = ClientPathLayout.Read(instance);
-                if (segments.Length is < 2 or > short.MaxValue)
+                if (segments.Length < 2)
                     break;
                 var positions = new Vector3[segments.Length];
                 for (int i = 0; i < segments.Length; i++)
@@ -93,7 +93,7 @@ internal static unsafe class LayoutCapture
 
     private static void Background(SceneDefinition scene, LayoutManager* layout, ulong key, BgPartsLayoutInstance* part)
     {
-        if ((part->Flags3 & 0x10) == 0)
+        if (!part->IsActive)
             return;
         bool analytic = part->AnalyticShapeDataCrc != 0;
         uint crc = analytic ? part->AnalyticShapeDataCrc : part->CollisionMeshPathCrc;

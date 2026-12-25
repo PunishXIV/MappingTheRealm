@@ -132,14 +132,14 @@ internal sealed partial class TravelHost
 
     private static unsafe bool SelectVisitWorld(string world, string dataCenter, ref bool requestedTab)
     {
-        if (!AddonHelper.TryGetAddonByName("WorldTravelSelect", out AtkUnitBase* addon) ||
-            !AddonHelper.IsAddonReady(addon) || addon->AtkValuesCount <= 8)
+        if (!AddonHelper.TryGetAddonByName("WorldTravelSelect", out AddonWorldTravelSelect* addon) ||
+            !AddonHelper.IsAddonReady(&addon->AtkUnitBase))
             return false;
         var stage = AtkStage.Instance();
-        if (stage is null || addon->AtkValues[8].Type != AtkValueType.UInt) return false;
+        if (stage is null) return false;
         var strings = stage->GetStringArrayData(StringArrayType.WorldTranslate);
         var numbers = stage->GetNumberArrayData(NumberArrayType.WorldTranslate);
-        var dcCount = (int)addon->AtkValues[8].UInt;
+        var dcCount = addon->TabCount;
         if (strings is null || numbers is null || dcCount < 1 ||
             dcCount > strings->Size - 2 || dcCount > numbers->Size - 3)
             return false;
@@ -148,14 +148,10 @@ internal sealed partial class TravelHost
         while (tab < dcCount && !strings->Span[tab].ToString().Equals(dataCenter, StringComparison.OrdinalIgnoreCase))
             tab++;
         if (tab == dcCount) return false;
-        if (dcCount > 1 && !requestedTab)
+        if (dcCount > 1 && addon->TabIndex != tab)
         {
-            requestedTab = true;
-            if (addon->AtkValuesCount > 11 && addon->AtkValues[11].UInt != (uint)tab)
-            {
-                AddonHelper.Select(addon, 1, tab);
-                return false;
-            }
+            if (!requestedTab) requestedTab = addon->SetTab(tab);
+            return false;
         }
 
         var start = dcCount + 2;
@@ -166,7 +162,7 @@ internal sealed partial class TravelHost
             var flags = numbers->Span[start + i + 1];
             if ((flags & 1) == 0 || (flags & 4) != 0)
                 throw new InvalidOperationException($"{world} is disabled in the World Visit menu.");
-            AddonHelper.Select(addon, 0, i + 2);
+            AddonHelper.Select(&addon->AtkUnitBase, 0, i + 2);
             return true;
         }
         return false;

@@ -35,7 +35,10 @@ internal partial class MappingNavigator
         [(66082, 132)] = (158, [6, 7]),
     };
 
-    private void AddScriptedQuestWarps(uint actor, uint sourceTerritory, uint destinationTerritory, uint replacedWarpId = 0)
+    private sealed record QuestDoor(uint Number, byte[] Steps, uint Arrival, uint Prompt);
+
+    private void AddScriptedQuestWarps(uint actor, uint sourceTerritory, uint destinationTerritory, uint replacedWarpId = 0,
+        QuestDoor[]? doors = null)
     {
         if (_questSheet is null || !ENpcs.TryGetValue(actor, out var npc) ||
             !_territorySheet.TryGetRow(destinationTerritory, out var territory))
@@ -52,12 +55,20 @@ internal partial class MappingNavigator
         var sheetNames = _gameData.Excel.SheetNames.ToHashSet(StringComparer.OrdinalIgnoreCase);
         var owner = WarpNpcs.GetValueOrDefault(actor) ?? new WarpNPC(actor, npc.Name);
         var hasActorRow = _enpcBaseSheet.TryGetRow(actor, out var actorRow);
+        var selected = doors?.ToDictionary(door => 65536u + door.Number);
         foreach (var quest in _questSheet)
         {
-            var landing = sourceTerritory == destinationTerritory;
+            var door = selected?.GetValueOrDefault(quest.RowId);
+            if (selected != null && door is null) continue;
+            var landing = door is null && sourceTerritory == destinationTerritory;
             uint? promptRow = quest.RowId == ResonatoriumQuestId ? ResonatoriumPromptRow : null;
             var sequences = Array.Empty<byte>();
-            if (landing)
+            if (door != null)
+            {
+                promptRow = door.Prompt;
+                sequences = door.Steps;
+            }
+            else if (landing)
             {
                 if (!Landings.TryGetValue((quest.RowId, sourceTerritory), out var stop)) continue;
                 (promptRow, sequences) = stop;
@@ -70,7 +81,7 @@ internal partial class MappingNavigator
                 continue;
 
             var visible = GetPortalQuestSequences(quest.RowId, actor);
-            if (!landing) sequences = visible;
+            if (!landing && door is null) sequences = visible;
             else if (!sequences.All(visible.Contains)) continue;
             if (sequences.Length == 0)
             {
@@ -93,6 +104,7 @@ internal partial class MappingNavigator
                 .Where(level => level.HasValue)
                 .Select(level => level.GetValueOrDefault())
                 .Where(level => level.Territory.RowId == destinationTerritory)
+                .Where(level => door is null || level.RowId == door.Arrival)
                 .Where(level => !landing || level.RowId is 4103351 or 4103392 or 4103402)
                 .DistinctBy(level => level.RowId)
                 .ToArray();
@@ -111,6 +123,7 @@ internal partial class MappingNavigator
             var arrival = arrivals[0];
             var questId = quest.RowId;
             var id = 0xFFE00000u | questId;
+            if (door != null && actor == 1043864) id |= 1u << 17;
             if (landing && questId != ReclamationQuestId)
                 id |= sourceTerritory switch { 130 => 1u << 17, 132 => 2u << 17, _ => 3u << 17 };
             var entryPrerequisites = (questId == FestiveEndeavorsQuestId || landing) && sequences.Contains((byte)0)

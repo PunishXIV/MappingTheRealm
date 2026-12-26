@@ -6,6 +6,8 @@ public sealed class PointLocator
 {
     private const float CellSize = 4f;
     private const double Eps = 1e-6;
+    private const float NearFloor = 2f;
+    private const int SampleBands = 16, SampleWorkers = 4;
 
     private readonly struct CellEntry(int polygon, int preceding)
     {
@@ -307,35 +309,98 @@ public sealed class PointLocator
 
     public float[] SampleFloors(Vector2 origin, int size, float cell, float height, CancellationToken cancel = default)
     {
-        var floors = new float[size * size];
+        var floors = GC.AllocateUninitializedArray<float>(size * size);
         Array.Fill(floors, float.NaN);
-        var end = origin + new Vector2(size * cell);
+        var bands = Math.Min(size, SampleBands);
+        var options = new ParallelOptions { CancellationToken = cancel, MaxDegreeOfParallelism = Math.Clamp(Environment.ProcessorCount / 2, 1, SampleWorkers) };
+        Parallel.For(0, bands, options, band =>
+        {
+            var (first, last) = (band * size / bands, (band + 1) * size / bands - 1);
+            var edges = new RowEdge[16];
+            SampleRows(floors, origin, size, cell, height, first, last, true, ref edges, cancel);
+            SampleRows(floors, origin, size, cell, height, first, last, false, ref edges, cancel);
+        });
+        return floors;
+    }
+
+    private void SampleRows(float[] floors, Vector2 origin, int size, float cell, float height, int first, int last, bool near,
+        ref RowEdge[] edges, CancellationToken cancel)
+    {
+        var (start, end) = (origin.Y + first * cell, new Vector2(origin.X + size * cell, origin.Y + (last + 1) * cell));
+        var slack = 0.01 + 1e-4 / cell;
         for (var ti = 0; ti < grids.Length; ti++)
         {
-            cancel.ThrowIfCancellationRequested();
             var g = grids[ti];
             var t = tiles[ti];
-            if (end.X < g.MinX || end.Y < g.MinZ || origin.X > g.MinX + g.Nx * CellSize || origin.Y > g.MinZ + g.Nz * CellSize) continue;
+            if (end.X < g.MinX || end.Y < g.MinZ || origin.X > g.MinX + g.Nx * CellSize || start > g.MinZ + g.Nz * CellSize) continue;
+            cancel.ThrowIfCancellationRequested();
+            var bounds = g.PolyBounds;
             for (var poly = 0; poly < t.PolyCount; poly++)
             {
                 var b = poly * 4;
-                var x0 = Math.Max(0, (int)MathF.Floor((g.PolyBounds[b] - origin.X) / cell - 0.5f));
-                var x1 = Math.Min(size - 1, (int)MathF.Ceiling((g.PolyBounds[b + 1] - origin.X) / cell - 0.5f));
-                var z0 = Math.Max(0, (int)MathF.Floor((g.PolyBounds[b + 2] - origin.Y) / cell - 0.5f));
-                var z1 = Math.Min(size - 1, (int)MathF.Ceiling((g.PolyBounds[b + 3] - origin.Y) / cell - 0.5f));
+                var (minX, maxX, minZ, maxZ) = (bounds[b], bounds[b + 1], bounds[b + 2], bounds[b + 3]);
+                if (minX > end.X || maxX < origin.X || minZ > end.Y || maxZ < start) continue;
+                var closest = MathF.Max(t.PolyMinY[poly] - height, height - t.PolyMaxY[poly]) - 0.01f;
+                if (closest < NearFloor != near) continue;
+                var x0 = Math.Max(0, (int)Math.Ceiling(((double)minX - origin.X) / cell - 0.5 - slack));
+                var x1 = Math.Min(size - 1, (int)Math.Floor(((double)maxX - origin.X) / cell - 0.5 + slack));
+                var z0 = Math.Max(first, (int)Math.Ceiling(((double)minZ - origin.Y) / cell - 0.5 - slack));
+                var z1 = Math.Min(last, (int)Math.Floor(((double)maxZ - origin.Y) / cell - 0.5 + slack));
+                if (x0 > x1 || z0 > z1 || !near && !Improves(floors, size, height, closest, x0, x1, z0, z1)) continue;
+                var count = t.EdgeCount(poly);
+                if (edges.Length < count) edges = new RowEdge[count];
+                for (var i = 0; i < count; i++) edges[i] = new(t, poly, i, count);
                 for (var z = z0; z <= z1; z++)
-                    for (var x = x0; x <= x1; x++)
+                {
+                    var pz = origin.Y + (z + 0.5f) * cell;
+                    double low = x0, high = x1;
+                    for (var i = 0; i < count; i++)
+                        edges[i].Clip(pz, origin.X, cell, slack, ref low, ref high);
+                    if (!(low <= high)) continue;
+                    var (from, to) = ((int)Math.Ceiling(low), (int)Math.Floor(high));
+                    while (from <= to && !Contains(t, poly, origin.X + (from + 0.5f) * cell, pz)) from++;
+                    while (to > from && !Contains(t, poly, origin.X + (to + 0.5f) * cell, pz)) to--;
+                    for (var x = from; x <= to; x++)
                     {
-                        var (px, pz) = (origin.X + (x + 0.5f) * cell, origin.Y + (z + 0.5f) * cell);
-                        if (!Contains(t, poly, px, pz)) continue;
-                        var h = Height(t, poly, px, pz);
                         ref var floor = ref floors[z * size + x];
+                        if (MathF.Abs(floor - height) <= closest) continue;
+                        var h = Height(t, poly, origin.X + (x + 0.5f) * cell, pz);
                         if (float.IsNaN(floor) || MathF.Abs(h - height) < MathF.Abs(floor - height))
                             floor = h;
                     }
+                }
             }
         }
-        return floors;
+    }
+
+    private static bool Improves(float[] floors, int size, float height, float closest, int x0, int x1, int z0, int z1)
+    {
+        for (var z = z0; z <= z1; z++)
+            foreach (var floor in floors.AsSpan(z * size + x0, x1 - x0 + 1))
+                if (!(MathF.Abs(floor - height) <= closest)) return true;
+        return false;
+    }
+
+    private readonly struct RowEdge
+    {
+        private readonly double x, z, dx, dz, tolerance;
+
+        public RowEdge(NavTile t, int poly, int edge, int count)
+        {
+            var start = t.PolyStart[poly];
+            var (a, b) = (t.PolyVerts[start + edge], t.PolyVerts[start + (edge + 1 < count ? edge + 1 : 0)]);
+            (x, z) = (t.X[a], t.Z[a]);
+            (dx, dz) = (t.X[b] - t.X[a], t.Z[b] - t.Z[a]);
+            tolerance = Eps * Math.Sqrt(dx * dx + dz * dz);
+        }
+
+        public void Clip(float pz, float originX, float cell, double slack, ref double low, ref double high)
+        {
+            var room = dx * (pz - z) + tolerance;
+            if (dz > 0) high = Math.Min(high, (x + room / dz - originX) / cell - 0.5 + slack);
+            else if (dz < 0) low = Math.Max(low, (x + room / dz - originX) / cell - 0.5 - slack);
+            else if (room < 0) high = double.NegativeInfinity;
+        }
     }
 
     private static Vector2 NearestOnBoundary(NavTile t, int poly, Vector2 p)

@@ -229,4 +229,23 @@
   <data name="MTR: Planning" xml:space="preserve"><value>MTR: Planning</value></data>
   <data name="MTR: Navigating" xml:space="preserve"><value>MTR: Navigating</value></data>
   <data name="MTR: Error" xml:space="preserve"><value>MTR: Error</value></data>
+  <data name="Theme" xml:space="preserve"><value>Theme</value></data>
+  <data name="Custom" xml:space="preserve"><value>Custom</value></data>
+  <data name="Custom theme" xml:space="preserve"><value>Custom theme</value></data>
+  <data name="Copy into custom theme" xml:space="preserve"><value>Copy into custom theme</value></data>
+  <data name="Hold Ctrl and click a theme. This replaces your custom colors." xml:space="preserve"><value>Hold Ctrl and click a theme. This replaces your custom colors.</value></data>
+  <data name="Select the custom theme to edit it." xml:space="preserve"><value>Select the custom theme to edit it.</value></data>
+  <data name="Window background" xml:space="preserve"><value>Window background</value></data>
+  <data name="Bars" xml:space="preserve"><value>Bars</value></data>
+  <data name="Panels" xml:space="preserve"><value>Panels</value></data>
+  <data name="Borders" xml:space="preserve"><value>Borders</value></data>
+  <data name="Accent" xml:space="preserve"><value>Accent</value></data>
+  <data name="Icons and logo" xml:space="preserve"><value>Icons and logo</value></data>
+  <data name="Route line" xml:space="preserve"><value>Route line</value></data>
+  <data name="Buttons and fields" xml:space="preserve"><value>Buttons and fields</value></data>
+  <data name="Text" xml:space="preserve"><value>Text</value></data>
+  <data name="Success" xml:space="preserve"><value>Success</value></data>
+  <data name="Warning" xml:space="preserve"><value>Warning</value></data>
+  <data name="Danger" xml:space="preserve"><value>Danger</value></data>
+  <data name="Corner rounding" xml:space="preserve"><value>Corner rounding</value></data>
 </root>

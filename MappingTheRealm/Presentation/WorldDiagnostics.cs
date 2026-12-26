@@ -17,6 +17,7 @@ internal sealed class WorldDiagnostics : IDisposable
     private readonly NavigationInspector navigation;
     private readonly DebugRoutePlanner planner;
     private readonly DebugGroundMesh ground;
+    private readonly WalkableGridView walkableGrid;
     private readonly LayoutInspector layoutInspector;
     private readonly NavigationSession session;
     private readonly WorldTravelUI travel;
@@ -31,6 +32,7 @@ internal sealed class WorldDiagnostics : IDisposable
         lifetime.Append(() => navigation?.Dispose());
         lifetime.Append(() => planner?.Dispose());
         lifetime.Append(() => ground?.Dispose());
+        lifetime.Append(() => walkableGrid?.Dispose());
         lifetime.Append(() => collisions?.Dispose());
         lifetime.Append(() => overlay?.Dispose());
 
@@ -41,6 +43,7 @@ internal sealed class WorldDiagnostics : IDisposable
             navigation = new(overlay, manager);
             planner = new(overlay, manager, follower, session.Movement, travel);
             ground = new(overlay, manager);
+            walkableGrid = new(overlay);
             layoutInspector = new(overlay, collisions);
         }
         catch (Exception error)
@@ -131,8 +134,8 @@ internal sealed class WorldDiagnostics : IDisposable
     private void DrawPath<T>(IReadOnlyList<T> points, int first, Vector3? fixedStart, Func<T, Vector3> position)
     {
         if ((fixedStart ?? Svc.Objects.LocalPlayer?.Position) is not { } startPosition) return;
-        var accent = ImGui.GetColorU32(WorldTravelTheme.Accent);
-        var pride = WorldTravelTheme.Kind == UiThemeKind.Pride;
+        var accent = ImGui.GetColorU32(WorldTravelTheme.Route);
+        var pride = WorldTravelTheme.IsPride(ThemePart.Route);
         var firstLine = overlay.LineCount;
         var ink = ImGui.GetColorU32(WorldTravelTheme.Card);
         var light = ImGui.GetColorU32(WorldTravelTheme.TextPrimary);
@@ -169,6 +172,7 @@ internal sealed class WorldDiagnostics : IDisposable
     internal void DrawLayout() => layoutInspector.Draw();
     internal void DrawCollision() => collisions.Draw();
     internal void DrawFlight() => navigation.Draw();
+    internal void DrawWalkableGrid() => walkableGrid.Draw();
 
     private Action? drawOverlays;
 

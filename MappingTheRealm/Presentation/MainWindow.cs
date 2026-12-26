@@ -96,6 +96,7 @@ public class MainWindow : Window, IDisposable
 					new("General", FontAwesomeIcon.Map, () => travelUi.DrawSettings(preferences, Setup)),
 					new("Navigation", FontAwesomeIcon.Route, () => NavigationSettingsPanel.Draw(NavigationPreferences.Current, Svc.ClientState.TerritoryType, preferences)),
 					new("Display", FontAwesomeIcon.Eye, diagnostics.DrawDisplay),
+					new("Theme", FontAwesomeIcon.Palette, new ThemePage(session.Travel.Shared.Layout, SaveLayout).Draw),
 					new("Map tools", FontAwesomeIcon.Map, tools.Options),
 				]),
 				new("Developer",
@@ -104,6 +105,7 @@ public class MainWindow : Window, IDisposable
 					new("Performance", FontAwesomeIcon.Stopwatch, performance.Draw),
 					groundPage,
 					flightPage,
+					new("Walkable grid", FontAwesomeIcon.Th, diagnostics.DrawWalkableGrid),
 					new("Collision inspector", FontAwesomeIcon.Cube, diagnostics.DrawCollision),
 					new("Layout inspector", FontAwesomeIcon.Sitemap, diagnostics.DrawLayout),
 					new("NPC inspector", FontAwesomeIcon.User, new NpcPage(session).Draw),
@@ -121,6 +123,7 @@ public class MainWindow : Window, IDisposable
 
 			layout = session.Travel.Shared.Layout;
 			WorldTravelTheme.Kind = Enum.TryParse<UiThemeKind>(layout.Theme, out var kind) && Enum.IsDefined(kind) ? kind : UiThemeKind.Punish;
+			WorldTravelTheme.Custom = layout.CustomTheme ??= WorldTravelTheme.CustomFrom(UiThemeKind.Punish);
 			active = pages.TryGetValue(layout.ActivePage, out var last) && !last.Hidden ? last : overview;
 			active.Category.Last = active;
 
@@ -184,6 +187,7 @@ public class MainWindow : Window, IDisposable
 	{
 		dalamudAccent = ImGui.GetStyle().Colors[(int)ImGuiCol.CheckMark];
 		dalamudTitle = ImGui.GetStyle().Colors[(int)ImGuiCol.TitleBgActive];
+		WorldTravelTheme.CaptureStyle();
 		theme = WorldTravelTheme.Push();
 		childPadding = ImGui.GetStyle().WindowPadding;
 		ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, Vector2.Zero);
@@ -208,7 +212,7 @@ public class MainWindow : Window, IDisposable
 				_logos[(int)UiThemeKind.Knight] = Svc.Texture.GetFromFile(Path.Combine(images, "icon_knight.png"));
 				_logos[(int)UiThemeKind.Punish] = Svc.Texture.GetFromFile(Path.Combine(images, "icon.png"));
 				_logos[(int)UiThemeKind.Dalamud] = Svc.Texture.GetFromFile(Path.Combine(images, "icon_dalamud.png"));
-				_logos[(int)UiThemeKind.Pride] = _logos[(int)UiThemeKind.Dalamud];
+				_logos[(int)UiThemeKind.Pride] = _logos[(int)UiThemeKind.Custom] = _logos[(int)UiThemeKind.Dalamud];
 			}
 			catch (Exception exception)
 			{
@@ -236,7 +240,7 @@ public class MainWindow : Window, IDisposable
 		StatusBar(statusHeight);
 	}
 
-	private static Vector4 BarBackground => WorldTravelTheme.Kind == UiThemeKind.Pride ? Bar with { W = 0.32f } : Bar;
+	private static Vector4 BarBackground => IsPride(ThemePart.Bars) ? Bar with { W = 0.32f } : Bar;
 
 	private void NavigationBar()
 	{
@@ -255,14 +259,14 @@ public class MainWindow : Window, IDisposable
 		draw.AddRectFilled(start, start + new Vector2(slot, height - 1), U32(BarBackground));
 		draw.AddLine(start + new Vector2(slot, 0), end + new Vector2(slot, -1), U32(Line));
 		ImGui.SetCursorScreenPos(start + new Vector2((slot - side) / 2, (height - side) / 2));
-		if (WorldTravelTheme.Kind == UiThemeKind.Pride)
+		if (IsPride(ThemePart.Icons))
 		{
 			PrideFlag(draw, ImGui.GetCursorScreenPos(), new Vector2(side), logo.Handle);
 			ImGui.InvisibleButton("##prideLogo", new Vector2(side));
 		}
 		else
 		{
-			var tint = WorldTravelTheme.Kind == UiThemeKind.Dalamud ? dalamudTitle : Vector4.One;
+			var tint = WorldTravelTheme.Kind switch { UiThemeKind.Dalamud => dalamudTitle, UiThemeKind.Custom => Tint(0), _ => Vector4.One };
 			ImGui.Image(logo.Handle, new Vector2(side), Vector2.Zero, Vector2.One, tint);
 		}
 		if (ImGui.IsItemClicked()) Open(overview);
@@ -277,7 +281,7 @@ public class MainWindow : Window, IDisposable
 		var width = ImGui.GetContentRegionAvail().X;
 		var draw = ImGui.GetWindowDrawList();
 		draw.AddRectFilled(start, start + new Vector2(width, height), U32(BarBackground));
-		if (WorldTravelTheme.Kind == UiThemeKind.Pride)
+		if (IsPride(ThemePart.Bars))
 			RainbowFill(draw, start + new Vector2(logoWidth, height - Px(2)), start + new Vector2(width, height));
 		else draw.AddLine(start + new Vector2(0, height - 1), start + new Vector2(width, height - 1), U32(Line));
 		var x = start.X + logoWidth + Px(6);
@@ -297,6 +301,8 @@ public class MainWindow : Window, IDisposable
 		Dot(UiThemeKind.Dalamud, "Dalamud theme: your Dalamud style and font", dalamudAccent);
 		ImGui.SameLine(0, Px(4));
 		Dot(UiThemeKind.Pride, "Pride theme");
+		ImGui.SameLine(0, Px(4));
+		Dot(UiThemeKind.Custom, "Custom theme: click again to edit the colors", WorldTravelTheme.Custom.Accent is { Pride: false, Color: var custom } ? custom : null);
 
 		if (!NavigationPreferences.Current.Display.UseDtrBar && (activity.Running || activity.ShowingOutcome))
 			Pill(x, start.X + width - dots - Px(10), mid);
@@ -568,7 +574,7 @@ public class MainWindow : Window, IDisposable
 		var barY = textY + line + Px(2);
 		draw.AddRectFilled(new Vector2(textX, barY), new Vector2(clip, barY + Px(3)), U32(FieldHovered), Px(2));
 		var progress = new Vector2(textX + (clip - textX) * Math.Clamp(fraction, 0, 1), barY + Px(3));
-		if (WorldTravelTheme.Kind == UiThemeKind.Pride) RainbowFill(draw, new(textX, barY), progress);
+		if (IsPride(ThemePart.Accent)) RainbowFill(draw, new(textX, barY), progress);
 		else draw.AddRectFilled(new Vector2(textX, barY), progress, U32(tint), Px(2));
 	}
 
@@ -590,10 +596,14 @@ public class MainWindow : Window, IDisposable
 	{
 		var side = Px(14);
 		var start = ImGui.GetCursorScreenPos();
-		if (ImGui.InvisibleButton(tooltip, new Vector2(side)) && (WorldTravelTheme.Kind != kind || layout.Version == 0))
+		if (ImGui.InvisibleButton(tooltip, new Vector2(side)))
 		{
-			WorldTravelTheme.Kind = kind;
-			SaveLayout();
+			if (WorldTravelTheme.Kind != kind || layout.Version == 0)
+			{
+				WorldTravelTheme.Kind = kind;
+				SaveLayout();
+			}
+			else if (kind == UiThemeKind.Custom) Open(pages["Settings/Theme"]);
 		}
 		var center = start + new Vector2(side / 2);
 		var draw = ImGui.GetWindowDrawList();
@@ -657,7 +667,7 @@ public class MainWindow : Window, IDisposable
 		var width = ImGui.GetContentRegionAvail().X;
 		var draw = ImGui.GetWindowDrawList();
 		draw.AddRectFilled(start, start + new Vector2(width, height), U32(BarBackground), Px(Rounding + 2), ImDrawFlags.RoundCornersBottom);
-		if (WorldTravelTheme.Kind == UiThemeKind.Pride) RainbowFill(draw, start, start + new Vector2(width, Px(2)));
+		if (IsPride(ThemePart.Bars)) RainbowFill(draw, start, start + new Vector2(width, Px(2)));
 		else draw.AddLine(start, start + new Vector2(width, 0), U32(Line));
 		var y = start.Y + (height - ImGui.GetTextLineHeight()) / 2;
 		var versionX = start.X + width - Px(10) - ImGui.CalcTextSize(Version).X;

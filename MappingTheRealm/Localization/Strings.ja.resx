@@ -228,4 +228,23 @@
   <data name="MTR: Planning" xml:space="preserve"><value>MTR: 経路検索中</value></data>
   <data name="MTR: Navigating" xml:space="preserve"><value>MTR: 移動中</value></data>
   <data name="MTR: Error" xml:space="preserve"><value>MTR: エラー</value></data>
+  <data name="Theme" xml:space="preserve"><value>テーマ</value></data>
+  <data name="Custom" xml:space="preserve"><value>カスタム</value></data>
+  <data name="Custom theme" xml:space="preserve"><value>カスタムテーマ</value></data>
+  <data name="Copy into custom theme" xml:space="preserve"><value>カスタムテーマにコピー</value></data>
+  <data name="Hold Ctrl and click a theme. This replaces your custom colors." xml:space="preserve"><value>Ctrlを押しながらテーマをクリックします。カスタムの色は上書きされます。</value></data>
+  <data name="Select the custom theme to edit it." xml:space="preserve"><value>編集するにはカスタムテーマを選択してください。</value></data>
+  <data name="Window background" xml:space="preserve"><value>ウィンドウの背景</value></data>
+  <data name="Bars" xml:space="preserve"><value>バー</value></data>
+  <data name="Panels" xml:space="preserve"><value>パネル</value></data>
+  <data name="Borders" xml:space="preserve"><value>枠線</value></data>
+  <data name="Accent" xml:space="preserve"><value>アクセント</value></data>
+  <data name="Icons and logo" xml:space="preserve"><value>アイコンとロゴ</value></data>
+  <data name="Route line" xml:space="preserve"><value>経路の線</value></data>
+  <data name="Buttons and fields" xml:space="preserve"><value>ボタンと入力欄</value></data>
+  <data name="Text" xml:space="preserve"><value>文字</value></data>
+  <data name="Success" xml:space="preserve"><value>成功</value></data>
+  <data name="Warning" xml:space="preserve"><value>警告</value></data>
+  <data name="Danger" xml:space="preserve"><value>危険</value></data>
+  <data name="Corner rounding" xml:space="preserve"><value>角の丸み</value></data>
 </root>

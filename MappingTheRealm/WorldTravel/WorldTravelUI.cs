@@ -550,8 +550,8 @@ internal sealed partial class WorldTravelUI(
             var step = steps[i];
             var done = stepIndex >= 0 && i < stepIndex;
             var current = i == stepIndex;
-            var pride = WorldTravelTheme.Kind == UiThemeKind.Pride;
-            var accent = pride ? WorldTravelTheme.Tint(i) : WorldTravelTheme.Accent;
+            var pride = WorldTravelTheme.IsPride(ThemePart.Route);
+            var accent = pride ? WorldTravelTheme.Rainbow[i % WorldTravelTheme.Rainbow.Length] : WorldTravelTheme.Route;
             var start = ImGui.GetCursorScreenPos();
             ImGui.PushID(i);
             ImGui.InvisibleButton("##step", new Vector2(width, row));

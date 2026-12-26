@@ -4,7 +4,8 @@ using System.Numerics;
 
 namespace MappingTheRealm.Navigation.TravelUI;
 
-internal enum UiThemeKind { Knight, Punish, Dalamud, Pride }
+internal enum UiThemeKind { Knight, Punish, Dalamud, Pride, Custom }
+internal enum ThemePart { Background, Bars, Panels, Borders, Accent, Icons, Route }
 
 internal static class WorldTravelTheme
 {
@@ -29,9 +30,22 @@ internal static class WorldTravelTheme
         Hex(0x516374), Hex(0x7487A3), Hex(0xFFFFFF), Hex(0xF5F7FE), Hex(0xE2E9F4), Hex(0xD6E0F0), Hex(0x85C6FF), Hex(0x0B1018),
         Rainbow[3], Rainbow[2], Hex(0xFFA8B0), 5);
 
-    private static Palette current = Punish;
+    private static Palette current = Punish, style = Punish;
 
     internal static UiThemeKind Kind { get; set; } = UiThemeKind.Punish;
+    internal static CustomTheme Custom { get; set; } = CustomFrom(UiThemeKind.Punish);
+
+    internal static bool IsPride(ThemePart part) => Kind == UiThemeKind.Pride || Kind == UiThemeKind.Custom && (part switch
+    {
+        ThemePart.Background => Custom.Background,
+        ThemePart.Bars => Custom.Bars,
+        ThemePart.Panels => Custom.Panels,
+        ThemePart.Borders => Custom.Borders,
+        ThemePart.Accent => Custom.Accent,
+        ThemePart.Icons => Custom.Icons,
+        _ => Custom.Route
+    }).Pride;
+
     internal static Vector4 KnightAccent => Knight.Accent;
     internal static Vector4 PunishAccent => Punish.Accent;
 
@@ -48,6 +62,7 @@ internal static class WorldTravelTheme
     internal static Vector4 Text3 => current.Text3;
     internal static Vector4 Text4 => current.Text4;
     internal static Vector4 Accent => current.Accent;
+    internal static Vector4 Route => Kind == UiThemeKind.Custom ? Custom.Route.Color : current.Accent;
     internal static Vector4 Ink => current.Ink;
     internal static Vector4 AccentSoft => current.Accent with { W = 0.16f };
     internal static Vector4 Success => current.Success;
@@ -58,7 +73,8 @@ internal static class WorldTravelTheme
 
     private static readonly Vector4[] PunishTints = [Hex(0x6FD1C0), Hex(0xB9A2F0), Hex(0x8EBDF2)];
     private static readonly Vector4[] KnightTints = [Hex(0x2DD4BF), Hex(0xA78BFA), Hex(0x7DB4F5)];
-    internal static Vector4 Tint(int index) => Kind == UiThemeKind.Pride ? Rainbow[index % Rainbow.Length]
+    internal static Vector4 Tint(int index) => IsPride(ThemePart.Icons) ? Rainbow[index % Rainbow.Length]
+        : Kind == UiThemeKind.Custom ? Custom.Icons.Color
         : (index & 3) == 0 ? Accent
         : (Kind == UiThemeKind.Punish ? PunishTints : KnightTints)[(index & 3) - 1];
 
@@ -99,11 +115,18 @@ internal static class WorldTravelTheme
         }
     }
 
+    private static Vector4 Cycle(Vector4[] colors)
+    {
+        var phase = RainbowPhase;
+        var index = (int)phase;
+        return Vector4.Lerp(colors[index % colors.Length], colors[(index + 1) % colors.Length], phase - index);
+    }
+
     private static float RainbowPhase => (float)(ImGui.GetTime() / 5 % Rainbow.Length);
 
     internal static void DrawWindowBackground()
     {
-        if (Kind != UiThemeKind.Pride) return;
+        if (!IsPride(ThemePart.Background)) return;
         var draw = ImGui.GetWindowDrawList();
         var start = ImGui.GetWindowPos();
         var size = ImGui.GetWindowSize();
@@ -134,25 +157,21 @@ internal static class WorldTravelTheme
         {
             UiThemeKind.Knight => Knight,
             UiThemeKind.Pride => Pride,
+            UiThemeKind.Custom => Compose(Custom),
             _ => Punish
         };
         var p = current;
         var title = p.Bar;
         var border = p.Line2;
-        if (Kind == UiThemeKind.Pride)
-        {
-            var phase = RainbowPhase;
-            var index = (int)phase;
-            var next = (index + 1) % Rainbow.Length;
-            title = Vector4.Lerp(RainbowBackground[index % Rainbow.Length], RainbowBackground[next], phase - index);
-            border = Vector4.Lerp(Rainbow[index % Rainbow.Length], Rainbow[next], phase - index);
-        }
-        var check = Kind == UiThemeKind.Pride ? Rainbow[3] : p.Accent;
-        var slider = Kind == UiThemeKind.Pride ? Rainbow[1] : p.Accent;
-        var plot = Kind == UiThemeKind.Pride ? Rainbow[2] : p.Accent;
+        if (IsPride(ThemePart.Bars)) title = Cycle(RainbowBackground);
+        if (IsPride(ThemePart.Borders)) border = Cycle(Rainbow);
+        var prideAccent = IsPride(ThemePart.Accent);
+        var check = prideAccent ? Rainbow[3] : p.Accent;
+        var slider = prideAccent ? Rainbow[1] : p.Accent;
+        var plot = prideAccent ? Rainbow[2] : p.Accent;
         ReadOnlySpan<(ImGuiCol, Vector4)> colors =
         [
-            (ImGuiCol.WindowBg, p.Window), (ImGuiCol.ChildBg, Vector4.Zero), (ImGuiCol.PopupBg, p.Pane),
+            (ImGuiCol.WindowBg, p.Window), (ImGuiCol.ChildBg, Vector4.Zero), (ImGuiCol.PopupBg, p.Pane with { W = 1 }),
             (ImGuiCol.Border, border), (ImGuiCol.BorderShadow, Vector4.Zero),
             (ImGuiCol.FrameBg, p.Field), (ImGuiCol.FrameBgHovered, p.FieldHovered), (ImGuiCol.FrameBgActive, p.FieldHovered),
             (ImGuiCol.TitleBg, title), (ImGuiCol.TitleBgActive, title), (ImGuiCol.TitleBgCollapsed, title), (ImGuiCol.MenuBarBg, p.Bar),
@@ -193,6 +212,53 @@ internal static class WorldTravelTheme
 
     private static Scope? full;
 
+    internal static void CaptureStyle() => style = FromStyle();
+
+    internal static CustomTheme CustomFrom(UiThemeKind kind)
+    {
+        var p = kind switch
+        {
+            UiThemeKind.Knight => Knight,
+            UiThemeKind.Dalamud => style,
+            UiThemeKind.Pride => Pride,
+            _ => Punish
+        };
+        ThemeColor Part(Vector4 color) => new() { Color = color, Pride = kind == UiThemeKind.Pride };
+        static ThemeColor Plain(Vector4 color) => new() { Color = color };
+        return new()
+        {
+            Background = Part(p.Window),
+            Bars = Part(p.Bar),
+            Panels = Part(p.Pane),
+            Borders = Part(p.Line2),
+            Accent = Part(p.Accent),
+            Icons = Part(p.Accent),
+            Route = Part(p.Accent),
+            Controls = Plain(p.Field),
+            Text = Plain(p.Text),
+            Success = Plain(p.Success),
+            Warning = Plain(p.Warning),
+            Danger = Plain(p.Danger),
+            Rounding = p.Rounding
+        };
+    }
+
+    private static Palette Compose(CustomTheme c)
+    {
+        static Vector4 Pick(ThemeColor part, Vector4 pride) => part.Pride ? pride : part.Color;
+        var window = Pick(c.Background, Pride.Window);
+        var solid = window with { W = 1 };
+        var line = Pick(c.Borders, Pride.Line2);
+        var (field, text) = (c.Controls.Color, c.Text.Color);
+        return new(Darker(window), Pick(c.Bars, Pride.Bar), window, Pick(c.Panels, Pride.Pane), field, Vector4.Lerp(field, text, 0.1f),
+            Vector4.Lerp(line, solid, 0.4f), line, text, Vector4.Lerp(text, solid, 0.15f), Vector4.Lerp(text, solid, 0.3f), Vector4.Lerp(text, solid, 0.42f),
+            Pick(c.Accent, Pride.Accent), c.Accent.Pride ? Pride.Ink : InkOn(c.Accent.Color),
+            c.Success.Color, c.Warning.Color, c.Danger.Color, c.Rounding);
+    }
+
+    private static Vector4 InkOn(Vector4 color) =>
+        0.2126f * color.X + 0.7152f * color.Y + 0.0722f * color.Z > 0.45f ? new Vector4(0, 0, 0, 1) : Vector4.One;
+
     private static Palette FromStyle()
     {
         static Vector4 Slot(ImGuiCol slot) => ImGui.GetStyle().Colors[(int)slot];
@@ -200,11 +266,10 @@ internal static class WorldTravelTheme
         var text = Slot(ImGuiCol.Text);
         var disabled = Slot(ImGuiCol.TextDisabled);
         var accent = Slot(ImGuiCol.CheckMark);
-        var luminance = 0.2126f * accent.X + 0.7152f * accent.Y + 0.0722f * accent.Z;
         return new(Darker(window), Slot(ImGuiCol.TitleBg), window, Vector4.Lerp(window, Slot(ImGuiCol.FrameBg), 0.4f) with { W = 1 },
             Slot(ImGuiCol.FrameBg), Slot(ImGuiCol.FrameBgHovered), Slot(ImGuiCol.Separator), Slot(ImGuiCol.Border),
             text, Vector4.Lerp(text, disabled, 0.3f), Vector4.Lerp(text, disabled, 0.6f), disabled, accent,
-            luminance > 0.45f ? new Vector4(0, 0, 0, 1) : Vector4.One,
+            InkOn(accent),
             Hex(0x4ADE80), Hex(0xE6B326), Hex(0xF04545), ImGui.GetStyle().FrameRounding);
     }
 

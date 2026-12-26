@@ -228,4 +228,23 @@
   <data name="MTR: Planning" xml:space="preserve"><value>MTR: Planung</value></data>
   <data name="MTR: Navigating" xml:space="preserve"><value>MTR: Navigation</value></data>
   <data name="MTR: Error" xml:space="preserve"><value>MTR: Fehler</value></data>
+  <data name="Theme" xml:space="preserve"><value>Design</value></data>
+  <data name="Custom" xml:space="preserve"><value>Eigenes</value></data>
+  <data name="Custom theme" xml:space="preserve"><value>Eigenes Design</value></data>
+  <data name="Copy into custom theme" xml:space="preserve"><value>In eigenes Design kopieren</value></data>
+  <data name="Hold Ctrl and click a theme. This replaces your custom colors." xml:space="preserve"><value>Strg halten und ein Design anklicken. Das ersetzt deine eigenen Farben.</value></data>
+  <data name="Select the custom theme to edit it." xml:space="preserve"><value>Wähle das eigene Design aus, um es zu bearbeiten.</value></data>
+  <data name="Window background" xml:space="preserve"><value>Fensterhintergrund</value></data>
+  <data name="Bars" xml:space="preserve"><value>Leisten</value></data>
+  <data name="Panels" xml:space="preserve"><value>Bereiche</value></data>
+  <data name="Borders" xml:space="preserve"><value>Rahmen</value></data>
+  <data name="Accent" xml:space="preserve"><value>Akzent</value></data>
+  <data name="Icons and logo" xml:space="preserve"><value>Symbole und Logo</value></data>
+  <data name="Route line" xml:space="preserve"><value>Routenlinie</value></data>
+  <data name="Buttons and fields" xml:space="preserve"><value>Schaltflächen und Felder</value></data>
+  <data name="Text" xml:space="preserve"><value>Text</value></data>
+  <data name="Success" xml:space="preserve"><value>Erfolg</value></data>
+  <data name="Warning" xml:space="preserve"><value>Warnung</value></data>
+  <data name="Danger" xml:space="preserve"><value>Gefahr</value></data>
+  <data name="Corner rounding" xml:space="preserve"><value>Eckenrundung</value></data>
 </root>

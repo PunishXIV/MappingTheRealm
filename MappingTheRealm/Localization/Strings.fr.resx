@@ -228,4 +228,23 @@
   <data name="MTR: Planning" xml:space="preserve"><value>MTR: Planification</value></data>
   <data name="MTR: Navigating" xml:space="preserve"><value>MTR: Navigation</value></data>
   <data name="MTR: Error" xml:space="preserve"><value>MTR: Erreur</value></data>
+  <data name="Theme" xml:space="preserve"><value>Thème</value></data>
+  <data name="Custom" xml:space="preserve"><value>Personnalisé</value></data>
+  <data name="Custom theme" xml:space="preserve"><value>Thème personnalisé</value></data>
+  <data name="Copy into custom theme" xml:space="preserve"><value>Copier dans le thème personnalisé</value></data>
+  <data name="Hold Ctrl and click a theme. This replaces your custom colors." xml:space="preserve"><value>Maintenez Ctrl et cliquez sur un thème. Vos couleurs personnalisées seront remplacées.</value></data>
+  <data name="Select the custom theme to edit it." xml:space="preserve"><value>Sélectionnez le thème personnalisé pour le modifier.</value></data>
+  <data name="Window background" xml:space="preserve"><value>Arrière-plan de la fenêtre</value></data>
+  <data name="Bars" xml:space="preserve"><value>Barres</value></data>
+  <data name="Panels" xml:space="preserve"><value>Panneaux</value></data>
+  <data name="Borders" xml:space="preserve"><value>Bordures</value></data>
+  <data name="Accent" xml:space="preserve"><value>Accent</value></data>
+  <data name="Icons and logo" xml:space="preserve"><value>Icônes et logo</value></data>
+  <data name="Route line" xml:space="preserve"><value>Ligne de l’itinéraire</value></data>
+  <data name="Buttons and fields" xml:space="preserve"><value>Boutons et champs</value></data>
+  <data name="Text" xml:space="preserve"><value>Texte</value></data>
+  <data name="Success" xml:space="preserve"><value>Réussite</value></data>
+  <data name="Warning" xml:space="preserve"><value>Avertissement</value></data>
+  <data name="Danger" xml:space="preserve"><value>Danger</value></data>
+  <data name="Corner rounding" xml:space="preserve"><value>Arrondi des coins</value></data>
 </root>

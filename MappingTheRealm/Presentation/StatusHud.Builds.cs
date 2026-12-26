@@ -142,7 +142,7 @@ internal sealed partial class StatusHud
         {
             var left = new Vector2(center.X, end.Y - Px(3));
             var filled = new Vector2(center.X + (size.X - size.Y) * row.Fraction, end.Y - Px(1));
-            if (Kind == UiThemeKind.Pride) RainbowFill(draw, left, filled);
+            if (IsPride(ThemePart.Accent)) RainbowFill(draw, left, filled);
             else draw.AddRectFilled(left, filled, U32(Accent), Px(1));
         }
 

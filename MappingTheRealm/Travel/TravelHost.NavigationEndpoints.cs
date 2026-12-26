@@ -11,6 +11,7 @@ using MappingTheRealm.Ipc;
 using MappingTheRealm.Navigation;
 using MeshStatus = (uint TerritoryId, bool GroundReady, bool FlightReady, bool JumpsReady, bool IsBuilding, float Progress);
 using Address = (int Id, string Name, uint TerritoryId, System.Numerics.Vector3 Position, int? Ward);
+using WalkableGrid = (System.Numerics.Vector2 Origin, int Size, float[] Heights);
 
 namespace MappingTheRealm;
 
@@ -38,6 +39,20 @@ internal sealed partial class TravelHost
             (point, xz, y) => local.FindNearbyGround(Position(point), Extent(xz), Extent(y)));
         shutdown.PublishFunc(plugin.GetIpcProvider<Vector3, bool, float, Vector3?>("MappingTheRealm.GetFloor"),
             (point, unreachable, radius) => local.Floor(Position(point), unreachable, Extent(radius)));
+        shutdown.PublishFunc(plugin.GetIpcProvider<Vector3, float, float, CancellationToken, Task<WalkableGrid?>>("MappingTheRealm.GetWalkableGrid"),
+            async (center, radius, cellSize, token) =>
+            {
+                using var request = CancellationTokenSource.CreateLinkedTokenSource(token, lifetime.Token);
+                return await local.WalkableGridAsync(Position(center), Extent(radius), Extent(cellSize), request.Token);
+            });
+        var groundChanged = plugin.GetIpcProvider<uint, Vector2, Vector2, object>("MappingTheRealm.GroundChanged");
+        void AnnounceGround(uint territory, Vector2 min, Vector2 max)
+        {
+            try { groundChanged.SendMessage(territory, min, max); }
+            catch (Exception error) { Svc.Log.Warning(error, "A GroundChanged subscriber failed"); }
+        }
+        local.GroundChanged += AnnounceGround;
+        shutdown.Append(() => local.GroundChanged -= AnnounceGround);
         shutdown.PublishFunc(plugin.GetIpcProvider<Vector3, Vector3, bool, CancellationToken, Task<Vector3[]>>("MappingTheRealm.CalculatePath"),
             async (from, to, fly, token) => (await QueryPathAsync(from, to, fly, token)).ToArray());
         shutdown.PublishFunc(plugin.GetIpcProvider<Vector3, Vector3, bool, CancellationToken, Task<float?>>("MappingTheRealm.GetPathDistance"),

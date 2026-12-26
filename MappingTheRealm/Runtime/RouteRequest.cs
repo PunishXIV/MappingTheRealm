@@ -12,6 +12,7 @@ internal readonly record struct RouteRequest(Vector3 From, Vector3 To, bool Flyi
     internal bool AirborneStart { get; init; }
     internal bool Precise { get; init; }
     internal bool ApproachGate { get; init; }
+    internal float InteractionHeight { get; init; } = 4f;
     internal WalkGoal Goal => AvoidRadius > 0 && AvoidCenter.HasValue ? WalkGoal.AvoidCircle
         : Interaction ? WalkGoal.Interaction
         : Range > 0 ? WalkGoal.WithinRange

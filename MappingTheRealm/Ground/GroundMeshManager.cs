@@ -27,7 +27,15 @@ public enum MeshPhase { Idle, Loading, Building, Ready }
 
 public sealed record MeshProgress(MeshPhase Phase, int Done, int Meshed, int Total, int NonEmpty, int Polygons, int Cached, double Seconds,
     double WalkReadySeconds,
-    double Rate, double EtaSeconds, double LastPublishMs, double WorkerMb, double PublishMb, int Gcs, double GcPauseMs);
+    double Rate, double EtaSeconds, double LastPublishMs, double WorkerMb, double PublishMb, int Gcs, double GcPauseMs)
+{
+    internal MeshWork Work { get; init; }
+    internal int? WaveCompleted { get; init; }
+    internal bool Finalizing { get; init; }
+    internal int TransferDone => WaveCompleted ?? Done;
+    internal int TransferTotal => WaveCompleted.HasValue ? Polygons : Total;
+    internal float TransferFraction => Finalizing ? 1 : TransferTotal > 0 ? (float)TransferDone / TransferTotal : 0;
+}
 
 public sealed partial class GroundMeshManager : IDisposable
 {
@@ -47,7 +55,14 @@ public sealed partial class GroundMeshManager : IDisposable
         public NavTile?[]? WaveMeshes;
         public Thread? Coordinator;
         public readonly Dictionary<int, TileTransfers> WaveResults = [];
-        public int WavePending, WaveNumber, WavePolygons, SnappedSeeds;
+        public int WavePending, WaveNumber, WavePolygons, WaveCompleted, SnappedSeeds;
+
+        public void RecordWaveResult(int index, TileTransfers links)
+        {
+            WaveResults.Add(index, links);
+            WaveCompleted += Waves!.WaveSize(index);
+        }
+
         public double WaveSeconds;
         public PerchFilter.Result? Perches;
         public Dictionary<(int X, int Z), TileReuse.WaveEntry>? WaveEntries;
@@ -118,6 +133,7 @@ public sealed partial class GroundMeshManager : IDisposable
         public int Loaded;
         public int Built;
         public int ReusedAll, MeshOnly, Rebuilt;
+        public bool ChangedTiles;
         public int OriginalEntryCount, RestoredVariants;
         public readonly Dictionary<(int X, int Z), TileReuse.WaveEntry> RestoredWaves = [];
         public readonly HashSet<(int X, int Z)> Failed = [];
@@ -317,7 +333,14 @@ public sealed partial class GroundMeshManager : IDisposable
             return new(phase, s.Publication.Done, s.Publication.Published.Meshes, s.Total, s.Tiles.Count, s.Polygons, s.Loaded, seconds,
                 s.WalkReadySeconds, rate, eta, s.LastPublishMs,
                 Interlocked.Read(ref s.WorkerBytes) / 1048576.0, s.PublishBytes / 1048576.0, gc.Count - s.GcAtStart.Count,
-                (gc.Pause - s.GcAtStart.Pause).TotalMilliseconds);
+                (gc.Pause - s.GcAtStart.Pause).TotalMilliseconds)
+            {
+                WaveCompleted = s.Waves != null && s.Polygons > 0 && s.WaveSeconds == 0 ? s.WaveCompleted : null,
+                Finalizing = s.WaveSeconds > 0 || phase == MeshPhase.Ready,
+                Work = MeshActivity.Ground(s.Loading, s.OriginalEntryCount > 0,
+                    s.ChangedTiles || s.Built > 0 || s.IgnoreTransfers || s.WithJumps && !s.JumpsComplete,
+                    s.LiveRebuilding || s.PendingJumps.Count != 0)
+            };
         }
     }
 

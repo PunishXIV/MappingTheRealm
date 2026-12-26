@@ -13,9 +13,13 @@ internal static class WalkingPathValidation
     internal const float ScriptedShardApproachRange = 3f;
     internal const float CloseInteractionRange = 2f;
     internal const float MapClickSnapRadius = 0.75f;
+    internal const float ApproachHeight = 2f;
 
     internal static bool IsNearMapClick(Vector3 click, Vector3 floor) =>
         HorizontalSquared(floor - click) <= MapClickSnapRadius * MapClickSnapRadius;
+
+    internal static bool CanSkipShardApproach(Vector3 delta) =>
+        HorizontalSquared(delta) <= ScriptedShardApproachRange * ScriptedShardApproachRange;
 
     internal static bool NeedsShardApproach(bool inRange, bool rangeRejected) => rangeRejected || !inRange;
 
@@ -24,7 +28,7 @@ internal static class WalkingPathValidation
         delta.LengthSquared() > CloseInteractionRange * CloseInteractionRange;
 
     internal static bool IsMeasuredInteractionApproach(Vector3 delta, float requestedRange, bool insideNormalRange) =>
-        MathF.Abs(delta.Y) <= 2f && (requestedRange > 0
+        MathF.Abs(delta.Y) <= ApproachHeight && (requestedRange > 0
             ? delta.LengthSquared() <= requestedRange * requestedRange
             : insideNormalRange);
 
@@ -97,6 +101,9 @@ internal static class WalkingPathValidation
     internal static bool IsNpcLandingFloor(Vector3 offset) =>
         HorizontalSquared(offset) >= 1.5f * 1.5f && MathF.Abs(offset.Y) <= 2f;
 
+    internal static bool CanApproachEventObject(Vector3 delta, float requestedRange) =>
+        IsMeasuredInteractionApproach(delta, requestedRange, IsInsideInteractionRange(delta, ObjectKind.EventObj, 0));
+
     internal static bool CanInteractFromNpcLanding(Vector3 delta, float requestedRange, float combinedRadius) =>
         IsNpcLandingFloor(delta) && IsMeasuredInteractionApproach(delta, requestedRange,
             IsInsideInteractionRange(delta, ObjectKind.EventNpc, combinedRadius));
@@ -155,6 +162,8 @@ internal static class WalkingPathValidation
         if (!(MathF.Abs(offset.Y) <= snapTolerance && HorizontalSquared(offset) <= snapTolerance * snapTolerance))
             return false;
 
+        if (path is IWalkingEndpoint { HasMeasuredGroundEnd: true, EndsWithTransfer: true })
+            return true;
         var previous = endIndex > 0 ? path[endIndex - 1] : start;
         var finalLeg = end - previous;
         return MathF.Abs(finalLeg.Y) <= MathF.Max(12f, 1.5f * MathF.Sqrt(HorizontalSquared(finalLeg)));

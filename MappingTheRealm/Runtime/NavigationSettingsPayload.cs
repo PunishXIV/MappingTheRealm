@@ -12,6 +12,8 @@ internal sealed class NavigationSettingsPayload(NavigationPreferences settings)
     public bool AutoLoadNavmesh { get => settings.AutoLoad; set => settings.AutoLoad = value; }
     public bool AlignCameraToMovement { get => settings.Movement.AlignCamera; set => settings.Movement.AlignCamera = value; }
     public float AlignCameraHeight { get => settings.Movement.CameraPitch; set => settings.Movement.CameraPitch = value; }
+    public bool UseDtrBar { get => settings.Display.UseDtrBar; set => settings.Display.UseDtrBar = value; }
+    public bool DetailedStatusHud { get => settings.Display.DetailedStatusHud; set => settings.Display.DetailedStatusHud = value; }
     public bool ShowWaypoints { get => settings.Display.ShowWaypoints; set => settings.Display.ShowWaypoints = value; }
     public bool ForceShowGameCollision { get => settings.Display.ShowCollision; set => settings.Display.ShowCollision = value; }
     public bool CancelMoveOnUserInput { get => settings.Movement.CancelOnInput; set => settings.Movement.CancelOnInput = value; }
@@ -20,7 +22,6 @@ internal sealed class NavigationSettingsPayload(NavigationPreferences settings)
     public int StuckTimeoutMs { get => settings.Movement.StallTimeoutMs; set => settings.Movement.StallTimeoutMs = value; }
     public bool RetryOnStuck { get => settings.Movement.RetryOnStall; set => settings.Movement.RetryOnStall = value; }
     public float RandomnessMultiplier { get => settings.Flight.Randomness; set => settings.Flight.Randomness = value; }
-    public int BuildMaxCores { get => settings.Flight.BuildCores; set => settings.Flight.BuildCores = value; }
     public WorldTravelSettings WorldTravel { get => settings.WorldTravel; set => settings.WorldTravel = value; }
     public HashSet<uint> GroundMeshDisabledTerritories { get => settings.Ground.DisabledTerritories; set => settings.Ground.DisabledTerritories = value; }
     public bool GroundJumps { get => settings.Ground.AllowJumps; set => settings.Ground.AllowJumps = value; }

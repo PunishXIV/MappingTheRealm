@@ -117,7 +117,7 @@ internal sealed partial class RouteExecutor : IDisposable
         Vector3 goal,
         CancellationToken cancellationToken,
         ulong excludedWarp,
-        Predicate<Vector3>? areaContains)
+        Predicate<Vector3>? areaContains, bool transportOnly)
     {
         ObjectDisposedException.ThrowIf(disposed, this);
         var queryCancellation = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
@@ -132,13 +132,13 @@ internal sealed partial class RouteExecutor : IDisposable
             localDiveApproach = null;
             if (routeFlightChecks is { } checks)
                 checks.Restrictions = await ReadRestrictionVolumesAsync(startTerritoryId, queryCancellation.Token).ConfigureAwait(false);
-            bool? directGoalReachable = null;
+            bool? directGoalReachable = transportOnly ? false : null;
             Vector3? directWalkPartialEnd = null;
             float? directFlightLength = null;
             List<Vector3>? diveFlightPath = null;
             var diveFlightGoal = goal;
             float? directWalkLength = null;
-            if (goalTerritoryId == startTerritoryId &&
+            if (!transportOnly && goalTerritoryId == startTerritoryId &&
                 startTerritoryId == Svc.ClientState.TerritoryType)
             {
                 var alreadyComplete = await Svc.Framework.RunOnFrameworkThread(() =>
@@ -259,6 +259,15 @@ internal sealed partial class RouteExecutor : IDisposable
                         goal == diveFlightGoal ? diveFlightPath : null, checks: routeFlightChecks,
                         walkChecked: directGoalReachable.HasValue, walkLength: directWalkLength)
                     .ConfigureAwait(false);
+                if (terminal && directFlightLength is null && directGoalReachable == false && interactionApproach is null &&
+                    !walkToDoor && crystalApproach is null && useFlight && !requireGroundTravel &&
+                    await FindObjectFlightApproachAsync(start, goal, queryCancellation.Token).ConfigureAwait(false) is { } landing)
+                {
+                    goal = landing.Floor;
+                    localInteractionApproach = goal;
+                    directFlightLength = landing.Length;
+                    directWalkPartialEnd = null;
+                }
                 if (directFlightLength.HasValue)
                     routeFlightChecks?.Confirmed.Add(new(startTerritoryId, start, goal));
                 var endpointDistance = Vector3.Distance(start, goal);

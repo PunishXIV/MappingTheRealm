@@ -52,6 +52,7 @@ internal sealed class RealmWindow : IDisposable
             windows.AddWindow(Main.Setup);
             windows.AddWindow(fishingMap);
             windows.AddWindow(hud);
+            shutdown.Prepend(hud.RemoveDtr);
             shutdown.Prepend(UiFonts.Dispose);
             shutdown.Prepend(windows.RemoveAllWindows);
             plugin.UiBuilder.Draw += Draw;

@@ -36,6 +36,10 @@ public sealed partial class TerritoryNavigation
         uint exitRangeId = 0, bool interactionApproach = false) =>
         QueuePath(_active, new(from, to, flying, range, avoidCenter, avoidRadius, exitRangeId, interactionApproach), externalCancel);
 
+    internal Task<List<Waypoint>> QueryInteractionPath(Vector3 from, Vector3 to, uint exitRangeId, CancellationToken token) =>
+        QueuePath(_active, new(from, to, exitRangeId != 0, 0, null, 0, exitRangeId, true)
+            { InteractionHeight = WalkingPathValidation.ApproachHeight }, token);
+
     internal Task<List<Waypoint>> QueryFacingWalk(Vector3 from, Vector3 to, CancellationToken token) =>
         QueuePath(_active, new(from, to, false, 0, null, 0, 0, false) { Precise = true }, token);
 
@@ -167,7 +171,7 @@ public sealed partial class TerritoryNavigation
         {
             WalkGoal.AvoidCircle => GroundRoutes.FindWalkAvoiding(world, locator, search, from, to,
                 request.AvoidCenter!.Value, request.AvoidRadius, blocked, cancel),
-            WalkGoal.Interaction => GroundRoutes.FindWalkToInteraction(world, locator, search, from, to, blocked, cancel),
+            WalkGoal.Interaction => GroundRoutes.FindWalkToInteraction(world, locator, search, from, to, blocked, cancel, request.InteractionHeight),
             WalkGoal.WithinRange => GroundRoutes.FindWalkNear(world, locator, search, from, to, request.Range, blocked, cancel),
             _ => GroundRoutes.FindWalkOutside(world, locator, search, from, to, CrossedExitRange, blocked, cancel)
         };
@@ -234,27 +238,27 @@ public sealed partial class TerritoryNavigation
             return null;
         var underwater = down ? to : from;
         var toward = overhead || resurface ? underwater : down ? from : to;
+        List<Waypoint>? RetryOverhead() => toward != underwater
+            ? DiveRoute(query, dive, request, down, cancel, overhead: true) : null;
         if (GroundRoutes.DiveRoof(snapshot.Locator, ground.Collision, dive, underwater, toward) is not { } roof)
         {
             LogInfo($"Dive route: no swim floor to {(down ? "dive from" : "surface at")} near {underwater}");
-            return null;
+            return RetryOverhead();
         }
         var below = roof - new Vector3(0, 3, 0);
         var hover = roof + new Vector3(0, 1.5f, 0);
         var volume = down ? query.PathfindVolume(below, to, UseRaycasts, cancel) : query.PathfindVolume(from, below, UseRaycasts, cancel);
         var swim = GroundRoutes.StaysInWater(dive, down ? below : from, volume);
-        if (!swim && !overhead && !resurface && toward != underwater)
+        if (!swim)
         {
-            LogInfo($"Dive route: no continuous swim at {roof}, trying the surface above {underwater}");
-            return DiveRoute(query, dive, request, down, cancel, overhead: true);
+            LogInfo($"Dive route: no continuous swim at {roof}");
+            return RetryOverhead();
         }
         var helper = GroundRoutes.DiveHelperPoints(volume, below, down, static w => w.Position);
         volume.RemoveRange(down ? 0 : volume.Count - helper, helper);
         List<Waypoint> land;
         string landInfo;
-        if (!swim)
-            (land, landInfo) = ([], "skipped");
-        else if (resurface)
+        if (resurface)
         {
             land = DiveRoute(query, dive, request with { To = hover }, false, cancel, overhead: true) ?? [];
             landInfo = $"surface and fly {land.Count} points";
@@ -278,9 +282,9 @@ public sealed partial class TerritoryNavigation
             (land, landInfo) = (walk.Found && !crosses ? route : [],
                 crosses ? "walk through an exit range" : walk.Found ? $"walk {walk.Points.Length} points, {walk.Length:F2} m" : $"walk {walk.Reason}");
         }
-        LogInfo($"Dive route: {(down ? "dive" : "surface")} at {roof}, volume {(swim ? $"{volume.Count} points" : "none")}, {landInfo}");
-        if (!swim || land.Count == 0)
-            return null;
+        LogInfo($"Dive route: {(down ? "dive" : "surface")} at {roof}, volume {volume.Count} points, {landInfo}");
+        if (land.Count == 0)
+            return RetryOverhead();
         if (down)
         {
             if (flying)

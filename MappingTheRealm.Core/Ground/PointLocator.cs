@@ -305,6 +305,39 @@ public sealed class PointLocator
         }
     }
 
+    public float[] SampleFloors(Vector2 origin, int size, float cell, float height, CancellationToken cancel = default)
+    {
+        var floors = new float[size * size];
+        Array.Fill(floors, float.NaN);
+        var end = origin + new Vector2(size * cell);
+        for (var ti = 0; ti < grids.Length; ti++)
+        {
+            cancel.ThrowIfCancellationRequested();
+            var g = grids[ti];
+            var t = tiles[ti];
+            if (end.X < g.MinX || end.Y < g.MinZ || origin.X > g.MinX + g.Nx * CellSize || origin.Y > g.MinZ + g.Nz * CellSize) continue;
+            for (var poly = 0; poly < t.PolyCount; poly++)
+            {
+                var b = poly * 4;
+                var x0 = Math.Max(0, (int)MathF.Floor((g.PolyBounds[b] - origin.X) / cell - 0.5f));
+                var x1 = Math.Min(size - 1, (int)MathF.Ceiling((g.PolyBounds[b + 1] - origin.X) / cell - 0.5f));
+                var z0 = Math.Max(0, (int)MathF.Floor((g.PolyBounds[b + 2] - origin.Y) / cell - 0.5f));
+                var z1 = Math.Min(size - 1, (int)MathF.Ceiling((g.PolyBounds[b + 3] - origin.Y) / cell - 0.5f));
+                for (var z = z0; z <= z1; z++)
+                    for (var x = x0; x <= x1; x++)
+                    {
+                        var (px, pz) = (origin.X + (x + 0.5f) * cell, origin.Y + (z + 0.5f) * cell);
+                        if (!Contains(t, poly, px, pz)) continue;
+                        var h = Height(t, poly, px, pz);
+                        ref var floor = ref floors[z * size + x];
+                        if (float.IsNaN(floor) || MathF.Abs(h - height) < MathF.Abs(floor - height))
+                            floor = h;
+                    }
+            }
+        }
+        return floors;
+    }
+
     private static Vector2 NearestOnBoundary(NavTile t, int poly, Vector2 p)
     {
         var (s, e) = (t.PolyStart[poly], t.PolyStart[poly + 1]);

@@ -7,13 +7,13 @@ namespace MappingTheRealm.Navigation.Terrain;
 
 public static partial class GroundRoutes
 {
-    internal static Vector3? Detour(PointLocator locator, BodyQueries body, Vector3 from, Vector3 to)
+    internal static Vector3? Detour(PointLocator locator, BodyQueries body, Vector3 from, Vector3 to, bool oscillating = false)
     {
         var endPoly = locator.Locate(to, 1f);
         if (endPoly == PolyRef.None) return null;
         to.Y = locator.HeightAt(endPoly, to.X, to.Z);
-        var uphill = to.Y - from.Y > GroundTiles.Body.StepHeight;
-        if (!uphill && body.SweepClear(from, to)) return null;
+        var wide = oscillating || to.Y - from.Y > GroundTiles.Body.StepHeight;
+        if (!wide && body.SweepClear(from, to)) return null;
         var forward = Vector3.Normalize(to - from);
         var side = new Vector3(-forward.Z, 0, forward.X);
         Vector3? best = null;
@@ -21,7 +21,7 @@ public static partial class GroundRoutes
         for (int i = -4; i <= 4; ++i)
         for (int j = -6; j <= 6; ++j)
         {
-            if (j == 0 || uphill && Math.Abs(j) * .25f <= GroundTiles.Body.Radius) continue;
+            if (j == 0 || wide && Math.Abs(j) * .25f <= GroundTiles.Body.Radius) continue;
             var point = from + (forward * i + side * j) * .25f;
             var poly = locator.Locate(point, .6f);
             if (poly == PolyRef.None) continue;

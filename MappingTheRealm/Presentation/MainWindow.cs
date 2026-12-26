@@ -93,7 +93,7 @@ public class MainWindow : Window, IDisposable
 				new("Settings",
 				[
 					new("Shortcuts", FontAwesomeIcon.Keyboard, preferences.DrawShortcuts),
-					new("Travel", FontAwesomeIcon.Map, () => travelUi.DrawSettings(preferences, Setup)),
+					new("General", FontAwesomeIcon.Map, () => travelUi.DrawSettings(preferences, Setup)),
 					new("Navigation", FontAwesomeIcon.Route, () => NavigationSettingsPanel.Draw(NavigationPreferences.Current, Svc.ClientState.TerritoryType, preferences)),
 					new("Display", FontAwesomeIcon.Eye, diagnostics.DrawDisplay),
 					new("Map tools", FontAwesomeIcon.Map, tools.Options),
@@ -298,7 +298,7 @@ public class MainWindow : Window, IDisposable
 		ImGui.SameLine(0, Px(4));
 		Dot(UiThemeKind.Pride, "Pride theme");
 
-		if (activity.Running || activity.ShowingOutcome)
+		if (!NavigationPreferences.Current.Display.UseDtrBar && (activity.Running || activity.ShowingOutcome))
 			Pill(x, start.X + width - dots - Px(10), mid);
 		ImGui.SetCursorScreenPos(start + new Vector2(0, height));
 	}
@@ -526,7 +526,7 @@ public class MainWindow : Window, IDisposable
 		for (int i = 0; i < 4; ++i)
 		{
 			ImGui.SetCursorScreenPos(start + new Vector2(i * cell, 0));
-			var page = i switch { 1 => pages["Navigation/Route planner"], 2 => zonePage, 3 => pages["Settings/Travel"], _ => overview };
+			var page = i switch { 1 => pages["Navigation/Route planner"], 2 => zonePage, 3 => pages["Settings/General"], _ => overview };
 			if (ImGui.InvisibleButton($"##stat{i}", new Vector2(cell, height))) Open(page);
 			if (ImGui.IsItemHovered())
 			{
@@ -660,8 +660,11 @@ public class MainWindow : Window, IDisposable
 		if (WorldTravelTheme.Kind == UiThemeKind.Pride) RainbowFill(draw, start, start + new Vector2(width, Px(2)));
 		else draw.AddLine(start, start + new Vector2(width, 0), U32(Line));
 		var y = start.Y + (height - ImGui.GetTextLineHeight()) / 2;
-		draw.AddText(new Vector2(start.X + Px(10), y), U32(Text4), "In loving memory of Veyn. May he rest in peace.");
-		draw.AddText(new Vector2(start.X + width - Px(10) - ImGui.CalcTextSize(Version).X, y), U32(Text4), Version);
+		var versionX = start.X + width - Px(10) - ImGui.CalcTextSize(Version).X;
+		draw.PushClipRect(start, new Vector2(versionX - Px(10), start.Y + height), true);
+		draw.AddText(new Vector2(start.X + Px(10), y), U32(Text4), "Veyn is obviously not dead... DUH... he is only missed by us... BUT don't fret! Veyn will return in AVENGERS: SECRET WARS");
+		draw.PopClipRect();
+		draw.AddText(new Vector2(versionX, y), U32(Text4), Version);
 		ImGui.Dummy(new Vector2(width, height));
 	}
 

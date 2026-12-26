@@ -146,7 +146,7 @@ public sealed partial class GroundMeshManager
                         if (s.Failed.Contains(positions[i])) continue;
                         if (reusable[i]?.ForMask(waves.Mask(i)) is { } result)
                         {
-                            s.WaveResults.Add(i, result);
+                            s.RecordWaveResult(i, result);
                             s.WaveReused++;
                         }
                         else s.Jobs.EnqueueWave(i);
@@ -175,7 +175,7 @@ public sealed partial class GroundMeshManager
                     wave, tileCount, polygons, newPieces, Fmt(watch.Elapsed.TotalSeconds, "F3"));
                 s.WaveNumber = wave + 1;
             }
-            s.WaveSeconds = waveClock.Elapsed.TotalSeconds;
+            lock (s.Gate) s.WaveSeconds = waveClock.Elapsed.TotalSeconds;
             var output = new List<(int X, int Z, NavTile? Tile)>(positions.Length);
             for (var i = 0; i < positions.Length; i++) output.Add((positions[i].X, positions[i].Z, waves.FinalTile(i)));
             var beforeFilter = new NavTile?[positions.Length];
@@ -288,7 +288,7 @@ public sealed partial class GroundMeshManager
                     Interlocked.Add(ref s.WorkerBytes, GC.GetAllocatedBytesForCurrentThread() - allocated);
                     lock (s.Gate)
                     {
-                        if (links != null) s.WaveResults.Add((tile.Z - s.Z0) * (s.X1 - s.X0 + 1) + tile.X - s.X0, links);
+                        if (links != null) s.RecordWaveResult((tile.Z - s.Z0) * (s.X1 - s.X0 + 1) + tile.X - s.X0, links);
                         s.WavePending--;
                         Monitor.PulseAll(s.Gate);
                     }
@@ -450,6 +450,7 @@ public sealed partial class GroundMeshManager
                     s.StoreMesh(tile, built);
                     if (kind == TileJob.Mesh)
                     {
+                        if (!validatedMeshHash.HasValue) s.ChangedTiles = true;
                         if (!s.Failed.Contains(tile))
                         {
                             s.Fingerprints[tile] = fingerprint;

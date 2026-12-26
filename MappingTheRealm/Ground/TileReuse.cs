@@ -155,11 +155,14 @@ public static class TileReuse
             if (x.Animated || y.Animated)
                 continue;
             if (WithinPose(x.Transform, y.Transform, 1e-3f, 1e-4f)) continue;
-            if (!WithinPose(x.Transform, y.Transform, 1e-3f, 5e-4f) || !HousingPart(x, a.Items))
+            if (!WithinPose(x.Transform, y.Transform, 1e-3f, 5e-4f) ||
+                !(IsCosmicProgressGroup(x.Key) || HousingPart(x, a.Items)))
                 return false;
         }
         return true;
     }
+
+    internal static bool IsCosmicProgressGroup(ulong id) => id >> 48 == 0xFFEB;
 
     private static bool HousingPart(FingerprintItem item, FingerprintItem[] items)
     {

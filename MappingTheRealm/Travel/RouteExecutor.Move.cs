@@ -515,7 +515,7 @@ internal sealed partial class RouteExecutor
                 : Vector3.Distance(player.Position, command.Position);
             var inInteractionRange = requiresInteractionRange &&
                                      IsInInteractionRange(command, interactionRangeBaseId,
-                                         pathfinding ? null : "move completed");
+                                         pathfinding ? null : "move completed", moveFinished);
             outcome.Complete = requiresInteractionRange
                 ? inInteractionRange && !pathfinding
                 : moveFinished && distance <= 1.5f && !IsGroundExit();

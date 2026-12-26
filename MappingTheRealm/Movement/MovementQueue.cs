@@ -35,7 +35,16 @@ public sealed class MovementQueue : IDisposable, IReceiver
         delivery.Close();
     }
 
-    internal string? LastFailure { get; private set; }
+    internal int FailureCount { get; private set; }
+    internal string? LastFailure
+    {
+        get;
+        private set
+        {
+            field = value;
+            FailureCount++;
+        }
+    }
     internal string? LastEvent { get; private set; }
 
     public void Stop()

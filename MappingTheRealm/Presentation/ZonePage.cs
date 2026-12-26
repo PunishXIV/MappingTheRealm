@@ -194,8 +194,10 @@ internal sealed partial class ZonePage(NavigationSession session, Action inspect
             if (state == BuildState.Busy && progress.Total > 0)
             {
                 bool walking = progress.WalkReadySeconds >= 0;
-                int done = walking ? progress.Done : progress.Meshed;
-                UiWidgets.Progress((float)done / progress.Total, $"{(progress.Phase == MeshPhase.Ready ? "Finalizing" : walking ? "Transfers" : "Ground")}   {done:N0} / {progress.Total:N0}");
+                var fraction = walking ? progress.TransferFraction : (float)progress.Meshed / progress.Total;
+                var label = progress.Finalizing ? "Finalizing" : !walking ? $"Ground   {progress.Meshed:N0} / {progress.Total:N0}"
+                    : $"Transfers   {progress.TransferDone:N0} / {progress.TransferTotal:N0}" + (progress.WaveCompleted.HasValue ? " polygons" : "");
+                UiWidgets.Progress(fraction, label);
             }
             ImGui.TextDisabled($"{stats.Workers} workers    {progress.Seconds:F1} s elapsed    {progress.Rate:F1} tiles/s");
         }

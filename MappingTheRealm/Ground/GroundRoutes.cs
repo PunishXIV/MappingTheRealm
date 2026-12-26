@@ -95,11 +95,11 @@ public static partial class GroundRoutes
     }
 
     public static WalkRoute FindWalkToInteraction(NavWorld world, PointLocator locator, PolyanyaSearch search, Vector3 from,
-        Vector3 center, IReadOnlyList<(Vector2 Min, Vector2 Max)> blocked, CancellationToken cancel)
+        Vector3 center, IReadOnlyList<(Vector2 Min, Vector2 Max)> blocked, CancellationToken cancel, float halfHeight = 4f)
     {
         if (!LocateStart(locator, ref from, out var start))
             return new(false, "start off mesh", [], 0, default, []);
-        return InteractionPoint(world, locator, start, center, out var point)
+        return InteractionPoint(world, locator, start, center, out var point, halfHeight)
             ? FindWalk(world, locator, search, from, point, blocked, cancel)
             : new(false, "no reachable mesh within 5 m", [], 0, default, []);
     }
@@ -331,15 +331,15 @@ public static partial class GroundRoutes
     }
 
     internal const float InteractionRadius = 5;
-    private static bool InteractionPoint(NavWorld world, PointLocator locator, long start, Vector3 center, out Vector3 point)
+    private static bool InteractionPoint(NavWorld world, PointLocator locator, long start, Vector3 center, out Vector3 point, float halfHeight = 4f)
     {
-        var nearest = new InteractionGoal(PieceReach.Get(world), start);
-        locator.VisitWithin(center, InteractionRadius, 4, ref nearest);
+        var nearest = new InteractionGoal(PieceReach.Get(world), start, center.Y, halfHeight);
+        locator.VisitWithin(center, InteractionRadius, halfHeight, ref nearest);
         point = nearest.Point;
         return nearest.Found;
     }
 
-    private struct InteractionGoal(PieceReach reach, long start) : PointLocator.IPointVisitor
+    private struct InteractionGoal(PieceReach reach, long start, float centerY, float halfHeight) : PointLocator.IPointVisitor
     {
         private readonly int? onlyPiece = reach.IsolatedWalkOrigin(start);
         private float best = float.PositiveInfinity;
@@ -350,7 +350,8 @@ public static partial class GroundRoutes
 
         public bool Visit(long poly, Vector3 point, float distanceSquared)
         {
-            if (distanceSquared >= best || (onlyPiece == null && !reach.CanWalk(start, poly))) return false;
+            if (distanceSquared >= best || MathF.Abs(point.Y - centerY) > halfHeight ||
+                (onlyPiece == null && !reach.CanWalk(start, poly))) return false;
             best = distanceSquared;
             Point = point;
             return best == 0;

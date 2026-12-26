@@ -2,7 +2,7 @@ name: Build and publish MappingTheRealm
 
 on:
   release:
-    types: [released]
+    types: [released, published]
   workflow_dispatch:
     inputs:
       version:
@@ -12,6 +12,8 @@ on:
 
 jobs:
   build:
+    # A stable release fires both events; only pre-releases use published.
+    if: github.event.action != 'published' || github.event.release.prerelease
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -60,7 +62,7 @@ jobs:
           PY
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
-      - name: Publish to Dynamis Latest
+      - name: Publish to Dynamis
         if: github.event_name == 'release'
         uses: PunishXIV/dynamis-action@v1
         with:
@@ -68,7 +70,7 @@ jobs:
           internal_name: MappingTheRealm
           version_number: ${{ steps.package.outputs.version }}
           path: ${{ env.PACKAGE }}
-          type: latest
+          type: ${{ github.event.release.prerelease && 'testing' || 'latest' }}
           dalamud_version: "15"
           changelog: ${{ github.event.release.body }}
         env:
@@ -76,6 +78,6 @@ jobs:
 
       - name: Attach latest.zip to the GitHub release
         if: github.event_name == 'release'
-        run: gh release upload "$TAG" "$PACKAGE"
+        run: gh release upload "$TAG" "$PACKAGE" --clobber
         env:
           GH_TOKEN: ${{ github.token }}

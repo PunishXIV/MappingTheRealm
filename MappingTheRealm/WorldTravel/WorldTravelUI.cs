@@ -613,6 +613,12 @@ internal sealed partial class WorldTravelUI(
                     preferences.DrawLanguage();
                     if (ImGui.Button(L.T("Setup.Open"))) setup.Open();
                 }
+                using (BeginCard(L.T("Status display")))
+                {
+                    var prefs = NavigationPreferences.Current;
+                    if (SwitchRow(L.T("Replace status bar with DTR entry"), ref prefs.Display.UseDtrBar))
+                        prefs.NotifyModified();
+                }
                 TravelProfiles();
                 using (BeginCard(L.T("Movement"), Svc.ClientState.IsLoggedIn ? "this character" : "defaults"))
                     TravelMovement();

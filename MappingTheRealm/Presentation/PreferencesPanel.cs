@@ -15,12 +15,12 @@ internal sealed class PreferencesPanel(NavigationSession session, DestinationSea
 {
     internal readonly FileDialogManager Dialogs = new();
     private MappingPluginConfiguration Config => session.Travel.Shared;
-    private const int Find = -1, Stop = -2, Toggle = -3, Flag = -4, Pick = -16;
+    private const int Find = -1, Stop = -2, Toggle = -3, Flag = -4, AddressBook = -5, Pick = -16;
     private static readonly Dictionary<int, string> Actions = new()
     {
         [Find] = "Quick search", [Stop] = "Stop", [Toggle] = "Toggle MTR", [Flag] = "Travel to map flag",
         [Pick] = "Pick destination and go",
-        [-5] = "Travel/Address book", [-6] = "Navigation/Route planner", [-7] = "Navigation/Zone management",
+        [AddressBook] = "Travel/Address book", [-6] = "Navigation/Route planner", [-7] = "Navigation/Zone management",
         [-8] = "Travel/Fishing", [-9] = "Travel/Sightseeing", [-10] = "Travel/Aether currents",
         [-11] = "Travel/World Visit", [-12] = "Travel/Transport network", [-13] = "Travel/Unlocks",
         [-14] = "Travel/Exploration", [-15] = "Travel/Overview"
@@ -69,15 +69,20 @@ internal sealed class PreferencesPanel(NavigationSession session, DestinationSea
     internal void DrawShortcuts()
     {
         ImGui.TextWrapped(T("Select an action, then press Ctrl, Shift or Alt with a letter or digit. Escape cancels."));
-        ImGui.TextWrapped(T("Add destinations in the address book to assign them shortcuts."));
-        if (ImGui.Button(T("Address book"))) ShowPage?.Invoke("Travel/Address book");
-        ImGui.SameLine();
+        if (Config.ShowWorldAndHousingUI)
+        {
+            ImGui.TextWrapped(T("Add destinations in the address book to assign them shortcuts."));
+            if (ImGui.Button(T("Address book"))) ShowPage?.Invoke(Actions[AddressBook]);
+            ImGui.SameLine();
+        }
         using (ImRaii.Disabled(!Svc.ClientState.IsLoggedIn))
             if (ImGui.Button(T("Open quick search"))) search.Open("");
         using var table = ImRaii.Table("##keys", 2, ImGuiTableFlags.RowBg | ImGuiTableFlags.SizingStretchSame);
         if (!table) return;
-        foreach (var (id, action) in Actions) Row(id, T(action[(action.IndexOf('/') + 1)..]));
-        foreach (var (id, address) in Config.Addresses) Row(id, $"{T("Address")} #{id}    {address.Name}");
+        foreach (var (id, action) in Actions)
+            if (ShortcutEnabled(id)) Row(id, T(action[(action.IndexOf('/') + 1)..]));
+        if (Config.ShowWorldAndHousingUI)
+            foreach (var (id, address) in Config.Addresses) Row(id, $"{T("Address")} #{id}    {address.Name}");
 
         void Row(int id, string name)
         {
@@ -106,8 +111,11 @@ internal sealed class PreferencesPanel(NavigationSession session, DestinationSea
         if (listening == id && conflict != null) ImGui.TextWrapped(T(conflict));
     }
 
+    private bool ShortcutEnabled(int id) => Config.ShowWorldAndHousingUI || id < 0 && id != AddressBook;
+
     private int Binding(int id)
     {
+        if (!ShortcutEnabled(id)) return 0;
         var old = NavigationPreferences.Current.Display.SearchKey;
         return Config.Shortcuts.GetValueOrDefault(id, id == Find && old is >= 1 and <= 26 ? 300 + old : 0);
     }
@@ -179,7 +187,7 @@ internal sealed class PreferencesPanel(NavigationSession session, DestinationSea
                     }
                     return;
                 }
-                if (CanTravel())
+                if (Config.ShowWorldAndHousingUI && CanTravel())
                     foreach (var id in Config.Addresses.Keys)
                         if (Binding(id) == chord)
                         {

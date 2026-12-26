@@ -21,6 +21,7 @@
   <data name="Zone management" xml:space="preserve"><value>Gebietsverwaltung</value></data>
   <data name="Reachability" xml:space="preserve"><value>Erreichbarkeit</value></data>
   <data name="Setup" xml:space="preserve"><value>Einrichtung</value></data>
+  <data name="General" xml:space="preserve"><value>Allgemein</value></data>
   <data name="Shortcuts" xml:space="preserve"><value>Tastenkürzel</value></data>
   <data name="Display" xml:space="preserve"><value>Anzeige</value></data>
   <data name="Map tools" xml:space="preserve"><value>Kartenwerkzeuge</value></data>
@@ -149,6 +150,7 @@
   <data name="Ground reachability" xml:space="preserve"><value>Am Boden erreichbar</value></data>
   <data name="In world" xml:space="preserve"><value>Spielwelt</value></data>
   <data name="Lowest thread priority" xml:space="preserve"><value>Niedrigste Threadpriorität</value></data>
+  <data name="Used CPU Core Amount" xml:space="preserve"><value>Genutzte CPU-Kerne</value></data>
   <data name="Max drop depth" xml:space="preserve"><value>Maximale Fallhöhe</value></data>
   <data name="Release memory after builds" xml:space="preserve"><value>Speicher nach Erstellung freigeben</value></data>
   <data name="Retry after stop" xml:space="preserve"><value>Nach Stopp erneut versuchen</value></data>
@@ -193,7 +195,7 @@
   <data name="Setup.Skip" xml:space="preserve"><value>Anleitung beenden</value></data>
   <data name="Setup.Workers" xml:space="preserve"><value>Rechenleistung</value></data>
   <data name="Setup.NoZone" xml:space="preserve"><value>Betritt ein Gebiet, um dessen Bodennetz einzustellen.</value></data>
-  <data name="Setup.Welcome" xml:space="preserve"><value>Wähle eine Sprache oder lass „Automatisch“ eingestellt, um Dalamud zu folgen. Danach legst du Reisearten, Rechenaufwand beim Gebietswechsel und Anzeigen fest. Du kannst alle Vorgaben beibehalten.&#10;&#10;Änderungen gelten sofort. Schließe das Fenster bei der Ersteinrichtung, um beim nächsten Start hier fortzufahren. „Anleitung beenden“ behält deine Auswahl und beendet den automatischen Start. Zurück kommst du über Einstellungen → Reisen → Einrichtung starten.</value></data>
+  <data name="Setup.Welcome" xml:space="preserve"><value>Wähle eine Sprache oder lass „Automatisch“ eingestellt, um Dalamud zu folgen. Danach legst du Reisearten, Rechenaufwand beim Gebietswechsel und Anzeigen fest. Du kannst alle Vorgaben beibehalten.&#10;&#10;Änderungen gelten sofort. Schließe das Fenster bei der Ersteinrichtung, um beim nächsten Start hier fortzufahren. „Anleitung beenden“ behält deine Auswahl und beendet den automatischen Start. Zurück kommst du über Einstellungen → Allgemein → Einrichtung starten.</value></data>
   <data name="Setup.TransportModes" xml:space="preserve"><value>Sprint hilft zu Fuß. Aufsitzen kostet Zeit. Wähle dafür eine längere Mindeststrecke, damit du kurz vor dem Ziel kein Reittier rufst. Unter dem jeweiligen Wert entfällt die Aktion. Ohne Reittiere gehst du zu Fuß, ohne Flug bleibst du beim Reiten am Boden.&#10;&#10;Fliegen muss im Gebiet freigeschaltet sein. Nach der Anmeldung kannst du ein Reittier wählen oder das Roulette nutzen. Am Titelbildschirm änderst du Vorgaben, im Spiel die Einstellungen des Charakters.</value></data>
   <data name="Setup.Transfers" xml:space="preserve"><value>Ätheryten erlauben weite Teleportationen, das Äthernetz verbindet lokale Splitter. Übergänge nutzen NPCs und Objekte wie Tore, Chocobo-Verleiher feste Strecken. Deaktivierte Dienste können etwa eine Insel unerreichbar machen.&#10;&#10;Eine höhere Mindestentfernung vermeidet kurze Teleportationen im Gebiet.</value></data>
   <data name="Setup.Fares" xml:space="preserve"><value>Die Reserve schützt dein Gil. Bei 1.200 Gil und 1.000 Reserve ist eine Fahrt für 300 zu teuer. Null gibt das ganze Guthaben frei.&#10;&#10;Mit Zeitvorgabe bevorzugt MTR kostenlose Wege, bis sich die eingestellten Sekunden einsparen lassen. Ohne Vorgabe reichen kleine Zeitgewinne. Die Reserve gilt weiter.</value></data>
@@ -201,8 +203,8 @@
   <data name="Setup.Storage" xml:space="preserve"><value>Der Ordner enthält Geländedaten für die Routenplanung. Für einen Client passt die Vorgabe. Mehrere Clients auf diesem PC können über denselben beschreibbaren lokalen Ordner Platz sparen.&#10;&#10;Je nach Spielfortschritt ändern sich Gebäude. Betroffene Bodenkacheln können in mehreren Versionen vorliegen. Alte Dateien bleiben beim Wechsel liegen. Ein leerer Ordner erfordert nach dem Neuladen neue Berechnungen.</value></data>
   <data name="Setup.Generation" xml:space="preserve"><value>Beim Gebietswechsel prüft MTR den Cache und erzeugt fehlende Daten. Ohne Automatik lädst oder erzeugst du sie unter Navigation → Gebietsverwaltung. Ohne Bodennetz im aktuellen Gebiet gibt es dort keine Fußwege.&#10;&#10;Angeln sucht zusätzlich Standplätze und Blickrichtungen. Ausschalten spart Rechenzeit. Du kannst die Daten später einzeln erzeugen und die Anzeige separat wählen.</value></data>
   <data name="Setup.Jumps" xml:space="preserve"><value>Sprünge und Stürze verbinden sonst unerreichbare Vorsprünge. Sie sind experimentell und können scheitern. Ein Gebiet ohne Cache brauchte mit 11 Arbeitern rund 21 Sekunden zu Fuß und insgesamt 68 mit Sprüngen. Gelände und Hardware beeinflussen die Zeit. Ohne Sprünge geht es schneller.&#10;&#10;Automatisch gilt im Kampf eine Grenze von 9 m. Außerhalb schätzt MTR bei fehlenden LP den Schaden mit 10 % Reserve. Bei vollen LP sind geprüfte Stürze ohne LP-Grenze möglich, bis auf 1 LP. Eine feste Grenze verhindert tiefe Stürze.</value></data>
-  <data name="Setup.Resources" xml:space="preserve"><value>Bodennetz und parallele Flugsuche nutzen jeweils die gewählte Anzahl. Null nutzt alle logischen Prozessoren bis auf einen, mindestens einen. Bei FPS-Verlust hilft eine kleinere positive Zahl oder die niedrigste Priorität für Bodenberechnungen.&#10;&#10;Klicke auf die Fortschrittsanzeige, um die Gebietsverwaltung zu öffnen. Unter „Alle Gebiete“ kannst du Berechnungen vor der Reise einreihen. Weniger Arbeiter lassen dem Spiel mehr Rechenzeit, verlängern aber die Wartezeit.</value></data>
-  <data name="Setup.Flight" xml:space="preserve"><value>Für Flugkarten nutzt null alle Kerne, eine positive Zahl begrenzt sie und eine negative hält Kerne frei. Probiere −2, wenn der Bau das Spiel bremst.&#10;&#10;Zufall variiert die Wegbewertung. Null macht die Auswahl besser wiederholbar. Auch hohe Werte garantieren keinen anderen Weg.</value></data>
+  <data name="Setup.Resources" xml:space="preserve"><value>Bodennetz, Flugkarten und parallele Flugsuche nutzen jeweils höchstens die gewählte Anzahl Kerne. Standardmäßig wird die Hälfte der logischen Prozessoren genutzt, abgerundet. Bei null werden alle bis auf einen genutzt. Mindestens ein Kern bleibt im Einsatz. Bei FPS-Verlust hilft eine kleinere positive Zahl oder die niedrigste Priorität für Bodenberechnungen.&#10;&#10;Klicke auf die Fortschrittsanzeige, um die Gebietsverwaltung zu öffnen. Unter „Alle Gebiete“ kannst du Berechnungen vor der Reise einreihen. Weniger Kerne lassen dem Spiel mehr Rechenzeit, verlängern aber die Wartezeit.</value></data>
+  <data name="Setup.Flight" xml:space="preserve"><value>Zufall variiert die Wegbewertung. Null macht die Auswahl besser wiederholbar. Auch hohe Werte garantieren keinen anderen Weg.</value></data>
   <data name="Setup.Style" xml:space="preserve"><value>Direct folgt Kurven eng. Balanced und Gentle runden sie am Boden und in der Luft bei genügend Platz ab und bremsen am Boden vor dem Ziel. Engstellen, Sprunganläufe und präzise Ziele können gleich aussehen.&#10;&#10;Kameraausrichtung folgt der Bewegung. Die Höhe ändert den Blickwinkel. Aus kannst du dich frei umsehen.</value></data>
   <data name="Setup.Recovery" xml:space="preserve"><value>Ist „Bei Eingabe abbrechen“ aktiviert, brichst du die Route ab, sobald du selbst steuerst. Schalte die Option aus, um unterwegs kurz zu übernehmen, während die Route aktiv bleibt. Sobald du loslässt, versucht MTR, dem bisherigen Weg wieder zu folgen. Gelingt das nicht, berechnet MTR den Weg ab deiner neuen Position neu, sofern die Route das unterstützt.&#10;&#10;Die Blockadeerkennung stoppt nach der eingestellten Dauer unter der Mindestgeschwindigkeit. Erhöhe die Dauer bei Fehlalarmen. Mit Wiederholung sucht MTR einen neuen Weg, sonst bleibt es stehen.</value></data>
   <data name="Setup.Map" xml:space="preserve"><value>Die aktive Route zeigt die laufende Reise auf der Karte, die Vorschau den Plan vor dem Start. Blende Linien einzeln aus. Angelpunkte brauchen erzeugte Daten. Unentdeckte Gebiete zeigen Erkundungslücken.&#10;&#10;Grün bedeutet zu Fuß, Orange Übergang, Rot getrennten Boden und Cyan Tauchen. Halte Umschalt über einer Fläche zur Wegprüfung. Ausblenden ändert die Planung nicht.</value></data>
@@ -212,4 +214,18 @@
   <data name="Report.Privacy" xml:space="preserve"><value>Speichert lokal eine JSON-Datei mit Einstellungen, Berechnungszeiten, Routenereignissen und letzten Spielkoordinaten. Ohne Namen, Chat und Dateipfade. Vor dem Teilen prüfen.</value></data>
   <data name="Report.Saved" xml:space="preserve"><value>Bericht gespeichert</value></data>
   <data name="Report.Error" xml:space="preserve"><value>Speichern fehlgeschlagen. Wähle einen neuen Dateinamen in einem beschreibbaren Ordner.</value></data>
+  <data name="Building meshes" xml:space="preserve"><value>Erstelle Navigationsnetze</value></data>
+  <data name="Build queued" xml:space="preserve"><value>Erstellung vorgemerkt</value></data>
+  <data name="Loading meshes" xml:space="preserve"><value>Lade Navigationsnetze</value></data>
+  <data name="Updating meshes" xml:space="preserve"><value>Aktualisiere Navigationsnetze</value></data>
+  <data name="Loading {0}" xml:space="preserve"><value>{0} laden</value></data>
+  <data name="Building {0}" xml:space="preserve"><value>{0} erstellen</value></data>
+  <data name="Updating {0}" xml:space="preserve"><value>{0} aktualisieren</value></data>
+  <data name="Status display" xml:space="preserve"><value>Statusanzeige</value></data>
+  <data name="Replace status bar with DTR entry" xml:space="preserve"><value>Statusleiste durch DTR-Eintrag ersetzen</value></data>
+  <data name="Dtr.Tooltip" xml:space="preserve"><value>Linksklick stoppt die Navigation. Rechtsklick öffnet MTR.</value></data>
+  <data name="MTR: Idle" xml:space="preserve"><value>MTR: Inaktiv</value></data>
+  <data name="MTR: Planning" xml:space="preserve"><value>MTR: Planung</value></data>
+  <data name="MTR: Navigating" xml:space="preserve"><value>MTR: Navigation</value></data>
+  <data name="MTR: Error" xml:space="preserve"><value>MTR: Fehler</value></data>
 </root>

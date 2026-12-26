@@ -26,7 +26,7 @@ public static class SceneSoup
                 var bounds = new Aabb(instance.WorldBounds.Min, instance.WorldBounds.Max);
                 if (!bounds.Intersects(region)) continue;
                 if (movingGroups != null && instance.Origin is (SceneExtractor.InstanceOrigin.BgPart or SceneExtractor.InstanceOrigin.Collider) &&
-                    GroundTiles.InGroup(instance.Id, movingGroups))
+                    GroundTiles.InGroup(instance.Id, movingGroups) && !scene.RaisedDoorLeaves.ContainsKey(instance.Id))
                 {
                     skipped++;
                     continue;

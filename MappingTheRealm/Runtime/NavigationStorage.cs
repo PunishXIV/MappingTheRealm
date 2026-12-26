@@ -25,6 +25,7 @@ internal sealed class NavigationStorage : IDisposable
         {
             Shared = MappingPluginConfiguration.Load(dalamud, directory);
             if (File.Exists(settings.FullName)) NavigationSettingsFile.Load(settings, NavigationPreferences.Current);
+            else NavigationPreferences.Current.Ground.BuildThreads = GroundPreferences.FirstInstallWorkerCount;
             if (!dalamud.IsDev) NavigationPreferences.Current.Ground.ReleaseMemoryAfterBuild = false;
             NavigationPreferences.Current.Modified += Save;
             WorldTravelConfig.Initialize(directory, Shared);

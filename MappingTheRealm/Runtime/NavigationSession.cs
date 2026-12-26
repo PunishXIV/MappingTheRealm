@@ -88,6 +88,7 @@ internal sealed partial class NavigationSession : IDisposable
         {
             if (zoneTerritory != Svc.ClientState.TerritoryType) RefreshAreas();
             Ground.Update(Territory);
+            Territory.AnnounceGround();
             Ground.UpdateAutomaticFishing();
             Generation.Update();
         }

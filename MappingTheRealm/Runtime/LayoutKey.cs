@@ -9,7 +9,7 @@ internal sealed class LayoutKey
     private string text = "";
 
     internal static bool DeferUpdate(bool watching, bool deferred, bool loggedIn, bool transitioning, string next) =>
-        watching || deferred && loggedIn && (transitioning || next.Length == 0);
+        loggedIn && (watching || deferred && (transitioning || next.Length == 0));
 
     internal static bool NeedsReload(string current, string next, string? loadedFile, string housingSuffix) =>
         current != next || housingSuffix.Length != 0 && loadedFile != null &&

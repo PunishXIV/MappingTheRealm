@@ -82,7 +82,7 @@ internal readonly struct NavigationSettingsPanel(NavigationPreferences prefs)
         }
         var row = ImGui.GetCursorScreenPos();
         var step = ImGui.GetFrameHeight();
-        TravelUI.UiWidgets.SettingRow($"{L.T("Ground build workers")} · 0 = auto ({prefs.Ground.WorkerCount})", 2 * step + 30 * scale, step);
+        TravelUI.UiWidgets.SettingRow($"{L.T("Used CPU Core Amount")} · 0 = auto ({GroundPreferences.AutomaticWorkerCount})", 2 * step + 30 * scale, step);
         if (ImGui.Button("-##workers", new System.Numerics.Vector2(step)) && prefs.Ground.BuildThreads > 0)
         {
             prefs.Ground.BuildThreads--;
@@ -140,8 +140,8 @@ internal readonly struct NavigationSettingsPanel(NavigationPreferences prefs)
 
     internal void Workers()
     {
-        IntSlider(L.T("Ground build workers"), ref prefs.Ground.BuildThreads, 0, Environment.ProcessorCount, "%d",
-            $"0 is automatic: one fewer than the logical processors, at least one. Now {prefs.Ground.WorkerCount}. Ground builds and parallel flight searches use this many workers each.");
+        IntSlider(L.T("Used CPU Core Amount"), ref prefs.Ground.BuildThreads, 0, Environment.ProcessorCount, "%d",
+            $"The default uses half the logical processors. Set 0 to use all but one ({GroundPreferences.AutomaticWorkerCount}). Current workers: {prefs.Ground.WorkerCount}. Ground builds, flight map builds and parallel flight searches each use up to this many.");
         Row(L.T("Lowest thread priority"), ref prefs.Ground.LowestPriority, "Run ground builds at the lowest thread priority.");
         if (Svc.PluginInterface.IsDev)
             Row(L.T("Release memory after builds"), ref prefs.Ground.ReleaseMemoryAfterBuild,
@@ -207,8 +207,6 @@ internal readonly struct NavigationSettingsPanel(NavigationPreferences prefs)
 
     internal void Flight()
     {
-        IntSlider(L.T("Flight build workers"), ref prefs.Flight.BuildCores, -8, Environment.ProcessorCount, "%d",
-            "Controls flight map generation. Zero uses all cores. Positive values set a limit. Negative values reserve cores for other work.");
         Slider("Randomness", ref prefs.Flight.Randomness, 0f, 1.0f, "%.2f");
     }
 

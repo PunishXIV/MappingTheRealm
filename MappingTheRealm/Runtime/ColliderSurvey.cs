@@ -11,7 +11,7 @@ internal sealed class ColliderSurvey
 	internal static bool IsRuntimeFurnishing(ulong id, bool cosmic) =>
 		id >= 0xFE00_0000_0000_0000UL && !(cosmic && IsProgressGroup(id));
 
-	internal static bool IsProgressGroup(ulong id) => id >> 48 == 0xFFEB;
+	internal static bool IsProgressGroup(ulong id) => TileReuse.IsCosmicProgressGroup(id);
 
 	private Dictionary<ColliderKey, ColliderState>? _latest;
 	private Dictionary<ColliderKey, ColliderState>? _spare;
@@ -146,7 +146,7 @@ internal sealed class ColliderSurvey
 			foreach (var part in scene.BgParts)
 			{
 				var key = new ColliderKey(true, part.Key);
-				if (part.Analytic || part.Key >= 0xFE00_0000_0000_0000UL || animations.ContainsKey(part.Key) ||
+				if (part.Analytic || part.Key >= 0xFE00_0000_0000_0000UL || animations.ContainsKey(part.Key) || scene.RaisedDoorLeaves.ContainsKey(part.Key) ||
 					!_latest.TryGetValue(key, out var prior) ||
 					MathF.Abs(prior.Position.Y - part.Transform.Translation.Y) < 0.01f)
 					continue;
@@ -210,7 +210,7 @@ internal sealed class ColliderSurvey
 		return result;
 	}
 
-	private static ColliderState Background(SceneDefinition scene, in BackgroundPart part)
+	internal static ColliderState Background(SceneDefinition scene, in BackgroundPart part)
 	{
 		var crc = part.Analytic && scene.AnalyticShapes.TryGetValue(part.Crc, out var shape)
 			? AnalyticShapeHash(shape.Transform, shape.Min, shape.Max) : part.Crc;

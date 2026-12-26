@@ -50,6 +50,8 @@ public sealed class InspectorTree
         var flags = selection == key ? ImGuiTreeNodeFlags.Selected : ImGuiTreeNodeFlags.None;
         if (leaf)
             flags |= ImGuiTreeNodeFlags.Leaf | ImGuiTreeNodeFlags.NoTreePushOnOpen;
+        if (ImGui.GetIO().KeyCtrl)
+            flags |= ImGuiTreeNodeFlags.OpenOnArrow;
 
         ImGui.PushID((int)key);
         bool expanded = false;
@@ -75,10 +77,12 @@ public sealed class InspectorTree
 
     private Interaction Observe(uint key, string label)
     {
-        if (ImGui.IsItemClicked(ImGuiMouseButton.Left))
+        bool clicked = ImGui.IsItemClicked(ImGuiMouseButton.Left);
+        bool copy = clicked && ImGui.GetIO().KeyCtrl;
+        if (clicked && !copy)
             selection = key;
-        if (ImGui.IsItemClicked(ImGuiMouseButton.Right))
-            ImGui.SetClipboardText(label);
+        if (copy || ImGui.IsItemClicked(ImGuiMouseButton.Right))
+            ImGui.SetClipboardText(label.Split("##")[0]);
         return new(selection == key, ImGui.IsItemHovered());
     }
 }

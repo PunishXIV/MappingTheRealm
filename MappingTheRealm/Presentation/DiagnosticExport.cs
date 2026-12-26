@@ -77,7 +77,7 @@ internal sealed class DiagnosticExport(NavigationSession session, FileDialogMana
             {
                 prefs.AutoLoad, GroundEnabled = prefs.GroundMeshWanted(territory),
                 prefs.Ground.AllowJumps, prefs.Ground.AutomaticDropLimit, prefs.Ground.MaxDrop, prefs.Ground.WorkerCount,
-                prefs.Ground.AutoBuildFishing, prefs.Flight.BuildCores, prefs.Flight.Randomness,
+                prefs.Ground.AutoBuildFishing, prefs.Flight.Randomness,
                 prefs.Movement.Style, prefs.Movement.CancelOnInput, prefs.Movement.StopOnStall,
                 prefs.Movement.MinimumSpeed, prefs.Movement.StallTimeoutMs, prefs.Movement.RetryOnStall,
                 travel.UseFlight, travel.UseMount, travel.UseSprint, travel.MinRunDistance, travel.MinMountDistance,

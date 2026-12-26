@@ -21,6 +21,7 @@
   <data name="Zone management" xml:space="preserve"><value>Gestion des zones</value></data>
   <data name="Reachability" xml:space="preserve"><value>Accessibilité</value></data>
   <data name="Setup" xml:space="preserve"><value>Configuration</value></data>
+  <data name="General" xml:space="preserve"><value>Général</value></data>
   <data name="Shortcuts" xml:space="preserve"><value>Raccourcis</value></data>
   <data name="Display" xml:space="preserve"><value>Affichage</value></data>
   <data name="Map tools" xml:space="preserve"><value>Outils de carte</value></data>
@@ -149,6 +150,7 @@
   <data name="Ground reachability" xml:space="preserve"><value>Accessibilité au sol</value></data>
   <data name="In world" xml:space="preserve"><value>En jeu</value></data>
   <data name="Lowest thread priority" xml:space="preserve"><value>Priorité minimale</value></data>
+  <data name="Used CPU Core Amount" xml:space="preserve"><value>Cœurs CPU utilisés</value></data>
   <data name="Max drop depth" xml:space="preserve"><value>Chute maximale</value></data>
   <data name="Release memory after builds" xml:space="preserve"><value>Libérer la mémoire après génération</value></data>
   <data name="Retry after stop" xml:space="preserve"><value>Réessayer après arrêt</value></data>
@@ -193,7 +195,7 @@
   <data name="Setup.Skip" xml:space="preserve"><value>Quitter le tutoriel</value></data>
   <data name="Setup.Workers" xml:space="preserve"><value>Performances de génération</value></data>
   <data name="Setup.NoZone" xml:space="preserve"><value>Entre dans une zone pour régler son maillage au sol.</value></data>
-  <data name="Setup.Welcome" xml:space="preserve"><value>Choisis une langue ou laisse le choix automatique suivre Dalamud. Tu régleras ensuite les modes de déplacement, les calculs à l’entrée d’une zone et les éléments affichés. Tu peux conserver les valeurs proposées.&#10;&#10;Les changements sont enregistrés au fur et à mesure. Ferme la fenêtre pour reprendre ici au prochain lancement. Quitter le tutoriel conserve tes choix et désactive son ouverture automatique. Retrouve-le dans Réglages → Voyage → Lancer le tutoriel.</value></data>
+  <data name="Setup.Welcome" xml:space="preserve"><value>Choisis une langue ou laisse le choix automatique suivre Dalamud. Tu régleras ensuite les modes de déplacement, les calculs à l’entrée d’une zone et les éléments affichés. Tu peux conserver les valeurs proposées.&#10;&#10;Les changements sont enregistrés au fur et à mesure. Ferme la fenêtre pour reprendre ici au prochain lancement. Quitter le tutoriel conserve tes choix et désactive son ouverture automatique. Retrouve-le dans Réglages → Général → Lancer le tutoriel.</value></data>
   <data name="Setup.TransportModes" xml:space="preserve"><value>Le sprint accélère la marche. Monter prend du temps, donc augmente la distance minimale pour éviter de sortir une monture juste avant l’arrivée. En dessous de chaque seuil, l’action est ignorée. Coupe les montures pour marcher ou seulement le vol pour chevaucher au sol.&#10;&#10;Le vol doit être débloqué dans la zone. Connecte-toi pour choisir une monture ou garde la roulette. L’écran titre règle les valeurs par défaut et le jeu les réglages du personnage.</value></data>
   <data name="Setup.Transfers" xml:space="preserve"><value>Les éthérites permettent les longs trajets, le réseau urbain relie les éclats. Les passages utilisent des PNJ ou des portes et les porteurs suivent des lignes fixes. Retirer un service peut isoler une île.&#10;&#10;Augmente la distance minimale pour éviter les téléportations locales courtes.</value></data>
   <data name="Setup.Fares" xml:space="preserve"><value>Avec 1 200 gils et une réserve de 1 000, un trajet à 300 dépasse le budget. Zéro autorise la totalité du solde.&#10;&#10;Active le seuil pour préférer un trajet gratuit tant que payer ne fait pas gagner les secondes demandées. Sans seuil, un petit gain suffit. La réserve reste valable.</value></data>
@@ -201,8 +203,8 @@
   <data name="Setup.Storage" xml:space="preserve"><value>Le dossier contient le terrain utilisé pour les trajets. Garde le dossier proposé pour un seul client. Plusieurs clients sur ce PC peuvent partager un dossier local accessible en écriture pour économiser de la place.&#10;&#10;Les bâtiments varient avec la progression. Plusieurs versions des dalles concernées peuvent coexister. Les anciens fichiers restent en place. Un dossier vide exige une nouvelle génération après rechargement.</value></data>
   <data name="Setup.Generation" xml:space="preserve"><value>Au changement de zone, MTR vérifie le cache et génère ce qui manque. Sans automatisme, utilise la gestion des zones sous Navigation. Désactiver le maillage local retire les trajets à pied dans cette zone.&#10;&#10;La pêche ajoute une recherche des positions et orientations. Laisse-la désactivée pour gagner du temps. Tu peux générer ces données à la demande et régler leur affichage séparément.</value></data>
   <data name="Setup.Jumps" xml:space="preserve"><value>Sauts et chutes relient des corniches inaccessibles à pied. Encore expérimentaux, ils peuvent échouer. Une zone sans cache avec 11 tâches a pris environ 21 secondes à pied et 68 au total avec sauts. La durée varie selon le terrain et le matériel.&#10;&#10;En automatique, la limite en combat est de 9 m. Hors combat, le calcul garde 10 % de marge si tes PV sont entamés. À pleine vie, une chute validée peut te laisser à 1 PV. Fixe une hauteur pour éviter les grandes chutes.</value></data>
-  <data name="Setup.Resources" xml:space="preserve"><value>Le sol et les recherches de vol parallèles utilisent chacun ce nombre de tâches. Zéro réserve un processeur logique et en utilise au moins un. Si les images ralentissent, baisse le nombre ou la priorité du calcul au sol.&#10;&#10;Clique sur la progression pour ouvrir la gestion des zones. Dans « Toutes les zones », prépare les données avant ton voyage. Réduire le nombre de tâches laisse plus de temps au jeu mais peut allonger l’attente.</value></data>
-  <data name="Setup.Flight" xml:space="preserve"><value>Pour générer les cartes de vol, zéro utilise tous les cœurs, un nombre positif les limite et un nombre négatif en réserve. Essaie −2 si le jeu ralentit.&#10;&#10;Le hasard varie le score des chemins. Zéro rend le choix plus stable. Une valeur élevée ne garantit pas un chemin différent.</value></data>
+  <data name="Setup.Resources" xml:space="preserve"><value>Le sol, les cartes de vol et les recherches de vol parallèles utilisent chacun au plus ce nombre de cœurs. Par défaut, la moitié des processeurs logiques est utilisée, arrondie à l’entier inférieur. Zéro les utilise tous sauf un. Au moins un processeur est toujours utilisé. Si les images ralentissent, baisse le nombre ou la priorité du calcul au sol.&#10;&#10;Clique sur la progression pour ouvrir la gestion des zones. Dans « Toutes les zones », prépare les données avant ton voyage. Réduire le nombre de cœurs laisse plus de temps au jeu mais peut allonger l’attente.</value></data>
+  <data name="Setup.Flight" xml:space="preserve"><value>Le hasard varie le score des chemins. Zéro rend le choix plus stable. Une valeur élevée ne garantit pas un chemin différent.</value></data>
   <data name="Setup.Style" xml:space="preserve"><value>Direct suit les virages de près. Balanced et Gentle arrondissent les courbes au sol et en vol si possible et adoucissent les arrivées au sol. Passages étroits, sauts et arrivées précises peuvent rester identiques.&#10;&#10;L’alignement tourne la caméra avec toi. La hauteur règle l’angle. Désactive-le pour regarder librement.</value></data>
   <data name="Setup.Recovery" xml:space="preserve"><value>Si « Arrêter sur saisie » est activé, déplacer ton personnage annule le trajet. Désactive cette option pour prendre la main en cours de route tout en gardant le trajet actif. Quand tu relâches les commandes, MTR tente de rejoindre le chemin prévu. Si ce n’est pas possible et que le trajet le permet, MTR recalcule le chemin depuis ta nouvelle position.&#10;&#10;La détection arrête le mouvement sous la vitesse minimale pendant tout le délai. Allonge-le en cas de fausse alerte. Réessayer cherche un autre trajet. Sinon tu restes sur place.</value></data>
   <data name="Setup.Map" xml:space="preserve"><value>La carte affiche le trajet en cours et l’aperçu avant le départ. Masque chaque ligne au besoin. La pêche exige des données générées. Les régions inconnues aident à explorer.&#10;&#10;Vert indique la marche, orange un transfert, rouge un sol isolé et cyan la plongée. Maintiens Maj sur un étage pour tester le trajet. Masquer un calque ne change pas le calcul.</value></data>
@@ -212,4 +214,18 @@
   <data name="Report.Privacy" xml:space="preserve"><value>Enregistre localement les réglages, temps de génération, événements et coordonnées récentes du jeu en JSON. Aucun nom, message ou chemin de fichier. Vérifie avant de partager.</value></data>
   <data name="Report.Saved" xml:space="preserve"><value>Rapport enregistré</value></data>
   <data name="Report.Error" xml:space="preserve"><value>Échec de l’enregistrement. Choisis un nouveau nom dans un dossier accessible en écriture.</value></data>
+  <data name="Building meshes" xml:space="preserve"><value>Création des maillages</value></data>
+  <data name="Build queued" xml:space="preserve"><value>Création en attente</value></data>
+  <data name="Loading meshes" xml:space="preserve"><value>Chargement des maillages</value></data>
+  <data name="Updating meshes" xml:space="preserve"><value>Mise à jour des maillages</value></data>
+  <data name="Loading {0}" xml:space="preserve"><value>{0} · Chargement</value></data>
+  <data name="Building {0}" xml:space="preserve"><value>{0} · Création</value></data>
+  <data name="Updating {0}" xml:space="preserve"><value>{0} · Mise à jour</value></data>
+  <data name="Status display" xml:space="preserve"><value>Affichage de l’état</value></data>
+  <data name="Replace status bar with DTR entry" xml:space="preserve"><value>Remplacer la barre d’état par une entrée DTR</value></data>
+  <data name="Dtr.Tooltip" xml:space="preserve"><value>Clic gauche pour arrêter la navigation. Clic droit pour ouvrir MTR.</value></data>
+  <data name="MTR: Idle" xml:space="preserve"><value>MTR: Inactif</value></data>
+  <data name="MTR: Planning" xml:space="preserve"><value>MTR: Planification</value></data>
+  <data name="MTR: Navigating" xml:space="preserve"><value>MTR: Navigation</value></data>
+  <data name="MTR: Error" xml:space="preserve"><value>MTR: Erreur</value></data>
 </root>

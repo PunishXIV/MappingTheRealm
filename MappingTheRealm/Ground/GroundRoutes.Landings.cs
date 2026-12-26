@@ -58,8 +58,13 @@ public static partial class GroundRoutes
     public static (bool Known, Vector3? Point) Landing(PointLocator locator, Func<Aabb, BodyQueries?> collision, Vector3 goal,
         IReadOnlyList<(Vector2 Min, Vector2 Max)> blocked)
     {
-        if (Overlaps(blocked, new(goal.X - 0.5f, goal.Z - 0.5f), new(goal.X + 0.5f, goal.Z + 0.5f))
-            || !locator.Nearest(goal, new(0.5f, 0.5f), 1, out _, out var point))
+        if (Overlaps(blocked, new(goal.X - 0.5f, goal.Z - 0.5f), new(goal.X + 0.5f, goal.Z + 0.5f)))
+            return (false, null);
+        var polygon = locator.Locate(goal, 0.5f);
+        Vector3 point;
+        if (polygon != PolyRef.None)
+            point = goal with { Y = locator.HeightAt(polygon, goal.X, goal.Z) };
+        else if (!locator.Nearest(goal, new(0.5f, 0.5f), 1, out _, out point))
             return (false, null);
         if (FaceCollision(collision, point, point, 0, point) is not { } body)
             return (false, null);

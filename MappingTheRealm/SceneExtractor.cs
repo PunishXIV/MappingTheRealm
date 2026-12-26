@@ -83,10 +83,13 @@ public class SceneExtractor
 	public SceneExtractor(SceneDefinition scene, IReadOnlyDictionary<ulong, Transform>? layoutPoses = null)
 		: this(scene, path => Svc.Data.GetFile(path)?.Data, msg => Svc.Log.Verbose(msg), layoutPoses) { }
 
+	internal IReadOnlyDictionary<ulong, RaisedDoorLeaf> RaisedDoorLeaves { get; }
+
 	public SceneExtractor(SceneDefinition scene, Func<string, byte[]?> readFile, Action<string>? warn = null,
 		IReadOnlyDictionary<ulong, Transform>? layoutPoses = null)
 	{
 		ArgumentNullException.ThrowIfNull(readFile);
+		RaisedDoorLeaves = scene.RaisedDoorLeaves;
 		_warn = warn;
 		Meshes.EnsureCapacity(Templates.Length + scene.MeshPaths.Count);
 		foreach (var (key, kind, geometry) in Templates)

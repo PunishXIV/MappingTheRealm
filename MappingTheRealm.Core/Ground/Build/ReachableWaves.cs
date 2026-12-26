@@ -14,7 +14,7 @@ public sealed class ReachableWaves
         public int WorldIndex;
         public int[] Pieces = [];
         public int[]? Batches;
-        public int Batch;
+        public int Batch, WaveSize;
         public bool[] Reached = [], Processed = [], Mask = [];
         public readonly List<(int Poly, Vector3 Takeoff, Vector3 Landing, int LandingTile, int LandingPoly,
             Vector2 Direction, TransferKind Kind, float Cost, float FromRest)> Items = [];
@@ -85,6 +85,7 @@ public sealed class ReachableWaves
     public bool IsMeshPending(int tile) => tiles[tile].Pending;
     public bool IsMeshRequested(int tile) => tiles[tile].Requested;
     public bool[] Mask(int tile) => tiles[tile].Mask;
+    public int WaveSize(int tile) => tiles[tile].WaveSize;
     public bool IsReached(int tile, int poly) => tiles[tile].Reached[poly];
 
     public void RequestAllMeshes()
@@ -238,22 +239,22 @@ public sealed class ReachableWaves
         {
             var tile = tiles[i];
             var edges = 0;
-            var any = false;
+            tile.WaveSize = 0;
             for (var p = 0; p < tile.Mask.Length; p++)
             {
                 tile.Mask[p] = reached[tile.Pieces[p]] && !tile.Processed[p];
                 if (!tile.Mask[p]) continue;
-                if (!any) tile.Batch++;
+                if (tile.WaveSize == 0) tile.Batch++;
                 if (tile.Batches != null) tile.Batches[p] = tile.Batch;
                 tile.Processed[p] = true;
-                any = true;
-                wavePolys++;
+                tile.WaveSize++;
                 var mesh = tile.Mesh!;
                 for (var e = mesh.PolyStart[p]; e < mesh.PolyStart[p + 1]; e++)
                     if (mesh.EdgeKinds[e] is EdgeKind.Ledge or EdgeKind.StepUp or EdgeKind.Wall)
                         edges++;
             }
-            if (any) jobs.Add((i, edges));
+            wavePolys += tile.WaveSize;
+            if (tile.WaveSize > 0) jobs.Add((i, edges));
         }
         jobs.Sort(static (a, b) => a.Edges != b.Edges ? b.Edges.CompareTo(a.Edges) : a.Tile.CompareTo(b.Tile));
         return (jobs.Count, wavePolys);

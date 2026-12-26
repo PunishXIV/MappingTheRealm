@@ -85,7 +85,7 @@ public class FlightMapBuilder
     }
 
     public void BuildTiles(Action? onTileFinished = null)
-        => BuildTiles(onTileFinished, NavigationPreferences.Current.Flight.BuildCores);
+        => BuildTiles(onTileFinished, NavigationPreferences.Current.Ground.WorkerCount);
 
     internal void BuildTiles(Action? onTileFinished, int wantedThreads)
         => BuildTiles(onTileFinished, wantedThreads, default);

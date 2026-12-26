@@ -22,8 +22,9 @@ internal static partial class SceneFiles
         };
     }
 
-    internal static HashSet<uint> DoorLeaves(byte[] sgb, int scene)
+    internal static HashSet<uint> DoorLeaves(byte[] sgb, int scene, out float lift)
     {
+        lift = 0;
         var leaves = new HashSet<uint>();
         var actions = Relative(sgb, scene, 0x20);
         if (actions == 0) return leaves;
@@ -31,6 +32,11 @@ internal static partial class SceneFiles
         switch (I32(sgb, actions + 0x18))
         {
             case 2:
+                if (I32(sgb, actions + 0x44) == 2)
+                {
+                    var translation = BitConverter.Int32BitsToSingle(I32(sgb, actions + 0x50));
+                    if (translation > 0 && float.IsNormal(translation)) lift = translation;
+                }
                 foreach (var field in (ReadOnlySpan<int>)[0x40, 0x41, 0x56, 0x57])
                     if (sgb[actions + field] != 0) leaves.Add(sgb[actions + field]);
                 break;

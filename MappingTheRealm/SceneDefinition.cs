@@ -10,6 +10,7 @@ namespace MappingTheRealm.Navigation;
 public readonly record struct LayoutShape(Transform Transform, Vector3 Min, Vector3 Max);
 
 public readonly record struct BackgroundPart(ulong Key, Transform Transform, uint Crc, ulong Material, ulong Mask, bool Analytic);
+internal readonly record struct RaisedDoorLeaf(BackgroundPart Part, LayoutShape? Shape, string? Path);
 
 public readonly record struct LayoutCollider(ulong Key, Transform Transform, uint Crc, ulong Material, ulong Mask, ColliderType Type)
 {
@@ -36,10 +37,19 @@ public class SceneDefinition
     internal uint FilterKey;
 
     internal HashSet<ulong> AutoDoorLeaves = [];
+    internal Dictionary<ulong, RaisedDoorLeaf> RaisedDoorLeaves = [];
 
-    internal void ApplyDoorStates(Dictionary<ulong, LayoutCollider> doors, HashSet<ulong> leaves)
+    internal void ApplyDoorStates(Dictionary<ulong, LayoutCollider> doors, HashSet<ulong> leaves, Dictionary<ulong, RaisedDoorLeaf> raised)
     {
-        if (leaves.Count != 0) BgParts.RemoveAll(part => leaves.Contains(part.Key));
+        if (leaves.Count != 0 || raised.Count != 0)
+            BgParts.RemoveAll(part => leaves.Contains(part.Key) || raised.ContainsKey(part.Key));
+        RaisedDoorLeaves = raised;
+        foreach (var (part, shape, path) in raised.Values)
+        {
+            BgParts.Add(part);
+            if (shape is { } analytic) AnalyticShapes[part.Crc] = analytic;
+            if (path != null) MeshPaths[part.Crc] = path;
+        }
         if (doors.Count == 0) return;
         for (int i = 0; i < Colliders.Count; i++)
         {
@@ -142,6 +152,7 @@ public class SceneDefinition
 
     internal void ClearCapture()
     {
+        if (RaisedDoorLeaves.Count != 0) RaisedDoorLeaves = [];
         TerritoryID = CFCID = 0;
         FestivalLayers.Clear();
         ZoneSGs.Clear();

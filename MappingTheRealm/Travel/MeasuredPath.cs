@@ -14,6 +14,9 @@ internal sealed class MeasuredPath : List<Vector3>, IWalkingEndpoint
     public bool HasMeasuredGroundEnd => endsOnGround && Count > 0 && Count == Route.Count &&
         this[^1] == Route[^1].Position;
 
+    public bool EndsWithTransfer => HasMeasuredGroundEnd && Count >= 2 &&
+        this[^2] == Route[^2].Position && Route[^2].Transfer?.Landing == this[^1];
+
     internal MeasuredPath(List<Waypoint> route, object scene) : base(route.Count)
     {
         Route = route;

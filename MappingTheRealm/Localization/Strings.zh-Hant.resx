@@ -21,6 +21,7 @@
   <data name="Zone management" xml:space="preserve"><value>區域管理</value></data>
   <data name="Reachability" xml:space="preserve"><value>可達範圍</value></data>
   <data name="Setup" xml:space="preserve"><value>初始設定</value></data>
+  <data name="General" xml:space="preserve"><value>一般</value></data>
   <data name="Shortcuts" xml:space="preserve"><value>快捷鍵</value></data>
   <data name="Display" xml:space="preserve"><value>顯示</value></data>
   <data name="Map tools" xml:space="preserve"><value>地圖工具</value></data>
@@ -149,6 +150,7 @@
   <data name="Ground reachability" xml:space="preserve"><value>地面可達範圍</value></data>
   <data name="In world" xml:space="preserve"><value>遊戲場景</value></data>
   <data name="Lowest thread priority" xml:space="preserve"><value>最低執行緒優先順序</value></data>
+  <data name="Used CPU Core Amount" xml:space="preserve"><value>使用的 CPU 核心數</value></data>
   <data name="Max drop depth" xml:space="preserve"><value>最大落差</value></data>
   <data name="Release memory after builds" xml:space="preserve"><value>產生後釋放記憶體</value></data>
   <data name="Retry after stop" xml:space="preserve"><value>停止後重試</value></data>
@@ -193,7 +195,7 @@
   <data name="Setup.Skip" xml:space="preserve"><value>結束教學</value></data>
   <data name="Setup.Workers" xml:space="preserve"><value>產生效能</value></data>
   <data name="Setup.NoZone" xml:space="preserve"><value>進入區域後可單獨設定地面網格。</value></data>
-  <data name="Setup.Welcome" xml:space="preserve"><value>自動模式會跟隨 Dalamud 的語言。接著將選擇移動方式、進入區域時的運算量和畫面顯示內容。所有選項皆可保留預設值。&#10;&#10;變更會隨時儲存。首次設定時關閉視窗，下次啟動會從這裡繼續。結束教學會保留選擇並停止自動開啟。可在設定 → 旅行 → 執行設定精靈中重新開啟。</value></data>
+  <data name="Setup.Welcome" xml:space="preserve"><value>自動模式會跟隨 Dalamud 的語言。接著將選擇移動方式、進入區域時的運算量和畫面顯示內容。所有選項皆可保留預設值。&#10;&#10;變更會隨時儲存。首次設定時關閉視窗，下次啟動會從這裡繼續。結束教學會保留選擇並停止自動開啟。可在設定 → 一般 → 執行設定精靈中重新開啟。</value></data>
   <data name="Setup.TransportModes" xml:space="preserve"><value>衝刺可加快步行。上坐騎需要時間，建議將騎乘的最短距離設得更長，避免快到目的地才召喚。低於各自門檻時會略過該動作。關閉坐騎就步行，只關飛行則在地面騎乘。&#10;&#10;飛行還需要解鎖當地風脈。登入後可選擇已解鎖的坐騎或使用隨機坐騎。標題畫面修改預設值，登入後修改目前角色的設定。</value></data>
   <data name="Setup.Transfers" xml:space="preserve"><value>大水晶用於遠端傳送，都市傳送網連接小水晶。區域轉移包括 NPC 和門，陸行鳥運輸走固定路線。關閉某項服務可能導致無法抵達孤島。&#10;&#10;提高最短距離可避免區域內短途傳送。</value></data>
   <data name="Setup.Fares" xml:space="preserve"><value>持有 1200 金幣並預留 1000 時，300 的費用就超出預算。設為零可用全部餘額。&#10;&#10;開啟時間條件後，只有至少節省指定秒數才優先付費，否則優先免費路線。關閉後少量提速也可付費，預留金額仍生效。</value></data>
@@ -201,8 +203,8 @@
   <data name="Setup.Storage" xml:space="preserve"><value>這裡儲存尋路地形。單一用戶端建議保留預設值，同一電腦的多個用戶端可選擇同一個可寫入的本機資料夾以節省空間。&#10;&#10;進度不同可能改變建築，相關地面區塊可儲存多個版本。原檔案不會搬移，選擇空資料夾後重新載入外掛會需要重新產生。</value></data>
   <data name="Setup.Generation" xml:space="preserve"><value>自動模式在切換區域時檢查快取並補齊資料。關閉可避免進入時在背景產生，改在導航的區域管理中手動載入或產生。關閉本區地面網格後無法規劃當地步行路線。&#10;&#10;釣魚會額外搜尋站位和朝向。不常釣魚可關閉以縮短產生時間，按需產生後再單獨設定顯示。</value></data>
   <data name="Setup.Jumps" xml:space="preserve"><value>跳躍和落下能連接步行無法抵達的平台，但仍屬實驗功能，可能失誤。某區首次使用 11 個工作執行緒時僅步行約 21 秒，含跳躍共約 68 秒。實際取決於地形和硬體。&#10;&#10;自動模式下戰鬥中限 9 公尺。脫戰且未滿血時估算傷害並預留 10%。脫戰且滿血時已驗證落點不受血量限制，可能只剩 1 點生命。想避免深落差可設定固定上限。</value></data>
-  <data name="Setup.Resources" xml:space="preserve"><value>地面產生與並行飛行搜尋各自使用此執行緒數。0 會留一個邏輯處理器，至少使用一個。掉幀時可調低為較小正數或降低地面產生優先權。&#10;&#10;點擊浮動進度條開啟區域管理。在全部區域中可提前排隊產生。減少執行緒數能為遊戲保留更多處理時間，但可能延長等待。</value></data>
-  <data name="Setup.Flight" xml:space="preserve"><value>飛行地圖產生單獨設定核心數。0 用全部，正數限制數量，負數預留核心。卡頓可試 −2。&#10;&#10;隨機性會影響飛行路徑評分。0 的結果更穩定，提高也不保證每次路線都不同。</value></data>
+  <data name="Setup.Resources" xml:space="preserve"><value>地面產生、飛行地圖產生與並行飛行搜尋各自最多使用此核心數。預設使用一半的邏輯處理器，無條件捨去小數。設為 0 時僅保留一個邏輯處理器，其餘全部使用。兩種情況都至少使用一個。掉幀時可調低為較小正數或降低地面產生優先權。&#10;&#10;點擊浮動進度條開啟區域管理。在全部區域中可提前排隊產生。減少核心數能為遊戲保留更多處理時間，但可能延長等待。</value></data>
+  <data name="Setup.Flight" xml:space="preserve"><value>隨機性會影響飛行路徑評分。0 的結果更穩定，提高也不保證每次路線都不同。</value></data>
   <data name="Setup.Style" xml:space="preserve"><value>Direct 緊跟轉折。Balanced 和 Gentle 會在空間足夠時平滑地面與飛行轉彎，並在地面抵達前減速。窄路、起跳和精確抵達可能沒有差別。&#10;&#10;相機對齊會跟隨移動方向，高度調整俯仰角。關閉後可自由觀察。</value></data>
   <data name="Setup.Recovery" xml:space="preserve"><value>開啟「手動操作時取消」後，手動移動角色會取消路線。關閉後，路線保持有效，你可以在途中接手操控。放開移動按鍵或搖桿後，MTR 會嘗試回到原路線。如果無法回到原路線，且該路線支援重新規劃，MTR 會從目前位置重新尋路。&#10;&#10;速度持續低於門檻並達到逾時時間就會停止。短暫停頓造成誤判時可延長時間。開啟重試會重新尋路，否則保持停止。</value></data>
   <data name="Setup.Map" xml:space="preserve"><value>遊戲地圖可分別顯示行進路線和出發前預覽。釣點需已產生的資料，未探索區域可協助補全探索。&#10;&#10;綠色為步行，橙色為轉移，紅色為地面不連通，青色為潛水。停留在樓層上按住 Shift 可檢查路線。隱藏圖層不影響規劃。</value></data>
@@ -212,4 +214,18 @@
   <data name="Report.Privacy" xml:space="preserve"><value>在本機 JSON 檔案中儲存設定、產生耗時、路線事件和近期遊戲內座標。不含姓名、聊天或檔案路徑。分享前請檢查。</value></data>
   <data name="Report.Saved" xml:space="preserve"><value>已儲存</value></data>
   <data name="Report.Error" xml:space="preserve"><value>儲存失敗。請在可寫入的資料夾中選擇新檔名。</value></data>
+  <data name="Building meshes" xml:space="preserve"><value>正在建立導航網格</value></data>
+  <data name="Build queued" xml:space="preserve"><value>等待建立</value></data>
+  <data name="Loading meshes" xml:space="preserve"><value>正在載入導航網格</value></data>
+  <data name="Updating meshes" xml:space="preserve"><value>正在更新導航網格</value></data>
+  <data name="Loading {0}" xml:space="preserve"><value>正在載入{0}</value></data>
+  <data name="Building {0}" xml:space="preserve"><value>正在建立{0}</value></data>
+  <data name="Updating {0}" xml:space="preserve"><value>正在更新{0}</value></data>
+  <data name="Status display" xml:space="preserve"><value>狀態顯示</value></data>
+  <data name="Replace status bar with DTR entry" xml:space="preserve"><value>以 DTR 項目取代狀態列</value></data>
+  <data name="Dtr.Tooltip" xml:space="preserve"><value>左鍵停止導航，右鍵開啟 MTR。</value></data>
+  <data name="MTR: Idle" xml:space="preserve"><value>MTR: 閒置</value></data>
+  <data name="MTR: Planning" xml:space="preserve"><value>MTR: 規劃中</value></data>
+  <data name="MTR: Navigating" xml:space="preserve"><value>MTR: 導航中</value></data>
+  <data name="MTR: Error" xml:space="preserve"><value>MTR: 錯誤</value></data>
 </root>

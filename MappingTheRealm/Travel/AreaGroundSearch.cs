@@ -19,7 +19,7 @@ internal static class AreaGroundSearch
 
     internal static Vector3[] FindCandidates(Vector3 start, Vector3 center, float radius, bool includeHeight,
         Func<Vector3, float, float, Vector3?> findNearbyGround, Func<Vector3, Vector3?> findMapFlagFloor,
-        bool preferCenter = false)
+        bool preferCenter = false, Func<Vector3, Vector3?>? findHeightMatchedFloor = null)
     {
         var points = new HashSet<Vector3>();
         var heading = MathF.Atan2(start.Z - center.Z, start.X - center.X);
@@ -27,8 +27,12 @@ internal static class AreaGroundSearch
         void Sample(Vector3 probe, float halfExtentXZ)
         {
             if (findNearbyGround(probe, halfExtentXZ, radius) is { } ground && InRange(ground, center, radius, includeHeight))
+            {
                 points.Add(ground);
-            if (!includeHeight && findMapFlagFloor(probe) is { } floor && InRange(floor, center, radius, includeHeight))
+                if (includeHeight) return;
+            }
+            var support = includeHeight ? findHeightMatchedFloor?.Invoke(probe) : findMapFlagFloor(probe);
+            if (support is { } floor && InRange(floor, center, radius, includeHeight))
                 points.Add(floor);
         }
 

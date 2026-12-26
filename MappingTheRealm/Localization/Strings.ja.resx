@@ -21,6 +21,7 @@
   <data name="Zone management" xml:space="preserve"><value>エリア管理</value></data>
   <data name="Reachability" xml:space="preserve"><value>到達範囲</value></data>
   <data name="Setup" xml:space="preserve"><value>初期設定</value></data>
+  <data name="General" xml:space="preserve"><value>一般</value></data>
   <data name="Shortcuts" xml:space="preserve"><value>ショートカット</value></data>
   <data name="Display" xml:space="preserve"><value>表示</value></data>
   <data name="Map tools" xml:space="preserve"><value>地図ツール</value></data>
@@ -149,6 +150,7 @@
   <data name="Ground reachability" xml:space="preserve"><value>徒歩で到達可能な範囲</value></data>
   <data name="In world" xml:space="preserve"><value>フィールド上</value></data>
   <data name="Lowest thread priority" xml:space="preserve"><value>スレッド優先度を最低にする</value></data>
+  <data name="Used CPU Core Amount" xml:space="preserve"><value>使用するCPUコア数</value></data>
   <data name="Max drop depth" xml:space="preserve"><value>最大落下距離</value></data>
   <data name="Release memory after builds" xml:space="preserve"><value>生成後にメモリを解放</value></data>
   <data name="Retry after stop" xml:space="preserve"><value>停止後に再試行</value></data>
@@ -193,7 +195,7 @@
   <data name="Setup.Skip" xml:space="preserve"><value>案内を終了</value></data>
   <data name="Setup.Workers" xml:space="preserve"><value>生成の負荷</value></data>
   <data name="Setup.NoZone" xml:space="preserve"><value>地上メッシュの個別設定はエリアに入ってから変更できます。</value></data>
-  <data name="Setup.Welcome" xml:space="preserve"><value>自動ではDalamudの言語を使います。この後、移動手段、エリア移動時の処理、画面表示を順に設定します。初期値のままでも構いません。&#10;&#10;変更はその都度保存されます。初回設定中に閉じると次回ここから再開します。「案内を終了」で自動表示が止まります。再度開くには設定 → 移動 → 初期設定を開くを選びます。</value></data>
+  <data name="Setup.Welcome" xml:space="preserve"><value>自動ではDalamudの言語を使います。この後、移動手段、エリア移動時の処理、画面表示を順に設定します。初期値のままでも構いません。&#10;&#10;変更はその都度保存されます。初回設定中に閉じると次回ここから再開します。「案内を終了」で自動表示が止まります。再度開くには設定 → 一般 → 初期設定を開くを選びます。</value></data>
   <data name="Setup.TransportModes" xml:space="preserve"><value>スプリントは徒歩を速めます。騎乗には時間がかかるので最短距離を長めにすると到着直前の騎乗を防げます。各距離未満ではその操作を省きます。マウントを切ると徒歩、飛行のみ切ると地上騎乗です。&#10;&#10;飛行にはエリアでの開放が必要です。ログイン後に所持マウントを選ぶかルーレットを使います。タイトルでは既定値、ログイン後はそのキャラクターの設定です。</value></data>
   <data name="Setup.Transfers" xml:space="preserve"><value>エーテライトは広域、都市内転送は近くの転送先を結びます。転送にはNPCや門があり、チョコボポーターは定期路線です。切ると島などに行けなくなる場合があります。&#10;&#10;最短距離を上げると同一エリアの短いテレポを避けます。</value></data>
   <data name="Setup.Fares" xml:space="preserve"><value>所持金1,200ギルで1,000ギルを残すと300ギルの経路は予算外です。0なら全額使えます。&#10;&#10;時間条件を有効にすると指定秒数以上短縮できない限り無料経路を優先します。切ると小さな短縮にも支払えます。残す金額は有効です。</value></data>
@@ -201,8 +203,8 @@
   <data name="Setup.Storage" xml:space="preserve"><value>経路用地形の保存先です。通常は既定のままで、同じPCの複数クライアントで容量を節約するには書き込み可能な同じローカルフォルダーを指定します。&#10;&#10;進行度で建物が異なる場合も地面タイルの複数版を保存できます。元のファイルは移動しないため、空の保存先では再読み込み後に生成が必要です。</value></data>
   <data name="Setup.Generation" xml:space="preserve"><value>自動ではエリア移動時にキャッシュを確認し不足分を生成します。切るとナビゲーションのエリア管理で読み込みや生成を行います。地上メッシュを切ったエリアでは徒歩経路が使えません。&#10;&#10;釣りは立ち位置と向きを追加で探します。時間を節約するには切っておき、必要時に生成できます。表示は別に設定します。</value></data>
   <data name="Setup.Jumps" xml:space="preserve"><value>徒歩では届かない段差を結びますが、試験機能で失敗もあります。未生成のあるエリアでは11並列で徒歩のみ約21秒、ジャンプ込みで計68秒でした。地形やPCで変わります。&#10;&#10;自動では戦闘中は9mまで。非戦闘時はHPが減っていれば10%の余裕を見て推定し、全快なら確認済みの落下にHP制限がなく残り1になる場合があります。深い落下を避けるには上限を固定します。</value></data>
-  <data name="Setup.Resources" xml:space="preserve"><value>地上生成と並列飛行探索それぞれの並列数です。0は論理CPUを1つ残し最低1つ使います。FPS低下時は小さな正数か地上生成の最低優先度を試します。&#10;&#10;進捗表示をクリックするとエリア管理が開きます。全エリアの一覧で出発前に生成を予約できます。並列数を減らすとゲームの負荷は軽くなりますが、待ち時間が延びることがあります。</value></data>
-  <data name="Setup.Flight" xml:space="preserve"><value>飛行マップ生成は0で全コア、正数で上限、負数で空ける数を指定します。重ければ−2を試します。&#10;&#10;ランダム性は飛行経路の評価を変えます。0は再現性が高まり、上げても毎回変わるとは限りません。</value></data>
+  <data name="Setup.Resources" xml:space="preserve"><value>地上生成、飛行マップ生成、並列飛行探索それぞれが使うコア数の上限です。初期値は論理CPU数の半分（端数切り捨て）です。0に設定すると1つを残して使用します。どちらも最低1つ使用します。FPS低下時は小さな正数か地上生成の最低優先度を試します。&#10;&#10;進捗表示をクリックするとエリア管理が開きます。全エリアの一覧で出発前に生成を予約できます。コア数を減らすとゲームの負荷は軽くなりますが、待ち時間が延びることがあります。</value></data>
+  <data name="Setup.Flight" xml:space="preserve"><value>ランダム性は飛行経路の評価を変えます。0は再現性が高まり、上げても毎回変わるとは限りません。</value></data>
   <data name="Setup.Style" xml:space="preserve"><value>Directは経路に忠実です。BalancedとGentleは余裕があれば地上と飛行の角を丸め、地上の到着を緩やかにします。狭い道やジャンプ前、精密な到着では同じ場合があります。&#10;&#10;カメラ追従は進行方向を向き、高さで角度を変えます。自由に見るには切ります。</value></data>
   <data name="Setup.Recovery" xml:space="preserve"><value>「手動操作で中止」をオンにすると、自分でキャラクターを動かした時点で経路がキャンセルされます。オフにすると、経路を維持したまま途中で手動操作できます。移動操作をやめると、MTRは元の経路への復帰を試みます。復帰できない場合は、再検索に対応した経路であれば現在地から再計算します。&#10;&#10;指定速度を下回る状態が設定時間続くと停止します。誤検出時は時間を延ばします。再試行で経路を再検索し、オフなら停止したままです。</value></data>
   <data name="Setup.Map" xml:space="preserve"><value>マップには移動中の経路と出発前のプレビューを別々に表示できます。釣りは生成済みデータが必要です。未探索地域は探索漏れを示します。&#10;&#10;緑は徒歩、橙は移動接続、赤は地上で分断、水色は潜水です。床の上でShiftを押すと経路を確認できます。非表示でも計算は変わりません。</value></data>
@@ -212,4 +214,18 @@
   <data name="Report.Privacy" xml:space="preserve"><value>設定、生成時間、経路イベント、直近のゲーム内座標をローカルのJSONに保存します。名前、チャット、ファイルパスは含みません。共有前に内容を確認してください。</value></data>
   <data name="Report.Saved" xml:space="preserve"><value>保存しました</value></data>
   <data name="Report.Error" xml:space="preserve"><value>保存失敗。書き込み可能な場所で新しい名前を選んでください。</value></data>
+  <data name="Building meshes" xml:space="preserve"><value>メッシュを構築中</value></data>
+  <data name="Build queued" xml:space="preserve"><value>構築待ち</value></data>
+  <data name="Loading meshes" xml:space="preserve"><value>メッシュを読み込み中</value></data>
+  <data name="Updating meshes" xml:space="preserve"><value>メッシュを更新中</value></data>
+  <data name="Loading {0}" xml:space="preserve"><value>{0}を読み込み中</value></data>
+  <data name="Building {0}" xml:space="preserve"><value>{0}を構築中</value></data>
+  <data name="Updating {0}" xml:space="preserve"><value>{0}を更新中</value></data>
+  <data name="Status display" xml:space="preserve"><value>ステータス表示</value></data>
+  <data name="Replace status bar with DTR entry" xml:space="preserve"><value>ステータスバーをDTR表示に切り替える</value></data>
+  <data name="Dtr.Tooltip" xml:space="preserve"><value>左クリックで移動を停止。右クリックでMTRを開きます。</value></data>
+  <data name="MTR: Idle" xml:space="preserve"><value>MTR: 待機中</value></data>
+  <data name="MTR: Planning" xml:space="preserve"><value>MTR: 経路検索中</value></data>
+  <data name="MTR: Navigating" xml:space="preserve"><value>MTR: 移動中</value></data>
+  <data name="MTR: Error" xml:space="preserve"><value>MTR: エラー</value></data>
 </root>

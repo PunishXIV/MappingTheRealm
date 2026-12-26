@@ -43,6 +43,8 @@ public sealed partial class TerritoryNavigation
 	private readonly List<Furnishing> _newFurnishings = new();
 	private readonly Dictionary<(uint Crc, int Type), List<int>> _furnishingsByContent = new();
 	private bool[] _seenFurnishings = [];
+	private readonly HashSet<int> _missingFurnishings = [];
+	private readonly HashSet<int> _goneFurnishings = [];
 	private bool _colliderRebuildRunning;
 	private bool _gateChanged;
 	internal bool UpdatingGate => _gateChanged && (_colliderRebuildRunning || Ground is { JumpsPending: true });
@@ -72,6 +74,8 @@ public sealed partial class TerritoryNavigation
 		_newFurnishings.Clear();
 		_furnishingsByContent.Clear();
 		_seenFurnishings = [];
+		_missingFurnishings.Clear();
+		_goneFurnishings.Clear();
 		_colliderRebuildRunning = false;
 		_colliderCheckCount = 0;
 		_colliderCheckBytes = 0;
@@ -274,6 +278,25 @@ public sealed partial class TerritoryNavigation
 		return false;
 	}
 
+	private static ulong FurnishingKey(int index) => 0xFE00_0000_0000_0000UL | (uint)index;
+
+	private bool FindDespawned(Dictionary<ColliderKey, ColliderSnapshot> applied)
+	{
+		var changed = false;
+		for (var i = 0; i < _knownFurnishings.Count; ++i)
+		{
+			if (_seenFurnishings[i])
+			{
+				_missingFurnishings.Remove(i);
+				_goneFurnishings.Remove(i);
+			}
+			else if (!_missingFurnishings.Add(i))
+				_goneFurnishings.Add(i);
+			changed |= _goneFurnishings.Contains(i) == applied.ContainsKey(new(_knownFurnishings[i].BgPart != null, FurnishingKey(i)));
+		}
+		return changed;
+	}
+
 	private Dictionary<ColliderKey, ColliderState>? _furnitureStates;
 	private bool _furniturePending;
 
@@ -321,7 +344,8 @@ public sealed partial class TerritoryNavigation
 			DateTime.Now < _nextColliderCheck)
 			return;
 		var waiting = DateTime.Now < _gateCheckUntil;
-		_nextColliderCheck = DateTime.Now.AddSeconds(waiting ? 0.5 : 2);
+		var duty = InDuty;
+		_nextColliderCheck = DateTime.Now.AddSeconds(waiting || duty ? 0.5 : 2);
 
 		var checkAllocated = GC.GetAllocatedBytesForCurrentThread();
 		var scene = _survey.TakeScene();
@@ -342,8 +366,8 @@ public sealed partial class TerritoryNavigation
 				return;
 			}
 		}
+		scene.ApplyDoorStates(fileDoors, fileDoorLeaves, fileRaisedDoorLeaves);
 		_survey.StabilizePolledScene(scene, animations, _appliedColliders);
-		scene.ApplyDoorStates(fileDoors, fileDoorLeaves);
 		var applied = _appliedColliders;
 		var (live, previous, changed) = _survey.Poll(scene, applied);
 		var baseline = Ground?.ColliderBaseline(CurrentKey);
@@ -391,9 +415,10 @@ public sealed partial class TerritoryNavigation
 			scene.MeshPaths.TryGetValue(coll.Crc, out var path);
 			newFurnishings.Add(new(state, null, coll, null, path));
 		}
+		var despawned = duty && FindDespawned(applied);
 		++_colliderCheckCount;
 		_colliderCheckBytes += GC.GetAllocatedBytesForCurrentThread() - checkAllocated;
-		var changedScene = changed.Count != 0 || newFurnishings.Count != 0;
+		var changedScene = changed.Count != 0 || newFurnishings.Count != 0 || despawned;
 		var newBaseline = baseline != null && !ReferenceEquals(_guardColliderBaseline, baseline);
 		if (changedScene || newBaseline)
 			_groundFailures = 0;
@@ -402,7 +427,7 @@ public sealed partial class TerritoryNavigation
 		var gateChanged = (waiting || HasDutyGates) && changed.Exists(key => !key.BgPart &&
 			MappingTheRealm.Scene.MaterialRules.Conditional(live.TryGetValue(key, out var state)
 				? state.MaterialId : applied[key].State.MaterialId));
-		if (DateTime.Now < _nextColliderRebuild && !gateChanged || !changedScene && !reconcile)
+		if (DateTime.Now < _nextColliderRebuild && !gateChanged && !duty || !changedScene && !reconcile)
 		{
 			_survey.Recycle(scene);
 			return;
@@ -452,10 +477,12 @@ public sealed partial class TerritoryNavigation
 		scene.RemoveRuntimeFurnishings(cosmic);
 		for (var i = 0; i < _knownFurnishings.Count; ++i)
 		{
+			if (_goneFurnishings.Contains(i))
+				continue;
 			if (!_seenFurnishings[i])
 				++kept;
 			var furnishing = _knownFurnishings[i];
-			var key = 0xFE00_0000_0000_0000UL | (ulong)(uint)i;
+			var key = FurnishingKey(i);
 			if (furnishing.BgPart is { } part)
 				scene.BgParts.Add(part with { Key = key });
 			else if (furnishing.Collider is { } coll)
@@ -625,6 +652,8 @@ public sealed partial class TerritoryNavigation
 					_rebuiltTiles.Clear();
 				}
 				OnTilesRebuilt?.Invoke(guardAreas, switched);
+				var (min, max) = GroundTiles.ChangedBounds(guardAreas);
+				GroundChanged?.Invoke(scene.TerritoryID, min, max);
 			}
 			catch (Exception ex)
 			{

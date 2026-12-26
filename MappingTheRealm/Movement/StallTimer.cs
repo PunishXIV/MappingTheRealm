@@ -26,6 +26,23 @@ internal sealed class StallRetries
     }
 }
 
+internal struct WalkOscillation
+{
+    private Vector2 last;
+    private int reversals;
+
+    internal bool Observe(Vector3 step)
+    {
+        var current = new Vector2(step.X, step.Z);
+        if (current.LengthSquared() >= .05f * .05f)
+        {
+            if (Vector2.Dot(current, last) < 0) reversals++;
+            last = current;
+        }
+        return reversals >= 6;
+    }
+}
+
 internal struct StallTimer
 {
     internal const int BoardingTimeoutMs = 3000;

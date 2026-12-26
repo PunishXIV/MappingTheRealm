@@ -28,13 +28,20 @@ public static class RouteClearance
                 continue;
             var bend = Vector2.Normalize(outOf) - Vector2.Normalize(into);
             const float minLeg = 2 * LedgeMargin;
-            var ledge = into.LengthSquared() >= minLeg * minLeg && outOf.LengthSquared() >= minLeg * minLeg
-                && locator.AtLedge(points[i]);
+            var longLegs = into.LengthSquared() >= minLeg * minLeg && outOf.LengthSquared() >= minLeg * minLeg;
+            var ledge = longLegs && locator.AtLedge(points[i]);
             var shallow = bend.LengthSquared() < 1e-4f;
             if (bend.LengthSquared() < 1e-8f || shallow && !ledge && locator.ClearForTurn(points[i]))
                 continue;
             var away = -Vector2.Normalize(bend);
             const float diameter = 2 * CornerRadius;
+            if (longLegs && points[i].Y - points[i + 1].Y >= LedgeMargin && !locator.ClearForTurn(points[i]) &&
+                (TryDescent(locator, moved[i - 1], points[i], points[i + 1], away * diameter, out var descent) ||
+                 TryDescent(locator, moved[i - 1], points[i], points[i + 1], -away * diameter, out descent)))
+            {
+                moved[i] = descent;
+                continue;
+            }
             var clustered = i > 1 && into.LengthSquared() < diameter * diameter && !fixedPoints.Contains(i - 1)
                 || i + 2 < points.Length && outOf.LengthSquared() < diameter * diameter && !fixedPoints.Contains(i + 1);
             var wide = clustered && !locator.ClearForTurn(points[i]);
@@ -58,6 +65,16 @@ public static class RouteClearance
             }
         }
         return moved;
+    }
+
+    private static bool TryDescent(PointLocator locator, Vector3 previous, Vector3 corner, Vector3 next,
+        Vector2 offset, out Vector3 entry)
+    {
+        entry = corner with { X = corner.X + offset.X, Z = corner.Z + offset.Y };
+        var poly = locator.Locate(entry, 0.6f);
+        if (poly == PolyRef.None) return false;
+        entry.Y = locator.HeightAt(poly, entry.X, entry.Z);
+        return locator.ClearForTurn(entry) && LegOnMesh(locator, previous, entry) && LegOnMesh(locator, entry, next);
     }
 
     public static void BendOntoRamps(Vector3[] original, ref Vector3[] points, ref PathTransfer[]? transfers, PointLocator locator)

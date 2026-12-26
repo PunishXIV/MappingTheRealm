@@ -112,7 +112,7 @@ public sealed partial class GroundMeshManager
                 if (disposed || pendingStartId != startId)
                     return;
                 pendingKey = null;
-                if (NavigationPreferences.Current.GroundMeshWanted(Svc.ClientState.TerritoryType) &&
+                if (Svc.ClientState.IsLoggedIn && NavigationPreferences.Current.GroundMeshWanted(Svc.ClientState.TerritoryType) &&
                     Svc.ClientState.TerritoryType == optInTerritory && navmesh.CurrentKey == key && !navmesh.LayoutDeferred && !TerritoryNavigation.InCutscene)
                     Start(state, key, optInTerritory, colliderBaseline, settledFilePoses);
             });

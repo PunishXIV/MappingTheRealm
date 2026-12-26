@@ -157,12 +157,14 @@ internal sealed partial class RouteExecutor
     private static bool IsScriptedShardApproach(MappingCommand command) =>
         (command.Flags & DestinationTypeMask) is (uint)NodeType.OccultAethernet or (uint)NodeType.FirmamentAethernet;
 
-    private bool IsInInteractionRange(MappingCommand command, uint baseId, string? decision)
+    private bool IsInInteractionRange(MappingCommand command, uint baseId, string? decision, bool moveFinished = false)
     {
         if (IsTerminalInteractable(command.TargetTerritoryId, command.Position))
             return Svc.Objects.LocalPlayer is { } player && IsTerminalInteractionReady(player.Position, decision);
         return IsGroundedForInteraction() && Svc.Objects.LocalPlayer is { } local &&
                FindLiveInteractionTargetForMove(command, baseId) is { } target &&
+               (moveFinished || !IsScriptedShardApproach(command) ||
+                WalkingPathValidation.CanSkipShardApproach(target.Position - local.Position)) &&
                CheckInteractionRange(target, target.Position - local.Position,
                    useGameRange: IsScriptedShardApproach(command)).InRange;
     }

@@ -21,7 +21,7 @@ public static class GroundTiles
 {
     public const int SoupVersion = 1;
     private const float Height = 5000f;
-    private const float WorldLimit = 1024f;
+    internal const float WorldLimit = 1024f;
 
     public static readonly BodyParams Body = new();
     public static readonly BuilderSettings Settings = new(Transfers: true);
@@ -84,6 +84,16 @@ public static class GroundTiles
                         result.Add((x, z));
         }
         return result;
+    }
+
+    internal static (Vector2 Min, Vector2 Max) ChangedBounds(IReadOnlyList<(Vector2 Min, Vector2 Max)> areas)
+    {
+        var (min, max) = areas[0];
+        for (var i = 1; i < areas.Count; i++)
+            (min, max) = (Vector2.Min(min, areas[i].Min), Vector2.Max(max, areas[i].Max));
+        var margin = new Vector2(Settings.SoupMargin);
+        (min, max) = ((min - margin) / TileSize, (max + margin) / TileSize);
+        return (new Vector2(MathF.Floor(min.X), MathF.Floor(min.Y)) * TileSize, new Vector2(MathF.Ceiling(max.X), MathF.Ceiling(max.Y)) * TileSize);
     }
 
     internal sealed class RecentLiveCaches

@@ -87,6 +87,22 @@ internal readonly record struct ReachabilityProbe(int NodeId, Vector3 Position, 
     internal bool IsGroundExitCenter => (Flags & 16) != 0;
     internal bool IsAethernetArrival => (Flags & 32) != 0;
 
+    internal static bool PreferShardRoute(ReachabilityProbe[] probes, Vector3 start, Vector3 goal, float localWalkThreshold)
+    {
+        var budget = Vector3.Distance(start, goal) - localWalkThreshold;
+        foreach (var departure in probes)
+        {
+            if (!departure.IsScriptedShard || !departure.IsPlayerDestination) continue;
+            var remaining = budget - Vector3.Distance(start, departure.Position);
+            if (remaining <= 0) continue;
+            foreach (var arrival in probes)
+                if (arrival.IsAethernetArrival && arrival.IsGoalSource && arrival.NodeId != departure.NodeId &&
+                    Vector3.Distance(arrival.Position, goal) < remaining)
+                    return true;
+        }
+        return false;
+    }
+
     internal static (ReachabilityProbe Departure, ReachabilityProbe Arrival)? AethernetPair(
         int[] dependencies, ILookup<int, ReachabilityProbe> starts, ILookup<int, ReachabilityProbe> goals)
     {

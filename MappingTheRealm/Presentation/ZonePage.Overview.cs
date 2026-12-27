@@ -12,7 +12,7 @@ namespace MappingTheRealm.Navigation;
 
 internal sealed partial class ZonePage
 {
-    private static readonly string[] Scopes = ["Current", "All"];
+    private static readonly string[] Scopes = ["Current", "Overview"];
     private static readonly string[] Headers = ["ZONE", "GROUND", "JUMPS", "FLIGHT", "CACHE"];
     private const int OverviewRows = 8;
     private readonly List<Area> overviewRows = [];
@@ -100,25 +100,35 @@ internal sealed partial class ZonePage
 
         var ground = session.Ground;
         using (ImRaii.Disabled(ground.BackgroundTerritory == null && ground.QueuedZones == 0))
-            if (Button("Stop queue", ButtonKind.Normal, 0, ImGui.GetFrameHeight())) { ground.StopPrebuild(); checkedAt = 0; }
-        ImGui.SameLine(0, Px(4));
+            if (Button(L.T("Stop and clear queue"), ButtonKind.Normal, 0, ImGui.GetFrameHeight())) { ground.StopPrebuild(); checkedAt = 0; }
+        NextButton(L.T("Rescan cache files"));
         using (ImRaii.Disabled(inventory is { IsCompleted: false }))
-            if (Button("Refresh", ButtonKind.Normal, 0, ImGui.GetFrameHeight())) ScanFiles();
-        ImGui.SameLine(0, Px(4));
+            if (Button(L.T("Rescan cache files"), ButtonKind.Normal, 0, ImGui.GetFrameHeight())) ScanFiles();
+        NextButton(L.T("Open cache folder"));
         if (Button(L.T("Open cache folder"), ButtonKind.Quiet, 0, ImGui.GetFrameHeight()))
             try { Process.Start(new ProcessStartInfo(session.Territory.CacheDirectory) { UseShellExecute = true }); }
             catch (Exception error) { Svc.Log.Warning(error, "Opening the cache folder failed"); }
-        var label = "Zone management";
+        var label = L.T("Zone management");
         var width = ImGui.CalcTextSize(label).X + ImGui.GetStyle().FramePadding.X * 2;
-        ImGui.SameLine(MathF.Max(ImGui.GetCursorPosX(), ImGui.GetWindowContentRegionMax().X - width));
+        NextButton(label, true);
         if (Button(label, ButtonKind.Normal, width, ImGui.GetFrameHeight())) manage();
+    }
+
+    private static void NextButton(string label, bool right = false)
+    {
+        var width = ImGui.CalcTextSize(label).X + ImGui.GetStyle().FramePadding.X * 2;
+        var end = ImGui.GetCursorScreenPos().X + ImGui.GetContentRegionAvail().X;
+        if (ImGui.GetItemRectMax().X + Px(4) + width <= end)
+            ImGui.SameLine(0, Px(4));
+        if (right) RightAlign(width);
     }
 
     private static void StateCell(long bytes, string? live, float progress = -1)
     {
         ImGui.TableNextColumn();
         if (live == nameof(BuildState.Busy) && progress >= 0) Chip($"{progress * 100:F0}%", Tint(1));
-        else if (live == null ? bytes > 0 : IsReady(live)) Chip("Ready", Success);
+        else if (live == null && bytes > 0) Chip(L.T("Cached"), Text3);
+        else if (live != null && IsReady(live)) Chip(L.T("Ready"), Success);
         else Chip(live ?? "Missing", Text3);
     }
 

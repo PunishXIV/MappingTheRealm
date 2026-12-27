@@ -39,7 +39,8 @@ public sealed partial class GroundMeshManager
             var cancel = s.Cts.Token;
             var positions = new (int X, int Z)[s.Total];
             var meshes = new NavTile?[s.Total];
-            var cachedAll = !s.IgnoreCache;
+            var completeCache = !s.IgnoreCache;
+            var changed = new List<(int X, int Z)>();
             var meshHashes = new ulong[s.Total];
             lock (s.Gate)
             {
@@ -53,25 +54,55 @@ public sealed partial class GroundMeshManager
                         positions[i] = tile;
                         meshes[i] = s.Meshes[tile];
                         meshHashes[i] = s.MeshHashes.GetValueOrDefault(tile, TileReuse.Absent);
-                        cachedAll &= !s.Failed.Contains(tile) && s.CandidateEntries.TryGetValue(tile, out var entry)
-                            && s.Fingerprints.TryGetValue(tile, out var fingerprint) && TileReuse.Matches(entry.Fingerprint, fingerprint);
+                        if (s.Failed.Contains(tile) || !s.CandidateEntries.TryGetValue(tile, out var entry) ||
+                            !s.Fingerprints.TryGetValue(tile, out var fingerprint))
+                            completeCache = false;
+                        else if (!TileReuse.Matches(entry.Fingerprint, fingerprint))
+                            changed.Add(tile);
                     }
-                cachedAll &= s.JumpsComplete && s.OriginalEntryCount == s.Total;
+                completeCache &= s.JumpsComplete && s.OriginalEntryCount == s.Total;
             }
-            if (cachedAll)
+            Dictionary<(int X, int Z), NavTile?>? patched = null;
+            var adjacentUpdates = 0;
+            if (GroundTiles.CanPatchDuty(s.Total, changed.Count, completeCache, s.State.IsDuty, s.Prebuild))
+            {
+                try
+                {
+                    var updates = GroundTiles.RebuildTouched(s.State.Inputs, changed, s.Candidates, true,
+                        s.LiveCache, s.Workers, out _, out var reused, cancel, s.Meshes);
+                    patched = new(s.Candidates);
+                    foreach (var (tile, mesh) in updates)
+                    {
+                        patched[tile] = mesh.PolyCount == 0 ? null : mesh;
+                        if (!changed.Contains(tile)) adjacentUpdates++;
+                    }
+                    Svc.Log.Information("Ground duty refresh T{Territory}: {Changed} changed tiles, {Updates} updated, {Reused} transfer sets reused",
+                        s.Territory, changed.Count, updates.Count, reused);
+                }
+                catch (Exception ex) when (ex is not OperationCanceledException)
+                {
+                    patched = null;
+                    Svc.Log.Warning(ex, "Local duty refresh failed in T{Territory}, checking reachability", s.Territory);
+                }
+            }
+            if (completeCache && changed.Count == 0 || patched != null)
             {
                 lock (s.Gate)
                 {
                     for (var i = 0; i < positions.Length; i++)
                     {
                         var tile = positions[i];
-                        var cached = s.Candidates[tile];
+                        var cached = (patched ?? s.Candidates)[tile];
                         s.StoreMesh(tile, cached);
                         s.Entries[tile] = s.CandidateEntries[tile];
                         s.Publication.RecordDone(tile);
                         if (cached is not null) { s.Tiles[cached.Id] = cached; s.Fresh.Add((tile, cached)); }
                     }
-                    s.ReusedAll = s.Loaded = s.Total;
+                    s.LocalPatch = patched != null;
+                    s.Rebuilt = changed.Count;
+                    s.MeshOnly = adjacentUpdates;
+                    s.Built = s.Rebuilt + s.MeshOnly;
+                    s.ReusedAll = s.Loaded = s.Total - s.Built;
                     s.SnappedSeeds = -1;
                     s.NormalReady = s.Total;
                     s.ExtendedSeconds = s.Clock.Elapsed.TotalSeconds;
@@ -385,12 +416,13 @@ public sealed partial class GroundMeshManager
                 {
                     try
                     {
-                        fingerprint = GroundTiles.Fingerprint(s.State.Inputs, tile.X, tile.Z, fingerprintBuffer);
+                        if (!s.CacheOnly) fingerprint = GroundTiles.Fingerprint(s.State.Inputs, tile.X, tile.Z, fingerprintBuffer);
                         TileEntry entry;
                         NavTile? candidate;
                         bool hasCandidate;
                         lock (s.Gate)
                         {
+                            if (s.CacheOnly) fingerprint = s.Fingerprints[tile];
                             hasCandidate = s.CandidateEntries.TryGetValue(tile, out entry);
                             candidate = s.Candidates.GetValueOrDefault(tile);
                         }

@@ -136,7 +136,6 @@ internal sealed partial class RouteExecutor : IDisposable
     {
         if (disposed)
             return;
-        automationLocks.SetActive(IsExecuting || selectingHousingWard || enteringResidence);
         if (!IsExecuting)
             return;
 
@@ -470,7 +469,6 @@ internal sealed partial class RouteExecutor : IDisposable
         divePath = null;
         Interlocked.Increment(ref routeStopVersion);
         CancelReachabilityQuery();
-        automationLocks.SetActive(false);
         core.CancelExecution();
         activeCommand = null;
         IsExecuting = false;
@@ -566,7 +564,6 @@ internal sealed partial class RouteExecutor : IDisposable
         try
         {
             Stop();
-            automationLocks.Dispose();
         }
         finally
         {

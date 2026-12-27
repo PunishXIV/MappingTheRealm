@@ -401,9 +401,12 @@ public static partial class GroundRoutes
         var points = RouteClearance.Apply(path.Points, path.Transfers, locator, 0.2f);
         var transfers = path.Transfers;
         RouteClearance.BendOntoRamps(path.Points, ref points, ref transfers, locator);
-        path = path with { Transfers = transfers };
         if (plans is { Length: > 0 } && body != null && collision != null)
-            AdjustLandingCorners(points, path.Transfers!, plans, collision, body);
+        {
+            AdjustLandingCorners(points, transfers!, plans, collision, body);
+            points = RemoveBlockedApproachCorners(points, transfers!, collision, body);
+        }
+        path = path with { Transfers = transfers };
         if (Vector3.DistanceSquared(end, to) > 0.01f * 0.01f)
         {
             Array.Resize(ref points, points.Length + 1);

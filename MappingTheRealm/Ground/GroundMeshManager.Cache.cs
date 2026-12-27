@@ -17,9 +17,22 @@ public sealed partial class GroundMeshManager
         {
             ReadMode(s);
             Load(s);
+            if (s.CacheOnly && (s.OriginalEntryCount != s.Total ||
+                !GroundTiles.CanLoadWithoutBuilding(s.State.Inputs, s.CandidateEntries, s.X0, s.Z0,
+                    s.X1, s.Z1, s.WithJumps, s.JumpsComplete, s.Fingerprints, s.Cts.Token)))
+            {
+                s.CacheMiss = true;
+                return;
+            }
         }
         catch (OperationCanceledException)
         {
+            return;
+        }
+        catch (Exception ex) when (s.CacheOnly)
+        {
+            s.CacheMiss = true;
+            Svc.Log.Warning(ex, "Ground cache validation failed in T{Territory}", s.Territory);
             return;
         }
         finally

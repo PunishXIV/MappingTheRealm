@@ -66,7 +66,6 @@ internal sealed partial class RouteExecutor : IDisposable
     private float terminalInteractableRange;
     private bool terminalNpcArrivedByFlight;
     private volatile bool disposed;
-    private readonly SharedAutomationLocks automationLocks = new();
     private TaskCompletionSource<uint>? routeCompletion;
     private int routeStopVersion;
 
@@ -690,7 +689,10 @@ internal sealed partial class RouteExecutor : IDisposable
         uint diveArrival = 0;
         var stopVersion = Volatile.Read(ref routeStopVersion);
         TaskCompletionSource<uint>? completion = null;
-        routeFlightChecks = new FlightRouteChecks(rejectedFlights);
+        routeFlightChecks = new FlightRouteChecks(rejectedFlights)
+        {
+            InteractionRadius = terminalInteractableBaseId == 0 ? null : WalkingPathValidation.UnloadedApproachRadius(terminalInteractableRange)
+        };
         sprintReservations = new SprintReservations();
         routeFlightToken = token;
         try

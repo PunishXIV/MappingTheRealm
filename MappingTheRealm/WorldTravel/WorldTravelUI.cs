@@ -689,7 +689,8 @@ internal sealed partial class WorldTravelUI(
         changed |= SwitchRow(L.T("Use aethernet"), ref settings.UseAethernet);
         changed |= SwitchRow(L.T("Use warps"), ref settings.UseWarps, "NPCs and objects that move you elsewhere.");
         changed |= SwitchRow(L.T("Use Chocobo Porters"), ref settings.UseChocoboPorter);
-        changed |= IntRow(L.T("Minimum teleport distance"), ref settings.MinimumTeleportDistance, 0, 10000, "%d yalms");
+        changed |= IntRow(L.T("Minimum teleport distance"), ref settings.MinimumTeleportDistance, 0, 10000, "%d yalms",
+            "Skip a same-zone teleport when a complete walking or flying route to the aetheryte is shorter than this distance.");
         if (changed) WorldTravelConfig.NotifyModified();
     }
 

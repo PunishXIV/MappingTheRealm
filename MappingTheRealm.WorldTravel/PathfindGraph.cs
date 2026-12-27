@@ -166,8 +166,10 @@ internal partial class PathfindGraph
         {
             foreach (var (targetNodeId, warpId, ownerId, ownerType, gilCost, availCheck) in edges)
             {
+                var cost = _nodes[sourceNodeId].TerritoryId == _nodes[targetNodeId].TerritoryId
+                    ? MappingNavigator.TravelCostModel.LocalWarpFixedCost : MappingNavigator.TravelCostModel.WarpNpcFixedCost;
                 _adjacency[sourceNodeId].Add(new GraphEdge(
-                    targetNodeId, MappingNavigator.TravelCostModel.WarpNpcFixedCost,
+                    targetNodeId, cost,
                     TravelMode.Warp, NodeType.PopRange,
                     $"{warpId}:{ownerId}:{ownerType}", availCheck,
                     gilCost: gilCost));

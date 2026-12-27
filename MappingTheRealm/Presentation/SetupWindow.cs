@@ -47,7 +47,7 @@ internal sealed class SetupWindow : Window
             ("Display", "Game map", "Setup.Map", nav.GameMap),
             ("Display", "In world", "Setup.World", nav.InWorld),
             ("Display", "Diagnostic overlays", "Setup.Overlays", overlays),
-            ("Navigation", "Pregenerate zones", "Setup.Prebuild", zones.DrawSetupGeneration),
+            ("Navigation", "Build zones in advance", "Setup.Prebuild", zones.DrawSetupGeneration),
         ];
         if (config.SetupPending) Open();
     }

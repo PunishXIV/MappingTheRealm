@@ -61,7 +61,7 @@ internal sealed partial class RouteExecutor
 
     private async Task<float?> FindDirectFlightLengthAsync(uint territoryId, Vector3 from, Vector3 to, CancellationToken token,
         List<Vector3>? measuredPath = null, bool respectMinimumMountDistance = true, FlightRouteChecks? checks = null,
-        bool walkChecked = false, float? walkLength = null)
+        bool recordFailure = false, float? walkLength = null)
     {
         var options = PlanningOptions;
         if (!options.UseFlight || !options.UseMount)
@@ -99,7 +99,7 @@ internal sealed partial class RouteExecutor
             var length = await measurement!.ConfigureAwait(false);
             if (length is null)
             {
-                if (checks != null && walkChecked && measuredPath == null && !IsTerminalInteractable(territoryId, to))
+                if (checks != null && recordFailure && measuredPath == null && !IsTerminalInteractable(territoryId, to))
                     checks.FailedDirect = (new(territoryId, from, to), walkLength);
                 ActiveReport?.Record("Direct flight rejected", $"No complete flight path to {to} in {TerritoryLabels.ForLog(territoryId)}.", updateStatus: false);
                 Svc.Log.Debug("MappingTheRealm rejected incomplete direct flight in T{Territory} to {Goal}", territoryId, to);
@@ -355,9 +355,9 @@ internal sealed partial class RouteExecutor
                 if (checks.Landings.ContainsKey(leg))
                     return true;
                 checks.Confirmed.Add(leg);
-                if (diving)
+                if (diving || checks.HasLocalWarp)
                 {
-                    checks.SwimLengths[leg] = distance;
+                    checks.FlightLengths[leg] = distance;
                     return true;
                 }
                 continue;

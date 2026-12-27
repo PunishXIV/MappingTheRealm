@@ -144,7 +144,7 @@ public sealed partial class GroundMeshManager
                     if (s.RestoredVariants > 0)
                         Svc.Log.Information("Restored {Count} ground tile variants in T{Territory}", s.RestoredVariants, s.Territory);
                     var write = s.RestoredVariants > 0 || s.Built > 0 || s.Entries.Count != s.OriginalEntryCount || s.IgnoreTransfers;
-                    if (write) WriteCache(s);
+                    if (write && !s.LocalPatch) WriteCache(s);
                     var buildFishing = NavigationPreferences.Current.Ground.AutoBuildFishing;
                     if (s.Prebuild && buildFishing)
                     {
@@ -159,7 +159,7 @@ public sealed partial class GroundMeshManager
                         _ = StartFishing(s, snapshot, buildFishing);
                     if (!write && s.Failed.Count == 0)
                         RepackCache(s, cancel);
-                    if (s.Built > 0)
+                    if (s.Built > 0 && !s.LocalPatch)
                     {
                         CollectBuildGarbage("build");
                     }

@@ -57,7 +57,7 @@ internal sealed partial class RouteExecutor : IDisposable
             directWalkLength = directWalk.Length;
             directPath = directWalk.Path;
             directFlightLength = await FindDirectFlightLengthAsync(start.Territory, start.Position, flightGoal, cancellationToken,
-                    checks: flightChecks, walkChecked: directWalkReachable.HasValue, walkLength: directWalkLength)
+                    checks: flightChecks, recordFailure: directWalkReachable.HasValue, walkLength: directWalkLength)
                 .ConfigureAwait(false);
             if (directFlightLength.HasValue)
                 flightChecks.Confirmed.Add(new(start.Territory, start.Position, flightGoal));
@@ -200,23 +200,26 @@ internal sealed partial class RouteExecutor : IDisposable
                     : null;
                 if (airborneNpc && crystalApproach is null)
                     interactionApproach = await TryNpcLandingAsync(start, queryCancellation.Token).ConfigureAwait(false);
-                var checkedFlight = terminal && areaContains is null && interactionApproach is null && crystalApproach is null &&
+                var checkedFlight = areaContains is null && interactionApproach is null && crystalApproach is null &&
+                    (terminal || localNavigation.IsReady) &&
                     !requireGroundTravel && useFlight && routeFlightChecks != null &&
                     !routeFlightChecks.GroundAlternatives.ContainsKey(new(startTerritoryId, start, goal)) &&
                     Vector3.Distance(start, goal) > Math.Max(localWalkThreshold, minMountDistance) &&
                     !localNavigation.IsDivePosition(start) && !localNavigation.IsDivePosition(goal);
                 if (checkedFlight)
                     directFlightLength = await FindDirectFlightLengthAsync(startTerritoryId, start, goal, queryCancellation.Token,
-                        checks: routeFlightChecks).ConfigureAwait(false);
+                        checks: routeFlightChecks, recordFailure: !terminal).ConfigureAwait(false);
                 if (directFlightLength is { } flight &&
                     routeFlightChecks?.Landings.ContainsKey(new(startTerritoryId, start, goal)) == false &&
-                    WalkingPathValidation.FlightBeatsGround(goal - start, terminalInteractableRange, flight))
+                    WalkingPathValidation.FlightBeatsGround(goal - start, terminal ? terminalInteractableRange : 0, flight))
                     directGoalReachable = false;
                 else if (interactionApproach is null)
                 {
                     var directPath = await FindDirectPath(start, goal, queryCancellation.Token).ConfigureAwait(false);
                     directGoalReachable = directPath.Reachable;
                     directWalkLength = directPath.Length;
+                    if (checkedFlight && routeFlightChecks?.FailedDirect is { } failed)
+                        routeFlightChecks.FailedDirect = directGoalReachable.HasValue ? (failed.Leg, directWalkLength) : null;
                     directWalkPartialEnd = directPath.PartialEnd;
                     if (directGoalReachable != true &&
                         await TryBeginDiveApproachAsync(startTerritoryId, start, goal, queryCancellation.Token,
@@ -272,7 +275,7 @@ internal sealed partial class RouteExecutor : IDisposable
                 if (!checkedFlight || diveFlightPath != null)
                     directFlightLength ??= await FindDirectFlightLengthAsync(startTerritoryId, start, goal, queryCancellation.Token,
                         goal == diveFlightGoal ? diveFlightPath : null, checks: routeFlightChecks,
-                        walkChecked: directGoalReachable.HasValue, walkLength: directWalkLength)
+                        recordFailure: directGoalReachable.HasValue, walkLength: directWalkLength)
                     .ConfigureAwait(false);
                 if (terminal && directFlightLength is null && directGoalReachable == false && interactionApproach is null &&
                     !walkToDoor && crystalApproach is null && useFlight && !requireGroundTravel &&

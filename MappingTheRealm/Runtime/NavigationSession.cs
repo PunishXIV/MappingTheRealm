@@ -40,7 +40,7 @@ internal sealed partial class NavigationSession : IDisposable
         public object FlightOwner => session.Territory.LoadOwner;
         public object? GroundOwner => session.Ground.GenerationId;
         public void BuildFlight() => session.Territory.Reload(false);
-        public void RefreshGround() => session.Ground.RefreshChangedTiles();
+        public void RefreshGround() => session.Ground.RefreshChangedTiles(manual: true);
         public void BuildGround(bool transfersOnly) => session.Ground.Restart(transfersOnly);
         public bool RestoreFlight() => session.Territory.Reload(true);
         public void RestoreGround() => session.Ground.Restart(false, restore: true);

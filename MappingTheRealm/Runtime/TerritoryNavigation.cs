@@ -125,6 +125,9 @@ public sealed partial class TerritoryNavigation : IDisposable
 
 	private readonly TerritoryIdentity _identity = new();
 	private TerritoryLoad? _active;
+	internal bool CacheOnly => _active?.CacheOnly == true;
+	internal bool FlightCacheMiss => _active?.CacheMiss == true;
+	internal bool CacheMiss => FlightCacheMiss || Ground?.CacheMiss == true;
 	internal object LoadOwner => (object?)_active ?? this;
 	internal BuildState LoadState => _active == null ? BuildState.Unavailable :
 		!_active.Finished ? BuildState.Busy : Query != null && mapLifetime == _active.Token ? BuildState.Ready : BuildState.Failed;
@@ -164,13 +167,15 @@ public sealed partial class TerritoryNavigation : IDisposable
 		LayoutDeferred = LayoutKey.DeferUpdate(watching, LayoutDeferred, loggedIn, transitioning, next);
 		if (LayoutDeferred) return;
 		var housing = resuming ? HousingWardSuffix(Svc.ClientState.TerritoryType) : "";
-		if (LayoutKey.NeedsReload(CurrentKey, next, _colliderCache?.Name, housing))
+		var prefs = NavigationPreferences.Current;
+		if (LayoutKey.NeedsReload(CurrentKey, next, _colliderCache?.Name, housing) ||
+			CacheOnly && CacheMiss && prefs.AutoLoad && prefs.AutoBuild)
 		{
-			if (!NavigationPreferences.Current.AutoLoad && CurrentKey.Length == 0)
+			if (!prefs.AutoLoad && CurrentKey.Length == 0)
 				return;
 			if (next == CurrentKey) Ground?.RefreshChangedTiles();
-			CurrentKey = NavigationPreferences.Current.AutoLoad ? next : "";
-			ReloadLayout(true);
+			CurrentKey = prefs.AutoLoad ? next : "";
+			ReloadLayout(true, !prefs.AutoBuild);
 		}
 		CheckColliderChanges();
 	}
@@ -183,11 +188,12 @@ public sealed partial class TerritoryNavigation : IDisposable
 		var key = _identity.Read();
 		if (key.Length == 0) return false;
 		CurrentKey = key;
+		if (allowLoadFromCache && Ground?.CacheMiss == true) Ground.RefreshChangedTiles();
 		ReloadLayout(allowLoadFromCache);
 		return true;
 	}
 
-	private void ReloadLayout(bool allowLoadFromCache)
+	private void ReloadLayout(bool allowLoadFromCache, bool cacheOnly = false)
 	{
 		Retire();
 		lock (_rebuiltTilesGate)
@@ -204,7 +210,7 @@ public sealed partial class TerritoryNavigation : IDisposable
 		sampling = null;
 		if (CurrentKey.Length > 0)
 		{
-			var load = new TerritoryLoad();
+			var load = new TerritoryLoad(cacheOnly);
 			sampling = _active = load;
 			_work.Post(token => LoadAsync(load, allowLoadFromCache, token), load.Token);
 		}

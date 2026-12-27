@@ -396,6 +396,10 @@ internal partial class PathfindGraph
 
         int bestArrival = -1;
         float bestArrivalCost = float.PositiveInfinity;
+        var directTeleport = approachArea.HasValue && playerEdges.Any(edge =>
+            edge.Mode == TravelMode.Teleport && edge.GilCost <= availableGil &&
+            _nodes[edge.ToNodeId].TerritoryId == targetTerritoryId &&
+            nav.CanEnterTerritory(start.TerritoryId, targetTerritoryId, targetTerritoryId, edge.Mode));
         bool useCostPriority = rankByCost || GlobalState.Current?.FlightChecks?.RankRemoteWalksByCost == true;
         while (frontier.Count > 0)
         {
@@ -476,6 +480,15 @@ internal partial class PathfindGraph
                     is not { } selectedEdge ||
                     ApplyFlightCheck(selectedEdge, expandingNode, neighborNode, nav, currentId == startId, currentLabel.SprintAge) is not { } checkedEdge)
                     continue;
+                if (directTeleport && currentLabel.IncomingEdge?.Mode == TravelMode.Teleport &&
+                    expandingNode.TerritoryId != targetTerritoryId && checkedEdge.GroundMovement == GroundMovementMode.Flight &&
+                    GlobalState.Current?.FlightChecks is { } checks)
+                {
+                    var leg = checks.WalkLeg(expandingNode, neighborNode);
+                    if (checks.RemoteWalks.TryGetValue(leg, out var walk) && walk is null or float.PositiveInfinity &&
+                        !checks.RemoteFlights.ContainsKey(leg))
+                        continue;
+                }
                 float edgeCost = checkedEdge.Cost;
 
                 float newCost = currentCost + edgeCost;

@@ -104,14 +104,24 @@ internal sealed partial class ZonePage(NavigationSession session, Action inspect
 
     private readonly record struct CurrentStatus(GroundStatistics Stats, MeshProgress Progress, bool Enabled, BuildState State, BuildState FlightState)
     {
-        internal string Ground => !Enabled ? "Disabled" : State == BuildState.Failed ? "Failed" :
-            Progress.WalkReadySeconds >= 0 ? "Walkable" : State.ToString();
-        internal string Jumps => !Enabled || !Stats.WithJumps ? "Disabled" : State.ToString();
-        internal string Flight => FlightState.ToString();
+        internal bool GroundMiss { get; init; }
+        internal bool FlightMiss { get; init; }
+
+        private static string Status(BuildState state, bool miss) =>
+            miss ? L.T("Needs build") : state == BuildState.Unavailable ? L.T("Not loaded") : state.ToString();
+
+        internal string Ground => !Enabled ? "Disabled" :
+            State != BuildState.Failed && Progress.WalkReadySeconds >= 0 ? "Walkable" : Status(State, GroundMiss);
+        internal string Jumps => !Enabled || !NavigationPreferences.Current.Ground.AllowJumps ? "Disabled" : Status(State, GroundMiss);
+        internal string Flight => Status(FlightState, FlightMiss);
     }
 
     private CurrentStatus ReadCurrentZone(uint id) => new(session.Ground.Statistics, session.Ground.Progress,
-        NavigationPreferences.Current.GroundMeshWanted(id), session.Ground.GenerationState, session.Territory.LoadState);
+        NavigationPreferences.Current.GroundMeshWanted(id), session.Ground.GenerationState, session.Territory.LoadState)
+        {
+            GroundMiss = session.Ground.CacheMiss,
+            FlightMiss = session.Territory.FlightCacheMiss
+        };
 
     private void CurrentZone()
     {
@@ -149,8 +159,11 @@ internal sealed partial class ZonePage(NavigationSession session, Action inspect
             (!enabled || ground.HasArchive) && validation is not { IsCompleted: false };
 
         ImGui.TextUnformatted($"{name}   /   T{id}");
+        var loadLabel = L.T("Load or build zone data");
         if (!NavigationPreferences.Current.AutoLoad && nav.CurrentKey.Length == 0)
-            ImGui.TextWrapped("Automatic loading is off. Select Reload from cache or use /mtr reload to load this zone.");
+            ImGui.TextWrapped($"Automatic loading is off. Select “{loadLabel}” or use /mtr reload.");
+        else if (nav.CacheMiss)
+            ImGui.TextWrapped($"Zone data is missing or outdated. Select “{loadLabel}” or use /mtr reload.");
         ImGui.TextDisabled($"Ground builder {BuilderHash.Version}    Flight format {TerritoryMap.Version}");
         if (ImGui.CollapsingHeader("Layout and cache keys"))
         {
@@ -170,7 +183,7 @@ internal sealed partial class ZonePage(NavigationSession session, Action inspect
                 ImGui.TableHeadersRow();
                 Row(L.T("Ground"), current.Ground,
                     bytes?.Ground, RebuildScope.Ground, inspectGround, busy || !enabled);
-                Row("Jumps & drops", current.Jumps,
+                Row(L.T("Jumps and drops"), current.Jumps,
                     bytes?.Jumps, RebuildScope.Jumps, inspectGround, busy || !enabled || !stats.WithJumps);
                 FishingRow(id, name, bytes?.Fishing, busy);
                 Row(flightState == BuildState.Ready && nav.Map?.Volume == null ? L.T("Layout") : L.T("Flight"), current.Flight,
@@ -208,16 +221,18 @@ internal sealed partial class ZonePage(NavigationSession session, Action inspect
         using (ImRaii.Disabled(busy))
         {
             using (ImRaii.Disabled(!enabled || state == BuildState.Unavailable || flightState != BuildState.Ready))
-                if (ImGui.Button("Refresh changed tiles")) notice = generation.RefreshGround();
+                if (ImGui.Button(L.T("Refresh changed ground tiles"))) notice = generation.RefreshGround();
             if (ImGui.IsItemHovered())
                 ImGui.SetTooltip("Rescan ground geometry and reuse matching tiles and jump jobs. Flight data stays unchanged.");
-            if (ImGui.Button("Rebuild entire zone")) Start(RebuildScope.All);
-            ImGui.SameLine();
-            if (ImGui.Button("Reload from cache")) notice = generation.Reload();
+            if (ImGui.Button(L.T("Rebuild zone from scratch"))) Start(RebuildScope.All);
+            NextButton(loadLabel);
+            if (ImGui.Button(loadLabel)) notice = generation.Reload();
+            if (ImGui.IsItemHovered())
+                ImGui.SetTooltip("Use matching cached data and build what is missing or outdated, even when automatic building is off.");
         }
         if (active)
         {
-            ImGui.SameLine();
+            NextButton("Cancel rebuild");
             if (ImGui.Button("Cancel rebuild")) { generation.Cancel(); notice = null; }
         }
         using (ImRaii.Disabled(!canCheck))
@@ -231,7 +246,7 @@ internal sealed partial class ZonePage(NavigationSession session, Action inspect
                 notice = null;
             }
         ImGui.SameLine();
-        if (ImGui.Button("Open cache directory"))
+        if (ImGui.Button(L.T("Open cache folder")))
         {
             try { Process.Start(new ProcessStartInfo(nav.CacheDirectory) { UseShellExecute = true }); }
             catch (Exception error) { notice = error.Message; }

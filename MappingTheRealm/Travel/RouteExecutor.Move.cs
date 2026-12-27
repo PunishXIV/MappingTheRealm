@@ -33,6 +33,14 @@ internal sealed partial class RouteExecutor
             return;
         }
 
+        if (optionalCloseApproach && !IsReadyForMovement() && Svc.Objects.LocalPlayer is { } local &&
+            IsTerminalInteractionReady(local.Position, "optional approach interrupted", normalRange: true))
+        {
+            if (commandIssued) localNavigation.StopMovement();
+            outcome.Complete = true;
+            return;
+        }
+
         if (!commandIssued && CurrentRouteSteps.Length > 0 &&
             command.ShouldReplanArrivalWalk(CurrentRouteSteps[0].FromTerritoryId, currentTerritory,
                 terminalInteractableTerritoryId, CurrentRouteStepIndex == CurrentRouteSteps.Length - 1))

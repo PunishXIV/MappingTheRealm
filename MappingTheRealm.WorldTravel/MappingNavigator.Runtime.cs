@@ -350,6 +350,7 @@ internal partial class MappingNavigator
         public static readonly float TeleportFixedCost = 11.0f;
         public static readonly float AethernetFixedCost = 3.0f;
         public static readonly float WarpNpcFixedCost = 6.0f;
+        public static readonly float LocalWarpFixedCost = 7.0f;
         public static readonly float ZoneTransitionFixedCost = 6.0f;
         public static readonly float SameTerritoryDetourPenalty = 180.0f;
 

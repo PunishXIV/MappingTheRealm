@@ -159,7 +159,7 @@ public sealed partial class TerritoryNavigation
                 return PrepareMap(scene, plots == null ? key : diskKey, useCache, load);
             }, result =>
             {
-                if (!ReferenceEquals(_active, load))
+                if (result == null || !ReferenceEquals(_active, load))
                     return;
 
                 if (furniture != null)
@@ -279,7 +279,7 @@ public sealed partial class TerritoryNavigation
         return SaveColliderBaseline(cache, scene, builder.Scene);
     }
 
-    private PreparedMap PrepareMap(SceneDefinition scene, string key, bool useCache, TerritoryLoad load)
+    private PreparedMap? PrepareMap(SceneDefinition scene, string key, bool useCache, TerritoryLoad load)
     {
         long before = GC.GetAllocatedBytesForCurrentThread();
         scene.RemoveRuntimeFurnishings(scene.IsCosmicExploration);
@@ -293,7 +293,7 @@ public sealed partial class TerritoryNavigation
         }
 
         bool repack = false;
-        (TerritoryMap, Dictionary<ColliderKey, ColliderSnapshot>) ReadOrBuild()
+        (TerritoryMap, Dictionary<ColliderKey, ColliderSnapshot>)? ReadOrBuild()
         {
             using var guard = new MeshFileLock(cache.FullName, load.Token);
             cache.Refresh();
@@ -324,7 +324,7 @@ public sealed partial class TerritoryNavigation
                             Log($"Refreshing {changed.Count} of {builder.ColumnCount} flight columns for live layout");
                         }
                     }
-                    if (builder == null)
+                    if (builder == null || changed?.Count == 0 && load.CacheOnly)
                     {
                         ApplyLayout(cached);
                         return (cached, saved);
@@ -339,6 +339,7 @@ public sealed partial class TerritoryNavigation
             }
 
             load.Token.ThrowIfCancellationRequested();
+            if (!load.CanBuild()) return null;
             builder ??= new FlightMapBuilder(scene);
             if (!load.Finished)
                 load.Start(builder.ColumnCount, MeshActivity.Flight(changed?.Count, builder.ColumnCount));
@@ -350,7 +351,8 @@ public sealed partial class TerritoryNavigation
             return (builder.Map, baseline);
         }
 
-        var (map, baseline) = ReadOrBuild();
+        if (ReadOrBuild() is not { } result) return null;
+        var (map, baseline) = result;
         load.Token.ThrowIfCancellationRequested();
         string hash = map.VolumeHash();
         load.Token.ThrowIfCancellationRequested();

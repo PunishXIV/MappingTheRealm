@@ -20,6 +20,7 @@ public sealed record GroundScene(uint Territory, string CacheKey, ulong Hash, IR
     HashSet<ulong>? MovingGroups = null, IReadOnlyList<GroundLink>? Links = null, bool SupportsFlight = false)
 {
     internal IReadOnlyList<SoupInput> Gates { get; init; } = [];
+    internal bool IsDuty { get; init; }
     internal Vector3[] GateSides { get; init; } = [];
 }
 
@@ -69,7 +70,7 @@ public sealed partial class GroundMeshManager : IDisposable
         public int WaveReused;
         public string WavesFile => CacheFile + "waves";
         public string JumpsFile => CacheFile + "jumps";
-        public bool JumpsComplete, RepackGround;
+        public bool JumpsComplete, RepackGround, LocalPatch;
         public readonly object GenerationId = new();
         public bool IgnoreTransfers;
         public volatile bool CacheFinished;
@@ -90,7 +91,7 @@ public sealed partial class GroundMeshManager : IDisposable
         public readonly WorldBuilder Links = new(GroundTiles.Settings.SeamHeightTolerance);
         public readonly GroundLinker Linker = new();
         public int LinkCount = -1;
-        public bool LiveRebuilding;
+        public bool LiveRebuilding, CheckRequested;
         public readonly HashSet<(int X, int Z)> PendingJumps = [];
         public Task? JumpWork;
         public CancellationTokenSource? JumpCancel;
@@ -151,7 +152,8 @@ public sealed partial class GroundMeshManager : IDisposable
         public long SoupBytes;
         public int Workers;
         public ThreadPriority BuildPriority;
-        public bool IgnoreCache;
+        public bool IgnoreCache, CacheOnly;
+        public volatile bool CacheMiss;
         public bool Prebuild;
         public readonly List<(Vector2 Min, Vector2 Max)> ReuseGuards = [];
         public readonly HashSet<ulong> GuardedKeys = [];
@@ -324,7 +326,7 @@ public sealed partial class GroundMeshManager : IDisposable
     {
         lock (s.Gate)
         {
-            var phase = s.Loading ? MeshPhase.Loading : s.FinishedSeconds >= 0 ? MeshPhase.Ready : MeshPhase.Building;
+            var phase = s.CacheMiss ? MeshPhase.Idle : s.Loading ? MeshPhase.Loading : s.FinishedSeconds >= 0 ? MeshPhase.Ready : MeshPhase.Building;
             var seconds = s.FinishedSeconds >= 0 ? s.FinishedSeconds : s.Clock.Elapsed.TotalSeconds;
             var built = s.Publication.Done - s.Loaded;
             var rate = s.Loading || built == 0 ? 0 : built / Math.Max(1e-3, seconds - s.LoadedSeconds);
@@ -344,7 +346,9 @@ public sealed partial class GroundMeshManager : IDisposable
         }
     }
 
-    public string Status => Progress switch
+    internal bool CacheMiss => session?.CacheMiss == true;
+
+    public string Status => CacheMiss ? "No matching ground cache. Use /mtr reload to build it." : Progress switch
     {
         { Phase: MeshPhase.Idle } => "Idle",
         { Phase: MeshPhase.Ready } p => $"Ready, {p.NonEmpty} of {p.Total} tiles non-empty, {Fmt(p.Seconds, "F1")} s; walking ready after {Fmt(p.WalkReadySeconds, "F1")} s" +
@@ -364,6 +368,7 @@ public sealed partial class GroundMeshManager : IDisposable
         get
         {
             if (session is not { } s) return failedKey == null ? BuildState.Unavailable : BuildState.Failed;
+            if (s.CacheMiss) return BuildState.Failed;
             if (!s.CacheFinished) return BuildState.Busy;
             lock (s.Gate)
                 return s.LiveRebuilding || s.PendingJumps.Count != 0 ? BuildState.Busy :
@@ -389,10 +394,13 @@ public sealed partial class GroundMeshManager : IDisposable
         }
     }
 
-    internal void RefreshChangedTiles()
+    internal void RefreshChangedTiles(bool manual = false)
     {
         failedKey = null;
-        if (session is { } s) End(s);
+        if (session is not { } s) return;
+        if (manual && s.State.IsDuty && GenerationState == BuildState.Ready)
+            s.CheckRequested = true;
+        else End(s);
     }
 
     internal void Restart(bool transfersOnly, bool restore = false)
@@ -440,7 +448,7 @@ public sealed partial class GroundMeshManager : IDisposable
             End(s);
             if (wanted && s.NavmeshKey == key && s.OptInTerritory == territory)
             {
-                Start(s.State, s.NavmeshKey, s.OptInTerritory, s.StaticBaseline, s.SettledFilePoses);
+                Start(s.State, s.NavmeshKey, s.OptInTerritory, s.StaticBaseline, s.SettledFilePoses, cacheOnly: navmesh.CacheOnly);
                 s = session;
             }
             else
@@ -451,7 +459,7 @@ public sealed partial class GroundMeshManager : IDisposable
             pendingKey = null;
             pendingStartId++;
         }
-        var captureWanted = wanted && !navmesh.SamplingLayout && s == null && !preparingScene && failedKey != key;
+        var captureWanted = wanted && !navmesh.SamplingLayout && (s == null || s.CheckRequested) && !preparingScene && failedKey != key;
         var housingPending = captureWanted && TerritoryNavigation.HousingWardPending(territory);
         if (housingPending && housingWaitKey == null)
         {
@@ -468,6 +476,7 @@ public sealed partial class GroundMeshManager : IDisposable
             }
             try
             {
+                if (s != null) s.CheckRequested = false;
                 var scene = new SceneDefinition();
                 scene.FillFromActiveLayout();
                 navmesh.StabilizeLayout(scene);
@@ -489,7 +498,7 @@ public sealed partial class GroundMeshManager : IDisposable
                 }
                 pendingKey = key;
                 preparingScene = true;
-                _ = PrepareScene(scene, territory, key, baseKey, navmesh,
+                _ = PrepareScene(scene, territory, key, baseKey, navmesh, s,
                     ++pendingStartId, layoutTerritory, layoutCfc, layerFilterKey, furnishings);
             }
             catch (Exception ex)
@@ -510,13 +519,13 @@ public sealed partial class GroundMeshManager : IDisposable
     private void Start(GroundScene state, string navmeshKey, uint optInTerritory,
         IReadOnlyDictionary<ColliderKey, ColliderSnapshot>? colliderBaseline,
         IReadOnlyDictionary<ulong, FFXIVClientStructs.FFXIV.Client.LayoutEngine.Transform> settledFilePoses, bool ignoreCache = false,
-        bool prebuild = false, bool transfersOnly = false)
+        bool prebuild = false, bool transfersOnly = false, bool cacheOnly = false)
     {
         var (x0, z0, x1, z1) = GroundTiles.TileRange(state.Inputs);
         var position = prebuild ? Vector3.Zero : Svc.Objects.LocalPlayer?.Position ?? Vector3.Zero;
         var cacheFiles = GroundTiles.CacheFiles(cacheFolder.FullName, state.CacheKey);
         var s = new Session(state, navmeshKey, optInTerritory, colliderBaseline, settledFilePoses, x0, z0, x1, z1, position,
-            cacheFiles.Ground, cacheFiles.Tiles, seedFile) { IgnoreCache = ignoreCache, IgnoreTransfers = transfersOnly, Prebuild = prebuild };
+            cacheFiles.Ground, cacheFiles.Tiles, seedFile) { IgnoreCache = ignoreCache, IgnoreTransfers = transfersOnly, Prebuild = prebuild, CacheOnly = cacheOnly };
         if (prebuild) this.prebuild = s;
         else
         {

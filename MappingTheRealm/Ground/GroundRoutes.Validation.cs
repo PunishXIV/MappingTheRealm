@@ -223,15 +223,38 @@ public static partial class GroundRoutes
         var turn = corner - direction * back + across * 0.5f;
         if (!queries.GroundSphereSupport(turn + Vector3.UnitY * body.StepHeight, 2 * body.StepHeight, out turn.Y))
             return corner;
-        bool Supported(Vector3 start, Vector3 end)
+        return Supported(queries, landing, turn) && Supported(queries, turn, next) ? turn : corner;
+    }
+
+    private static bool Supported(BodyQueries queries, Vector3 start, Vector3 end)
+    {
+        if (!queries.SweepClear(start, end)) return false;
+        var steps = Math.Max(1, (int)MathF.Ceiling(Vector3.Distance(start, end) / 0.1f));
+        for (int j = 0; j <= steps; j++)
+            if (!queries.StandingFace(Vector3.Lerp(start, end, j / (float)steps), 0.15f, out _)) return false;
+        return true;
+    }
+
+    internal static Vector3[] RemoveBlockedApproachCorners(Vector3[] points, PathTransfer[] transfers,
+        Func<Aabb, BodyQueries?> collision, BodyParams body)
+    {
+        for (var i = 0; i < transfers.Length; i++)
         {
-            if (!queries.SweepClear(start, end)) return false;
-            var steps = Math.Max(1, (int)MathF.Ceiling(Vector3.Distance(start, end) / 0.1f));
-            for (int j = 0; j <= steps; j++)
-                if (!queries.StandingFace(Vector3.Lerp(start, end, j / (float)steps), 0.15f, out _)) return false;
-            return true;
+            var at = transfers[i].Takeoff;
+            if (transfers[i].Kind is TransferKind.Link or TransferKind.Drop || at < 2 ||
+                i > 0 && transfers[i - 1].Takeoff + 1 >= at - 1) continue;
+            var from = points[at - 2];
+            var corner = points[at - 1];
+            var takeoff = points[at];
+            if (Vector3.Distance(corner, takeoff) > body.Radius || Vector3.Distance(from, takeoff) > body.Radius ||
+                Vector3.Dot(corner - from, takeoff - corner) >= 0) continue;
+            var queries = collision(new Aabb(from, from).Encapsulate(corner).Encapsulate(takeoff).Expand(2));
+            if (queries == null || queries.Clear(corner) || !Supported(queries, from, takeoff)) continue;
+            points = [.. points.AsSpan(0, at - 1), .. points.AsSpan(at)];
+            for (var j = i; j < transfers.Length; j++)
+                transfers[j] = transfers[j] with { Takeoff = transfers[j].Takeoff - 1 };
         }
-        return Supported(landing, turn) && Supported(turn, next) ? turn : corner;
+        return points;
     }
 
     internal static ValidatedRoute RemoveJumpBacktracks(NavWorld world, PointLocator locator, PolyanyaSearch search,

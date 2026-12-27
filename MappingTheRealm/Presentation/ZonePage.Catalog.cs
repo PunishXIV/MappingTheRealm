@@ -219,7 +219,7 @@ internal sealed partial class ZonePage
             }
         ImGui.SameLine();
         using (ImRaii.Disabled(!catalog!.IsCompleted || inventory is { IsCompleted: false }))
-            if (ImGui.Button(L.T("Refresh inventory")))
+            if (ImGui.Button(L.T("Rescan cache files")))
             {
                 if (catalog.IsFaulted) catalog = Task.Run(() => ReadAreas(token), token);
                 ScanFiles();
@@ -320,7 +320,9 @@ internal sealed partial class ZonePage
             ImGui.TableNextColumn();
             bool queued = ground.Queued(id);
             bool building = ground.BackgroundTerritory == id;
-            string state = id == current ? session.Territory.LoadState == BuildState.Ready ? "Loaded" : "Current" :
+            string state = id == current ? session.Territory.CacheMiss ? "Needs build" :
+                session.Territory.LoadState == BuildState.Ready &&
+                (!NavigationPreferences.Current.GroundMeshWanted(id) || ground.GenerationState == BuildState.Ready) ? "Loaded" : "Current" :
                 building ? ground.BackgroundPhase ?? "Building" : queued ? "Queued" :
                 ground.WalkingWindow == id ? "Walk window" : ground.BackgroundResult(id);
             ImGui.TextUnformatted(L.T(area.LiveOnly && id != current ? "Live visit required" : state));

@@ -41,7 +41,20 @@ internal sealed class TerritoryLoad : IDisposable
     private int completed;
     private int total;
 
-    public TerritoryLoad() => Token = lifetime.Token;
+    public TerritoryLoad(bool cacheOnly = false)
+    {
+        CacheOnly = cacheOnly;
+        Token = lifetime.Token;
+    }
+
+    internal bool CacheOnly { get; }
+    internal bool CacheMiss { get; private set; }
+    internal bool CanBuild()
+    {
+        if (!CacheOnly || Finished) return true;
+        CacheMiss = true;
+        return false;
+    }
     public CancellationToken Token { get; }
 
     public float Progress

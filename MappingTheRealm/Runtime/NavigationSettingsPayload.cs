@@ -10,6 +10,7 @@ namespace MappingTheRealm.Navigation;
 internal sealed class NavigationSettingsPayload(NavigationPreferences settings)
 {
     public bool AutoLoadNavmesh { get => settings.AutoLoad; set => settings.AutoLoad = value; }
+    public bool AutoBuildNavmesh { get => settings.AutoBuild; set => settings.AutoBuild = value; }
     public bool AlignCameraToMovement { get => settings.Movement.AlignCamera; set => settings.Movement.AlignCamera = value; }
     public float AlignCameraHeight { get => settings.Movement.CameraPitch; set => settings.Movement.CameraPitch = value; }
     public bool UseDtrBar { get => settings.Display.UseDtrBar; set => settings.Display.UseDtrBar = value; }

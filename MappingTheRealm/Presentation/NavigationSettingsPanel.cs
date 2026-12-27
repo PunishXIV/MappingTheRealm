@@ -62,12 +62,12 @@ internal readonly struct NavigationSettingsPanel(NavigationPreferences prefs)
     internal static void DrawQuick(NavigationPreferences prefs, uint territory)
     {
         var panel = new NavigationSettingsPanel(prefs);
-        panel.Row(L.T("Build zone data on zone change"), ref prefs.AutoLoad, "Load or build navigation data when changing zones.");
+        panel.ZoneLoading();
         var enabled = prefs.GroundMeshWanted(territory);
         if (TravelUI.UiWidgets.SwitchRow(L.T("Ground mesh in this zone"), ref enabled, "Without it, this zone has no walking routes."))
             prefs.SetGroundMesh(territory, enabled);
         panel.Row(L.T("Align camera to movement"), ref prefs.Movement.AlignCamera);
-        panel.Row(L.T("Cancel on input"), ref prefs.Movement.CancelOnInput, "Cancel the current path when you move the character yourself.");
+        panel.Row(L.T("Cancel on manual movement"), ref prefs.Movement.CancelOnInput, "Cancel the current path when you move the character yourself.");
         panel.Row(L.T("Stop when stuck"), ref prefs.Movement.StopOnStall);
         panel.Row(L.T("Jumps and drops"), ref prefs.Ground.AllowJumps, "Off builds walking geometry only.", "Experimental");
         panel.Row(L.T("Automatic drop limit"), ref prefs.Ground.AutomaticDropLimit, "No depth cap outside combat. Combat limits drops to 9 m. Off sets a manual cap.");
@@ -111,10 +111,17 @@ internal readonly struct NavigationSettingsPanel(NavigationPreferences prefs)
 
     private static readonly string[] Styles = ["Direct", "Balanced", "Gentle"];
 
+    private void ZoneLoading()
+    {
+        Row(L.T("Automatically load cached zone data"), ref prefs.AutoLoad, "Load saved navigation data when changing zones. Turn off to load manually with /mtr reload.");
+        using (ImRaii.Disabled(!prefs.AutoLoad))
+            Row(L.T("Automatically build missing zone data"), ref prefs.AutoBuild, "Build missing or outdated data on zone entry. When off, use /mtr reload to build it manually.");
+    }
+
     internal void Generation(uint territory)
     {
-        Row(L.T("Build zone data on zone change"), ref prefs.AutoLoad, "Load or build navigation data when changing zones.");
-        Row(L.T("Build fishing spots"), ref prefs.Ground.AutoBuildFishing, "Build fishing spots automatically.");
+        ZoneLoading();
+        Row(L.T("Automatically build fishing spots"), ref prefs.Ground.AutoBuildFishing, L.T("Generate fishing stands after ground builds. Off saves time and disk space. You can build them later in Zone management."));
         if (territory == 0 || !Svc.ClientState.IsLoggedIn)
         {
             TravelUI.UiWidgets.Note(L.T("Setup.NoZone"));
@@ -193,7 +200,7 @@ internal readonly struct NavigationSettingsPanel(NavigationPreferences prefs)
 
     internal void Recovery()
     {
-        Row(L.T("Cancel on input"), ref prefs.Movement.CancelOnInput, "Cancel the current path when you move the character yourself.");
+        Row(L.T("Cancel on manual movement"), ref prefs.Movement.CancelOnInput, "Cancel the current path when you move the character yourself.");
         Row(L.T("Stop when stuck"), ref prefs.Movement.StopOnStall);
         if (prefs.Movement.StopOnStall)
         {
@@ -201,7 +208,7 @@ internal readonly struct NavigationSettingsPanel(NavigationPreferences prefs)
                 "The distance per second below which you count as stuck.");
             IntSlider("Stuck timeout", ref prefs.Movement.StallTimeoutMs, 100, 10_000, "%d ms",
                 "How long you can stay under the stuck tolerance before pathing stops.");
-            Row(L.T("Retry after stop"), ref prefs.Movement.RetryOnStall, "Find a new path after being stuck.");
+            Row(L.T("Reroute when stuck"), ref prefs.Movement.RetryOnStall, "Find a new path after being stuck.");
         }
     }
 

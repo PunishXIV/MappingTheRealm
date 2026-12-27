@@ -25,6 +25,7 @@ internal sealed partial class TravelHost : IDisposable
     private readonly ShutdownPlan shutdown = new();
     private Task<RealmNavigator>? navigator;
     private readonly RouteQueue routeQueue = new();
+    private readonly SharedAutomationLocks automationLocks = new();
     private readonly System.Collections.Concurrent.ConcurrentDictionary<string, (string Code, string Message, string Report)> failures = new();
     private TravelReport? latestReport;
     private volatile bool disposed;
@@ -74,6 +75,7 @@ internal sealed partial class TravelHost : IDisposable
         }, lifetime.Token);
         shutdown.Append(StopActiveRoute);
         shutdown.Append(lifetime.Cancel);
+        shutdown.Append(automationLocks.Dispose);
         try
         {
             BindEndpoints(pluginInterface);
@@ -104,6 +106,12 @@ internal sealed partial class TravelHost : IDisposable
 
     private static string FormatIds(uint[]? ids) => ids is null ? "<null>"
         : $"[{string.Join(", ", ids.Take(16))}{(ids.Length > 16 ? $", ... ({ids.Length} total)" : "")}]";
+
+    private Task PauseAutomationAsync(bool pause) => disposed ? Task.CompletedTask :
+        Svc.Framework.RunOnFrameworkThread(() =>
+        {
+            if (!disposed) automationLocks.SetActive(pause);
+        });
 
     private static Task<string> RequestOriginAsync(CancellationToken token) =>
         Svc.Framework.RunOnFrameworkThread(() =>
@@ -142,7 +150,8 @@ internal sealed partial class TravelHost : IDisposable
             Svc.Log.Information("MappingTheRealm {Request} requested by {Caller}: from {Origin} to {Destination}",
                 request, caller, origin, destination);
             report = new TravelReport(request, caller, origin, destination);
-            var result = await ExecuteRouteAsync(owner, run, report, movementOptions, route);
+            var result = await active.RunAsync(PauseAutomationAsync,
+                () => ExecuteRouteAsync(owner, run, report, movementOptions, route));
             Svc.Log.Information("MappingTheRealm {Request} completed for {Caller} in {ElapsedMs} ms: from {Origin} to {Destination}",
                 request, caller, (long)Stopwatch.GetElapsedTime(start).TotalMilliseconds, origin, destination);
             return result;

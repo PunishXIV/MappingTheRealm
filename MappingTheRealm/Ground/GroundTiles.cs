@@ -173,9 +173,51 @@ public static class GroundTiles
         IReadOnlyList<(int X, int Z)> touched, IReadOnlyDictionary<(int X, int Z), NavTile?> existing, bool withJumps,
         CancellationToken cancel) => RebuildTouched(inputs, touched, existing, withJumps, null, 1, out _, out _, cancel);
 
+    internal static bool CanLoadWithoutBuilding(IReadOnlyList<SoupInput> inputs,
+        IReadOnlyDictionary<(int X, int Z), TileEntry> entries, int x0, int z0, int x1, int z1,
+        bool withJumps, bool jumpsComplete, Dictionary<(int X, int Z), TileFingerprint> fingerprints, CancellationToken cancel)
+    {
+        if (withJumps && !jumpsComplete || entries.Count != (x1 - x0 + 1) * (z1 - z0 + 1)) return false;
+        var buffer = new List<FingerprintItem>();
+        Span<(int X, int Z)> adjacent = stackalloc (int, int)[8];
+        for (var z = z0; z <= z1; z++)
+            for (var x = x0; x <= x1; x++)
+            {
+                cancel.ThrowIfCancellationRequested();
+                if (!entries.TryGetValue((x, z), out var entry)) return false;
+                var fingerprint = Fingerprint(inputs, x, z, buffer);
+                if (!TileReuse.Matches(entry.Fingerprint, fingerprint)) return false;
+                fingerprints[(x, z)] = fingerprint;
+                if (!withJumps || entry.Mesh == TileReuse.Absent) continue;
+                Neighbours(x, z, adjacent);
+                for (var n = 0; n < adjacent.Length; n++)
+                    if (entry.Neighbours[n] != (entries.TryGetValue(adjacent[n], out var other) ? other.Mesh : TileReuse.Absent))
+                        return false;
+            }
+        return true;
+    }
+
+    internal static bool SameInputs(IReadOnlyList<SoupInput> before, IReadOnlyList<SoupInput> after)
+    {
+        if (before.Count != after.Count) return false;
+        for (int i = 0; i < before.Count; i++)
+        {
+            var a = before[i];
+            var b = after[i];
+            if (a.Instance != b.Instance || !Nullable.Equals(a.LayoutBounds, b.LayoutBounds) || (a.Mesh == null) != (b.Mesh == null) ||
+                TileReuse.Item(a.Instance, a.Mesh, a.InstanceSet, a.InstanceClear, a.TriangleSet) !=
+                TileReuse.Item(b.Instance, b.Mesh, b.InstanceSet, b.InstanceClear, b.TriangleSet)) return false;
+        }
+        return true;
+    }
+
+    internal static bool CanPatchDuty(int total, int changed, bool complete, bool duty, bool prebuild) =>
+        complete && duty && !prebuild && changed is > 0 and <= 4 && changed * 16 <= total;
+
     internal static List<((int X, int Z) Tile, NavTile Mesh)> RebuildTouched(IReadOnlyList<SoupInput> inputs,
         IReadOnlyList<(int X, int Z)> touched, IReadOnlyDictionary<(int X, int Z), NavTile?> existing, bool withJumps,
-        LiveCache? cache, int workers, out int reusedMeshes, out int reusedJumps, CancellationToken cancel)
+        LiveCache? cache, int workers, out int reusedMeshes, out int reusedJumps, CancellationToken cancel,
+        IReadOnlyDictionary<(int X, int Z), NavTile?>? prepared = null)
     {
         reusedMeshes = 0;
         var hits = 0;
@@ -198,7 +240,8 @@ public static class GroundTiles
             var soup = Soup(inputs, tile.X, tile.Z);
             var hash = cache == null ? 0 : SoupHash(soup);
             NavTile? mesh = null;
-            var reused = cache != null && cache.Meshes.TryGet(id, hash, 0, [], out mesh);
+            var reused = prepared != null ? prepared.TryGetValue(tile, out mesh) :
+                cache != null && cache.Meshes.TryGet(id, hash, 0, [], out mesh);
             if (!reused)
             {
                 mesh = BuildMesh(soup, tile.X, tile.Z, cancel, out _);

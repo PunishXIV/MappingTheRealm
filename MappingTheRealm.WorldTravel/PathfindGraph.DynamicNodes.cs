@@ -162,7 +162,7 @@ internal partial class PathfindGraph
             FlightRouteChecks.CanProbeWalk(from, to))
         {
             bool measured;
-            var leg = FlightRouteChecks.WalkLeg(from, to);
+            var leg = checks.WalkLeg(from, to);
             (distance, measured) = checks.WalkDistance(leg, state.CurrentTerritory, straight, legacy);
             bool hasFlight = checks.RemoteFlights.TryGetValue(leg, out var flightDistance);
             if (measured || checks.RemoteWalkBounds.ContainsKey(leg) || hasFlight)
@@ -213,8 +213,8 @@ internal partial class PathfindGraph
             edge = edge.WithGroundTravel(travel.Cost, travel.Mode);
         }
 
-        if (edge.GroundMovement == GroundMovementMode.Flight && checks.SwimLengths.TryGetValue(leg, out var swim))
-            return edge.WithGroundTravel(MappingNavigator.TravelCostModel.FlightTravelCost(swim, isInitialEdge), GroundMovementMode.Flight);
+        if (edge.GroundMovement == GroundMovementMode.Flight && checks.FlightLengths.TryGetValue(leg, out var lengthFlown))
+            return edge.WithGroundTravel(MappingNavigator.TravelCostModel.FlightTravelCost(lengthFlown, isInitialEdge), GroundMovementMode.Flight);
 
         if (edge.GroundMovement == GroundMovementMode.GroundMount && checks.FootAlternatives.TryGetValue(leg, out var footLength))
         {

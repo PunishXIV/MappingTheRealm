@@ -75,7 +75,7 @@ internal sealed class DiagnosticExport(NavigationSession session, FileDialogMana
             Territory = territory, Map = Svc.ClientState.MapId,
             Settings = new
             {
-                prefs.AutoLoad, GroundEnabled = prefs.GroundMeshWanted(territory),
+                prefs.AutoLoad, prefs.AutoBuild, GroundEnabled = prefs.GroundMeshWanted(territory),
                 prefs.Ground.AllowJumps, prefs.Ground.AutomaticDropLimit, prefs.Ground.MaxDrop, prefs.Ground.WorkerCount,
                 prefs.Ground.AutoBuildFishing, prefs.Flight.Randomness,
                 prefs.Movement.Style, prefs.Movement.CancelOnInput, prefs.Movement.StopOnStall,

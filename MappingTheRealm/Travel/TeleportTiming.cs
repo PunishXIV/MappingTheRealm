@@ -24,7 +24,7 @@ internal static class TeleportTiming
             return null;
         }
         if (manualLoad)
-            return new InvalidOperationException("Automatic zone loading is off. Use /mtr reload or enable Build zone data on zone change.");
+            return new InvalidOperationException("Automatic zone loading is off. Use /mtr reload or enable \"Automatically load cached zone data\".");
         if (started == default) started = now;
         var timeout = destination == null ? TimeSpan.FromMinutes(5) : TimeSpan.FromSeconds(30);
         if (now - started < timeout) return null;

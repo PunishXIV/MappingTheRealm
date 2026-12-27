@@ -16,7 +16,6 @@ namespace MappingTheRealm;
 
 internal sealed partial class RouteExecutor
 {
-    private volatile bool selectingHousingWard;
     private HousingWarpUi housingWarpUi;
     private const float HousingTransitionSeconds = 6f;
 
@@ -153,30 +152,22 @@ internal sealed partial class RouteExecutor
         if (movementConfiguration.StayInZone)
             throw new RouteFailure("ZoneChange", "The requested housing ward requires a zone change.");
 
-        selectingHousingWard = true;
-        try
-        {
-            var entrance = internalEntrance ?? await FindHousingEntranceAsync(district, ward, token).ConfigureAwait(false);
+        var entrance = internalEntrance ?? await FindHousingEntranceAsync(district, ward, token).ConfigureAwait(false);
 
-            var resumedEntrance = (startedInsideDistrict || entrance.BaseId == 0) &&
-                await Svc.Framework.RunOnFrameworkThread(() =>
-                {
-                    token.ThrowIfCancellationRequested();
-                    return Svc.ClientState.TerritoryType == entrance.TerritoryId &&
-                        Svc.Objects.LocalPlayer is { } player &&
-                        Vector3.Distance(player.Position, entrance.Trigger ?? entrance.Position) <= MathF.Max(entrance.Reach, 6f) &&
-                        (!startedInsideDistrict || IsVisible("SelectString") || IsVisible("SelectIconString") ||
-                            IsVisible("HousingSelectBlock")) &&
-                        core.AdvanceHousingWardUi(territoryId, (uint)(ward - 1), 0) is 1 or 10;
-                }).ConfigureAwait(false);
-            if (!resumedEntrance)
-                await ApproachHousingEntranceAsync(entrance, token).ConfigureAwait(false);
-            await SelectHousingWardAsync(territoryId, ward, entrance, startedInsideDistrict, token).ConfigureAwait(false);
-        }
-        finally
-        {
-            selectingHousingWard = false;
-        }
+        var resumedEntrance = (startedInsideDistrict || entrance.BaseId == 0) &&
+            await Svc.Framework.RunOnFrameworkThread(() =>
+            {
+                token.ThrowIfCancellationRequested();
+                return Svc.ClientState.TerritoryType == entrance.TerritoryId &&
+                    Svc.Objects.LocalPlayer is { } player &&
+                    Vector3.Distance(player.Position, entrance.Trigger ?? entrance.Position) <= MathF.Max(entrance.Reach, 6f) &&
+                    (!startedInsideDistrict || IsVisible("SelectString") || IsVisible("SelectIconString") ||
+                        IsVisible("HousingSelectBlock")) &&
+                    core.AdvanceHousingWardUi(territoryId, (uint)(ward - 1), 0) is 1 or 10;
+            }).ConfigureAwait(false);
+        if (!resumedEntrance)
+            await ApproachHousingEntranceAsync(entrance, token).ConfigureAwait(false);
+        await SelectHousingWardAsync(territoryId, ward, entrance, startedInsideDistrict, token).ConfigureAwait(false);
     }
 
     private async Task<HousingEntrance> FindHousingEntranceAsync(HousingDistrict district, int ward, CancellationToken token)

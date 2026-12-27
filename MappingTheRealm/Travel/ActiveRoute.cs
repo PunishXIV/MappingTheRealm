@@ -64,6 +64,21 @@ internal sealed record ActiveRoute(string Owner, CancellationTokenSource Cancell
     internal TaskCompletionSource Ready { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
     internal TaskCompletionSource Finished { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
+    internal async Task<T> RunAsync<T>(Func<bool, Task> pauseAutomation, Func<Task<T>> execute)
+    {
+        Cancellation.Token.ThrowIfCancellationRequested();
+        try
+        {
+            await pauseAutomation(true);
+            Cancellation.Token.ThrowIfCancellationRequested();
+            return await execute();
+        }
+        finally
+        {
+            await pauseAutomation(false);
+        }
+    }
+
     internal Task StopAsync(string? caller)
     {
         if (caller != Owner) return Task.CompletedTask;

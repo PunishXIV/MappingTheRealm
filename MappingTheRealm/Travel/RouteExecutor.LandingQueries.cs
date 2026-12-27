@@ -212,13 +212,15 @@ internal sealed partial class RouteExecutor
         return true;
     }
 
+    private bool optionalCloseApproach;
+
     private async Task FinishCloseInteractionAsync(CancellationToken token)
     {
         var (territory, start) = await Svc.Framework.RunOnFrameworkThread(() =>
         {
             var current = Svc.ClientState.TerritoryType;
             var position = Svc.Objects.LocalPlayer?.Position;
-            if (position is { } here && IsGroundedForInteraction() && !Svc.Condition[ConditionFlag.Swimming] &&
+            if (position is { } here && IsReadyForMovement() && IsGroundedForInteraction() && !Svc.Condition[ConditionFlag.Swimming] &&
                 !Svc.Condition[ConditionFlag.Diving] && GetTerminalInteractionTarget() is { } target &&
                 WalkingPathValidation.PrefersCloseInteraction(
                     (FFXIVClientStructs.FFXIV.Client.Game.Object.ObjectKind)target.ObjectKind, target.Position - here))
@@ -246,6 +248,7 @@ internal sealed partial class RouteExecutor
         if (stopVersion != Volatile.Read(ref routeStopVersion))
             throw new OperationCanceledException("MappingTheRealm route was stopped.", token);
 
+        optionalCloseApproach = true;
         terminalInteractableRange = WalkingPathValidation.CloseInteractionRange;
         try
         {
@@ -270,6 +273,7 @@ internal sealed partial class RouteExecutor
         }
         finally
         {
+            optionalCloseApproach = false;
             terminalInteractableRange = 0;
         }
     }

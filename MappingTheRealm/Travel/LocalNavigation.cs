@@ -28,6 +28,7 @@ internal sealed class LocalNavigation(TerritoryNavigation manager, RouteFollower
     }
 
     internal Exception? MeshWaitFailure(ref DateTime started, DateTime now, string? destination = null) =>
+        manager.CacheMiss ? new InvalidOperationException("No matching zone cache. Use /mtr reload to build it or enable automatic building.") :
         TeleportTiming.MeshWaitFailure(ref started, now, manager.LoadState == BuildState.Failed,
             manager.LoadState == BuildState.Busy || manager.Ground?.GenerationState == BuildState.Busy, destination,
             !NavigationPreferences.Current.AutoLoad && manager.CurrentKey.Length == 0 && !manager.LayoutDeferred);

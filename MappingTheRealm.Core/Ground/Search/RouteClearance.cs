@@ -43,20 +43,22 @@ public static class RouteClearance
             }
             var clustered = i > 1 && into.LengthSquared() < diameter * diameter && !fixedPoints.Contains(i - 1)
                 || i + 2 < points.Length && outOf.LengthSquared() < diameter * diameter && !fixedPoints.Contains(i + 1);
-            var wide = clustered && !locator.ClearForTurn(points[i]);
-            var preferred = MathF.Max(margin, ledge ? LedgeMargin : wide ? CornerRadius : 0);
-            var checkLegs = wide || shallow || moved[i - 1] != points[i - 1];
+            var gentle = longLegs && !ledge && MathF.Abs(Vector3.Normalize(points[i] - points[i - 1]).Y) <= .2f &&
+                MathF.Abs(Vector3.Normalize(points[i + 1] - points[i]).Y) <= .2f;
+            var preferred = ledge ? MathF.Max(margin, LedgeMargin) : margin;
+            if ((clustered || gentle) && !locator.ClearForTurn(points[i]))
+                preferred = gentle ? 2 * margin : MathF.Max(preferred, CornerRadius);
             for (var m = preferred; m > 0 && m >= margin / 4; m = m > margin ? MathF.Max(margin, m / 2) : m / 2)
             {
                 var q = points[i] with { X = points[i].X + away.X * m, Z = points[i].Z + away.Y * m };
                 var beyond = points[i] with { X = points[i].X + away.X * (m + Room), Z = points[i].Z + away.Y * (m + Room) };
-                if (locator.Locate(q, m > margin ? 0.2f : 0.6f) == PolyRef.None || !OnMesh(locator, beyond))
+                var poly = locator.Locate(q, m <= margin ? 0.6f : gentle ? Room : 0.2f);
+                if (poly == PolyRef.None || !OnMesh(locator, beyond))
                     continue;
-                var clear = checkLegs || m > margin
-                    ? OnMesh(locator, Vector3.Lerp(points[i], q, 0.5f))
-                        && LegOnMesh(locator, q, moved[i - 1]) && LegOnMesh(locator, q, points[i + 1])
-                    : OnMesh(locator, Vector3.Lerp(moved[i - 1], q, 0.5f)) && OnMesh(locator, Vector3.Lerp(q, points[i + 1], 0.5f));
-                if (clear)
+                if (gentle && m > margin)
+                    q.Y = locator.HeightAt(poly, q.X, q.Z);
+                if (OnMesh(locator, Vector3.Lerp(points[i], q, 0.5f)) &&
+                    LegOnMesh(locator, moved[i - 1], q) && LegOnMesh(locator, q, points[i + 1]))
                 {
                     moved[i] = q;
                     break;
@@ -149,7 +151,7 @@ public static class RouteClearance
 
     private static bool FollowFloor(PointLocator locator, Vector3 a, Vector3 b, out float height)
     {
-        int samples = (int)MathF.Ceiling(Vector2.Distance(Flat(a), Flat(b)) / 0.1f);
+        int samples = (int)MathF.Ceiling(Vector3.Distance(a, b) / 0.1f);
         height = a.Y;
         for (int i = 1; i < samples; i++)
         {

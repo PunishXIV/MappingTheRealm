@@ -211,7 +211,7 @@ internal sealed partial class RouteExecutor
     }
 
     private bool IsTerminalInteractionReady(Vector3 playerPosition, string? decision, bool logRejected = false,
-        bool allowDiving = false, bool allowFlying = false)
+        bool allowDiving = false, bool allowFlying = false, bool normalRange = false)
     {
         if (GetTerminalInteractionTarget() is not { } target)
         {
@@ -224,7 +224,7 @@ internal sealed partial class RouteExecutor
 
         var targetPosition = target.Position;
         var delta = targetPosition - playerPosition;
-        var customRange = terminalInteractableRange;
+        var customRange = normalRange ? 0 : terminalInteractableRange;
         var diving = Svc.Condition[ConditionFlag.Diving];
         var (inRange, nativeResult) = CheckInteractionRange(target, delta, customRange, diving);
         var flying = Svc.Condition[ConditionFlag.InFlight];

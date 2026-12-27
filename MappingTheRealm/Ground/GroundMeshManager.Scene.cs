@@ -18,11 +18,12 @@ public sealed partial class GroundMeshManager
     internal bool PreparingGround => preparingScene || pendingKey != null;
 
     private async Task PrepareScene(SceneDefinition definition, uint optInTerritory, string key, string baseKey,
-        TerritoryNavigation navmesh, int startId,
+        TerritoryNavigation navmesh, Session? refresh, int startId,
         uint layoutTerritory, uint layoutCfc, uint layerFilterKey, int furnishings)
     {
         try
         {
+            var previous = refresh?.LiveInputs ?? refresh?.State.Inputs;
             var (state, colliderBaseline, settledFilePoses) = await Task.Run(() =>
             {
                 var readFile = SceneFiles.CacheLayoutReads(static path => Svc.Data.GetFile(path)?.Data);
@@ -99,11 +100,16 @@ public sealed partial class GroundMeshManager
                 return (new GroundScene(definition.TerritoryID, baseKey, GroundTiles.SceneHash(baseKey, TerritoryRules.Version), inputs, layoutPoses, movingGroups,
                     links, TerritoryRules.IsFlyingSupported(definition))
                 {
+                    IsDuty = definition.IsDuty,
                     GateSides = definition.IsDuty ? definition.GateSides() : [],
                     Gates = gates.Colliders.Count == 0 ? [] : SceneSoup.From(new SceneExtractor(gates),
                         new Aabb(new Vector3(-1e9f), new Vector3(1e9f)), movingGroups, out _)
                 }, colliderBaseline, settledFilePoses);
-            });
+            }).ConfigureAwait(false);
+            var unchanged = refresh != null && previous != null && state.CacheKey == refresh.State.CacheKey &&
+                state.SupportsFlight == refresh.State.SupportsFlight && state.GateSides.SequenceEqual(refresh.State.GateSides) &&
+                (state.Links ?? []).SequenceEqual(refresh.State.Links ?? []) &&
+                GroundTiles.SameInputs(refresh.State.Gates, state.Gates) && GroundTiles.SameInputs(previous, state.Inputs);
             if (disposed)
                 return;
             await Svc.Framework.Run(() =>
@@ -114,7 +120,20 @@ public sealed partial class GroundMeshManager
                 pendingKey = null;
                 if (Svc.ClientState.IsLoggedIn && NavigationPreferences.Current.GroundMeshWanted(Svc.ClientState.TerritoryType) &&
                     Svc.ClientState.TerritoryType == optInTerritory && navmesh.CurrentKey == key && !navmesh.LayoutDeferred && !TerritoryNavigation.InCutscene)
-                    Start(state, key, optInTerritory, colliderBaseline, settledFilePoses);
+                {
+                    if (refresh != null)
+                    {
+                        if (refresh != session) return;
+                        if (unchanged && ReferenceEquals(previous, refresh.LiveInputs ?? refresh.State.Inputs) &&
+                            GenerationState == BuildState.Ready)
+                        {
+                            Svc.Log.Information("Ground refresh T{Territory}: layout unchanged, keeping current mesh and jumps", optInTerritory);
+                            return;
+                        }
+                        End(refresh);
+                    }
+                    Start(state, key, optInTerritory, colliderBaseline, settledFilePoses, cacheOnly: refresh == null && navmesh.CacheOnly);
+                }
             });
         }
         catch (Exception ex)

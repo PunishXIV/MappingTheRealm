@@ -52,10 +52,15 @@ internal sealed class FlightRouteChecks
     internal bool TryRemoteWalks { get; set; }
     internal bool RankRemoteWalksByCost => TryRemoteWalks || RemoteWalks.Count > 0;
 
-    internal static RemoteWalkLeg WalkLeg(TerritoryNode from, TerritoryNode to) =>
-        new(new(from.TerritoryId, from.Position, to.Position),
-            from.Type is NodeType.PopRange or NodeType.Undefined && to.Type == NodeType.Undefined &&
-            !from.DistancedPosition.HasValue && !to.DistancedPosition.HasValue);
+    internal float? InteractionRadius { get; init; }
+
+    internal RemoteWalkLeg WalkLeg(TerritoryNode from, TerritoryNode to)
+    {
+        var radius = to.Type == NodeType.Undefined ? InteractionRadius : null;
+        return new(new(from.TerritoryId, from.Position, to.Position),
+            radius is null && from.Type is NodeType.PopRange or NodeType.Undefined && to.Type == NodeType.Undefined &&
+            !from.DistancedPosition.HasValue && !to.DistancedPosition.HasValue) { ApproachRadius = radius };
+    }
 
     internal static bool CanProbeWalk(TerritoryNode from, TerritoryNode to) =>
         from.TerritoryId != 0 && from.TerritoryId == to.TerritoryId &&
@@ -84,7 +89,8 @@ internal sealed class FlightRouteChecks
         return false;
     }
 
-    internal Dictionary<FlightLeg, float> SwimLengths { get; } = [];
+    internal Dictionary<FlightLeg, float> FlightLengths { get; } = [];
+    internal bool HasLocalWarp { get; private set; }
     internal HashSet<FlightLeg> Confirmed { get; } = [];
     internal List<FlightLeg> PlannedMounted { get; } = [];
     internal Dictionary<FlightLeg, TransferPaths> Transfers { get; } = [];
@@ -135,6 +141,7 @@ internal sealed class FlightRouteChecks
     {
         PlannedWalks.Clear();
         Planned.Clear();
+        HasLocalWarp = false;
         PlannedSameZoneExits.Clear();
         plannedArrivalOrigins.Clear();
         PlannedMounted.Clear();
@@ -150,6 +157,8 @@ internal sealed class FlightRouteChecks
         for (var index = 0; index < steps.Count; index++)
         {
             var step = steps[index];
+            if (step.Mode == TravelMode.Warp && step.From.TerritoryId == step.To.TerritoryId)
+                HasLocalWarp = true;
             var leg = new FlightLeg(step.From.TerritoryId, step.From.Position, step.To.Position);
             if (step.Mode == TravelMode.Walk &&
                 step.AllowRemoteWalk && CanProbeWalk(step.From, step.To))

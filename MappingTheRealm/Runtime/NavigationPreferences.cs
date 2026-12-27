@@ -9,6 +9,7 @@ internal sealed class NavigationPreferences
     internal static NavigationPreferences Current { get; } = new();
 
     internal bool AutoLoad = true;
+    internal bool AutoBuild = true;
     internal WorldTravelSettings WorldTravel = new();
     internal readonly DisplayPreferences Display = new();
     internal readonly MovementPreferences Movement = new();

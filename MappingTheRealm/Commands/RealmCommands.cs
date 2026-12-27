@@ -40,7 +40,7 @@ internal sealed class RealmCommands : IDisposable
         Add("flytarget", "Fly to the current target", movement.Execute, showInPublicHelp: true);
         Add("flyflag", "Fly to the map flag", movement.Execute, showInPublicHelp: true);
         Add("stop", "Cancel travel and local movement", _ => session.Stop(), showInPublicHelp: true);
-        Add("reload", "Load the current territory from cache", _ => session.Territory.Reload(true));
+        Add("reload", "Load or build zone data for the current zone", _ => session.Territory.Reload(true));
         Add("rebuild", "[all|flight|ground|jumps|changed|status|stop] Rebuild current zone data", args =>
         {
             var generation = session.Generation;

@@ -36,6 +36,14 @@ internal static class WalkingPathValidation
         sinceInteraction >= TimeSpan.Zero && sinceInteraction <= TimeSpan.FromSeconds(1) &&
         InteractionRangeErrorMessageIds.Any(id => string.Equals(text, getMessage(id), StringComparison.Ordinal));
 
+    internal static bool CheckVistaLandings(bool? reachable, float? walkLength, float walkThreshold, uint mountDistance) =>
+        reachable != true || walkLength > Math.Max(walkThreshold, mountDistance);
+
+    internal static bool FlightBeatsGround(Vector3 delta, float requestedRange, float flightLength) =>
+        WorldTravel.MappingNavigator.TravelCostModel.FlightTravelCost(flightLength, false) <
+        (MathF.Sqrt(HorizontalSquared(delta)) - UnloadedApproachRadius(requestedRange)) /
+        WorldTravel.MappingNavigator.TravelCostModel.MountGroundSpeed2;
+
     internal static float UnloadedApproachRadius(float requestedRange) => requestedRange > 0 ? requestedRange : 7f;
 
     internal static Vector3 PreferredApproach(Vector3 position, float radius, Vector3? partialEnd) =>

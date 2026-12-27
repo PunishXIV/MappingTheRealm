@@ -366,7 +366,7 @@ public sealed partial class TerritoryNavigation
 				return;
 			}
 		}
-		scene.ApplyDoorStates(fileDoors, fileDoorLeaves, fileRaisedDoorLeaves);
+		ApplyLayoutStates(scene);
 		_survey.StabilizePolledScene(scene, animations, _appliedColliders);
 		var applied = _appliedColliders;
 		var (live, previous, changed) = _survey.Poll(scene, applied);

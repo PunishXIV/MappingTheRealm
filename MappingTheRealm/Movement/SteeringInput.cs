@@ -19,6 +19,12 @@ internal readonly record struct SteeringInput(float Left, float Forward, float U
         return waypoint + direction * MathF.Min(length, lead);
     }
 
+    internal static float StandApproachScale(Vector2 remaining, Vector2 lastStep, float seconds)
+    {
+        if (Vector2.Dot(remaining, lastStep) < 0) return 0;
+        return FineApproachScale(remaining, lastStep, seconds);
+    }
+
     internal static float FineApproachScale(Vector2 remaining, Vector2 lastStep, float seconds, float walkSpeed = 2.4f)
     {
         var distance = remaining.Length();

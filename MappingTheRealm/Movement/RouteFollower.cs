@@ -101,11 +101,13 @@ public sealed class RouteFollower : IDisposable
     private GroundTransfer? activeWalkOff;
     private float walkOffSeconds;
     private float settledSeconds;
+    private float standStillSeconds;
     private Vector3 ledgeProgress;
     private bool ledgeJumpPressed;
     private DateTime dismountStarted, nextDismountAttempt;
     private readonly InteractionDescent descent = new();
     private StallTimer landingStall;
+    internal volatile bool UseJumps = true;
     private bool landing, hopped;
 
     private void ResetMotion()
@@ -116,6 +118,7 @@ public sealed class RouteFollower : IDisposable
         landing = hopped = false;
         descent.Stop();
         settledSeconds = walkOffSeconds = 0;
+        standStillSeconds = 0;
         transfers.Reset();
         driver.RestoreWalking();
         driver.ResetDive();
@@ -622,6 +625,16 @@ public sealed class RouteFollower : IDisposable
     {
         var passage = WaypointPassage.Evaluate(route, frame.Position, lastPosition ?? frame.Position,
             frame.Delta, Tolerance, near, new WaypointConditions(transfers.Controller));
+        if (route.ArrivalYaw.HasValue && passage.Passed == route.Count && route.Count > 0)
+        {
+            standStillSeconds += frame.Seconds;
+            if (standStillSeconds < 0.15f)
+            {
+                Advance(route.Count - 1);
+                return;
+            }
+        }
+        else standStillSeconds = 0;
         Advance(passage.Passed);
         if (passage.InRange) route = Empty;
     }
@@ -743,7 +756,9 @@ public sealed class RouteFollower : IDisposable
             var lastStep = frame.Position - (lastPosition ?? frame.Position);
             var speed = Svc.Condition[ConditionFlag.Mounted]
                 ? WorldTravel.MappingNavigator.TravelCostModel.MountGroundSpeed2 : 2.4f;
-            inputScale = SteeringInput.FineApproachScale(new(remaining.X, remaining.Z), new(lastStep.X, lastStep.Z), frame.Seconds, speed);
+            inputScale = finalApproach
+                ? SteeringInput.StandApproachScale(new(remaining.X, remaining.Z), new(lastStep.X, lastStep.Z), frame.Seconds)
+                : SteeringInput.FineApproachScale(new(remaining.X, remaining.Z), new(lastStep.X, lastStep.Z), frame.Seconds, speed);
         }
         if (checkStall && !nearTakeoff && MovementAllowed && route.GroundLeg && !route.PrecisionExit && !route.ArrivalYaw.HasValue &&
             !step.Active && !frame.Jumping && next.Transfer == null && next.Type == WaypointKind.Default && target != frame.Position)
@@ -759,7 +774,7 @@ public sealed class RouteFollower : IDisposable
 
     private bool TryHop(Vector3 position, Vector3 next)
     {
-        if (hopped || !route.GroundLeg || Svc.Condition[ConditionFlag.Mounted] || Horizontal(position, next) > 1 ||
+        if (!UseJumps || hopped || !route.GroundLeg || Svc.Condition[ConditionFlag.Mounted] || Horizontal(position, next) > 1 ||
             next.Y - position.Y is not (> 0.05f and <= 1) || !MotionDriver.UseAction(2))
             return false;
         hopped = true;

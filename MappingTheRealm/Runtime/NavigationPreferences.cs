@@ -76,7 +76,7 @@ internal readonly record struct RemoteWalkSettings(uint[] Disabled, bool Jumps, 
 
 internal sealed class GroundPreferences
 {
-    internal RemoteWalkSettings CaptureRemoteWalks() => new([.. DisabledTerritories], AllowJumps, WorkerCount);
+    internal RemoteWalkSettings CaptureRemoteWalks(bool useJumps = true) => new([.. DisabledTerritories], useJumps && AllowJumps, WorkerCount);
 
     internal bool AutoBuildFishing;
     internal HashSet<uint> DisabledTerritories = [];

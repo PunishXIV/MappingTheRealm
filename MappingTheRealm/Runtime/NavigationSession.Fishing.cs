@@ -86,36 +86,42 @@ internal sealed partial class NavigationSession
             var index = preferred is { } selected ? Array.IndexOf(stands, selected) : -1;
             if (index > 0)
                 (stands[0], stands[index]) = (stands[index], stands[0]);
-            GroundRoute? route = null;
-            const int maxApproaches = 8;
-            foreach (var stand in stands.Take(maxApproaches))
-            {
-                nav.RecordRouteActivity("Selected fishing stand",
-                    $"{spot.Name} (water body {waterBody}), position {stand.Position}, yaw {stand.Yaw:R} rad. From the cast-checked stand cache.");
-                if (!await nav.TryApproachFishingStandAsync(territory, stand.Position, token))
-                    continue;
+            await ReachFishingStandAsync(nav, territory, stands[..Math.Min(8, stands.Length)], token);
+        });
+    }
 
-                route = await Svc.Framework.RunOnTick(() =>
-                {
-                    CheckFishingWalk(territory, token);
-                    return Movement.PlanFacingWalk(stand.Position, stand.Yaw, token);
-                }, cancellationToken: token).WaitAsync(token);
-                if (route != null) break;
-                nav.RecordRouteActivity("Trying another fishing stand", "No final walking route reached the selected position.");
-            }
-            if (route == null) throw new InvalidOperationException($"None of the attempted fishing stands for {spot.Name} could be reached.");
-            await Svc.Framework.RunOnFrameworkThread(() =>
+    private async Task ReachFishingStandAsync(RealmNavigator nav, uint territory, FishingFile.Stand[] stands, CancellationToken token)
+    {
+        GroundRoute? route = null;
+        foreach (var stand in stands)
+        {
+            nav.RecordRouteActivity("Selected fishing stand",
+                $"{stand.Spot} (water body {stand.SpotId}), position {stand.Position}, yaw {stand.Yaw:R} rad.");
+            if (!await nav.TryApproachFishingStandAsync(territory, stand.Position, token))
+                continue;
+
+            route = await Svc.Framework.RunOnTick(() =>
             {
                 CheckFishingWalk(territory, token);
-                if (route.Retired || !Movement.FollowDirect(route, planar: true))
-                    throw new InvalidOperationException("The fishing route is no longer available.");
-                nav.RecordRouteActivity("Walking to fishing stand and applying saved facing");
-            }).WaitAsync(token);
-            while (await Svc.Framework.RunOnFrameworkThread(() => Follower.Follows(route)).WaitAsync(token))
-                await Task.Delay(50, token);
-            if (!await Svc.Framework.RunOnFrameworkThread(() => ReferenceEquals(Follower.FinishedFacingRoute, route)).WaitAsync(token))
-                throw new InvalidOperationException("Movement stopped before reaching the fishing stand.");
-        });
+                return Movement.PlanFacingWalk(stand.Position, stand.Yaw, token);
+            }, cancellationToken: token).WaitAsync(token);
+            if (route != null) break;
+            nav.RecordRouteActivity("No final walking route reached the selected position.");
+        }
+        if (route == null)
+            throw new InvalidOperationException(stands.Length == 1 ? "Could not reach the selected fishing stand."
+                : $"None of the attempted fishing stands for {stands[0].Spot} could be reached.");
+        await Svc.Framework.RunOnFrameworkThread(() =>
+        {
+            CheckFishingWalk(territory, token);
+            if (route.Retired || !Movement.FollowDirect(route, planar: true))
+                throw new InvalidOperationException("The fishing route is no longer available.");
+            nav.RecordRouteActivity("Walking to fishing stand and applying saved facing");
+        }).WaitAsync(token);
+        while (await Svc.Framework.RunOnFrameworkThread(() => Follower.Follows(route)).WaitAsync(token))
+            await Task.Delay(50, token);
+        if (!await Svc.Framework.RunOnFrameworkThread(() => ReferenceEquals(Follower.FinishedFacingRoute, route)).WaitAsync(token))
+            throw new InvalidOperationException("Movement stopped before reaching the fishing stand.");
     }
 
     private FishingFile.Stand? CachedStand(uint territory, uint waterBody, CancellationToken token)

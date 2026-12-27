@@ -42,7 +42,7 @@ internal sealed partial class NavigationSession : IDisposable
         public void BuildFlight() => session.Territory.Reload(false);
         public void RefreshGround() => session.Ground.RefreshChangedTiles();
         public void BuildGround(bool transfersOnly) => session.Ground.Restart(transfersOnly);
-        public void RestoreFlight() => session.Territory.Reload(true);
+        public bool RestoreFlight() => session.Territory.Reload(true);
         public void RestoreGround() => session.Ground.Restart(false, restore: true);
     }
 
@@ -61,7 +61,7 @@ internal sealed partial class NavigationSession : IDisposable
             shutdown.Prepend(Recording.Dispose);
             Travel = shutdown.Own(new TravelHost(plugin, new LocalNavigation(Territory, Follower, Movement), storage.Shared));
             Guide = shutdown.Own(new GuidedTravel(this));
-            BindJumpEndpoints(plugin);
+            BindMeshEndpoints(plugin);
             BindFishingEndpoints(plugin);
             BindExploration(plugin);
             BindAreas(plugin);
@@ -112,7 +112,7 @@ internal sealed partial class NavigationSession : IDisposable
 
     private (ulong Character, uint Territory) teleportListFor;
 
-    private unsafe void RefreshTeleportList()
+    private void RefreshTeleportList()
     {
         if (!Svc.ClientState.IsLoggedIn || Svc.Condition[ConditionFlag.BetweenAreas] || Svc.Condition[ConditionFlag.BetweenAreas51])
         {
@@ -122,17 +122,22 @@ internal sealed partial class NavigationSession : IDisposable
 
         var character = Svc.PlayerState.ContentId;
         var territory = Svc.ClientState.TerritoryType;
-        if (character == 0 || territory == 0 || teleportListFor == (character, territory) ||
+        if (character == 0 || territory == 0 || teleportListFor == (character, territory)) return;
+        if (RefreshTeleportListIfReady(territory)) teleportListFor = (character, territory);
+    }
+
+    internal static unsafe bool RefreshTeleportListIfReady(uint territory)
+    {
+        if (!Svc.ClientState.IsLoggedIn || Svc.Condition[ConditionFlag.BetweenAreas] || Svc.Condition[ConditionFlag.BetweenAreas51] ||
             TerritoryNavigation.InCutscene || !AddonHelper.IsScreenAndPlayerReady() || !ClientStructsRuntime.TryResolve())
-            return;
+            return false;
 
         var game = GameMain.Instance();
         if (game == null || game->CurrentTerritoryTypeId != territory || !ClientStructsRuntime.IsTeleportUnlocked())
-            return;
+            return false;
 
         var telepo = Telepo.Instance();
-        if (telepo == null) return;
-        teleportListFor = (character, territory);
+        if (telepo == null || telepo->ActiveTeleportRequest) return false;
         try
         {
             telepo->UpdateAetheryteList();
@@ -142,6 +147,7 @@ internal sealed partial class NavigationSession : IDisposable
         {
             Svc.Log.Warning(ex, "Teleport list refresh failed for territory {Territory}", territory);
         }
+        return true;
     }
 
     private TravelReport? lastReport;
@@ -157,24 +163,31 @@ internal sealed partial class NavigationSession : IDisposable
         NavigationStopped?.Invoke();
     }
 
-    internal void WalkToFishingStand(uint territory, FishingFile.Stand stand)
+    internal void TravelToFishingStand(uint territory, FishingFile.Stand stand)
     {
         var requestedAt = Travel.StopGeneration;
-        _ = Svc.Framework.RunOnFrameworkThread(() =>
+        _ = Svc.Framework.RunOnTick(async () =>
         {
             if (requestedAt != Travel.StopGeneration) return;
             if (territory != Svc.ClientState.TerritoryType || Svc.Objects.LocalPlayer == null || TerritoryNavigation.InCutscene)
                 return;
-            if (Svc.Condition.Any(ConditionFlag.Mounted, ConditionFlag.InFlight, ConditionFlag.Diving, ConditionFlag.Swimming))
-                Svc.Chat.Print("[MappingTheRealm] Start on foot on dry ground to walk to a fishing stand.");
-            else if (Travel.IsPathing || Movement.TaskInProgress || Follower.Waypoints.Count != 0)
+            if (Travel.IsPathing || Movement.TaskInProgress || Follower.Waypoints.Count != 0)
                 Svc.Chat.Print("[MappingTheRealm] Stop the current route before choosing a fishing stand.");
             else if (Territory.Query == null || Ground.Current == null)
                 Svc.Chat.Print("[MappingTheRealm] The ground mesh is still loading.");
             else
             {
                 Svc.Log.Information("Fishing marker selected in territory {Territory}: {Position}, facing {Yaw}", territory, stand.Position, stand.Yaw);
-                Movement.WalkToFacing(stand.Position, stand.Yaw);
+                try
+                {
+                    await Travel.TravelToFishingAsync(null, territory, stand.Spot, (nav, token) =>
+                        ReachFishingStandAsync(nav, territory, [stand], token));
+                }
+                catch (OperationCanceledException) { }
+                catch (Exception ex)
+                {
+                    await Svc.Framework.RunOnFrameworkThread(() => Svc.Chat.Print($"[MappingTheRealm] {ex.Message}"));
+                }
             }
         });
     }

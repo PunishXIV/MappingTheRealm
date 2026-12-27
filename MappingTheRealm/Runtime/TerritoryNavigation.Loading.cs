@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Numerics;
+using FFXIVClientStructs.FFXIV.Client.Game.InstanceContent;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -51,14 +53,24 @@ public sealed partial class TerritoryNavigation
     private Dictionary<ulong, LayoutCollider> fileDoors = [];
     private HashSet<ulong> fileDoorLeaves = [];
     private Dictionary<ulong, RaisedDoorLeaf> fileRaisedDoorLeaves = [];
+    private Dictionary<uint, Vector3> encounterArenas = [];
 
     internal void StabilizeLayout(SceneDefinition scene)
     {
         ColliderSurvey.Stabilize(scene, animations);
-        scene.ApplyDoorStates(fileDoors, fileDoorLeaves, fileRaisedDoorLeaves);
+        ApplyLayoutStates(scene);
     }
 
-    private static (Dictionary<ulong, LayoutCollider> Boxes, HashSet<ulong> Leaves, Dictionary<ulong, RaisedDoorLeaf> Raised) ReadDoors(SceneDefinition scene)
+    private unsafe void ApplyLayoutStates(SceneDefinition scene)
+    {
+        scene.ApplyDoorStates(fileDoors, fileDoorLeaves, fileRaisedDoorLeaves);
+        if (encounterArenas.Count == 0) return;
+        var director = PublicContentOccultCrescent.GetInstance();
+        if (director != null)
+            scene.ApplyEncounterStates(encounterArenas, director->DynamicEventContainer.Events);
+    }
+
+    private static (Dictionary<ulong, LayoutCollider> Boxes, HashSet<ulong> Leaves, Dictionary<ulong, RaisedDoorLeaf> Raised, Dictionary<uint, Vector3> Arenas) ReadLayoutStates(SceneDefinition scene)
     {
         try
         {
@@ -67,12 +79,12 @@ public sealed partial class TerritoryNavigation
             var doors = new Dictionary<ulong, LayoutCollider>();
             foreach (var box in layout.Colliders)
                 if (box.ClosedDoor || box.AutoDoor) doors[box.Key] = box;
-            return (doors, layout.AutoDoorLeaves, layout.RaisedDoorLeaves);
+            return (doors, layout.AutoDoorLeaves, layout.RaisedDoorLeaves, layout.EncounterArenas);
         }
         catch (Exception ex)
         {
-            Svc.Log.Warning(ex, "Could not read door states for territory {Territory}", scene.TerritoryID);
-            return ([], [], []);
+            Svc.Log.Warning(ex, "Could not read layout states for territory {Territory}", scene.TerritoryID);
+            return ([], [], [], []);
         }
     }
 
@@ -116,7 +128,7 @@ public sealed partial class TerritoryNavigation
                 captureBytes += middle.Bytes + last.Bytes;
                 (key, diskKey, scene) = (last.Key, last.DiskKey, last.Scene);
             }
-            var (doors, leaves, raised) = await Task.Run(() => ReadDoors(scene), token);
+            var (doors, leaves, raised, arenas) = await Task.Run(() => ReadLayoutStates(scene), token);
             await Svc.Framework.Run(() =>
             {
                 if (_active != load) return;
@@ -127,8 +139,9 @@ public sealed partial class TerritoryNavigation
                     HasDutyGates = InDuty;
                 }
                 fileRaisedDoorLeaves = raised;
+                encounterArenas = arenas;
                 foreach (var leaf in raised.Keys) animations.Remove(leaf);
-                scene.ApplyDoorStates(fileDoors, fileDoorLeaves, fileRaisedDoorLeaves);
+                ApplyLayoutStates(scene);
             }, token);
             var housing = TravelTerritories.IsHousing(scene.TerritoryID);
             if (!housing) Interlocked.CompareExchange(ref sampling, null, load);

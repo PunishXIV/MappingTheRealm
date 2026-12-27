@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using System.Numerics;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Utility;
-using FFXIVClientStructs.FFXIV.Client.System.Input;
 using FFXIVClientStructs.FFXIV.Client.UI;
 using FFXIVClientStructs.FFXIV.Client.UI.Agent;
 using MappingTheRealm.IO;
@@ -37,11 +36,12 @@ internal sealed partial class GameFishingMap(NavigationSession session, TravelUI
     {
         var pressed = pressedStand;
         pressedStand = null;
-        var wasDown = leftDown;
-        leftDown = Debug.WorldPicker.IsDown(1);
+        var down = Debug.WorldPicker.IsDown(1);
+        var justPressed = down && !leftDown;
+        var justReleased = !down && leftDown;
+        leftDown = down;
         var input = UIInputData.Instance();
-        var cursor = input == null ? default : input->CursorInputs;
-        var focused = cursor.IsGameWindowFocused || Debug.WorldPicker.GameFocused;
+        var focused = input != null && input->CursorInputs.IsGameWindowFocused || Debug.WorldPicker.GameFocused;
         tools.BeginFrame(focused);
         var settings = NavigationPreferences.Current.Display;
         if (!settings.ShowReachable || Svc.Objects.LocalPlayer == null || reachability.Expired) reachability.Clear();
@@ -70,7 +70,7 @@ internal sealed partial class GameFishingMap(NavigationSession session, TravelUI
             !float.IsFinite(textureOrigin.X + textureOrigin.Y + textureSpan.X + textureSpan.Y))
             return;
 
-        var mapOffset = new Vector2(agent->SelectedOffsetX, agent->SelectedOffsetY);
+        var mapOffset = new Vector2(-agent->SelectedOffsetX, -agent->SelectedOffsetY);
         var mapScale = agent->SelectedMapSizeFactor / 100f;
         var mouse = ImGui.GetMousePos();
         var stage = FFXIVClientStructs.FFXIV.Component.GUI.AtkStage.Instance();
@@ -99,27 +99,26 @@ internal sealed partial class GameFishingMap(NavigationSession session, TravelUI
                 DrawSpots(unconfirmed: false, MapLegend.Fishing);
                 DrawSpots(unconfirmed: true, MapLegend.Unconfirmed);
             }
-            var handled = tools.Enabled && tools.Handle(view,agent->SelectedMapId,local,leftDown && !wasDown,!leftDown && wasDown);
+            var handled = tools.Enabled && tools.Handle(view,agent->SelectedMapId,local,justPressed,justReleased);
             legend.Draw(draw, clipMin, clipMax);
             if (handled) return;
         }
         finally { draw.PopClipRect(); }
         if (stands.Length > 0 && hovering && !legend.Contains(mouse))
         {
-            const MouseButtonFlags left = MouseButtonFlags.LBUTTON;
             var mapId = (uint)agent->SelectedMapId;
-            if ((cursor.MouseButtonPressedFlags & left) != 0)
+            if (justPressed)
                 pressed = hoveredStand is { } target ? (territory, mapId, mouse, target) : null;
             if (pressed is { } selection && selection.Territory == territory && selection.Map == mapId &&
                 Vector2.DistanceSquared(selection.Mouse, mouse) <= 36f)
             {
-                if ((cursor.MouseButtonReleasedFlags & left) != 0)
-                    session.WalkToFishingStand(territory, selection.Stand);
-                else if (((cursor.MouseButtonHeldFlags | cursor.MouseButtonPressedFlags) & left) != 0)
+                if (justReleased)
+                    session.TravelToFishingStand(territory, selection.Stand);
+                else if (leftDown)
                     pressedStand = selection;
             }
-            if (hoveredStand is { } hovered && (cursor.MouseButtonHeldFlags & left) == 0)
-                ImGui.SetTooltip($"{hovered.Spot}\nClick to walk here and face the water.");
+            if (hoveredStand is { } hovered && !leftDown)
+                ImGui.SetTooltip($"{hovered.Spot}\nClick to travel here and face the water.");
         }
 
         void DrawSpots(bool unconfirmed, uint color)

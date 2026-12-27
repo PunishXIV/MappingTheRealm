@@ -11,17 +11,17 @@ namespace MappingTheRealm.Navigation;
 internal sealed class FishingMapWindow : Window
 {
     private readonly GroundMeshManager ground;
-    private readonly Action<uint, FishingFile.Stand> walkTo;
+    private readonly Action<uint, FishingFile.Stand> travelTo;
     private string fishingMapTitle = "";
     private readonly ZoneMapView view = new();
     private FishingFile.Stand? pressedStand;
 
     internal uint Territory { get; private set; }
 
-    internal FishingMapWindow(GroundMeshManager ground, Action<uint, FishingFile.Stand> walkTo) : base("Fishing map###MappingTheRealmFishingMap")
+    internal FishingMapWindow(GroundMeshManager ground, Action<uint, FishingFile.Stand> travelTo) : base("Fishing map###MappingTheRealmFishingMap")
     {
         this.ground = ground;
-        this.walkTo = walkTo;
+        this.travelTo = travelTo;
         Size = new Vector2(560, 620);
         SizeCondition = ImGuiCond.FirstUseEver;
         Flags = ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse | ImGuiWindowFlags.NoFocusOnAppearing;
@@ -72,7 +72,7 @@ internal sealed class FishingMapWindow : Window
         if (view.Clicked && pressedStand is { } stand)
         {
             pressedStand = null;
-            walkTo(Territory, stand);
+            travelTo(Territory, stand);
         }
     }
 
@@ -97,7 +97,7 @@ internal sealed class FishingMapWindow : Window
         }
         draw.PopClipRect();
         if (hoveredStand is { } target)
-            ImGui.SetTooltip($"{target.Spot}\nClick to walk here and face the water.");
+            ImGui.SetTooltip($"{target.Spot}\nClick to travel here and face the water.");
         return hoveredStand;
     }
 }

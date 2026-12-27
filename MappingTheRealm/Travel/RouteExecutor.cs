@@ -30,6 +30,7 @@ internal sealed partial class RouteExecutor : IDisposable
 
     internal MappingTheRealm.WorldTravel.MappingNavigator TravelData => core.TravelData;
     private readonly LocalNavigation localNavigation;
+    private readonly HashSet<FlightLeg> rejectedFlights = [];
     private FlightRouteChecks? routeFlightChecks;
     private (FlightLeg Leg, MeasuredPath Path, object Areas, object? Ground)? initialFlight;
     private SprintReservations? sprintReservations;
@@ -89,6 +90,7 @@ internal sealed partial class RouteExecutor : IDisposable
 
     internal void UpdateConfiguration(MappingConfiguration configuration)
     {
+        rejectedFlights.Clear();
         MappingTheRealmCore.Configure(configuration);
         SetMovementConfiguration(configuration);
     }
@@ -96,6 +98,7 @@ internal sealed partial class RouteExecutor : IDisposable
     private void SetMovementConfiguration(MappingConfiguration configuration)
     {
         movementConfiguration = configuration;
+        localNavigation.UseJumps = configuration.UseJumps;
         mountId = configuration.MountId;
         useMountRoulette = configuration.UseMountRoulette;
         useFlight = configuration.UseMount && configuration.UseFlight;
@@ -195,6 +198,7 @@ internal sealed partial class RouteExecutor : IDisposable
         finally
         {
             localNavigation.SetVistaCrossing(null);
+            localNavigation.SetVistaTargets(null);
         }
     }
 
@@ -298,7 +302,8 @@ internal sealed partial class RouteExecutor : IDisposable
             localNavigation.SetVistaCrossing(crossingRoute);
             var goal = crossingRoute?.Goal ?? candidates[0];
             var grounded = await Svc.Framework.RunOnFrameworkThread(IsGroundedForInteraction).WaitAsync(token);
-            if (!grounded || (await FindDirectPath(start, goal, token).ConfigureAwait(false)).Reachable != true)
+            var walk = grounded ? await FindDirectPath(start, goal, token).ConfigureAwait(false) : default;
+            if (WalkingPathValidation.CheckVistaLandings(walk.Reachable, walk.Length, localWalkThreshold, minMountDistance))
             {
                 var landed = false;
                 LandingFailedException? failedLanding = null;
@@ -343,7 +348,8 @@ internal sealed partial class RouteExecutor : IDisposable
                     break;
                 }
                 if (!landed && failedLanding != null) throw failedLanding;
-                if (!landed)
+                if (!landed && walk.Reachable == true) goal = crossingRoute?.Goal ?? candidates[0];
+                if (!landed && walk.Reachable != true)
                 {
                     var settings = Navigation.NavigationPreferences.Current.Ground;
                     const string reason = "Mounts cannot land at this vista. ";
@@ -401,6 +407,7 @@ internal sealed partial class RouteExecutor : IDisposable
             await TryCandidateAsync(candidates[0], transportOnly: true).ConfigureAwait(false))
             return;
 
+        if (vista) localNavigation.SetVistaTargets(candidates);
         var transportCandidates = new List<Vector3>(3);
         foreach (var point in candidates)
         {
@@ -683,7 +690,7 @@ internal sealed partial class RouteExecutor : IDisposable
         uint diveArrival = 0;
         var stopVersion = Volatile.Read(ref routeStopVersion);
         TaskCompletionSource<uint>? completion = null;
-        routeFlightChecks = new FlightRouteChecks();
+        routeFlightChecks = new FlightRouteChecks(rejectedFlights);
         sprintReservations = new SprintReservations();
         routeFlightToken = token;
         try

@@ -29,7 +29,8 @@ internal sealed class LocalNavigation(TerritoryNavigation manager, RouteFollower
 
     internal Exception? MeshWaitFailure(ref DateTime started, DateTime now, string? destination = null) =>
         TeleportTiming.MeshWaitFailure(ref started, now, manager.LoadState == BuildState.Failed,
-            manager.LoadState == BuildState.Busy || manager.Ground?.GenerationState == BuildState.Busy, destination);
+            manager.LoadState == BuildState.Busy || manager.Ground?.GenerationState == BuildState.Busy, destination,
+            !NavigationPreferences.Current.AutoLoad && manager.CurrentKey.Length == 0 && !manager.LayoutDeferred);
 
     internal bool IsSearching => movement.TaskInProgress || manager.PathfindInProgress;
 
@@ -89,6 +90,8 @@ internal sealed class LocalNavigation(TerritoryNavigation manager, RouteFollower
         (manager.Ground is not { } ground || !NavigationPreferences.Current.GroundMeshWanted(territory) ||
          ground.WalkSnapshot(manager.CurrentKey)?.Territory == territory || ground.GenerationState == BuildState.Failed);
 
+    internal void SetVistaTargets(Vector3[]? targets) => manager.VistaTargets = targets;
+
     internal void SetVistaCrossing(Navigation.Terrain.GroundRoutes.GroundCrossing? crossing) =>
         manager.ActiveVistaCrossing = crossing;
 
@@ -106,6 +109,7 @@ internal sealed class LocalNavigation(TerritoryNavigation manager, RouteFollower
     }
 
     public bool IsPathRunning => follower.Waypoints.Count != 0;
+    internal bool UseJumps { set => follower.UseJumps = value; }
     internal bool WaitingForSprint => follower.WaitingForSprint;
     public bool IsSimplePathfindInProgress => movement.TaskInProgress;
 
@@ -220,7 +224,7 @@ internal sealed class LocalNavigation(TerritoryNavigation manager, RouteFollower
         }
 
         var start = await Svc.Framework.RunOnFrameworkThread(Origin).WaitAsync(token);
-        var path = plan ? await Pathfind(start, points[0], fly, token) : new List<Vector3>(points);
+        var path = plan ? await Pathfind(start, points[0], fly, token, walkOnly: !fly && !follower.UseJumps) : new List<Vector3>(points);
         var cursor = await Svc.Framework.RunOnFrameworkThread(() =>
         {
             Origin();
@@ -252,6 +256,7 @@ internal sealed class LocalNavigation(TerritoryNavigation manager, RouteFollower
         uint exitRangeId = 0, bool walkOnly = false, bool toInteraction = false)
     {
         var origin = new PathQueryOrigin();
+        DateTime meshWait = default;
         while (true)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -262,6 +267,7 @@ internal sealed class LocalNavigation(TerritoryNavigation manager, RouteFollower
                     cancellationToken.ThrowIfCancellationRequested();
                     var scene = manager.CurrentMap;
                     origin.Check(Svc.ClientState.TerritoryType, scene == null ? null : manager.CurrentKey);
+                    if (scene == null) CheckMeshWait(ref meshWait);
                     return scene == null ? null : Measure(scene);
                 })).WaitAsync(cancellationToken).ConfigureAwait(false);
                 if (pending != null)

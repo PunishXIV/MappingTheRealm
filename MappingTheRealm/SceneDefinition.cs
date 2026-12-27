@@ -1,3 +1,4 @@
+using FFXIVClientStructs.FFXIV.Client.Game.InstanceContent;
 using FFXIVClientStructs.FFXIV.Client.LayoutEngine;
 using FFXIVClientStructs.FFXIV.Client.LayoutEngine.Layer;
 using MappingTheRealm.Scene;
@@ -38,6 +39,32 @@ public class SceneDefinition
 
     internal HashSet<ulong> AutoDoorLeaves = [];
     internal Dictionary<ulong, RaisedDoorLeaf> RaisedDoorLeaves = [];
+    internal readonly Dictionary<uint, Vector3> EncounterArenas = [];
+
+    internal void ApplyEncounterStates(Dictionary<uint, Vector3> arenas, System.ReadOnlySpan<DynamicEvent> events)
+    {
+        const float markerRadius = 30;
+        for (int i = 0; i < Colliders.Count; i++)
+        {
+            var collider = Colliders[i];
+            if (!collider.ConditionalBody || !arenas.TryGetValue((uint)(collider.Key >> 32), out var center))
+                continue;
+            DynamicEventState? state = null;
+            foreach (ref readonly var encounter in events)
+            {
+                if (encounter.DynamicEventId == 0 || !(Vector3.DistanceSquared(center, encounter.MapMarker.Position) <= markerRadius * markerRadius))
+                    continue;
+                if (state.HasValue)
+                {
+                    state = null;
+                    break;
+                }
+                state = encounter.State;
+            }
+            if (state is DynamicEventState.Inactive or DynamicEventState.Register or DynamicEventState.Warmup or DynamicEventState.Battle)
+                Colliders[i] = collider with { Active = state == DynamicEventState.Battle };
+        }
+    }
 
     internal void ApplyDoorStates(Dictionary<ulong, LayoutCollider> doors, HashSet<ulong> leaves, Dictionary<ulong, RaisedDoorLeaf> raised)
     {

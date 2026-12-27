@@ -65,7 +65,7 @@ internal sealed partial class RouteExecutor
             foreach (var floor in floors.Where(f => !f.inRange).Select(f => f.floor).Distinct().OrderBy(Estimate))
             {
                 if (Estimate(floor) >= bestSeconds) break;
-                var walk = await localNavigation.Pathfind(floor, endPoint, fly: false, timeout.Token).ConfigureAwait(false);
+                var walk = await localNavigation.Pathfind(floor, endPoint, fly: false, timeout.Token, walkOnly: !PlanningOptions.UseJumps).ConfigureAwait(false);
                 float walkLength = RouteLength.Measure(walk, floor, endPoint);
                 if (!WalkingPathValidation.ReachesDestination(walk, floor, endPoint, snapTolerance: 0.35f) ||
                     walkLength > 13f)
@@ -187,7 +187,7 @@ internal sealed partial class RouteExecutor
 
     private async Task<bool> TryBeginDryInteractionApproachAsync(uint territory, Vector3 start, Vector3 goal, CancellationToken token)
     {
-        var path = await localNavigation.Pathfind(start, goal, fly: false, token).ConfigureAwait(false);
+        var path = await localNavigation.Pathfind(start, goal, fly: false, token, walkOnly: !PlanningOptions.UseJumps).ConfigureAwait(false);
         var last = WalkingPathValidation.LastMeasuredIndex(path, goal);
         if (last < 0 || Vector3.DistanceSquared(path[last], goal) > 49f ||
             Vector3.DistanceSquared(path[last], start) < 0.25f)
@@ -347,7 +347,7 @@ internal sealed partial class RouteExecutor
                     continue;
 
                 var destination = flying ? point with { Y = point.Y + WalkingPathValidation.InteractionHoverHeight } : point;
-                var path = await localNavigation.Pathfind(start, destination, flying, token, walkOnly: walkToDoor).ConfigureAwait(false);
+                var path = await localNavigation.Pathfind(start, destination, flying, token, walkOnly: walkToDoor || !flying && !PlanningOptions.UseJumps).ConfigureAwait(false);
                 var last = WalkingPathValidation.LastMeasuredIndex(path, destination);
                 var reachable = flying
                     ? last >= 0 && Vector3.DistanceSquared(path[last], destination) <= 1f

@@ -378,7 +378,7 @@ internal sealed partial class RouteExecutor
 
     private async Task<bool> RepriceMountedLegAsync(FlightRouteChecks checks, uint territory, CancellationToken token)
     {
-        if (!Navigation.NavigationPreferences.Current.Ground.AllowJumps &&
+        if ((!PlanningOptions.UseJumps || !Navigation.NavigationPreferences.Current.Ground.AllowJumps) &&
             !checks.Restrictions.Any(volume => (volume.Restrictions & MovementRestriction.Mount) != 0))
             return false;
         foreach (var leg in checks.PlannedMounted)

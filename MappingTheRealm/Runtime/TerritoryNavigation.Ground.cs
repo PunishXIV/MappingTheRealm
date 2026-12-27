@@ -35,6 +35,7 @@ public sealed partial class TerritoryNavigation
     }
 
     internal volatile GroundRoutes.GroundCrossing? ActiveVistaCrossing;
+    internal volatile Vector3[]? VistaTargets;
 
     internal Task<Vector3?> BenchmarkWalkGoal(Vector3 start, Vector3[] candidates, CancellationToken token) =>
         RunExclusive<Vector3?>(_active, cancel =>
@@ -119,10 +120,10 @@ public sealed partial class TerritoryNavigation
     internal async Task<List<Waypoint>> QueryOwnGroundPath(Vector3 from, Vector3 to, bool flying, float range = 0,
         MeshSnapshot? excludedSnapshot = null, FailedTransfer[]? excluded = null,
         bool retryFailedTransfer = false, FailedTransfer[]? exhausted = null, CancellationToken cancel = default, bool rideAround = false,
-        bool approachGate = false)
+        bool approachGate = false, bool useJumps = true)
     {
         var load = _active;
-        if (!flying && range <= 0 && !MountAccess.RidingBorrowedMount() &&
+        if (useJumps && !flying && range <= 0 && !MountAccess.RidingBorrowedMount() &&
             (NavigationPreferences.Current.Ground.AllowJumps || ActiveVistaCrossing?.Goal == to) &&
             !(Dive is { Count: > 0 } dive && (dive.Divable(from) || dive.Divable(to))))
         {
@@ -302,11 +303,17 @@ public sealed partial class TerritoryNavigation
                     blocked, scene.Ground!.Collision, GroundTiles.Body, physics, rates!, cancel, maxDrop, fromRest, sprintReady, rejected);
                 LogInfo($"Ground rescue: {rescue.Reason}, {rescue.Points.Length} points, {rescue.Length:F2} m, " +
                     $"{rescue.Transfers.Length} transfers");
-                if (!rescue.Found && found.Reason == "no path" &&
-                    GroundRoutes.FindJumpChain(world, locator, GroundRoutes.NewSearch(), from, to, blocked,
+                if (!rescue.Found && found.Reason == "no path")
+                {
+                    RouteResult? Chain(bool climb) => GroundRoutes.FindJumpChain(world, locator, GroundRoutes.NewSearch(), from, to, blocked,
                         scene.Ground!.Collision, GroundTiles.Body, physics, rates!, rejected, maxDrop, fromRest,
-                        sprintReady, cancel, scene.Ground.CollisionVersion) is { } chain)
-                    return chain with { NodeLimitHit = found.NodeLimitHit || rescue.NodeLimitHit || chain.NodeLimitHit };
+                        sprintReady, cancel, scene.Ground.CollisionVersion, climb);
+                    var result = Chain(false);
+                    if (result == null && manager.VistaTargets is { Length: > 0 } targets && to == targets[0])
+                        result = Chain(true);
+                    if (result is { } chain)
+                        return chain with { NodeLimitHit = found.NodeLimitHit || rescue.NodeLimitHit || chain.NodeLimitHit };
+                }
                 return rescue.Found ? rescue with { NodeLimitHit = found.NodeLimitHit || rescue.NodeLimitHit }
                     : rescue.NodeLimitHit ? found with { NodeLimitHit = true } : found;
             }

@@ -26,6 +26,14 @@ public static class VoxelSearch
         return Vector3.Clamp(p, min, max);
     }
 
+    internal static Vector3? SwimGoal(VoxelMap volume, Vector3 target, Func<Vector3, bool> divable)
+    {
+        if (Vector3.LessThanAny(target, volume.RootTile.BoundsMin) ||
+            Vector3.GreaterThanOrEqualAny(target, volume.RootTile.BoundsMax) || !divable(target))
+            return null;
+        return OpenPointInSphere(volume, target, 1f, divable);
+    }
+
     internal static Vector3? OpenPointInSphere(VoxelMap volume, Vector3 center, float radius, Func<Vector3, bool> allowed)
     {
         if (volume.FindLeafVoxel(center).empty && allowed(center)) return center;

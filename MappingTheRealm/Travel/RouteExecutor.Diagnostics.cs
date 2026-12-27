@@ -37,14 +37,14 @@ internal sealed partial class RouteExecutor
         var config = movementConfiguration;
         report.RecordPlan(found, steps, config);
         var detail = new StringBuilder()
-            .AppendLine(CultureInfo.InvariantCulture, $"Mount {config.UseMount}, flight {useFlight}, sprint {config.UseSprint}, teleport {config.UseAetherytes}, aethernet {config.UseAethernet}, warps {config.UseWarps}, porter {config.UseChocoboPorter}")
+            .AppendLine(CultureInfo.InvariantCulture, $"Mount {config.UseMount}, flight {useFlight}, jumps {config.UseJumps}, sprint {config.UseSprint}, teleport {config.UseAetherytes}, aethernet {config.UseAethernet}, warps {config.UseWarps}, porter {config.UseChocoboPorter}")
             .AppendLine(CultureInfo.InvariantCulture, $"Mount available here {CanMountHere()}, flight available here {TravelPlayer.CanFly}, minimum mount distance {config.MinMountDistance}, minimum teleport distance {config.MinimumTeleportDistance}, minimum gil reserve {config.MinimumGilReserve}, minimum paid travel savings {config.MinimumPaidTravelSavingsSeconds}s")
-            .AppendLine(CultureInfo.InvariantCulture, $"Connection checks {config.UseConnectionCheck}, excluded aetherytes [{string.Join(", ", config.ExcludedAetheryteIds.Order())}]");
+            .AppendLine(CultureInfo.InvariantCulture, $"Connection checks {config.UseConnectionCheck}, prefer cheapest {config.PreferCheapest}, prefer fastest {config.PreferFastest}, excluded aetherytes [{string.Join(", ", config.ExcludedAetheryteIds.Order())}]");
         for (var i = 0; i < steps.Length; i++)
         {
             var step = steps[i];
             var mode = step.Mode == TravelMode.Walk ? TravelReport.MovementLabel(step.GroundMovement) : step.Mode.ToString();
-            detail.AppendLine(CultureInfo.InvariantCulture, $"{i + 1}. {mode} {TerritoryLabels.ForLog(step.FromTerritoryId)} {step.From} to {TerritoryLabels.ForLog(step.ToTerritoryId)} {step.To}, cost {step.Cost:F1}, metadata {step.MetadataId}");
+            detail.AppendLine(CultureInfo.InvariantCulture, $"{i + 1}. {mode} {TerritoryLabels.ForLog(step.FromTerritoryId)} {step.From} to {TerritoryLabels.ForLog(step.ToTerritoryId)} {step.To}, cost {step.Cost:F1}, fare {step.GilCost} gil, metadata {step.MetadataId}");
         }
         var summary = !found ? "No route found" : steps.Length == 0 ? "Already at destination" : $"Planned route ({steps.Length} legs)";
         report.Record(summary, detail.ToString().TrimEnd());

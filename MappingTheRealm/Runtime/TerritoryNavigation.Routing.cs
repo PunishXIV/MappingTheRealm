@@ -139,6 +139,17 @@ public sealed partial class TerritoryNavigation
 
         var ranges = Dive;
         var water = request.Water(ranges, query.VolumeQuery != null);
+        if (water is WaterLeg.Dive or WaterLeg.Underwater)
+        {
+            if (query.VolumeQuery is not { } volume ||
+                VoxelSearch.SwimGoal(volume.Volume, request.To, ranges!.Divable) is not { } goal)
+                return [];
+            if (goal != request.To)
+            {
+                LogInfo($"Using open water at {goal} for blocked swim destination {request.To}");
+                request = request with { To = goal };
+            }
+        }
         if (water == WaterLeg.Underwater)
         {
             var swim = query.PathfindVolume(request.From, request.To, UseRaycasts, cancel);

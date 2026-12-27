@@ -27,7 +27,7 @@ internal sealed class RealmWindow : IDisposable
             Travel = new(session.Travel, session.Territory, session.Stop);
             shutdown.Append(Travel.Dispose);
             shutdown.Append(() => Main?.Dispose());
-            var fishingMap = new FishingMapWindow(session.Ground, session.WalkToFishingStand);
+            var fishingMap = new FishingMapWindow(session.Ground, session.TravelToFishingStand);
             guide = session.Guide;
             questGuide = new(guide, Travel);
             tools = new(session,Travel,questGuide);

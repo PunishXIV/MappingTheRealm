@@ -23,6 +23,24 @@ internal readonly record struct RestrictedFlightLanding(Vector3 Hover, Vector3 F
 
 internal sealed class FlightRouteChecks
 {
+    private readonly HashSet<FlightLeg>? rejectedFlights;
+
+    internal FlightRouteChecks() { }
+
+    internal FlightRouteChecks(HashSet<FlightLeg> rejectedFlights)
+    {
+        this.rejectedFlights = rejectedFlights;
+        foreach (var leg in rejectedFlights)
+            GroundAlternatives.Add(leg, null);
+    }
+
+    internal bool RejectFlight(FlightLeg leg)
+    {
+        if (!GroundAlternatives.TryAdd(leg, null)) return false;
+        rejectedFlights?.Add(leg);
+        return true;
+    }
+
     internal List<RemoteWalkLeg> PlannedWalks { get; } = [];
     internal RemoteWalkLeg[] PendingRemoteWalks(uint current) =>
         PlannedWalks.Where(p => p.Leg.TerritoryId != current && !RemoteWalks.ContainsKey(p))

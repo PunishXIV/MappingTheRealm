@@ -21,7 +21,7 @@ internal interface IZoneBuilder
     void BuildFlight();
     void RefreshGround();
     void BuildGround(bool transfersOnly);
-    void RestoreFlight();
+    bool RestoreFlight();
     void RestoreGround();
 }
 
@@ -40,9 +40,8 @@ internal sealed class ZoneGeneration(IZoneBuilder zone)
 
     internal string Reload()
     {
-        if (Active != null || !zone.CanStart || zone.Key.Length == 0 || zone.Flight == BuildState.Busy)
+        if (Active != null || !zone.CanStart || zone.Territory == 0 || zone.Flight == BuildState.Busy || !zone.RestoreFlight())
             return "Wait for the territory and stop active movement first.";
-        zone.RestoreFlight();
         return "Territory reload requested. Existing ground data is retained.";
     }
 
@@ -60,8 +59,9 @@ internal sealed class ZoneGeneration(IZoneBuilder zone)
     internal string Start(RebuildScope scope)
     {
         if (Active != null) return "A rebuild is already running.";
-        if (!zone.CanStart || zone.Key.Length == 0 || zone.Territory == 0 || zone.Flight == BuildState.Busy)
+        if (!zone.CanStart || zone.Territory == 0 || zone.Flight == BuildState.Busy)
             return "Wait for the territory to load and stop active movement first.";
+        if (zone.Key.Length == 0) return "Load this zone with Reload from cache or /mtr reload before rebuilding.";
         bool flightFirst = scope is RebuildScope.All or RebuildScope.Flight;
         if (!flightFirst && !zone.GroundEnabled) return "Ground generation is disabled here.";
         if (scope == RebuildScope.Jumps && !zone.JumpsEnabled) return "Enable jumps before rebuilding transfers.";

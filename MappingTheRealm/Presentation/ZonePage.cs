@@ -149,6 +149,8 @@ internal sealed partial class ZonePage(NavigationSession session, Action inspect
             (!enabled || ground.HasArchive) && validation is not { IsCompleted: false };
 
         ImGui.TextUnformatted($"{name}   /   T{id}");
+        if (!NavigationPreferences.Current.AutoLoad && nav.CurrentKey.Length == 0)
+            ImGui.TextWrapped("Automatic loading is off. Select Reload from cache or use /mtr reload to load this zone.");
         ImGui.TextDisabled($"Ground builder {BuilderHash.Version}    Flight format {TerritoryMap.Version}");
         if (ImGui.CollapsingHeader("Layout and cache keys"))
         {

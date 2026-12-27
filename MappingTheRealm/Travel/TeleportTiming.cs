@@ -15,7 +15,7 @@ internal static class TeleportTiming
     internal static bool VesperTicketArrival(Vector3 position, int before, int after) =>
         after < before && Vector3.DistanceSquared(position, new(-394.465f, 23f, -351.01f)) < 15 * 15;
 
-    internal static Exception? MeshWaitFailure(ref DateTime started, DateTime now, bool failed, bool building, string? destination = null)
+    internal static Exception? MeshWaitFailure(ref DateTime started, DateTime now, bool failed, bool building, string? destination = null, bool manualLoad = false)
     {
         if (failed) return new InvalidOperationException("The local mesh failed to load.");
         if (building)
@@ -23,6 +23,8 @@ internal static class TeleportTiming
             started = default;
             return null;
         }
+        if (manualLoad)
+            return new InvalidOperationException("Automatic zone loading is off. Use /mtr reload or enable Build zone data on zone change.");
         if (started == default) started = now;
         var timeout = destination == null ? TimeSpan.FromMinutes(5) : TimeSpan.FromSeconds(30);
         if (now - started < timeout) return null;

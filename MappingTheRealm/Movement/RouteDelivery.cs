@@ -9,7 +9,7 @@ namespace MappingTheRealm.Navigation.Movement;
 internal sealed class RouteDelivery(Func<RouteDelivery.Request, CancellationToken, Task<List<Waypoint>>> plan)
 {
     internal enum Mode { Walk, Fly, Jump, RideAround }
-    internal readonly record struct Request(Vector3 Destination, Mode Mode, float Range, float? ArrivalYaw = null)
+    internal readonly record struct Request(Vector3 Destination, Mode Mode, float Range)
     {
         internal long GateDeadline { get; init; }
         internal bool Direct { get; init; }

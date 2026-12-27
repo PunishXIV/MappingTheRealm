@@ -288,7 +288,7 @@ internal sealed partial class RouteExecutor
         {
             foreach (var point in candidates)
             {
-                var path = await localNavigation.Pathfind(start, point, fly: false, timeout.Token).ConfigureAwait(false);
+                var path = await localNavigation.Pathfind(start, point, fly: false, timeout.Token, walkOnly: !PlanningOptions.UseJumps).ConfigureAwait(false);
                 if (WalkingPathValidation.ReachesDestination(path, start, point, snapTolerance: 0.5f))
                     return (start, point, path);
             }

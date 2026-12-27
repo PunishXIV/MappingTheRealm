@@ -10,6 +10,31 @@ namespace MappingTheRealm;
 
 internal sealed partial class RouteExecutor
 {
+    private RuntimeQueryContext CaptureRouteOrigin(uint territory, Vector3 start, uint destination, bool report)
+    {
+        var state = core.CaptureRuntimeSnapshot(territory, start);
+        var options = PlanningOptions;
+        if (territory == destination || !options.UseAetherytes || options.StayInZone ||
+            !TravelData.GetTerritories().TryGetValue(destination, out var zone))
+            return state;
+
+        var refresh = options.NeedsTeleportRefresh(state, zone.Aetherytes) && Navigation.NavigationSession.RefreshTeleportListIfReady(territory);
+        if (refresh)
+            state = core.CaptureRuntimeSnapshot(territory, start);
+
+        if (report && ActiveReport is { } route)
+            foreach (var crystal in zone.Aetherytes)
+            {
+                if (!crystal.IsAetheryte) continue;
+                var id = crystal.Id;
+                var status = !state.AttunedAetheryteIds.Contains(id) ? "unattuned" :
+                    !state.AetheryteCosts.TryGetValue(id, out var cost) ? "fare unavailable" :
+                    cost > state.Gil - options.MinimumGilReserve ? "insufficient gil after reserve" : $"{cost} gil";
+                route.Record("Destination teleport", $"Aetheryte {id}, {status}, refresh attempted {refresh}", updateStatus: false);
+            }
+        return state;
+    }
+
     private async Task<(bool HasResult, bool Reachable, bool Stale)> RunReachabilityQueryAsync(
         uint goalTerritoryId,
         Vector3 goal,
@@ -30,8 +55,8 @@ internal sealed partial class RouteExecutor
                     return ((uint Territory, Vector3 Position, RuntimeQueryContext Snapshot, Navigation.RemoteWalkSettings Remote)?)null;
                 var territory = Svc.ClientState.TerritoryType;
                 var position = player.Position;
-                return (territory, position, core.CaptureRuntimeSnapshot(territory, position),
-                    Navigation.NavigationPreferences.Current.Ground.CaptureRemoteWalks());
+                return (territory, position, CaptureRouteOrigin(territory, position, goalTerritoryId, false),
+                    Navigation.NavigationPreferences.Current.Ground.CaptureRemoteWalks(PlanningOptions.UseJumps));
             })).ConfigureAwait(false);
             if (captured is not { } state)
                 return (false, false, false);
@@ -70,7 +95,7 @@ internal sealed partial class RouteExecutor
         {
             token.ThrowIfCancellationRequested();
             ObjectDisposedException.ThrowIf(disposed, this);
-            var captured = CapturePlanningSnapshot(startTerritory, start, checks);
+            var captured = CapturePlanningSnapshot(startTerritory, start, checks, goalTerritory, report: !preview);
             return (ReadReachabilityProbes(startTerritory, token, captured.Runtime), captured);
         }, "PlanningSnapshot")).ConfigureAwait(false);
         if (probes is null)
@@ -372,7 +397,7 @@ internal sealed partial class RouteExecutor
 
             if (Vector3.DistanceSquared(start, destination) < 0.01f)
                 return (destination, [destination], null);
-            var path = await localNavigation.Pathfind(start, destination, fly: false, token, walkOnly: walkOnly).ConfigureAwait(false);
+            var path = await localNavigation.Pathfind(start, destination, fly: false, token, walkOnly: walkOnly || !PlanningOptions.UseJumps).ConfigureAwait(false);
             if (WalkingPathValidation.ReachesDestination(path, start, destination))
                 return (destination, path, null);
 
@@ -433,7 +458,7 @@ internal sealed partial class RouteExecutor
     {
         var reservations = sprintReservations;
         var territory = Svc.ClientState.TerritoryType;
-        var path = await localNavigation.Pathfind(from, to, fly: false, cancellationToken, walkOnly: walkOnly).ConfigureAwait(false);
+        var path = await localNavigation.Pathfind(from, to, fly: false, cancellationToken, walkOnly: walkOnly || !PlanningOptions.UseJumps).ConfigureAwait(false);
         if (path.Count == 0) return path;
         if (WalkingPathValidation.ReachesDestination(path, from, to))
         {

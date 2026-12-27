@@ -153,6 +153,9 @@ internal static partial class SceneFiles
                             var path = CStringRelative(data, instance, 0x30);
                             if (path.Length == 0)
                                 break;
+                            if (parentKey == 0 && type == InstanceType.SharedGroup && result?.TerritoryID is 1252 or 1346 &&
+                                path.StartsWith("bgcommon/world/mkd/shared/for_bg/sgbg_w_mkd_col", StringComparison.Ordinal))
+                                result.EncounterArenas[id] = transform.Translation;
                             if (parentKey == 0 && type == InstanceType.SharedGroup && result is FileScene file &&
                                 path.Contains("/hou/dyna/house/", StringComparison.Ordinal))
                                 file.PlotGroups.Add(id);

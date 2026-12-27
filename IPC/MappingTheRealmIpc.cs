@@ -25,6 +25,7 @@ public sealed class MappingTheRealmIpc
     private readonly ICallGateSubscriber<bool> isPathfinding;
     private readonly ICallGateSubscriber<MeshStatus> getMeshStatus;
     private readonly ICallGateSubscriber<bool> getJumpsEnabled;
+    private readonly ICallGateSubscriber<uint, Task<bool>> buildZone;
     private readonly ICallGateSubscriber<Task> buildJumps;
     private readonly ICallGateSubscriber<string> getNavigationStatus;
     private readonly ICallGateSubscriber<bool> canFly;
@@ -96,6 +97,7 @@ public sealed class MappingTheRealmIpc
         isPathfinding = pluginInterface.GetIpcSubscriber<bool>("MappingTheRealm.IsPathfinding");
         getMeshStatus = pluginInterface.GetIpcSubscriber<MeshStatus>("MappingTheRealm.GetMeshStatus");
         getJumpsEnabled = pluginInterface.GetIpcSubscriber<bool>("MappingTheRealm.GetJumpsEnabled");
+        buildZone = pluginInterface.GetIpcSubscriber<uint, Task<bool>>("MappingTheRealm.BuildZone");
         buildJumps = pluginInterface.GetIpcSubscriber<Task>("MappingTheRealm.BuildJumps");
         getNavigationStatus = pluginInterface.GetIpcSubscriber<string>("MappingTheRealm.GetNavigationStatus");
         canFly = pluginInterface.GetIpcSubscriber<bool>("MappingTheRealm.CanFly");
@@ -169,6 +171,7 @@ public sealed class MappingTheRealmIpc
     public bool IsPathfinding => isPathfinding.InvokeFunc();
     public MeshStatus GetMeshStatus() => getMeshStatus.InvokeFunc();
     public bool GetJumpsEnabled() => getJumpsEnabled.InvokeFunc();
+    public Task<bool> BuildZoneAsync(uint territoryId) => buildZone.InvokeFunc(territoryId);
     public Task BuildJumpsAsync() => buildJumps.InvokeFunc();
     public string GetNavigationStatus() => getNavigationStatus.InvokeFunc();
     public bool CanFly => canFly.InvokeFunc();
@@ -270,8 +273,8 @@ public sealed class MappingTheRealmIpc
         token.ThrowIfCancellationRequested();
         RequireVersion();
         var route = pathToAllowPartial.InvokeFunc(territory, position, movementOptions);
-        using var cancellation = token.Register(() => { if (!route.IsCompleted) Stop(); });
-        return await route.WaitAsync(token);
+        await WaitForRouteAsync(route, Stop, token);
+        return await route;
     }
 
     public Task PathToAreaAsync(uint territory, Vector3 center, float radius, bool includeHeight, CancellationToken token,
@@ -365,9 +368,14 @@ public sealed class MappingTheRealmIpc
     {
         token.ThrowIfCancellationRequested();
         RequireVersion();
-        var route = start();
-        using var cancellation = token.Register(() => { if (!route.IsCompleted) Stop(); });
-        await route.WaitAsync(token);
+        await WaitForRouteAsync(start(), Stop, token);
+    }
+
+    internal static async Task WaitForRouteAsync(Task route, Action stop, CancellationToken token)
+    {
+        var wait = route.WaitAsync(token);
+        using var cancellation = token.Register(() => { if (!route.IsCompleted) stop(); });
+        await wait;
     }
 
     private void RequireVersion()

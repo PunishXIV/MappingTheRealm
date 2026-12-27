@@ -594,7 +594,7 @@ public sealed partial class GroundMeshManager : IDisposable
         preparation?.Cancel();
         pendingKey = null;
         pendingStartId++;
-        prebuildQueue.Clear();
+        ClearPrebuildQueue();
         var deadline = Stopwatch.GetTimestamp();
         foreach (var s in new[] { session, prebuild })
         {

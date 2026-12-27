@@ -36,10 +36,9 @@ public static class RouteClearance
             var away = -Vector2.Normalize(bend);
             const float diameter = 2 * CornerRadius;
             if (longLegs && points[i].Y - points[i + 1].Y >= LedgeMargin && !locator.ClearForTurn(points[i]) &&
-                (TryDescent(locator, moved[i - 1], points[i], points[i + 1], away * diameter, out var descent) ||
-                 TryDescent(locator, moved[i - 1], points[i], points[i + 1], -away * diameter, out descent)))
+                TryRampTurn(locator, moved[i - 1], points[i], points[i + 1], away, out var turn))
             {
-                moved[i] = descent;
+                moved[i] = turn;
                 continue;
             }
             var clustered = i > 1 && into.LengthSquared() < diameter * diameter && !fixedPoints.Contains(i - 1)
@@ -64,10 +63,36 @@ public static class RouteClearance
                 }
             }
         }
+        for (var i = points.Length - 2; i > 0; --i)
+        {
+            if (fixedPoints.Contains(i))
+                continue;
+            var rise = Flat(points[i + 1]) - Flat(points[i]);
+            if (points[i + 1].Y - points[i].Y >= LedgeMargin && rise.LengthSquared() is > 1e-6f and < 1f &&
+                !locator.ClearForTurn(moved[i]) &&
+                TryRampTurn(locator, moved[i - 1], points[i], moved[i + 1], Vector2.Normalize(new(-rise.Y, rise.X)), out var entry))
+                moved[i] = entry;
+            if (points[i].Y - points[i - 1].Y < LedgeMargin || locator.ClearForTurn(moved[i]))
+                continue;
+            var into = Flat(points[i]) - Flat(points[i + 1]);
+            var outOf = Flat(points[i - 1]) - Flat(points[i]);
+            const float minLeg = 2 * LedgeMargin;
+            if (into.LengthSquared() < minLeg * minLeg || outOf.LengthSquared() < minLeg * minLeg)
+                continue;
+            var bend = Vector2.Normalize(outOf) - Vector2.Normalize(into);
+            if (bend.LengthSquared() >= 1e-8f &&
+                TryRampTurn(locator, moved[i + 1], points[i], moved[i - 1], -Vector2.Normalize(bend), out var turn))
+                moved[i] = turn;
+        }
         return moved;
     }
 
-    private static bool TryDescent(PointLocator locator, Vector3 previous, Vector3 corner, Vector3 next,
+    private static bool TryRampTurn(PointLocator locator, Vector3 previous, Vector3 corner, Vector3 next,
+        Vector2 away, out Vector3 entry) =>
+        TryOffset(locator, previous, corner, next, away * (2 * CornerRadius), out entry) ||
+        TryOffset(locator, previous, corner, next, -away * (2 * CornerRadius), out entry);
+
+    private static bool TryOffset(PointLocator locator, Vector3 previous, Vector3 corner, Vector3 next,
         Vector2 offset, out Vector3 entry)
     {
         entry = corner with { X = corner.X + offset.X, Z = corner.Z + offset.Y };

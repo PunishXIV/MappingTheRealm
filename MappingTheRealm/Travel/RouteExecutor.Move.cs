@@ -411,8 +411,8 @@ internal sealed partial class RouteExecutor
                     if ((uint)CurrentRouteStepIndex < (uint)CurrentRouteSteps.Length)
                     {
                         var step = CurrentRouteSteps[CurrentRouteStepIndex];
-                        outcome.RejectedFlight = routeFlightChecks?.GroundAlternatives.TryAdd(
-                            new FlightLeg(step.FromTerritoryId, step.From, step.To), null) == true;
+                        outcome.RejectedFlight = routeFlightChecks?.RejectFlight(
+                            new FlightLeg(step.FromTerritoryId, step.From, step.To)) == true;
                     }
                     outcome.Failed = true;
                     outcome.FailureReason = npcFlight
@@ -672,7 +672,7 @@ internal sealed partial class RouteExecutor
 
     private bool TryJumpAfterGroundStall(Vector3? position)
     {
-        if (triedGroundStallJump || !IsLocalPlayerGrounded())
+        if (!movementConfiguration.UseJumps || triedGroundStallJump || !IsLocalPlayerGrounded())
             return false;
 
         triedGroundStallJump = true;

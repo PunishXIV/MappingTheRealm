@@ -189,7 +189,7 @@ internal sealed class TravelReport(string request, string owner, string origin, 
         lock (gate)
             lastPlan = new
             {
-                Found = found, config.UseMount, config.UseFlight, config.UseSprint, config.UseConnectionCheck,
+                Found = found, config.UseMount, config.UseFlight, config.UseJumps, config.UseSprint, config.UseConnectionCheck,
                 config.UseAetherytes, config.UseAethernet, config.UseWarps, config.UseChocoboPorter,
                 config.RequireGroundTravel, config.RequireUnmountedTravel,
                 Count = steps.Length,

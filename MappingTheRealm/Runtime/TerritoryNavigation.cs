@@ -170,14 +170,25 @@ public sealed partial class TerritoryNavigation : IDisposable
 				return;
 			if (next == CurrentKey) Ground?.RefreshChangedTiles();
 			CurrentKey = NavigationPreferences.Current.AutoLoad ? next : "";
-			Reload(true);
+			ReloadLayout(true);
 		}
 		CheckColliderChanges();
 	}
 
 	public bool Reload(bool allowLoadFromCache)
 	{
-		if (CurrentKey.Length > 0 && (!Svc.ClientState.IsLoggedIn || InCutscene || LayoutDeferred)) return false;
+		if (!Svc.ClientState.IsLoggedIn || InCutscene || LayoutDeferred || Svc.Objects.LocalPlayer == null ||
+			Svc.Condition[ConditionFlag.BetweenAreas] || Svc.Condition[ConditionFlag.BetweenAreas51] ||
+			HousingWardPending(Svc.ClientState.TerritoryType)) return false;
+		var key = _identity.Read();
+		if (key.Length == 0) return false;
+		CurrentKey = key;
+		ReloadLayout(allowLoadFromCache);
+		return true;
+	}
+
+	private void ReloadLayout(bool allowLoadFromCache)
+	{
 		Retire();
 		lock (_rebuiltTilesGate)
 		{
@@ -189,6 +200,7 @@ public sealed partial class TerritoryNavigation : IDisposable
 		fileDoors.Clear();
 		fileDoorLeaves.Clear();
 		fileRaisedDoorLeaves = [];
+		encounterArenas = [];
 		sampling = null;
 		if (CurrentKey.Length > 0)
 		{
@@ -196,7 +208,6 @@ public sealed partial class TerritoryNavigation : IDisposable
 			sampling = _active = load;
 			_work.Post(token => LoadAsync(load, allowLoadFromCache, token), load.Token);
 		}
-		return true;
 	}
 
 	private static bool InDuty => Svc.Condition[ConditionFlag.BoundByDuty] || Svc.Condition[ConditionFlag.BoundByDuty56];

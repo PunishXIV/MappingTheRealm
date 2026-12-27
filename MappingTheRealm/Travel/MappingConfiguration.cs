@@ -11,6 +11,7 @@ internal sealed record MappingConfiguration
     public bool UseAethernet { get; init; } = true;
     public bool UseMount { get; init; } = true;
     public bool UseFlight { get; init; } = true;
+    public bool UseJumps { get; init; } = true;
     public bool UseSprint { get; init; } = true;
     public bool UseMountRoulette { get; init; } = true;
     public bool UseWarps { get; init; } = true;
@@ -29,6 +30,16 @@ internal sealed record MappingConfiguration
     public bool PreferFastest { get; init; }
     internal bool RequireGroundTravel { get; init; }
     internal bool RequireUnmountedTravel { get; init; }
+
+    internal bool NeedsTeleportRefresh(WorldTravel.Runtime.RuntimeQueryContext state, WorldTravel.Models.Aetheryte[] crystals)
+    {
+        if (!UseAetherytes || !state.TeleportUnlocked || state.TeleportBlocked) return false;
+        foreach (var crystal in crystals)
+            if (crystal.IsAetheryte && !ExcludedAetheryteIds.Contains(crystal.Id) &&
+                state.AttunedAetheryteIds.Contains(crystal.Id) && !state.AetheryteCosts.ContainsKey(crystal.Id))
+                return true;
+        return false;
+    }
 
     internal bool ShouldMountForDive(float distance, bool dismountBeforeMove) =>
         UseMount && !RequireUnmountedTravel && !dismountBeforeMove && distance >= MinMountDistance;
@@ -49,6 +60,7 @@ internal sealed record MappingConfiguration
             UseMountRoulette = options.UseMountRoulette ?? UseMountRoulette,
             MountId = options.MountId ?? MountId,
             UseFlight = useMount && (options.UseFlight ?? UseFlight),
+            UseJumps = options.UseJumps ?? UseJumps,
             UseSprint = options.UseSprint ?? UseSprint,
             MinMountDistance = options.MinMountDistance ?? MinMountDistance,
             MinRunDistance = options.MinRunDistance ?? MinRunDistance,

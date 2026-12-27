@@ -39,7 +39,31 @@ public sealed partial class GroundMeshManager
         ? .99f * Volatile.Read(ref flightColumnsDone) / flightColumns : -1;
     internal MeshProgress? BackgroundProgress => prebuild is { } s ? ProgressOf(s) : null;
     internal string QueueWait => prebuildWait;
-    internal bool Unqueue(uint territory) => prebuildQueue.Remove(territory);
+    private readonly Dictionary<uint, TaskCompletionSource<bool>> prebuildRequests = [];
+
+    internal Task<bool> RequestPrebuild(uint territory)
+    {
+        if (prebuildRequests.TryGetValue(territory, out var pending)) return pending.Task;
+        QueuePrebuild([territory]);
+        var request = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        prebuildRequests.Add(territory, request);
+        return request.Task;
+    }
+
+    private void ClearPrebuildQueue()
+    {
+        prebuildQueue.Clear();
+        foreach (var request in prebuildRequests.Values) request.TrySetCanceled();
+        prebuildRequests.Clear();
+    }
+
+    internal bool Unqueue(uint territory)
+    {
+        if (!prebuildQueue.Remove(territory)) return false;
+        if (prebuildRequests.Remove(territory, out var request)) request.TrySetCanceled();
+        return true;
+    }
+
     internal bool Queued(uint territory) => prebuildQueue.Contains(territory);
     internal string BackgroundResult(uint territory) => prebuildResults.TryGetValue(territory, out var ok)
         ? ok ? "Complete" : "Failed" : "";
@@ -50,6 +74,7 @@ public sealed partial class GroundMeshManager
         else prebuildFailed++;
         prebuildResults[territory] = success;
         PrebuildRevision++;
+        if (prebuildRequests.Remove(territory, out var request)) request.TrySetResult(success);
     }
 
     private int prebuildDone, prebuildFailed, prebuildStartId;
@@ -72,7 +97,7 @@ public sealed partial class GroundMeshManager
 
     public void StopPrebuild()
     {
-        prebuildQueue.Clear();
+        ClearPrebuildQueue();
         prebuildWait = "";
         StopPreparing();
         if (prebuild is { } s)

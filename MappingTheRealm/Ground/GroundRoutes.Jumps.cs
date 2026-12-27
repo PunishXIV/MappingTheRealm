@@ -238,7 +238,7 @@ public static partial class GroundRoutes
     }
 
     internal struct JumpSource(PieceReach reach, bool[] sources, Vector3 target, bool deepOnly,
-        float maxDrop, JumpPhysics physics, JumpPhysics fastest, BodyParams body) : PointLocator.IPointVisitor
+        float maxDrop, JumpPhysics physics, JumpPhysics fastest, BodyParams body, bool ascending = false) : PointLocator.IPointVisitor
     {
         internal bool Found;
         public readonly bool Accept(long poly) => sources[reach.PieceOf(poly)];
@@ -246,7 +246,8 @@ public static partial class GroundRoutes
         public bool Visit(long poly, Vector3 near, float distanceSquared)
         {
             var rise = target.Y - near.Y;
-            if (deepOnly && rise >= -TransferGenerator.JumpDownLimit || rise < -maxDrop || rise > physics.Apex)
+            if (rise < -maxDrop || rise > physics.Apex || deepOnly && rise >= -TransferGenerator.JumpDownLimit ||
+                ascending && rise <= body.StepHeight)
                 return false;
             return Found = Vector2.Distance(new(target.X, target.Z), new(near.X, near.Z)) <= TransferGenerator.JumpReach(fastest, body, rise);
         }
@@ -255,7 +256,8 @@ public static partial class GroundRoutes
     public static RouteResult? FindJumpChain(NavWorld world, PointLocator locator, PolyanyaSearch search, Vector3 from, Vector3 to,
         IReadOnlyList<(Vector2 Min, Vector2 Max)> blocked, Func<Aabb, BodyQueries?> collision, BodyParams body,
         JumpPhysics physics, float[] rates, IReadOnlySet<(int, int)>? excluded,
-        float maxDrop, IReadOnlySet<(int, int)>? fromRest, bool sprintReady, CancellationToken cancel, Func<object?>? collisionVersion = null)
+        float maxDrop, IReadOnlySet<(int, int)>? fromRest, bool sprintReady, CancellationToken cancel, Func<object?>? collisionVersion = null,
+        bool climb = false)
     {
         if (!LocateStart(locator, ref from, out var start))
             return null;
@@ -326,9 +328,9 @@ public static partial class GroundRoutes
                     piece == goalPiece ? distance * 0.01f : distance + 2 * MathF.Max(0, to.Y - point.Y));
             }
         }
-        bool CanJumpFrom(bool[] sources, Vector3 point, bool deepOnly)
+        bool CanJumpFrom(bool[] sources, Vector3 point, bool first)
         {
-            var probe = new JumpSource(reach, sources, point, deepOnly, maxDrop, physics, fastest, body);
+            var probe = new JumpSource(reach, sources, point, first && !climb, maxDrop, physics, fastest, body, first && climb);
             locator.VisitWithin(point, radius, MathF.Max(maxDrop, physics.Apex), ref probe);
             return probe.Found;
         }

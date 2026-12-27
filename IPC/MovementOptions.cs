@@ -15,6 +15,7 @@ public sealed record MovementOptions
     public uint? MountId { get; init; }
     public bool? LandAndDismount { get; init; }
     public bool? UseFlight { get; init; }
+    public bool? UseJumps { get; init; }
     public bool? UseSprint { get; init; }
     public uint? MinMountDistance { get; init; }
     public uint? MinRunDistance { get; init; }

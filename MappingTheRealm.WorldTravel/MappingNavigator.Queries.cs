@@ -9,6 +9,20 @@ namespace MappingTheRealm.WorldTravel;
 
 internal partial class MappingNavigator
 {
+    internal (uint TerritoryId, Vector3 Position, uint[] Owners)[] GetInnkeepers() =>
+        GetWarps().Values.Where(warp => warp.DestinationInn)
+            .SelectMany(warp => warp.Instances.GroupBy(instance => instance.Location.TerritoryId))
+            .Select(group => (group.Key, group.First().Location.Position3D, group.Select(i => i.OwnerId).Distinct().ToArray()))
+            .ToArray();
+
+    internal static (uint TerritoryId, uint OfficerId) GetPersonnelOfficer(uint company) => company switch
+    {
+        1 => (128, 1002388),
+        2 => (132, 1002394),
+        3 => (130, 1002391),
+        _ => throw new InvalidOperationException("You must join a Grand Company first.")
+    };
+
     internal IEnumerable<(Warp Warp, WarpInstance Instance, uint[] Quests)> GetPermanentPassages()
     {
         foreach (var warp in GetWarps().Values)

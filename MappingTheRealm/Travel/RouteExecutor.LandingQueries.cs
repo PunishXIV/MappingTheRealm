@@ -16,6 +16,15 @@ namespace MappingTheRealm;
 internal sealed partial class RouteExecutor
 {
     private async Task<(Vector3 Start, Vector3 Destination, List<Vector3> Path)?>
+        PlanNpcLandingAsync(uint territory, Vector3 start, CancellationToken token, BenchmarkCase? probe = null)
+    {
+        if (!await localNavigation.WaitForLandingMeshAsync(territory, token).ConfigureAwait(false))
+            return null;
+        return await Svc.Framework.Run(() => FindNpcLandingPathAsync(start, token, probe), token)
+            .WaitAsync(token).ConfigureAwait(false);
+    }
+
+    private async Task<(Vector3 Start, Vector3 Destination, List<Vector3> Path)?>
         FindNpcLandingPathAsync(Vector3 start, CancellationToken token = default, BenchmarkCase? probe = null,
             (Vector3 Position, float Radius)? intermediate = null)
     {
@@ -105,8 +114,7 @@ internal sealed partial class RouteExecutor
     }
 
     internal async Task<bool> PreviewLandingAsync(Vector3 start, BenchmarkCase probe, CancellationToken token) =>
-        await Svc.Framework.RunOnFrameworkThread(() => FindNpcLandingPathAsync(start, token, probe))
-            .WaitAsync(token).ConfigureAwait(false) != null;
+        await PlanNpcLandingAsync(probe.Territory, start, token, probe).ConfigureAwait(false) != null;
 
     private bool IsTerminalNpc(IGameObject? target) =>
         IsNpc(target, terminalInteractableBaseIds is [var id] ? id : 0);
@@ -270,8 +278,7 @@ internal sealed partial class RouteExecutor
         Vector3 start, CancellationToken token)
     {
         if (routeFlightChecks is not { } checks) return null;
-        var landing = await Svc.Framework.RunOnFrameworkThread(() => FindNpcLandingPathAsync(start, token))
-            .WaitAsync(token).ConfigureAwait(false);
+        var landing = await PlanNpcLandingAsync(terminalInteractableTerritoryId, start, token).ConfigureAwait(false);
         token.ThrowIfCancellationRequested();
         if (landing is not { } direct ||
             MovementRestrictionVolume.FindFirst(checks.Restrictions, MovementRestriction.Flight, start, direct.Path) != null)
@@ -299,6 +306,9 @@ internal sealed partial class RouteExecutor
             }).WaitAsync(token).ConfigureAwait(false))
                 await Task.Delay(100, token).ConfigureAwait(false);
         }
+        else if (await Svc.Framework.RunOnFrameworkThread(() => Svc.Condition[ConditionFlag.InFlight]).WaitAsync(token).ConfigureAwait(false) &&
+                 !await localNavigation.WaitForLandingMeshAsync(terminalInteractableTerritoryId, token).ConfigureAwait(false))
+            return null;
         var (positions, flying, usesPlacement, npc) = await Svc.Framework.RunOnFrameworkThread(() =>
         {
             if (disposed || !localNavigation.IsReady)
@@ -387,6 +397,8 @@ internal sealed partial class RouteExecutor
 
     private async Task<(Vector3 Floor, float Length)?> FindObjectFlightApproachAsync(Vector3 start, Vector3 goal, CancellationToken token)
     {
+        if (!await localNavigation.WaitForLandingMeshAsync(terminalInteractableTerritoryId, token).ConfigureAwait(false))
+            return null;
         var hover = Vector3.UnitY * WalkingPathValidation.InteractionHoverHeight;
         var targets = await Svc.Framework.RunOnFrameworkThread(() =>
         {

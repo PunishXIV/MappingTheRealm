@@ -127,6 +127,14 @@ internal sealed class LocalNavigation(TerritoryNavigation manager, RouteFollower
     public Vector3? FindMapFlagFloor(Vector3 position) => FindLandableFloor(position with { Y = 1024f }, 5f);
     internal Vector3? FindMapDestinationFloor(Vector3 position, bool allowUnreachable = false) =>
         manager.FindMapDestinationFloor(position, allowUnreachable);
+
+    internal async Task<bool> WaitForLandingMeshAsync(uint territory, CancellationToken token)
+    {
+        var mesh = manager.Ground?.WalkSnapshot(manager.CurrentKey) ??
+            await Svc.Framework.Run(() => manager.WalkSnapshotAsync(token, stopOnFailure: true), token).ConfigureAwait(false);
+        return mesh != null && WorldTravel.TerritoryAccess.AreEquivalent(mesh.Territory, territory);
+    }
+
     internal Vector3? FindLandableFloor(Vector3 position, float halfExtentXZ) =>
         manager.FindPointOnFloor(position, halfExtentXZ, allowUnreachable: false);
     internal Vector3? FindNearbyGround(Vector3 position, float halfExtentXZ = 0.75f, float halfExtentY = 1.5f) =>

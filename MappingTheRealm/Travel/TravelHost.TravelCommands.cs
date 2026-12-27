@@ -17,6 +17,27 @@ internal sealed partial class TravelHost
     private Task HandleTravelCommand(string args)
     {
         var words = args.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+        if (words[0].Equals("inn", StringComparison.OrdinalIgnoreCase))
+        {
+            if (words.Length != 1) throw new InvalidOperationException("Use /mtr inn.");
+            return RunRouteAsync(UiOwner, "Inn", "nearest innkeeper", async (nav, token) =>
+            {
+                var inns = nav.TravelData.GetInnkeepers();
+                var index = await nav.FindClosestDestinationAsync(inns.Select(i => (i.TerritoryId, i.Position)).ToArray(), token);
+                if (index < 0) throw new InvalidOperationException("No reachable innkeeper was found.");
+                var inn = inns[index];
+                await nav.PathToAnyInteractableAsync(inn.TerritoryId, inn.Position, inn.Owners, token);
+            });
+        }
+
+        if (words[0].Equals("gc", StringComparison.OrdinalIgnoreCase))
+        {
+            if (words.Length != 1) throw new InvalidOperationException("Use /mtr gc.");
+            var (territoryId, officerId) = WorldTravel.MappingNavigator.GetPersonnelOfficer(Svc.PlayerState.GrandCompany.RowId);
+            return RunRouteAsync(UiOwner, "GrandCompany", "Grand Company personnel officer",
+                (nav, token) => nav.PathToInteractableAsync(territoryId, officerId, token));
+        }
+
         EstateType? residence = args.Trim().ToLowerInvariant() switch
         {
             "fc" => EstateType.FreeCompanyEstate,

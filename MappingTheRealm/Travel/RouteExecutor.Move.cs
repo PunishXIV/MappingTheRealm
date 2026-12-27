@@ -387,13 +387,13 @@ internal sealed partial class RouteExecutor
                     : command.Position;
                 if (interactionFlight && npcLandingPath is null)
                 {
-                    var target = FindLiveInteractionTargetForMove(command, interactionRangeBaseId);
-                    npcFlight = terminalApproach ? IsTerminalNpc(target) : IsNpc(target, interactionRangeBaseId);
-                    if (npcFlight && localNavigation.MeshStatus() is { GroundReady: false, IsBuilding: true })
+                    if (flightMovePath is null && localNavigation.MeshStatus() is { GroundReady: false, IsBuilding: true })
                     {
                         commandStarted = DateTime.UtcNow;
                         return;
                     }
+                    var target = FindLiveInteractionTargetForMove(command, interactionRangeBaseId);
+                    npcFlight = terminalApproach ? IsTerminalNpc(target) : IsNpc(target, interactionRangeBaseId);
                     if (npcFlight)
                         npcLandingPath = terminalApproach && plannedNpcLanding is { } planned &&
                             Vector3.DistanceSquared(planned.Start, flyer.Position) <= 1f

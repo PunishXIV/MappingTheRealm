@@ -69,7 +69,7 @@ public sealed partial class TerritoryNavigation : IDisposable
 			await Svc.Framework.Run<MeshSnapshot?>(() => WalkSnapshotAsync(cancel, stopOnFailure: true), cancel).ConfigureAwait(false);
 	}
 
-	private async Task<MeshSnapshot?> WalkSnapshotAsync(CancellationToken cancel, bool stopOnFailure = false)
+	internal async Task<MeshSnapshot?> WalkSnapshotAsync(CancellationToken cancel, bool stopOnFailure = false)
 	{
 		for (var waited = false; ; waited = true)
 		{

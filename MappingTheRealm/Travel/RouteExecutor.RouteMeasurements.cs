@@ -129,8 +129,7 @@ internal sealed partial class RouteExecutor
             await Svc.Framework.RunOnFrameworkThread(() => IsTerminalNpc(GetTerminalInteractionTarget()))
                 .WaitAsync(token).ConfigureAwait(false))
         {
-            var landing = await Svc.Framework.RunOnFrameworkThread(() => FindNpcLandingPathAsync(from, token))
-                .WaitAsync(token).ConfigureAwait(false);
+            var landing = await PlanNpcLandingAsync(territory, from, token).ConfigureAwait(false);
             if (landing is not { } approach)
                 return null;
             endpoint = approach.Destination;
@@ -171,7 +170,7 @@ internal sealed partial class RouteExecutor
     {
         var segment = entry - segmentStart;
         var length = segment.Length();
-        if (length < 0.1f)
+        if (length < 0.1f || !await localNavigation.WaitForLandingMeshAsync(territory, token).ConfigureAwait(false))
             return null;
 
         RestrictedFlightLanding? best = null;

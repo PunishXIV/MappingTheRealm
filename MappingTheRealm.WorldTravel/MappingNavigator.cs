@@ -91,6 +91,25 @@ internal partial class MappingNavigator : IDisposable
             ? row.ReadStringColumn(1).ExtractText().Trim()
             : string.Empty;
 
+    public bool IsInstanceContentWarp(uint warpId, out uint eventId)
+    {
+        eventId = 0;
+
+        if (IsOccultCrescentWarp(warpId))
+        {
+            eventId = OccultCrescentEntranceEventId;
+            return true;
+        }
+
+        if (IsBozjaWarp(warpId))
+        {
+            eventId = BozjaEntranceEventId;
+            return true;
+        }
+
+        return false;
+    }
+
     public MappingNavigator(string gameDir, string? localOverridePath = null, bool useEmbeddedSnapshot = true,
         int clientLanguage = (int)Lumina.Data.Language.English, string? snapshotOutput = null)
     {
@@ -137,6 +156,7 @@ internal partial class MappingNavigator : IDisposable
         OccultAethernetShards = ReadOccultAethernetShards();
         AddOccultCrescentWarps();
         AddIslandSanctuaryWarp();
+        AddBozjaWarps();
         AddScriptedQuestWarps(1000460, 133, 205);
         AddScriptedQuestWarps(1016234, 419, 427);
         AddScriptedQuestWarps(1006585, 153, 204);

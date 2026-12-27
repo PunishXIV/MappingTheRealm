@@ -53,12 +53,12 @@ internal readonly record struct MappingCommand(
         planOrigin != destinationTerritory && currentTerritory == destinationTerritory &&
         FromTerritoryId == destinationTerritory && TargetTerritoryId == destinationTerritory;
 
-    internal static string? OccultCrescentEntryError(int level, int role, int itemLevel, int requiredLevel, int requiredItemLevel)
+    internal static string? InstanceContentEntryError(string placeName, int level, int role, int itemLevel, int requiredLevel, int requiredItemLevel)
     {
         if (role <= 0 || level < requiredLevel)
-            return $"Entering the Occult Crescent requires a level {requiredLevel} Disciple of War or Magic.";
+            return $"Entering {placeName} requires a level {requiredLevel} Disciple of War or Magic.";
         if (itemLevel > 0 && itemLevel < requiredItemLevel)
-            return $"Entering the Occult Crescent requires item level {requiredItemLevel}. Your current item level is {itemLevel}.";
+            return $"Entering {placeName} requires item level {requiredItemLevel}. Your current item level is {itemLevel}.";
         return null;
     }
 

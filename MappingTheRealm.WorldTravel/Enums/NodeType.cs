@@ -15,4 +15,6 @@ internal enum NodeType
     EventPathMove = 11,
     OccultAethernet = 12,
     FirmamentAethernet = 13,
+    BozjaAethernet = 14,
+    EurekaAethernet = 15,
 }

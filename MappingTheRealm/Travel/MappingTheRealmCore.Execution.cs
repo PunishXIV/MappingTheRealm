@@ -75,7 +75,7 @@ internal sealed partial class MappingTheRealmCore
         ? new MappingEnpcLocation(location.TerritoryId, location.Position3D)
         : null;
 
-    internal uint OccultCrescentEntranceEventId => navigator.OccultCrescentEntranceEventId;
+    internal bool IsInstanceContentWarp(uint warpId, out uint eventId) => navigator.IsInstanceContentWarp(warpId, out eventId);
 
     internal MappingEnpcLocation[] GetEobjLocations(uint eobjId) => navigator.GetEobjLocations(eobjId)
         .Select(location => new MappingEnpcLocation(location.TerritoryId, location.Position3D)).ToArray();

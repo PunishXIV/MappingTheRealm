@@ -9,6 +9,7 @@ internal partial class MappingNavigator
     private const string IslandSanctuaryScript = "custom/007/CtsMjiEntrance_00798";
     private const string CosmicExplorationScript = "custom/009/CtsWksEntrance_00921";
     private const string FirmamentShardScript = "custom/007/CtsHwdTranspoint_00701";
+    private const string BozjaScript = "custom/007/CtsMycEntranceNormal_00705";
 
     private sealed record Entrance(CustomTalk Talk, List<ENPC> Npcs);
 
@@ -20,7 +21,7 @@ internal partial class MappingNavigator
         foreach (var talk in _gameData.GetExcelSheet<CustomTalk>()!)
         {
             var name = talk.Name.ExtractText();
-            foreach (var script in new[] { OccultCrescentScript, IslandSanctuaryScript, CosmicExplorationScript, FirmamentShardScript })
+            foreach (var script in new[] { OccultCrescentScript, IslandSanctuaryScript, CosmicExplorationScript, FirmamentShardScript, BozjaScript })
                 if (name.Length != 0 && script.EndsWith("/" + name, StringComparison.Ordinal))
                     talks[talk.RowId] = _entrances[script] = new(talk, []);
         }

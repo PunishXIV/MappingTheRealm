@@ -527,7 +527,7 @@ public static class GroundTiles
     public static ZoneFileHeader TransferHeader(uint territory, ulong sceneHash)
     {
         var header = Header(territory, sceneHash);
-        return header with { BuilderHash = AddFloat(header.BuilderHash, 2f) };
+        return header with { BuilderHash = AddFloat(header.BuilderHash, 3f) };
     }
 
     public static (string Ground, string Tiles, string Jumps) CacheFiles(string folder, string baseKey)

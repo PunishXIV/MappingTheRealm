@@ -548,6 +548,13 @@ public sealed class BodyQueries
         return triangle >= 0;
     }
 
+    public bool WallBetween(Vector3 fromFeet, Vector3 toFeet)
+    {
+        var offset = toFeet - fromFeet;
+        var distance = offset.Length();
+        return distance > 0 && Raycast(Center(fromFeet), offset / distance, distance, out _, out _);
+    }
+
     private static readonly Vector3[] Axes = [Vector3.UnitX, -Vector3.UnitX, Vector3.UnitY, -Vector3.UnitY, Vector3.UnitZ, -Vector3.UnitZ];
 
     public bool InsideSolid(Vector3 point, float maxDistance = 64)

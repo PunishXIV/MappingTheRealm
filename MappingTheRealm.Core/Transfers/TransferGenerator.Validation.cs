@@ -206,6 +206,7 @@ public sealed partial class TransferGenerator
         }
         back += launch * MathF.Max(0, Dt - 1 / rates[0]) * 0.5f;
         return Ground(takeoff, jump.Direction, -back) is { } stop && body.Clear(stop) && body.SweepClear(stop, takeoff)
+            && !WallBehind(takeoff, stop)
             ? jump with { StandingDistance = back } : jump;
     }
 
@@ -222,7 +223,8 @@ public sealed partial class TransferGenerator
         foreach (var back in offsets)
         {
             if (Ground(takeoff, plan.Direction, -back, held: true) is not { } stop ||
-                MathF.Abs(stop.Y - takeoff.Y) > Replay.NearMiss || !body.Clear(stop) || !body.SweepClear(stop, takeoff))
+                MathF.Abs(stop.Y - takeoff.Y) > Replay.NearMiss || !body.Clear(stop) || !body.SweepClear(stop, takeoff)
+                || WallBehind(takeoff, stop))
                 continue;
             var result = ValidateRates(ActiveReplay, plan.Kind, stop, 0, landing, plan.Direction, rates, true,
                 maxError: SampledLandingTolerance);
@@ -290,7 +292,7 @@ public sealed partial class TransferGenerator
         {
             runUp = rest;
             return (standing ?? (rest > 0 ? Ground(takeoff, direction, -rest, held: true) : takeoff)) is { } from && body.Clear(from)
-                ? from : null;
+                && !WallBehind(takeoff, from) ? from : null;
         }
         var start = Ground(takeoff, direction, -RunUp);
         runUp = RunUp;
@@ -299,10 +301,15 @@ public sealed partial class TransferGenerator
             start = Ground(takeoff, direction, -0.4f);
             runUp = 0.4f;
         }
-        if ((start ?? (kind == TransferKind.Drop ? takeoff : null)) is not { } runStart || !body.Clear(runStart))
+        if ((start ?? (kind == TransferKind.Drop ? takeoff : null)) is not { } runStart || !body.Clear(runStart)
+            || WallBehind(takeoff, runStart))
             return null;
         return runStart;
     }
+
+    // Walls block from the front only, so a run-up that starts behind one passes through it and the jump falls back
+    // to the far side. Nobody at the takeoff can walk to such a start.
+    private bool WallBehind(Vector3 takeoff, Vector3 start) => body.WallBetween(takeoff, start);
 
     private ReplayResult ReplayFrom(Replay replay, TransferKind kind, Vector3 runStart, float runUp, Vector2 direction,
         float dt, float reserve, float? dropDepth, Vector3? goal)

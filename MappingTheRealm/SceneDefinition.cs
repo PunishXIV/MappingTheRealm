@@ -128,7 +128,7 @@ public class SceneDefinition
     internal List<SceneInstance> GroundRanges()
     {
         var ranges = new List<SceneInstance>();
-        if (MapRanges.Count == 0 && ExitRanges.Count == 0 || IsDuty) return ranges;
+        if (MapRanges.Count == 0 && ExitRanges.Count == 0 || IsDuty || !IsOverworld) return ranges;
         if (!MapRanges.Exists(area => AreaKind(area.Shape) == null))
             foreach (var (key, transform, shape) in MapRanges)
             {
@@ -160,6 +160,9 @@ public class SceneDefinition
             return (world, new(bounds.Min, bounds.Max));
         }
     }
+
+    // Cities and field zones. Map areas of other zones do not always cover all the ground in use.
+    private bool IsOverworld => EnglishData.Row<Lumina.Excel.Sheets.TerritoryType>(TerritoryID)?.TerritoryIntendedUse.RowId is 0 or 1;
 
     internal bool IsDuty => EnglishData.Row<Lumina.Excel.Sheets.TerritoryType>(TerritoryID)?.ContentFinderCondition.RowId != 0;
 

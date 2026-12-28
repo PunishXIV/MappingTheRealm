@@ -75,6 +75,11 @@ internal partial class MappingNavigator : IDisposable
             ? territory.PlaceName.Value.Name.ExtractText()
             : string.Empty;
 
+    internal string GetPlaceName(uint placeNameId) =>
+        _gameData.GetExcelSheet<PlaceName>()?.TryGetRow(placeNameId, out var placeName) == true
+            ? placeName.Name.ExtractText()
+            : string.Empty;
+
     internal uint DistrictPlaceId(uint territoryId) =>
         _territorySheet.TryGetRow(territoryId, out var territory) ? territory.PlaceName.RowId : 0;
 

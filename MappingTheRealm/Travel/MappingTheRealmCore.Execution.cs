@@ -117,7 +117,7 @@ internal sealed partial class MappingTheRealmCore
     internal int AdvanceAethernetUi(uint destination, uint? sourceId = null) =>
         AddonRuntime.AdvanceAethernetUi(destination, sourceId);
     internal int AdvanceScriptedShardUi(uint sourceBaseId, uint destinationPlaceNameId) =>
-        AddonRuntime.AdvanceOccultAethernetUi(navigator, sourceBaseId, destinationPlaceNameId);
+        AddonRuntime.AdvanceScriptedShardUi(navigator, sourceBaseId, destinationPlaceNameId);
     internal int AdvanceHousingWardUi(uint territoryId, uint wardIndex, int action) =>
         AddonRuntime.AdvanceHousingWardUi(navigator, territoryId, wardIndex, action);
     internal int CurrentHousingWard => AddonRuntime.GetCurrentHousingWard();

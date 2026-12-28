@@ -123,21 +123,35 @@ internal static unsafe class AddonRuntime
             ? null : (byte)destination;
     }
 
-    public static int AdvanceOccultAethernetUi(MappingNavigator navigator, uint sourceBaseId, uint destinationPlaceNameId)
+    public static int AdvanceScriptedShardUi(MappingNavigator navigator, uint sourceBaseId, uint destinationPlaceNameId)
     {
         try
         {
             var game = GameMain.Instance();
             var territory = game is null ? 0 : game->CurrentTerritoryTypeId;
-            var firmament = territory != 0 && territory == navigator.FirmamentTerritory;
-            if (!firmament && !TerritoryAccess.IsOccultCrescentTerritory(territory))
-                return -1;
 
-            var sourcePlaceNameId = firmament
-                ? navigator.FirmamentShards.Find(shard => shard.Source.MetadataId == sourceBaseId)?.PlaceNameId
-                : navigator.OccultAethernetShards.Find(shard =>
-                    shard.Node.TerritoryId == territory && shard.Node.MetadataId == sourceBaseId)?.PlaceNameId;
-            return sourcePlaceNameId.HasValue ? AdvanceAethernetUi(destinationPlaceNameId, sourcePlaceNameId) : -2;
+            if (territory == navigator.FirmamentTerritory)
+            {
+                return navigator.FirmamentShards.Find(shard => shard.Source.MetadataId == sourceBaseId)?.PlaceNameId is { } sourcePlaceNameId
+                    ? AdvanceAethernetUi(destinationPlaceNameId, sourcePlaceNameId)
+                    : -2;
+            }
+            else if (TerritoryAccess.IsOccultCrescentTerritory(territory))
+            {
+                return navigator.OccultAethernetShards.Find(shard => shard.Node.TerritoryId == territory && shard.Node.MetadataId == sourceBaseId)?.PlaceNameId is { } sourcePlaceNameId
+                    ? AdvanceAethernetUi(destinationPlaceNameId, sourcePlaceNameId)
+                    : -2;
+            }
+            else if (TerritoryAccess.IsBozjaTerritory(territory))
+            {
+                return navigator.BozjaAethernetShards.Find(shard => shard.Node.TerritoryId == territory && shard.Node.MetadataId == sourceBaseId)?.PlaceNameId is { } sourcePlaceNameId
+                    ? AdvanceSimpleAethernetUi(navigator, destinationPlaceNameId, sourcePlaceNameId)
+                    : -2;
+            }
+            else
+            {
+                return -1;
+            }
         }
         catch
         {
@@ -158,6 +172,26 @@ internal static unsafe class AddonRuntime
                 return -2;
             agent->TeleportToAetheryte(index);
             return 1;
+        }
+        catch
+        {
+            return -100;
+        }
+    }
+
+    // it's just a SelectString with place names in order
+    public static int AdvanceSimpleAethernetUi(MappingNavigator navigator, uint destination, uint? sourceId = null)
+    {
+        try
+        {
+            if (TryGetAddon(WarpSelectString, out AddonSelectString* selectString) && IsReady(&selectString->AtkUnitBase))
+            {
+                var target = navigator.GetPlaceName(destination);
+                if (SelectEntry(selectString->PopupMenu.EntryNames, selectString->PopupMenu.EntryCount, target, &selectString->AtkUnitBase))
+                    return 1;
+            }
+
+            return 0;
         }
         catch
         {

@@ -5,7 +5,7 @@ using Lumina.Excel.Sheets;
 using MappingTheRealm.Navigation.Terrain;
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Numerics;
@@ -21,8 +21,8 @@ internal sealed partial class ZonePage
     {
         internal bool SupportsFlight => Build.Flight;
     }
-    private uint? expansionId, areaId;
-    private string? zoneName, zoneKind;
+    private uint? expansionId;
+    private string? zoneKind;
     private ZoneCategory? category = ZoneCategory.Overworld;
     private static readonly ZoneCategory[] Categories = Enum.GetValues<ZoneCategory>();
     private readonly CancellationTokenSource catalogLifetime = new();
@@ -32,9 +32,7 @@ internal sealed partial class ZonePage
     private bool eligibleOnly, cachedOnly, dirty = true;
     private int page, revision = -1;
     private const int PageSize = 25;
-    private string search = "", queueMessage = "";
-    private long checkedAt;
-    private string summary = "";
+    private string search = "", scannedFolder = "";
     private object? lastGeneration, lastFlightOwner;
     private BuildState lastState, lastFlightState;
     private bool lastWalkingSaved;
@@ -94,7 +92,7 @@ internal sealed partial class ZonePage
 
     private void ScanFiles()
     {
-        string directory = session.Territory.CacheDirectory;
+        string directory = scannedFolder = session.Territory.CacheDirectory;
         var token = catalogLifetime.Token;
         revision = session.Ground.PrebuildRevision;
         lastGeneration = session.Ground.GenerationId;
@@ -114,7 +112,7 @@ internal sealed partial class ZonePage
     {
         var ground = session.Ground;
         EnsureCatalog();
-        if (inventory == null || inventory.IsCompleted && (revision != ground.PrebuildRevision ||
+        if (inventory == null || inventory.IsCompleted && (scannedFolder != session.Territory.CacheDirectory || revision != ground.PrebuildRevision ||
             lastGeneration != ground.GenerationId || lastState != ground.GenerationState ||
             lastWalkingSaved != ground.WalkingSaved || lastFlightOwner != session.Territory.LoadOwner ||
             lastFlightState != session.Territory.LoadState)) ScanFiles();
@@ -131,14 +129,13 @@ internal sealed partial class ZonePage
         (!eligibleOnly || area.Eligible && NavigationPreferences.Current.GroundMeshWanted(area.Id)) &&
         (!cachedOnly || inventory!.Result.Files.ContainsKey(area.Key));
 
-    private bool PickAreas(List<Area> areas, bool scopeChanged)
+    private bool PickAreas(List<Area> areas, bool scopeChanged, float width)
     {
         if (scopeChanged)
         {
-            expansionId = areaId = null;
-            zoneName = zoneKind = null;
+            expansionId = null;
+            zoneKind = null;
         }
-        var width = (ImGui.GetContentRegionAvail().X - 3 * ImGui.GetStyle().ItemSpacing.X) / 4;
         var changed = false;
         var all = L.T("All");
         ImGui.SetNextItemWidth(width);
@@ -151,7 +148,7 @@ internal sealed partial class ZonePage
                     if (ImGui.Selectable($"{a.Expansion}##{a.ExpansionId}", a.ExpansionId == expansionId))
                     { expansionId = a.ExpansionId; changed = true; }
             }
-        if (changed) zoneName = zoneKind = null;
+        if (changed) zoneKind = null;
         ImGui.SameLine();
         ImGui.SetNextItemWidth(width);
         using (var combo = ImRaii.Combo("##kind", $"{L.T("Type")}  {(zoneKind == null ? all : L.T(zoneKind))}"))
@@ -161,72 +158,65 @@ internal sealed partial class ZonePage
                 foreach (var kind in areas.Where(a => InScope(a) && InExpansion(a)).Select(a => a.Kind).Distinct().Order())
                     if (ImGui.Selectable(L.T(kind), kind == zoneKind)) { zoneKind = kind; changed = true; }
             }
-        if (changed) zoneName = null;
-        ImGui.SameLine();
-        ImGui.SetNextItemWidth(width);
-        using (var combo = ImRaii.Combo("##zone", $"{L.T("Zone")}  {zoneName ?? all}"))
-            if (combo)
-            {
-                if (ImGui.Selectable(all, zoneName == null)) { zoneName = null; changed = true; }
-                foreach (var zone in areas.Where(a => InScope(a) && InKind(a)).Select(a => a.Zone).Distinct().Order())
-                    if (ImGui.Selectable(zone, zone == zoneName)) { zoneName = zone; changed = true; }
-            }
-        if (changed) areaId = null;
-        ImGui.SameLine();
-        ImGui.SetNextItemWidth(width);
-        var label = areaId == null ? all : $"{areas.Find(a => a.Id == areaId)?.Name} (T{areaId})";
-        using (var combo = ImRaii.Combo("##area", $"{L.T("Area")}  {label}"))
-            if (combo)
-            {
-                if (ImGui.Selectable(all, areaId == null)) { areaId = null; changed = true; }
-                foreach (var a in areas.Where(a => InScope(a) && InZone(a)).OrderBy(a => a.Name))
-                    if (ImGui.Selectable($"{a.Name} (T{a.Id})", a.Id == areaId)) { areaId = a.Id; changed = true; }
-            }
         return changed;
     }
 
     private bool InExpansion(Area area) => expansionId == null || expansionId == area.ExpansionId;
     private bool InKind(Area area) => InExpansion(area) && (zoneKind == null || area.Kind == zoneKind);
-    private bool InZone(Area area) => InKind(area) && (zoneName == null || area.Zone == zoneName);
+
+    private void DrawQueue()
+    {
+        var ground = session.Ground;
+        var deferred = session.Travel.Shared.SetupPrebuild is { Count: > 0 };
+        var active = ground.BackgroundTerritory;
+        if (!deferred && active == null && ground.QueuedZones == 0) return;
+        EnsureInventory();
+        if (ImGui.Button(L.T("Stop and clear queue")))
+        {
+            ground.StopPrebuild();
+            if (deferred)
+            {
+                session.Travel.Shared.SetupPrebuild = null;
+                Svc.PluginInterface.SavePluginConfig(session.Travel.Shared);
+            }
+            return;
+        }
+        ImGui.SameLine();
+        ImGui.AlignTextToFramePadding();
+        if (deferred)
+            ImGui.TextWrapped(L.T("Selected layouts will queue once the new mesh folder is active."));
+        else
+        {
+            var text = active is { } id ? $"{TravelTerritories.TerritoryName(id)} (T{id}) · {ground.BackgroundPhase}"
+                : ground.QueueWait.Length > 0 ? ground.QueueWait : L.T("Queued");
+            var waiting = ground.WaitingTerritories.ToHashSet();
+            Area[] areas = waiting.Count > 0 && catalog is { IsCompletedSuccessfully: true }
+                ? [.. catalog.Result.Where(a => waiting.Contains(a.Id))] : [];
+            var cache = inventory is { IsCompletedSuccessfully: true } ? inventory.Result.BuildCache : null;
+            if (waiting.Count > 0) text += " · " + string.Format(CultureInfo.CurrentCulture, L.T("{0} waiting"), waiting.Count);
+            if (areas.Length > 0) text += $" · ~{EstimateTime(EstimateBuild(areas, cache).Time.Total)}";
+            ImGui.TextWrapped(text);
+            if (ImGui.IsItemHovered())
+            {
+                using var tooltip = ImRaii.Tooltip();
+                using var wrap = ImRaii.TextWrapPos(ImGui.GetFontSize() * 32);
+                ImGui.TextWrapped(ground.PrebuildStatus);
+                if (areas.Length > 0) DrawBuildEstimate("Waiting queue", areas, cache);
+            }
+        }
+        if (ground.BackgroundFishingProgress is { Finished: false } fishing) DrawFishingProgress(fishing, background: true);
+        ImGui.Separator();
+    }
 
     private void AllZones()
     {
         var ground = session.Ground;
-        var token = catalogLifetime.Token;
         EnsureInventory();
 
-        if (checkedAt == 0 || Stopwatch.GetElapsedTime(checkedAt).TotalSeconds > 1)
-        {
-            summary = ground.PrebuildStatus;
-            checkedAt = Stopwatch.GetTimestamp();
-        }
-        ImGui.TextWrapped($"{L.T("Background generation")}    {summary}");
-        DrawFishingProgress(ground.BackgroundFishingProgress, background: true);
-        var deferred = session.Travel.Shared.SetupPrebuild is { Count: > 0 };
-        if (deferred)
-            ImGui.TextWrapped(L.T("Selected layouts will queue after reloading the plugin with the new mesh folder."));
-        using (ImRaii.Disabled(!deferred && ground.BackgroundTerritory == null && ground.QueuedZones == 0))
-            if (ImGui.Button(L.T("Stop and clear queue")))
-            {
-                ground.StopPrebuild();
-                if (deferred)
-                {
-                    session.Travel.Shared.SetupPrebuild = null;
-                    Svc.PluginInterface.SavePluginConfig(session.Travel.Shared);
-                }
-                checkedAt = 0;
-                queueMessage = "";
-            }
-        ImGui.SameLine();
-        using (ImRaii.Disabled(!catalog!.IsCompleted || inventory is { IsCompleted: false }))
-            if (ImGui.Button(L.T("Rescan cache files")))
-            {
-                if (catalog.IsFaulted) catalog = Task.Run(() => ReadAreas(token), token);
-                ScanFiles();
-            }
-        if (catalog.Exception != null || inventory?.Exception != null)
+        if (catalog!.Exception != null || inventory?.Exception != null)
         {
             ImGui.TextWrapped(catalog.Exception?.GetBaseException().Message ?? inventory!.Exception!.GetBaseException().Message);
+            RescanButton();
             return;
         }
         if (!catalog.IsCompletedSuccessfully || inventory is not { IsCompletedSuccessfully: true })
@@ -236,19 +226,12 @@ internal sealed partial class ZonePage
         }
         var counts = inventory.Result.Files;
         var current = Svc.ClientState.IsLoggedIn ? Svc.ClientState.TerritoryType : 0;
-        var waiting = ground.WaitingTerritories.ToHashSet();
-        if (waiting.Count > 0)
-            DrawBuildEstimate("Waiting queue", catalog.Result.Where(a => waiting.Contains(a.Id)), inventory.Result.BuildCache);
-        ImGui.SetNextItemWidth(220);
+        var width = (ImGui.GetContentRegionAvail().X - 3 * ImGui.GetStyle().ItemSpacing.X) / 4;
+        ImGui.SetNextItemWidth(width);
         bool filterChanged = ImGui.InputTextWithHint("##zonesearch", L.T("Name, ID or layout"), ref search, 100);
         ImGui.SameLine();
-        bool scopeChanged = UiWidgets.SwitchLabel(L.T("Eligible"), ref eligibleOnly);
-        if (ImGui.IsItemHovered())
-            ImGui.SetTooltip(L.T("Includes zones with arrival seeds and ground mesh enabled."));
-        ImGui.SameLine();
-        scopeChanged |= UiWidgets.SwitchLabel(L.T("Cached"), ref cachedOnly);
-        ImGui.SameLine();
-        ImGui.SetNextItemWidth(-1);
+        bool scopeChanged = false;
+        ImGui.SetNextItemWidth(width);
         using (var combo = ImRaii.Combo("##category", L.T(category is { } selected ? ZoneCategories.Name(selected) : "All categories")))
             if (combo)
             {
@@ -261,34 +244,33 @@ internal sealed partial class ZonePage
                         scopeChanged = true;
                     }
             }
-        filterChanged |= PickAreas(catalog.Result, scopeChanged) || scopeChanged;
+        ImGui.SameLine();
+        filterChanged |= PickAreas(catalog.Result, scopeChanged, width);
+        scopeChanged |= UiWidgets.SwitchLabel(L.T("Eligible"), ref eligibleOnly);
+        if (ImGui.IsItemHovered())
+            ImGui.SetTooltip(L.T("Includes zones with arrival seeds and ground mesh enabled."));
+        ImGui.SameLine();
+        scopeChanged |= UiWidgets.SwitchLabel(L.T("Cached"), ref cachedOnly);
+        ImGui.SameLine();
+        RescanButton();
+        filterChanged |= scopeChanged;
         if (filterChanged) page = 0;
         if (dirty || filterChanged)
         {
             matches.Clear();
             foreach (var area in catalog.Result)
-                if (InScope(area) && InZone(area) && (areaId == null || areaId == area.Id) &&
+                if (InScope(area) && InKind(area) &&
                     area.Search.Contains(search, StringComparison.OrdinalIgnoreCase))
                     matches.Add(area);
             dirty = false;
         }
-        var additions = QueueableAreas(matches.Where(a => a.Id != current && a.Id != ground.BackgroundTerritory && !waiting.Contains(a.Id))).ToArray();
-        using (ImRaii.Disabled(additions.Length == 0))
-        if (ImGui.Button(L.T("Queue filtered zones")))
-        {
-            queueMessage = string.Format(System.Globalization.CultureInfo.CurrentCulture, L.T("{0} new zones queued"), ground.QueuePrebuild(additions.Select(a => a.Id)));
-            checkedAt = 0;
-        }
         ImGui.SameLine();
-        ImGui.TextDisabled(queueMessage);
-        DrawBuildEstimate("Filtered selection", additions, inventory.Result.BuildCache);
-        ImGui.TextWrapped(L.T("Builds flight, ground and enabled jumps or fishing. Housing wards require a live visit."));
         int pages = Math.Max(1, (matches.Count + PageSize - 1) / PageSize);
         page = Math.Clamp(page, 0, pages - 1);
         using (ImRaii.Disabled(page == 0))
             if (ImGui.SmallButton(L.T("Previous"))) page--;
         ImGui.SameLine();
-        ImGui.TextUnformatted($"{page + 1} / {pages}    " + string.Format(System.Globalization.CultureInfo.CurrentCulture, L.T("{0} zones"), matches.Count));
+        ImGui.TextUnformatted($"{page + 1} / {pages}    " + string.Format(CultureInfo.CurrentCulture, L.T("{0} zones"), matches.Count));
         ImGui.SameLine();
         using (ImRaii.Disabled(page + 1 == pages))
             if (ImGui.SmallButton(L.T("Next"))) page++;
@@ -330,14 +312,23 @@ internal sealed partial class ZonePage
             ImGui.TableNextColumn();
             if (queued)
             {
-                if (ImGui.SmallButton(L.T("Remove"))) { ground.Unqueue(id); checkedAt = 0; }
+                if (ImGui.SmallButton(L.T("Remove"))) ground.Unqueue(id);
             }
             else if (!building && id != current && !area.LiveOnly)
             {
-                if (ImGui.SmallButton(L.T("Queue"))) { ground.QueuePrebuild([id]); checkedAt = 0; }
+                if (ImGui.SmallButton(L.T("Queue"))) ground.QueuePrebuild([id]);
             }
             else ImGui.TextDisabled("-");
         }
+    }
+
+    private void RescanButton()
+    {
+        using var disabled = ImRaii.Disabled(!catalog!.IsCompleted || inventory is { IsCompleted: false });
+        if (!ImGui.Button(L.T("Rescan cache files"))) return;
+        var token = catalogLifetime.Token;
+        if (catalog.IsFaulted) catalog = Task.Run(() => ReadAreas(token), token);
+        ScanFiles();
     }
 
     private static void NoFlightCell()

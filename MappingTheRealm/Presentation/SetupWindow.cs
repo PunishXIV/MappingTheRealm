@@ -29,9 +29,9 @@ internal sealed class SetupWindow : Window
         pages =
         [
             ("Setup", "Language", "Setup.Welcome", preferences.DrawLanguage),
-            ("Travel", "Movement", "Setup.TransportModes", travel.TravelMovement),
-            ("Travel", "Teleports and transport", "Setup.Transfers", travel.TravelTransport),
-            ("Travel", "Cost", "Setup.Fares", travel.TravelCost),
+            ("Travel", "Movement", "Setup.TransportModes", () => travel.TravelMovement(setup: true)),
+            ("Travel", "Teleports and transport", "Setup.Transfers", () => travel.TravelTransport(setup: true)),
+            ("Travel", "Cost", "Setup.Fares", () => travel.TravelCost(setup: true)),
             ("Travel", "Profile", "Setup.Profiles", () => travel.TravelProfiles(showHint: false)),
             ("Navigation", "Mesh folder", "Setup.Storage", preferences.DrawFolder),
             ("Navigation", "Zone data", "Setup.Generation", () => nav.Generation(Svc.ClientState.TerritoryType)),
@@ -44,6 +44,7 @@ internal sealed class SetupWindow : Window
                 nav.Movement();
             }),
             ("Navigation", "Stop when stuck", "Setup.Recovery", nav.Recovery),
+            ("Display", "Status display", "Setup.Status", WorldTravelUI.StatusDisplay),
             ("Display", "Game map", "Setup.Map", nav.GameMap),
             ("Display", "In world", "Setup.World", nav.InWorld),
             ("Display", "Diagnostic overlays", "Setup.Overlays", overlays),

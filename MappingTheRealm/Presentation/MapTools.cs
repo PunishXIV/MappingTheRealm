@@ -51,12 +51,17 @@ internal sealed partial class MapTools(NavigationSession session, WorldTravelUI 
                 }
                 using (UiWidgets.BeginCard("Menus"))
                 {
-                    if (Option("Travel with MTR in game menus and ChatTwo", Config.MenuTravel) is { } menuTravel) { Config.MenuTravel = menuTravel; Save(); }
-                    if (Config.MenuTravel)
+                    if (Option("Travel with MTR in game menus", Config.MenuTravel) is { } menuTravel)
                     {
-                        UiWidgets.Note("ChatTwo: right-click a map link, then Integrations, then Travel with MTR or Inspect with MTR. This uses the linked position directly.");
-                        UiWidgets.Note("Game menus: right-click a nearby target, an aetheryte in Teleport or a selected journal quest. Native chat and map menus use the current flag when available.");
+                        Config.ChatTwoTravel ??= Config.MenuTravel;
+                        Config.MenuTravel = menuTravel;
+                        Save();
                     }
+                    if (Config.MenuTravel)
+                        UiWidgets.Note("Right-click a nearby target, an aetheryte in Teleport or a selected journal quest. Native chat and map menus use the current flag when available.");
+                    if (Option("Travel with MTR in ChatTwo", ChatTwoEnabled) is { } chatTravel) { Config.ChatTwoTravel = chatTravel; Save(); }
+                    if (ChatTwoEnabled)
+                        UiWidgets.Note("Right-click a map link, then Integrations, then Travel with MTR or Inspect with MTR. This uses the linked position directly.");
                 }
             }
         using (var column = UiWidgets.Column("##mapRight", 1, 2))
@@ -113,7 +118,7 @@ internal sealed partial class MapTools(NavigationSession session, WorldTravelUI 
         polygon.Corners.Clear();
     }
 
-    internal bool MenuEnabled => Config.MenuTravel;
+    internal bool ChatTwoEnabled => Config.ChatTwoTravel ?? Config.MenuTravel;
     internal void OpenLink(uint t, uint id, int x, int z, bool travelNow) =>
         Select(t, id, new(x / 1000f, z / 1000f), travelNow ? MapAction.Travel : MapAction.Inspect);
 

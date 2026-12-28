@@ -100,7 +100,7 @@ internal sealed partial class ZonePage
 
         var ground = session.Ground;
         using (ImRaii.Disabled(ground.BackgroundTerritory == null && ground.QueuedZones == 0))
-            if (Button(L.T("Stop and clear queue"), ButtonKind.Normal, 0, ImGui.GetFrameHeight())) { ground.StopPrebuild(); checkedAt = 0; }
+            if (Button(L.T("Stop and clear queue"), ButtonKind.Normal, 0, ImGui.GetFrameHeight())) ground.StopPrebuild();
         NextButton(L.T("Rescan cache files"));
         using (ImRaii.Disabled(inventory is { IsCompleted: false }))
             if (Button(L.T("Rescan cache files"), ButtonKind.Normal, 0, ImGui.GetFrameHeight())) ScanFiles();
@@ -123,13 +123,13 @@ internal sealed partial class ZonePage
         if (right) RightAlign(width);
     }
 
-    private static void StateCell(long bytes, string? live, float progress = -1)
+    private static void StateCell(long bytes, ComponentStatus? live, float progress = -1)
     {
         ImGui.TableNextColumn();
-        if (live == nameof(BuildState.Busy) && progress >= 0) Chip($"{progress * 100:F0}%", Tint(1));
+        if (live?.State == BuildState.Busy && progress >= 0) Chip($"{progress * 100:F0}%", Tint(1));
         else if (live == null && bytes > 0) Chip(L.T("Cached"), Text3);
-        else if (live != null && IsReady(live)) Chip(L.T("Ready"), Success);
-        else Chip(live ?? "Missing", Text3);
+        else if (live?.State == BuildState.Ready) Chip(L.T("Ready"), Success);
+        else Chip(live?.Text ?? "Missing", Text3);
     }
 
     private static string Size(long bytes) => bytes < 1048576 ? $"{bytes / 1024d:N0} KB" : $"{bytes / 1048576d:N0} MB";

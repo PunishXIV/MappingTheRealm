@@ -32,7 +32,8 @@ internal readonly record struct TransferRetry(HashSet<(int Tile, int Index)>? Ex
             var key = (failed.Tile, failed.Index);
             if (failed.Kind == TransferKind.SprintJump)
                 (blocked ??= new()).Add(key);
-            else if (failed.PlanKind is TransferKind.Jump or TransferKind.WalkJump)
+            else if (failed.PlanKind is TransferKind.Jump or TransferKind.WalkJump ||
+                failed is { Kind: TransferKind.StandingJump, PlanKind: TransferKind.StandingJump, Reason: TransferOutcome.FellBack })
                 (stationary ??= new()).Add(key);
         }
         return new(blocked, stationary);

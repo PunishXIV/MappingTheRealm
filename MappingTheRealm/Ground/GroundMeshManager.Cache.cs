@@ -172,7 +172,7 @@ public sealed partial class GroundMeshManager
                 }
             }
             using var guard = new MeshFileLock(s.CacheFile, System.Threading.CancellationToken.None);
-            if (!GroundTiles.WriteWalkingTiles(cacheFolder.FullName, s.State.CacheKey,
+            if (!GroundTiles.WriteWalkingTiles(s.Folder, s.State.CacheKey,
                 GroundTiles.Header(s.Territory, s.State.Hash), s.OriginalEntryCount, meshes, entries)) return;
             s.WalkingSaved = true;
             Svc.Log.Information("Saved {Count}/{Total} walking tiles for territory {Territory} before jumps finished",
@@ -258,7 +258,7 @@ public sealed partial class GroundMeshManager
             {
                 Svc.Log.Warning(ex, "Invalid prior cache for {File}; saving the new snapshot", s.CacheFile);
             }
-            GroundTiles.Write(cacheFolder.FullName, s.State.CacheKey, groundHeader,
+            GroundTiles.Write(s.Folder, s.State.CacheKey, groundHeader,
                 s.WithJumps ? header : null, tiles, entries);
             if (waves is not null)
             {

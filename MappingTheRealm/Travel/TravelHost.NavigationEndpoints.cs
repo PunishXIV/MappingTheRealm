@@ -89,7 +89,7 @@ internal sealed partial class TravelHost
         {
             var copy = ids.ToArray();
             return RunRouteAsync(nearest.GetContext()?.SourcePlugin?.InternalName, $"PathToNearest{kind}", FormatIds(copy),
-                (nav, token) => nav.PathToNearestActorAsync(copy, kind, token), options);
+                (nav, token) => nav.PathToNearestActorAsync(copy, kind, token, MovementOptions.ResolveInteractionRange(options)), options);
         });
     }
 

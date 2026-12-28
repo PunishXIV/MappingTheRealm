@@ -11,7 +11,7 @@ MappingTheRealm (MTR) is a [Dalamud](https://github.com/goatcorp/Dalamud) plugin
 - **Local navigation.** Walk or fly to coordinates, your target or the map flag. Jumps and drops are on by default and can be turned off.
 - **World travel.** Combine teleports, Aethernet, zone exits and other transport in one route. Compare the estimated time and gil before you leave.
 - **Housing and World Visit.** Travel to a ward or plot, or request a visit to another world.
-- **Map tools.** Travel, preview or save an address with a click on the game map. Mark areas to avoid.
+- **Tools.** Travel, preview or save an address with a click on the game map. Mark areas to avoid.
 - **Exploration.** Find undiscovered map regions, aether currents, sightseeing vistas and locked transport.
 - **Fishing.** Find reachable fishing stands and travel to them.
 - **Quest guidance.** Travel to a quest objective, or follow directions while you move yourself.
@@ -42,6 +42,7 @@ If you use vnavmesh, consider disabling it. MTR provides the legacy vnavmesh IPC
 | `/mtr find [text]` | Search destinations and saved addresses |
 | `/mtr flag` | Travel to the map flag |
 | `/mtr address <number>` | Travel to a saved address |
+| `/mtr interactable <base ID>` | Travel into interaction range of the nearest NPC or object with this base ID |
 | `/mtr <district> <ward> [plot]` | Travel to a housing ward or plot |
 | `/mtr <world>` | Request a World Visit |
 | `/mtr travelplan <territory> [X Y Z]` | Preview a route without moving |

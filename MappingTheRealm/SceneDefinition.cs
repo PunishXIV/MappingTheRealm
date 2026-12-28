@@ -66,6 +66,13 @@ public class SceneDefinition
         }
     }
 
+    internal void OpenEncounterArenas(Dictionary<uint, Vector3> arenas)
+    {
+        for (int i = 0; i < Colliders.Count; i++)
+            if (Colliders[i].ConditionalBody && arenas.ContainsKey((uint)(Colliders[i].Key >> 32)))
+                Colliders[i] = Colliders[i] with { Active = false };
+    }
+
     internal void ApplyDoorStates(Dictionary<ulong, LayoutCollider> doors, HashSet<ulong> leaves, Dictionary<ulong, RaisedDoorLeaf> raised)
     {
         if (leaves.Count != 0 || raised.Count != 0)

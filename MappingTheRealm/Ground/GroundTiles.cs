@@ -233,7 +233,7 @@ public static class GroundTiles
                 order.Add(tile);
             }
         var built = new (CollisionSoup Soup, ulong Hash, NavTile? Mesh, bool Reused)[order.Count];
-        Parallel.For(0, order.Count, new ParallelOptions { CancellationToken = cancel, MaxDegreeOfParallelism = Math.Max(1, workers) }, i =>
+        ForEachTile(order.Count, workers, i =>
         {
             var tile = order[i];
             var id = TileBuilder.TileId(tile.X, tile.Z);
@@ -248,7 +248,7 @@ public static class GroundTiles
                 cache?.Meshes.Save(id, hash, 0, [], mesh);
             }
             built[i] = (soup, hash, mesh, reused);
-        });
+        }, cancel);
         for (var i = 0; i < built.Length; i++)
         {
             var tile = order[i];
@@ -264,17 +264,11 @@ public static class GroundTiles
         {
             var touchedHere = soups.TryGetValue(tile, out var input);
             var soup = touchedHere ? input.Body : Soup(inputs, tile.X, tile.Z);
-            var around = new List<NavTile>(8);
-            Span<(int X, int Z)> neighbours = stackalloc (int, int)[8];
-            Neighbours(tile.X, tile.Z, neighbours);
-            for (var n = 0; n < 8; n++)
-                if ((rebuilt.TryGetValue(neighbours[n], out var next) ? next : existing.GetValueOrDefault(neighbours[n])) is { PolyCount: > 0 } neighbour)
-                    around.Add(neighbour);
+            var around = Around(tile, near => rebuilt.TryGetValue(near, out var next) ? next : existing.GetValueOrDefault(near));
             if (cache == null) return GenerateTransfers(soup, mesh, around, cancel).Normal;
             var hash = touchedHere ? input.Hash : SoupHash(soup);
             var geometry = MeshHash(mesh);
-            var adjacent = new ulong[around.Count];
-            for (var n = 0; n < around.Count; n++) adjacent[n] = MeshHash(around[n]);
+            var adjacent = around.Select(MeshHash).ToArray();
             if (cache.Jumps.TryGet(mesh.Id, hash, geometry, adjacent, out var saved) && saved != null)
             {
                 Interlocked.Increment(ref hits);
@@ -299,11 +293,7 @@ public static class GroundTiles
                         }
         }
         var generated = new TileTransfers[jobs.Count];
-        void Generate(int i) => generated[i] = Transfers(jobs[i].Tile, jobs[i].Mesh);
-        if (workers > 1 && jobs.Count > 1)
-            Parallel.For(0, jobs.Count, new ParallelOptions { CancellationToken = cancel, MaxDegreeOfParallelism = workers }, Generate);
-        else
-            for (var i = 0; i < jobs.Count; ++i) Generate(i);
+        ForEachTile(jobs.Count, workers, i => generated[i] = Transfers(jobs[i].Tile, jobs[i].Mesh), cancel);
         var byTile = new Dictionary<(int X, int Z), TileTransfers>(jobs.Count);
         for (var i = 0; i < jobs.Count; ++i) byTile.Add(jobs[i].Tile, generated[i]);
         var result = new List<((int X, int Z) Tile, NavTile Mesh)>();
@@ -347,6 +337,55 @@ public static class GroundTiles
         }
         reusedJumps = hits;
         return result;
+    }
+
+    internal static void Remember(IReadOnlyList<SoupInput> inputs, IReadOnlyList<(int X, int Z)> tiles,
+        IReadOnlyDictionary<(int X, int Z), NavTile?> meshes, HashSet<(int X, int Z)> incomplete, LiveCache cache, int workers, CancellationToken cancel)
+    {
+        Span<(int X, int Z)> neighbours = stackalloc (int, int)[8];
+        var all = new HashSet<(int X, int Z)>(tiles);
+        foreach (var tile in tiles)
+        {
+            Neighbours(tile.X, tile.Z, neighbours);
+            foreach (var near in neighbours) all.Add(near);
+        }
+        var order = all.Where(tile => meshes.ContainsKey(tile) &&
+            !incomplete.Any(i => Math.Abs(i.X - tile.X) <= 1 && Math.Abs(i.Z - tile.Z) <= 1)).ToArray();
+        ForEachTile(order.Length, workers, i =>
+        {
+            var tile = order[i];
+            var mesh = meshes[tile] is { PolyCount: > 0 } filled ? filled : null;
+            var id = TileBuilder.TileId(tile.X, tile.Z);
+            var hash = SoupHash(Soup(inputs, tile.X, tile.Z));
+            cache.Meshes.Save(id, hash, 0, [], mesh);
+            if (mesh != null)
+                cache.Jumps.Save(id, hash, MeshHash(mesh), Around(tile, meshes.GetValueOrDefault).Select(MeshHash).ToArray(), mesh.Transfers);
+        }, cancel);
+    }
+
+    private static List<NavTile> Around((int X, int Z) tile, Func<(int X, int Z), NavTile?> find)
+    {
+        var around = new List<NavTile>(8);
+        Span<(int X, int Z)> neighbours = stackalloc (int, int)[8];
+        Neighbours(tile.X, tile.Z, neighbours);
+        foreach (var near in neighbours)
+            if (find(near) is { PolyCount: > 0 } neighbour) around.Add(neighbour);
+        return around;
+    }
+
+    private static void ForEachTile(int count, int workers, Action<int> build, CancellationToken cancel)
+    {
+        Parallel.For(0, count, new ParallelOptions { CancellationToken = cancel, MaxDegreeOfParallelism = Math.Max(1, workers) }, () =>
+            {
+                var previous = Thread.CurrentThread.Priority;
+                Thread.CurrentThread.Priority = ThreadPriority.BelowNormal;
+                return previous;
+            },
+            (i, _, previous) =>
+            {
+                build(i);
+                return previous;
+            }, static previous => Thread.CurrentThread.Priority = previous);
     }
 
     private static Aabb SoupRegion(int x, int z)

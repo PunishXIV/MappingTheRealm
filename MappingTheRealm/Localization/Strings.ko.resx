@@ -24,7 +24,7 @@
   <data name="General" xml:space="preserve"><value>일반</value></data>
   <data name="Shortcuts" xml:space="preserve"><value>단축키</value></data>
   <data name="Display" xml:space="preserve"><value>표시</value></data>
-  <data name="Map tools" xml:space="preserve"><value>지도 도구</value></data>
+  <data name="Tools" xml:space="preserve"><value>??</value></data>
   <data name="Runtime diagnostics" xml:space="preserve"><value>런타임 진단</value></data>
   <data name="Performance" xml:space="preserve"><value>성능</value></data>
   <data name="Ground inspector" xml:space="preserve"><value>지상 검사</value></data>
@@ -56,7 +56,8 @@
   <data name="Stop on input" xml:space="preserve"><value>입력 시 중지</value></data>
   <data name="Manual movement stops navigation. Off lets the route continue after your input." xml:space="preserve"><value>직접 이동하면 경로 안내가 중지됩니다. 끄면 입력 후 계속 이동합니다.</value></data>
   <data name="Mesh folder" xml:space="preserve"><value>메시 폴더</value></data>
-  <data name="Choose the same local folder on each client. Reload the plugin to apply. Existing files stay in place." xml:space="preserve"><value>각 클라이언트에서 같은 로컬 폴더를 선택하고 플러그인을 다시 불러오세요. 기존 파일은 이동하지 않습니다.</value></data>
+  <data name="Choose the same local folder on each client. Existing files stay in place." xml:space="preserve"><value>각 클라이언트에서 같은 로컬 폴더를 선택하세요. 기존 파일은 이동하지 않습니다.</value></data>
+  <data name="The new folder applies once travel and loading finish." xml:space="preserve"><value>이동과 로드가 끝나면 새 폴더가 적용됩니다.</value></data>
   <data name="Choose folder" xml:space="preserve"><value>폴더 선택</value></data>
   <data name="Use default" xml:space="preserve"><value>기본값 사용</value></data>
   <data name="Finish setup" xml:space="preserve"><value>설정 완료</value></data>
@@ -75,7 +76,9 @@
   <data name="Build" xml:space="preserve"><value>생성</value></data>
   <data name="Current zone" xml:space="preserve"><value>현재 지역</value></data>
   <data name="All zones" xml:space="preserve"><value>모든 지역</value></data>
-  <data name="Queue filtered zones" xml:space="preserve"><value>필터링한 지역 추가</value></data>
+  <data name="Add to queue" xml:space="preserve"><value>대기열에 추가</value></data>
+  <data name="Build zones" xml:space="preserve"><value>지역 생성</value></data>
+  <data name="{0} waiting" xml:space="preserve"><value>{0}개 대기 중</value></data>
   <data name="Clear Eligible to include other layouts. Builds flight, ground and enabled jumps or fishing. Live layouts can require updates." xml:space="preserve"><value>추천을 해제하면 다른 지역도 포함됩니다. 비행과 지상, 설정에 따라 점프와 낚시를 생성합니다. 입장 시 갱신될 수 있습니다.</value></data>
   <data name="Eligible" xml:space="preserve"><value>추천</value></data>
   <data name="Cached" xml:space="preserve"><value>저장됨</value></data>
@@ -152,6 +155,10 @@
   <data name="In world" xml:space="preserve"><value>필드 표시</value></data>
   <data name="Lowest thread priority" xml:space="preserve"><value>최저 스레드 우선순위</value></data>
   <data name="Used CPU Core Amount" xml:space="preserve"><value>사용할 CPU 코어 수</value></data>
+  <data name="Build speed" xml:space="preserve"><value>생성 속도</value></data>
+  <data name="Quiet" xml:space="preserve"><value>저부하</value></data>
+  <data name="Balanced" xml:space="preserve"><value>균형</value></data>
+  <data name="Fast" xml:space="preserve"><value>빠름</value></data>
   <data name="Max drop depth" xml:space="preserve"><value>최대 낙하 높이</value></data>
   <data name="Release memory after builds" xml:space="preserve"><value>생성 후 메모리 해제</value></data>
   <data name="Reroute when stuck" xml:space="preserve"><value>막히면 경로 재탐색</value></data>
@@ -173,11 +180,11 @@
   <data name="Minimum teleport distance" xml:space="preserve"><value>최소 텔레포 거리</value></data>
   <data name="Cost" xml:space="preserve"><value>비용</value></data>
   <data name="Loaded" xml:space="preserve"><value>불러옴</value></data>
+  <data name="Loading" xml:space="preserve"><value>불러오는 중</value></data>
+  <data name="Updating" xml:space="preserve"><value>업데이트 중</value></data>
   <data name="Building" xml:space="preserve"><value>생성 중</value></data>
   <data name="Queued" xml:space="preserve"><value>대기 중</value></data>
   <data name="Reading layout" xml:space="preserve"><value>배치 읽는 중</value></data>
-  <data name="Background generation" xml:space="preserve"><value>백그라운드 생성</value></data>
-  <data name="{0} new zones queued" xml:space="preserve"><value>지역 {0}개 추가됨</value></data>
   <data name="{0} zones" xml:space="preserve"><value>지역 {0}개</value></data>
   <data name="Open cache folder" xml:space="preserve"><value>캐시 폴더 열기</value></data>
   <data name="Load or build zone data" xml:space="preserve"><value>지역 데이터 로드 또는 생성</value></data>
@@ -208,18 +215,19 @@
   <data name="Setup.Transfers" xml:space="preserve"><value>에테라이트는 장거리, 도시 내 전송망은 지역 이동용입니다. NPC와 문을 통한 이동이나 초코보 정기 노선도 있습니다. 끄면 섬처럼 고립된 목적지에 갈 수 없을 수 있습니다.&#10;&#10;최소 거리를 늘리면 지역 내 짧은 텔레포를 줄입니다.</value></data>
   <data name="Setup.Fares" xml:space="preserve"><value>1,200길 중 1,000길을 남기면 300길 경로는 예산을 넘습니다. 0이면 전액 사용 가능합니다.&#10;&#10;시간 조건을 켜면 지정한 초 이상 단축할 때만 무료 대안보다 유료 이동을 선호합니다. 끄면 작은 차이도 허용하며 최소 잔액은 유지합니다.</value></data>
   <data name="Setup.Profiles" xml:space="preserve"><value>MTR에서 시작하는 이동에 앞의 설정을 쓰려면 Current settings를 유지하세요. 프로필은 선택 사항입니다.&#10;&#10;예산을 높이기 전에 절약용 설정에 이름을 붙여 저장해 보세요. 선택한 프로필은 Current settings로 돌아갈 때까지 이후 변경보다 우선할 수 있습니다.</value></data>
-  <data name="Setup.Storage" xml:space="preserve"><value>경로에 쓰는 지형 저장소입니다. 한 클라이언트는 기본값을 유지하고 여러 클라이언트는 같은 PC에서 쓰기 가능한 로컬 폴더를 공유해 공간을 절약할 수 있습니다.&#10;&#10;진행도에 따라 건물이 달라도 지상 타일의 여러 버전을 저장합니다. 기존 파일은 이동하지 않으므로 빈 폴더는 다시 로드한 뒤 생성해야 합니다.</value></data>
+  <data name="Setup.Storage" xml:space="preserve"><value>경로에 쓰는 지형 저장소입니다. 한 클라이언트는 기본값을 유지하고 여러 클라이언트는 같은 PC에서 쓰기 가능한 로컬 폴더를 공유해 공간을 절약할 수 있습니다.&#10;&#10;진행도에 따라 건물이 달라도 지상 타일의 여러 버전을 저장합니다. 기존 파일은 이동하지 않으므로 빈 폴더는 새로 생성해야 합니다.</value></data>
   <data name="Setup.Generation" xml:space="preserve"><value>자동 로드는 지역 이동 시 캐시를 확인합니다. 자동 생성을 끄면 일치하는 파일만 사용합니다. 자동 로드도 끄면 지역마다 /mtr reload 명령으로 직접 불러오거나 생성하세요. 지상 메시를 끈 지역에서는 도보 경로를 사용할 수 없습니다.&#10;&#10;낚시는 위치와 방향을 추가로 찾습니다. 시간을 아끼려면 끄고 필요할 때 생성하세요. 표시는 별도 설정입니다.</value></data>
   <data name="Setup.Jumps" xml:space="preserve"><value>도보로 닿지 않는 턱을 연결하지만 실험 기능이라 실패할 수 있습니다. 한 지역을 처음 만들 때 작업자 11개로 도보만 약 21초, 점프 포함 총 68초가 걸렸습니다. 지형과 PC에 따라 달라집니다.&#10;&#10;전투 중에는 최대 9m까지 낙하합니다. 비전투 시 자동 모드에서는 HP가 줄어도 확인된 낙하에 높이 제한이 없어 HP가 1까지 떨어질 수 있습니다. 자동 모드를 끄면 최대 높이를 지정할 수 있습니다.</value></data>
-  <data name="Setup.Resources" xml:space="preserve"><value>지상 생성, 비행 지도 생성, 병렬 비행 검색이 각각 사용할 최대 코어 수입니다. 기본값은 논리 프로세서 수의 절반입니다(소수점 버림). 0으로 설정하면 하나를 제외하고 모두 사용합니다. 두 경우 모두 최소 1개를 사용합니다. 프레임이 떨어지면 작은 양수나 지상 생성 최저 우선순위를 사용하세요.&#10;&#10;진행 표시를 누르면 지역 관리가 열립니다. 전체 지역에서 이동 전에 생성을 예약할 수 있습니다. 코어 수를 줄이면 게임에 쓸 CPU 여유가 늘지만 대기 시간이 길어질 수 있습니다.</value></data>
+  <data name="Setup.Resources" xml:space="preserve"><value>저부하는 생성마다 코어 1개를 최저 우선순위로 사용합니다. 특히 넓은 지역에서는 훨씬 오래 걸리지만 PC 부담이 줄어듭니다. 균형은 지상과 비행에 논리 프로세서의 절반, 점프에 4분의 1을 사용합니다. 빠름은 하나를 제외하고 모두 사용합니다. 사용자 지정은 선택한 수를 모든 작업에 사용합니다. 지상과 비행 생성은 동시에 진행될 수 있으며 각각 별도의 코어를 사용합니다.&#10;&#10;진행 표시를 누르면 지역 관리가 열립니다. 전체 지역에서 이동 전에 생성을 예약할 수 있습니다. 코어 수를 줄이면 게임에 쓸 CPU 여유가 늘지만 대기 시간이 길어질 수 있습니다.</value></data>
   <data name="Setup.Flight" xml:space="preserve"><value>무작위성은 비행 경로 점수를 바꿉니다. 0은 일관성을 높이며 올려도 매번 달라지지는 않습니다.</value></data>
   <data name="Setup.Style" xml:space="preserve"><value>Direct는 경로를 그대로 따릅니다. Balanced와 Gentle은 공간이 있으면 지상과 비행 회전을 부드럽게 하고 지상 도착 시 감속합니다. 좁은 길과 점프 접근, 정밀 도착은 같을 수 있습니다.&#10;&#10;카메라 정렬은 이동을 따라가며 높이는 각도입니다. 자유롭게 보려면 끄세요.</value></data>
   <data name="Setup.Recovery" xml:space="preserve"><value>「직접 이동 시 취소」를 켜면 캐릭터를 직접 움직일 때 경로가 취소됩니다. 끄면 경로를 유지한 채 이동 도중 직접 방향을 조절할 수 있습니다. 이동 입력을 멈추면 MTR이 기존 경로로 복귀를 시도합니다. 복귀할 수 없으면 재탐색을 지원하는 경로에 한해 현재 위치에서 경로를 다시 계산합니다.&#10;&#10;지정 속도 미만이 제한 시간 동안 지속되면 멈춥니다. 오탐 시 시간을 늘리세요. 재시도는 경로를 다시 찾고 끄면 정지 상태를 유지합니다.</value></data>
+  <data name="Setup.Status" xml:space="preserve"><value>상태 표시줄은 옮길 수 있는 작은 창입니다. 이동 중이거나 지역 데이터를 생성할 때 나타나 현재 단계와 진행률을 보여줍니다.&#10;&#10;DTR 항목은 게임 시계 옆 서버 정보 표시줄에 상태를 짧게 표시합니다. 상태 표시줄을 대체하며 대기 중에도 보입니다. 왼쪽 클릭은 이동을 멈추고 오른쪽 클릭은 MTR을 엽니다.</value></data>
   <data name="Setup.Map" xml:space="preserve"><value>지도에서 진행 중인 경로와 출발 전 미리보기를 따로 표시합니다. 낚시는 생성된 데이터가 필요합니다. 미발견 지역으로 탐험 누락을 찾습니다.&#10;&#10;녹색은 도보, 주황은 전환, 빨강은 단절, 청록은 잠수입니다. 바닥 위에서 Shift를 눌러 확인하세요. 숨겨도 경로 계산은 같습니다.</value></data>
   <data name="Setup.World" xml:space="preserve"><value>경유점은 지도 없이 방향을 보여줍니다. 낚시 데이터가 있으면 위치와 방향을 표시합니다. 지도와 별도입니다.&#10;&#10;충돌 면은 시야를 가릴 수 있습니다. 평소에는 끄고 턱이나 보이지 않는 벽을 조사할 때 켜세요.</value></data>
   <data name="Setup.Overlays" xml:space="preserve"><value>두 설정은 이번 실행에만 적용됩니다. 지형 뒤 숨기기를 끄면 벽 너머 그림도 보입니다.&#10;&#10;UI 뒤 숨기기는 메뉴를 가리지 않게 합니다. 게임과 UI 해상도가 달라지면 쓸 수 없습니다. 경로에는 영향이 없습니다.</value></data>
   <data name="Report.Export" xml:space="preserve"><value>진단 보고서 저장</value></data>
-  <data name="Report.Privacy" xml:space="preserve"><value>설정, 생성 시간, 경로 이벤트와 최근 게임 내 좌표를 로컬 JSON에 저장합니다. 이름, 채팅, 파일 경로는 제외됩니다. 공유 전에 확인하세요.</value></data>
+  <data name="Report.Privacy" xml:space="preserve"><value>설정, 생성 시간, 경로 이벤트, IPC 호출 플러그인 이름과 최근 게임 내 좌표를 로컬 JSON에 저장합니다. 캐릭터 이름, 채팅, 파일 경로는 제외됩니다. 공유 전에 확인하세요.</value></data>
   <data name="Report.Saved" xml:space="preserve"><value>저장 완료</value></data>
   <data name="Report.Error" xml:space="preserve"><value>저장 실패. 쓰기 가능한 폴더에서 새 파일 이름을 선택하세요.</value></data>
   <data name="Building meshes" xml:space="preserve"><value>메시 생성 중</value></data>

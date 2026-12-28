@@ -15,11 +15,14 @@ namespace MappingTheRealm;
 
 internal sealed class TravelReport(string request, string owner, string origin, string destination)
 {
-    internal sealed record Entry(int Number, TimeSpan Elapsed, string Summary, string? Detail);
+    internal sealed record Entry(int Number, TimeSpan Elapsed, string Summary, string? Detail,
+        [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        string? IpcCaller = null);
     internal sealed record Snapshot(string Status, bool Active, Entry[] Entries, int Omitted);
 
     private const int RecentEntries = 250;
     private readonly object gate = new();
+    internal volatile ReplaySettings.Snapshot? Settings;
     private readonly List<Frame> frames = [];
     private readonly List<Plan> plans = [];
     internal sealed record ReplayMap(float X, float Z, float Span, string Jpeg);
@@ -50,6 +53,7 @@ internal sealed class TravelReport(string request, string owner, string origin, 
         Frame[] samples;
         Plan[] paths;
         Snapshot state;
+        var settings = Settings;
         lock (gate)
         {
             samples = frames.ToArray();
@@ -71,9 +75,10 @@ internal sealed class TravelReport(string request, string owner, string origin, 
                 using var writer = new StreamWriter(archive.CreateEntry(name).Open());
                 writer.Write(body);
             }
-            var json = JsonSerializer.Serialize(new { Version = 1, Frames = samples, Paths = paths, Activity = state },
+            var json = JsonSerializer.Serialize(new { Version = 1, IpcCaller, Frames = samples, Paths = paths, Activity = state },
                 new JsonSerializerOptions { IncludeFields = true });
             Write("route.json", json);
+            Write("settings.json", JsonSerializer.Serialize(settings));
             Write("report.txt", Format(state));
             Write("replay.html", Replay.Replace("__MTR_MAPS__", JsonSerializer.Serialize(maps)).Replace("__MTR_DATA__", json));
             return file;
@@ -84,11 +89,14 @@ internal sealed class TravelReport(string request, string owner, string origin, 
         <!doctype html><meta charset="utf-8"><title>MTR route replay</title>
         <style>body{background:#121c27;color:#edf6ff;font:16px system-ui;max-width:920px;margin:auto}canvas,input{width:100%}canvas{background:#172737}pre{white-space:pre-wrap}b{color:#61e5ca}</style>
         <h2>Mapping the Realm · route replay</h2><p><b>Actual movement</b> · Gold shows the plan · Top view</p>
+        <p id="callers" hidden></p>
         <canvas id="view" width="920" height="460"></canvas>
         <input aria-label="Time" type="range" min="0" value="0" id="time"><button id="play">Play / pause</button>
         <span id="label"></span><pre id="eventText"></pre>
         <script>
-        const {Frames,Paths,Activity}=__MTR_DATA__, maps=__MTR_MAPS__, c=view.getContext('2d');
+        const {Frames,Paths,Activity,IpcCaller}=__MTR_DATA__, maps=__MTR_MAPS__, c=view.getContext('2d');
+        const plugins=new Set([IpcCaller,...Activity.Entries.map(e=>e.IpcCaller)].filter(Boolean));
+        if(plugins.size){callers.textContent='IPC · '+[...plugins].join(', ');callers.hidden=false}
         const image=new Image();let currentMap;
         image.onload=image.onerror=draw;
         time.max=Math.max(0,Frames.length-1);
@@ -118,7 +126,7 @@ internal sealed class TravelReport(string request, string owner, string origin, 
           label.textContent=' '+(f.Ms/1000).toFixed(1)+' s · T'+f.Zone+' · '+f.Mode+' · Height '+f.Position.Y.toFixed(2);
           label.textContent+=map&&(!image.complete||image.naturalWidth)?' · Map '+f.Map:' · Map unavailable';
           const e=i===Frames.length-1?Activity.Entries.at(-1):Activity.Entries[f.Event-Activity.Omitted-1];
-          eventText.textContent=e?e.Summary+'\n'+(e.Detail||''):'';
+          eventText.textContent=e?e.Summary+(e.IpcCaller?' · '+e.IpcCaller:'')+'\n'+(e.Detail||''):'';
         }
         let timer;function pause(){clearTimeout(timer);timer=null}
         function tick(){let i=+time.value;if(i>=+time.max)return pause();timer=setTimeout(()=>{time.value=++i;draw();tick()},Frames[i+1].Ms-Frames[i].Ms)}
@@ -133,9 +141,33 @@ internal sealed class TravelReport(string request, string owner, string origin, 
     private string status = "Starting travel";
     private string? lastZone;
 
-    internal (uint Territory, System.Numerics.Vector3 Point)? Goal { get; set; }
+    private (uint Territory, Vector3 Point)? goal;
+    internal (uint Territory, Vector3 Point)? Goal
+    {
+        get { lock (gate) return goal; }
+        set { lock (gate) goal = value; }
+    }
+
+    private object? area;
+    internal void RecordArea(uint territory, Vector3 center, float radius, bool includeHeight)
+    {
+        lock (gate)
+            area = new { Territory = territory, center.X, center.Y, center.Z, Radius = radius, IncludeHeight = includeHeight };
+    }
     internal string Title => $"{request} · {destination}";
     internal string Owner => owner;
+    internal string? IpcCaller { get; init; }
+    private TravelReport? lastRecordedRoute;
+
+    internal void ObserveRoute(TravelReport route)
+    {
+        lock (gate)
+        {
+            if (!active || route == lastRecordedRoute || route.IpcCaller is null) return;
+            lastRecordedRoute = route;
+            Append("IPC route", null, route.IpcCaller);
+        }
+    }
 
     internal static string MovementLabel(GroundMovementMode mode) => mode switch
     {
@@ -145,13 +177,13 @@ internal sealed class TravelReport(string request, string owner, string origin, 
         _ => "Walking",
     };
 
-    internal void Record(string summary, string? detail = null, bool updateStatus = true)
+    internal void Record(string summary, string? detail = null, bool updateStatus = true, string? ipcCaller = null)
     {
         lock (gate)
         {
             if (!active) return;
             if (updateStatus) status = summary;
-            Append(summary, detail);
+            Append(summary, detail, ipcCaller);
         }
     }
 
@@ -176,9 +208,9 @@ internal sealed class TravelReport(string request, string owner, string origin, 
         }
     }
 
-    private void Append(string summary, string? detail)
+    private void Append(string summary, string? detail, string? ipcCaller = null)
     {
-        entries.Add(new(entries.Count + 1, Stopwatch.GetElapsedTime(started), summary, detail));
+        entries.Add(new(entries.Count + 1, Stopwatch.GetElapsedTime(started), summary, detail, ipcCaller));
         snapshot = null;
     }
 
@@ -237,7 +269,10 @@ internal sealed class TravelReport(string request, string owner, string origin, 
         lock (gate)
             return new
             {
-                Active = active, LastPlan = lastPlan,
+                Active = active, IpcCaller, LastPlan = lastPlan,
+                Area = area,
+                Goal = goal is { } g && float.IsFinite(g.Point.X) && float.IsFinite(g.Point.Y) && float.IsFinite(g.Point.Z)
+                    ? new { g.Territory, g.Point.X, g.Point.Y, g.Point.Z } : null,
                 Events = entries.TakeLast(RecentEntries).Select(e => new { Ms = (long)e.Elapsed.TotalMilliseconds, Event = DiagnosticEvent(e) })
                     .Where(e => e.Event != null).ToArray(),
                 Movement = frames.TakeLast(150).Select(f => new
@@ -271,6 +306,7 @@ internal sealed class TravelReport(string request, string owner, string origin, 
         foreach (var entry in state.Entries)
         {
             report.AppendLine(FormattableString.Invariant($"[{entry.Elapsed.TotalSeconds:F2}s] {entry.Summary}"));
+            if (entry.IpcCaller != null) report.Append("IPC caller: ").AppendLine(entry.IpcCaller);
             if (entry.Detail != null) report.AppendLine(entry.Detail);
         }
         return report.ToString();

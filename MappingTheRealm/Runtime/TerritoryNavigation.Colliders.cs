@@ -263,7 +263,7 @@ public sealed partial class TerritoryNavigation
 			GroundRoutes.VectorDiffers(before.Min, after.Min, 1e-3f) || GroundRoutes.VectorDiffers(before.Max, after.Max, 1e-3f)));
 
 	private static void AddColliderArea(List<(Vector2 Min, Vector2 Max)> areas, ColliderSnapshot snapshot) =>
-		areas.Add((new(snapshot.Min.X - 1, snapshot.Min.Z - 1), new(snapshot.Max.X + 1, snapshot.Max.Z + 1)));
+		areas.Add(snapshot.Area);
 
 	private bool MarkKnownFurnishing(ColliderState state)
 	{
@@ -609,7 +609,8 @@ public sealed partial class TerritoryNavigation
 					ReferenceEquals(guardBaseline, ground.ColliderBaseline(CurrentKey)))
 				{
 					rebuilding = true;
-					_ = FinishGroundAsync(ground, current, guardAreas);
+					_ = FinishGroundAsync(ground, current, guardAreas,
+						ColliderSnapshot.JumpAreas(guardAreas, guardBaseline!, current, encounterArenas.Keys));
 				}
 			}
 			catch
@@ -629,11 +630,11 @@ public sealed partial class TerritoryNavigation
 		}, active.Token);
 
 		async Task FinishGroundAsync(GroundMeshManager ground, Dictionary<ColliderKey, ColliderSnapshot> current,
-			List<(Vector2 Min, Vector2 Max)> guardAreas)
+			List<(Vector2 Min, Vector2 Max)> guardAreas, List<(Vector2 Min, Vector2 Max)> jumpAreas)
 		{
 			try
 			{
-				var rebuilt = await ground.RebuildChanged(CurrentKey, guardAreas, current, scene);
+				var rebuilt = await ground.RebuildChanged(CurrentKey, guardAreas, jumpAreas, current, scene);
 				NavigationRecording.Active?.Record("Ground rebuild", $"{guardAreas.Count} areas, published={rebuilt}");
 				if (_active != active || active.Token.IsCancellationRequested || Ground != ground)
 					return;

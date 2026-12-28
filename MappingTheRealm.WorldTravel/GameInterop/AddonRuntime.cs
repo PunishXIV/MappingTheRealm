@@ -57,7 +57,7 @@ internal static unsafe class AddonRuntime
 
             if (!warp.DestinationInn && TryGetAddon(WarpSelectYesNo, out AddonSelectYesno* yesNo) &&
                 IsReady(&yesNo->AtkUnitBase))
-                return Confirm(yesNo, navigator.GetWarpConfirmationText(warp), 2);
+                return Confirm(yesNo, navigator.GetWarpConfirmationText(warp), 2, warp);
 
             return 0;
         }
@@ -67,17 +67,26 @@ internal static unsafe class AddonRuntime
         }
     }
 
-    private static int Confirm(AddonSelectYesno* dialog, string? expected, int success)
+    private static int Confirm(AddonSelectYesno* dialog, string? expected, int success, Models.Warp? warp = null)
     {
         if (dialog->PromptText is null || dialog->YesButton is null || !dialog->YesButton->IsEnabled)
             return 0;
         var prompt = dialog->PromptText->OriginalTextPointer.Value;
-        if (string.IsNullOrWhiteSpace(expected) || prompt is null ||
-            !new ReadOnlySeStringSpan(prompt).ExtractText().Trim().Equals(expected, StringComparison.Ordinal))
+        if (prompt is null || !(warp is not null && IsActiveEvent(warp.Id)) &&
+            !MatchesConfirmation(expected, new ReadOnlySeStringSpan(prompt).ExtractText()))
             return -4;
         dialog->AtkUnitBase.FireCallbackInt(0);
         return success;
     }
+
+    private static bool IsActiveEvent(uint eventId)
+    {
+        var events = EventFramework.Instance();
+        return events is not null && TryResolveMoonTravelInterop() && getActiveEventId(events) == eventId;
+    }
+
+    internal static bool MatchesConfirmation(string? expected, string actual) =>
+        !string.IsNullOrWhiteSpace(expected) && actual.Trim() == expected;
 
     private static int AdvanceFirmamentEntryUi(MappingNavigator navigator)
     {
@@ -265,6 +274,10 @@ internal static unsafe class AddonRuntime
             return -1;
         try
         {
+            if (TryGetAddon("SelectIconString"u8, out AddonSelectIconString* icons) && IsReady(&icons->AtkUnitBase) &&
+                SelectHandler(navigator.MoonTravelEventId))
+                return 1;
+
             if (TryGetAddon("SelectString"u8, out AddonSelectString* selectString) &&
                 IsReady(&selectString->AtkUnitBase))
             {
@@ -302,20 +315,7 @@ internal static unsafe class AddonRuntime
     {
         try
         {
-            var selector = EventHandlerSelector.Instance();
-            var events = EventFramework.Instance();
-            if (selector is not null && selector->Target is not null && events is not null)
-            {
-                for (var i = 0; i < Math.Min(selector->OptionsCount, selector->Options.Length); i++)
-                {
-                    var handler = selector->Options[i].Handler;
-                    if (handler is not null && handler->Info.EventId.Id == rideId)
-                    {
-                        events->InteractWithHandlerFromSelector(i);
-                        return 1;
-                    }
-                }
-            }
+            if (SelectHandler(rideId)) return 1;
 
             var title = navigator.GetEventPathMoveTitle(rideId);
             if (string.IsNullOrEmpty(title)) return -2;
@@ -329,6 +329,21 @@ internal static unsafe class AddonRuntime
             return 0;
         }
         catch { return -100; }
+    }
+
+    private static bool SelectHandler(uint eventId)
+    {
+        var selector = EventHandlerSelector.Instance();
+        var events = EventFramework.Instance();
+        if (selector is null || selector->Target is null || events is null) return false;
+        for (var i = 0; i < Math.Min(selector->OptionsCount, selector->Options.Length); i++)
+        {
+            var handler = selector->Options[i].Handler;
+            if (handler is null || handler->Info.EventId.Id != eventId) continue;
+            events->InteractWithHandlerFromSelector(i);
+            return true;
+        }
+        return false;
     }
 
     private static bool CanSubmitMoonTravel(uint eventId)

@@ -135,6 +135,7 @@ internal sealed class FlightRouteChecks
         finally { GlobalState.Current = previous; }
     }
     internal PathStep? PlannedLocalTeleport { get; set; }
+    internal uint TeleportArrival { get; set; }
     internal Dictionary<(string AetheryteId, uint TerritoryId, Vector3 Origin), bool> LocalTeleportChecks { get; } = [];
 
     internal void ClearPlan()
@@ -151,7 +152,7 @@ internal sealed class FlightRouteChecks
 
     internal List<PathStep> Record(List<PathStep> steps)
     {
-        if (steps.Count > 0 && steps[0] is { Mode: TravelMode.Teleport } teleport &&
+        if (steps.Count > 0 && steps[0] is { Mode: TravelMode.Teleport or TravelMode.Return } teleport &&
             teleport.From.TerritoryId == teleport.To.TerritoryId)
             PlannedLocalTeleport = teleport;
         for (var index = 0; index < steps.Count; index++)

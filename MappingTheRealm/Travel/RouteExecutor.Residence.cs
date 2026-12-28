@@ -19,7 +19,6 @@ namespace MappingTheRealm;
 internal sealed partial class RouteExecutor
 {
     private const uint EstateEntrance = 2002737;
-    private (Vector3 Start, MeasuredPath Path)? plannedDoorWalk;
     private volatile bool enteringResidence;
     private string? residenceError;
 
@@ -65,7 +64,8 @@ internal sealed partial class RouteExecutor
                     TeleportTiming.IsBelowMinimumDistance(distance, movementConfiguration.MinimumTeleportDistance))
                     return null;
             }
-            return ResidenceTeleport(type, id);
+            return ResidenceTeleport(type, id) ??
+                (Navigation.NavigationSession.RefreshTeleportListIfReady(from) ? ResidenceTeleport(type, id) : null);
         }).WaitAsync(token).ConfigureAwait(false);
         if (destination is not { } entry || movementConfiguration.ExcludedAetheryteIds.Contains(entry.AetheryteId)) return;
         var fare = await RunSnapshotQueryAsync(from, start, snapshot =>

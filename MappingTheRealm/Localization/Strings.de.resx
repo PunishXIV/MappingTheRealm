@@ -24,7 +24,7 @@
   <data name="General" xml:space="preserve"><value>Allgemein</value></data>
   <data name="Shortcuts" xml:space="preserve"><value>Tastenkürzel</value></data>
   <data name="Display" xml:space="preserve"><value>Anzeige</value></data>
-  <data name="Map tools" xml:space="preserve"><value>Kartenwerkzeuge</value></data>
+  <data name="Tools" xml:space="preserve"><value>Werkzeuge</value></data>
   <data name="Runtime diagnostics" xml:space="preserve"><value>Laufzeitdiagnose</value></data>
   <data name="Performance" xml:space="preserve"><value>Leistung</value></data>
   <data name="Ground inspector" xml:space="preserve"><value>Bodenanalyse</value></data>
@@ -56,7 +56,8 @@
   <data name="Stop on input" xml:space="preserve"><value>Bei Eingabe stoppen</value></data>
   <data name="Manual movement stops navigation. Off lets the route continue after your input." xml:space="preserve"><value>Manuelle Bewegung beendet die Navigation. Aus lässt sie danach weiterlaufen.</value></data>
   <data name="Mesh folder" xml:space="preserve"><value>Mesh-Ordner</value></data>
-  <data name="Choose the same local folder on each client. Reload the plugin to apply. Existing files stay in place." xml:space="preserve"><value>Wähle für alle Clients denselben lokalen Ordner. Lade das Plugin neu. Vorhandene Dateien bleiben am bisherigen Ort.</value></data>
+  <data name="Choose the same local folder on each client. Existing files stay in place." xml:space="preserve"><value>Wähle für alle Clients denselben lokalen Ordner. Vorhandene Dateien bleiben am bisherigen Ort.</value></data>
+  <data name="The new folder applies once travel and loading finish." xml:space="preserve"><value>Der neue Ordner gilt, sobald Reise und Ladevorgang beendet sind.</value></data>
   <data name="Choose folder" xml:space="preserve"><value>Ordner wählen</value></data>
   <data name="Use default" xml:space="preserve"><value>Standard verwenden</value></data>
   <data name="Finish setup" xml:space="preserve"><value>Einrichtung abschließen</value></data>
@@ -75,7 +76,9 @@
   <data name="Build" xml:space="preserve"><value>Erstellen</value></data>
   <data name="Current zone" xml:space="preserve"><value>Aktuelles Gebiet</value></data>
   <data name="All zones" xml:space="preserve"><value>Alle Gebiete</value></data>
-  <data name="Queue filtered zones" xml:space="preserve"><value>Gefilterte Gebiete einreihen</value></data>
+  <data name="Add to queue" xml:space="preserve"><value>Zur Warteschlange hinzufügen</value></data>
+  <data name="Build zones" xml:space="preserve"><value>Gebiete erstellen</value></data>
+  <data name="{0} waiting" xml:space="preserve"><value>{0} wartend</value></data>
   <data name="Clear Eligible to include other layouts. Builds flight, ground and enabled jumps or fishing. Live layouts can require updates." xml:space="preserve"><value>Deaktiviere „Empfohlen“ für weitere Gebiete. Erstellt Flug und Boden sowie aktivierte Sprünge oder Angelplätze. Beim Betreten können Aktualisierungen nötig sein.</value></data>
   <data name="Eligible" xml:space="preserve"><value>Empfohlen</value></data>
   <data name="Cached" xml:space="preserve"><value>Gespeichert</value></data>
@@ -152,6 +155,10 @@
   <data name="In world" xml:space="preserve"><value>Spielwelt</value></data>
   <data name="Lowest thread priority" xml:space="preserve"><value>Niedrigste Threadpriorität</value></data>
   <data name="Used CPU Core Amount" xml:space="preserve"><value>Genutzte CPU-Kerne</value></data>
+  <data name="Build speed" xml:space="preserve"><value>Berechnungstempo</value></data>
+  <data name="Quiet" xml:space="preserve"><value>Leise</value></data>
+  <data name="Balanced" xml:space="preserve"><value>Ausgewogen</value></data>
+  <data name="Fast" xml:space="preserve"><value>Schnell</value></data>
   <data name="Max drop depth" xml:space="preserve"><value>Maximale Fallhöhe</value></data>
   <data name="Release memory after builds" xml:space="preserve"><value>Speicher nach Erstellung freigeben</value></data>
   <data name="Reroute when stuck" xml:space="preserve"><value>Bei Blockade neue Route suchen</value></data>
@@ -173,11 +180,11 @@
   <data name="Minimum teleport distance" xml:space="preserve"><value>Mindestdistanz für Telepo</value></data>
   <data name="Cost" xml:space="preserve"><value>Kosten</value></data>
   <data name="Loaded" xml:space="preserve"><value>Geladen</value></data>
+  <data name="Loading" xml:space="preserve"><value>Wird geladen</value></data>
+  <data name="Updating" xml:space="preserve"><value>Wird aktualisiert</value></data>
   <data name="Building" xml:space="preserve"><value>Wird erstellt</value></data>
   <data name="Queued" xml:space="preserve"><value>Eingereiht</value></data>
   <data name="Reading layout" xml:space="preserve"><value>Layout wird gelesen</value></data>
-  <data name="Background generation" xml:space="preserve"><value>Hintergrundaufbau</value></data>
-  <data name="{0} new zones queued" xml:space="preserve"><value>{0} neue Gebiete eingereiht</value></data>
   <data name="{0} zones" xml:space="preserve"><value>{0} Gebiete</value></data>
   <data name="Open cache folder" xml:space="preserve"><value>Cache-Ordner öffnen</value></data>
   <data name="Load or build zone data" xml:space="preserve"><value>Gebietsdaten laden oder erstellen</value></data>
@@ -208,18 +215,19 @@
   <data name="Setup.Transfers" xml:space="preserve"><value>Ätheryten erlauben weite Teleportationen, das Äthernetz verbindet lokale Splitter. Übergänge nutzen NPCs und Objekte wie Tore, Chocobo-Verleiher feste Strecken. Deaktivierte Dienste können etwa eine Insel unerreichbar machen.&#10;&#10;Eine höhere Mindestentfernung vermeidet kurze Teleportationen im Gebiet.</value></data>
   <data name="Setup.Fares" xml:space="preserve"><value>Die Reserve schützt dein Gil. Bei 1.200 Gil und 1.000 Reserve ist eine Fahrt für 300 zu teuer. Null gibt das ganze Guthaben frei.&#10;&#10;Mit Zeitvorgabe bevorzugt MTR kostenlose Wege, bis sich die eingestellten Sekunden einsparen lassen. Ohne Vorgabe reichen kleine Zeitgewinne. Die Reserve gilt weiter.</value></data>
   <data name="Setup.Profiles" xml:space="preserve"><value>„Current settings“ nutzt deine bisherigen Einstellungen für Reisen aus MTR. Ein Profil ist optional.&#10;&#10;Speichere etwa deine sparsamen Vorgaben unter einem Namen, bevor du das Budget erhöhst. Ein gewähltes Profil kann spätere Änderungen übersteuern, bis du wieder „Current settings“ wählst.</value></data>
-  <data name="Setup.Storage" xml:space="preserve"><value>Der Ordner enthält Geländedaten für die Routenplanung. Für einen Client passt die Vorgabe. Mehrere Clients auf diesem PC können über denselben beschreibbaren lokalen Ordner Platz sparen.&#10;&#10;Je nach Spielfortschritt ändern sich Gebäude. Betroffene Bodenkacheln können in mehreren Versionen vorliegen. Alte Dateien bleiben beim Wechsel liegen. Ein leerer Ordner erfordert nach dem Neuladen neue Berechnungen.</value></data>
+  <data name="Setup.Storage" xml:space="preserve"><value>Der Ordner enthält Geländedaten für die Routenplanung. Für einen Client passt die Vorgabe. Mehrere Clients auf diesem PC können über denselben beschreibbaren lokalen Ordner Platz sparen.&#10;&#10;Je nach Spielfortschritt ändern sich Gebäude. Betroffene Bodenkacheln können in mehreren Versionen vorliegen. Alte Dateien bleiben beim Wechsel liegen. Ein leerer Ordner erfordert neue Berechnungen.</value></data>
   <data name="Setup.Generation" xml:space="preserve"><value>Beim Gebietswechsel prüft das automatische Laden den Cache. Deaktiviere die automatische Erstellung, um nur passende Dateien zu nutzen. Ohne automatisches Laden lädst du jedes Gebiet selbst. /mtr reload lädt oder erstellt die Daten. Ohne Bodennetz gibt es hier keine Fußwege.&#10;&#10;Angeln sucht zusätzlich Standplätze und Blickrichtungen. Ausschalten spart Rechenzeit. Du kannst die Daten später einzeln erzeugen und die Anzeige separat wählen.</value></data>
   <data name="Setup.Jumps" xml:space="preserve"><value>Sprünge und Stürze verbinden sonst unerreichbare Vorsprünge. Sie sind experimentell und können scheitern. Ein Gebiet ohne Cache brauchte mit 11 Arbeitern rund 21 Sekunden zu Fuß und insgesamt 68 mit Sprüngen. Gelände und Hardware beeinflussen die Zeit. Ohne Sprünge geht es schneller.&#10;&#10;Im Kampf gilt eine maximale Fallhöhe von 9 m. Außerhalb des Kampfes erlaubt die Automatik geprüfte Stürze ohne Höhenlimit, auch bei reduzierten LP. Ein Sturz kann dich auf 1 LP bringen. Schalte die Automatik aus, um selbst eine Grenze zu setzen.</value></data>
-  <data name="Setup.Resources" xml:space="preserve"><value>Bodennetz, Flugkarten und parallele Flugsuche nutzen jeweils höchstens die gewählte Anzahl Kerne. Standardmäßig wird die Hälfte der logischen Prozessoren genutzt, abgerundet. Bei null werden alle bis auf einen genutzt. Mindestens ein Kern bleibt im Einsatz. Bei FPS-Verlust hilft eine kleinere positive Zahl oder die niedrigste Priorität für Bodenberechnungen.&#10;&#10;Klicke auf die Fortschrittsanzeige, um die Gebietsverwaltung zu öffnen. Unter „Alle Gebiete“ kannst du Berechnungen vor der Reise einreihen. Weniger Kerne lassen dem Spiel mehr Rechenzeit, verlängern aber die Wartezeit.</value></data>
+  <data name="Setup.Resources" xml:space="preserve"><value>Leise nutzt je Berechnung einen Kern mit niedrigster Priorität. Das dauert vor allem in großen Gebieten deutlich länger, belastet den PC aber weniger. Ausgewogen nutzt die Hälfte der logischen Prozessoren für Boden und Flug und ein Viertel für Sprünge. Schnell nutzt alle bis auf einen. Eigenes nutzt überall die gewählte Anzahl. Boden- und Flugberechnung können gleichzeitig laufen und nutzen dann jeweils eigene Kerne.&#10;&#10;Klicke auf die Fortschrittsanzeige, um die Gebietsverwaltung zu öffnen. Unter „Alle Gebiete“ kannst du Berechnungen vor der Reise einreihen. Weniger Kerne lassen dem Spiel mehr Rechenzeit, verlängern aber die Wartezeit.</value></data>
   <data name="Setup.Flight" xml:space="preserve"><value>Zufall variiert die Wegbewertung. Null macht die Auswahl besser wiederholbar. Auch hohe Werte garantieren keinen anderen Weg.</value></data>
   <data name="Setup.Style" xml:space="preserve"><value>Direct folgt Kurven eng. Balanced und Gentle runden sie am Boden und in der Luft bei genügend Platz ab und bremsen am Boden vor dem Ziel. Engstellen, Sprunganläufe und präzise Ziele können gleich aussehen.&#10;&#10;Kameraausrichtung folgt der Bewegung. Die Höhe ändert den Blickwinkel. Aus kannst du dich frei umsehen.</value></data>
   <data name="Setup.Recovery" xml:space="preserve"><value>Ist „Bei manueller Bewegung abbrechen“ aktiviert, brichst du die Route ab, sobald du selbst steuerst. Schalte die Option aus, um unterwegs kurz zu übernehmen, während die Route aktiv bleibt. Sobald du loslässt, versucht MTR, dem bisherigen Weg wieder zu folgen. Gelingt das nicht, berechnet MTR den Weg ab deiner neuen Position neu, sofern die Route das unterstützt.&#10;&#10;Die Blockadeerkennung stoppt nach der eingestellten Dauer unter der Mindestgeschwindigkeit. Erhöhe die Dauer bei Fehlalarmen. Mit Wiederholung sucht MTR einen neuen Weg, sonst bleibt es stehen.</value></data>
+  <data name="Setup.Status" xml:space="preserve"><value>Die Statusleiste ist ein kleines, verschiebbares Fenster. Sie erscheint, während MTR reist oder Zonendaten erzeugt, und zeigt Schritt und Fortschritt.&#10;&#10;Der DTR-Eintrag zeigt den Status als kurzen Text in der Serverinfoleiste neben der Spieluhr. Er ersetzt die Statusleiste und bleibt auch im Leerlauf sichtbar. Linksklick stoppt Reise und Bewegung, Rechtsklick öffnet MTR.</value></data>
   <data name="Setup.Map" xml:space="preserve"><value>Die aktive Route zeigt die laufende Reise auf der Karte, die Vorschau den Plan vor dem Start. Blende Linien einzeln aus. Angelpunkte brauchen erzeugte Daten. Unentdeckte Gebiete zeigen Erkundungslücken.&#10;&#10;Grün bedeutet zu Fuß, Orange Übergang, Rot getrennten Boden und Cyan Tauchen. Halte Umschalt über einer Fläche zur Wegprüfung. Ausblenden ändert die Planung nicht.</value></data>
   <data name="Setup.World" xml:space="preserve"><value>Wegpunkte zeigen Kurven direkt in der Welt. Angelplätze zeigen bei vorhandenen Daten Position und Blickrichtung. Beides ist unabhängig von der Karte.&#10;&#10;Kollisionsflächen zeigen die Bewegungsgrenzen und können die Sicht verdecken. Lass sie im Alltag aus und prüfe damit etwa unsichtbare Wände.</value></data>
   <data name="Setup.Overlays" xml:space="preserve"><value>Diese Einstellungen gelten nur für diese Sitzung. Gelände und Wände können Zeichnungen verdecken. Schalte dies aus, um hinter Hindernisse zu sehen.&#10;&#10;Die zweite Option hält Menüs frei und benötigt gleiche Auflösungen für Spiel und UI. Beide beeinflussen nur die Darstellung.</value></data>
   <data name="Report.Export" xml:space="preserve"><value>Diagnosebericht speichern</value></data>
-  <data name="Report.Privacy" xml:space="preserve"><value>Speichert lokal eine JSON-Datei mit Einstellungen, Berechnungszeiten, Routenereignissen und letzten Spielkoordinaten. Ohne Namen, Chat und Dateipfade. Vor dem Teilen prüfen.</value></data>
+  <data name="Report.Privacy" xml:space="preserve"><value>Speichert Einstellungen, Berechnungszeiten, Routenereignisse, das aufrufende IPC-Plugin und letzte Spielkoordinaten als lokale JSON-Datei. Ohne Charakternamen, Chat und Dateipfade. Vor dem Teilen prüfen.</value></data>
   <data name="Report.Saved" xml:space="preserve"><value>Bericht gespeichert</value></data>
   <data name="Report.Error" xml:space="preserve"><value>Speichern fehlgeschlagen. Wähle einen neuen Dateinamen in einem beschreibbaren Ordner.</value></data>
   <data name="Building meshes" xml:space="preserve"><value>Erstelle Navigationsnetze</value></data>

@@ -149,7 +149,11 @@ internal sealed partial class TravelHost : IDisposable
             origin = await RequestOriginAsync(route.Token);
             Svc.Log.Information("MappingTheRealm {Request} requested by {Caller}: from {Origin} to {Destination}",
                 request, caller, origin, destination);
-            report = new TravelReport(request, caller, origin, destination);
+            report = new TravelReport(request, caller, origin, destination)
+            {
+                IpcCaller = caller == UiOwner ? null : caller,
+                Settings = Navigation.Settings.WorldTravelConfig.Replay.Capture()
+            };
             var result = await active.RunAsync(PauseAutomationAsync,
                 () => ExecuteRouteAsync(owner, run, report, movementOptions, route));
             Svc.Log.Information("MappingTheRealm {Request} completed for {Caller} in {ElapsedMs} ms: from {Origin} to {Destination}",
@@ -248,6 +252,7 @@ internal sealed partial class TravelHost : IDisposable
         MovementOptions? movementOptions, CancellationTokenSource route)
     {
         Volatile.Write(ref latestReport, report);
+        Navigation.NavigationRecording.Active?.ObserveRoute(report);
         try
         {
             route.Token.ThrowIfCancellationRequested();
@@ -293,7 +298,7 @@ internal sealed partial class TravelHost : IDisposable
                         nav.ActiveReport = null;
                     }
                 }
-            }, route.Token, movementOptions: movementOptions);
+            }, route.Token, movementOptions: movementOptions, report: report);
             route.Token.ThrowIfCancellationRequested();
             report.Finish("Route complete");
             return result;
@@ -321,7 +326,7 @@ internal sealed partial class TravelHost : IDisposable
     }
 
     private async Task<T> WithNavigatorAsync<T>(string? owner, Func<RealmNavigator, CancellationToken, Task<T>> run,
-        CancellationToken token, bool needsNavmesh = true, MovementOptions? movementOptions = null)
+        CancellationToken token, bool needsNavmesh = true, MovementOptions? movementOptions = null, TravelReport? report = null)
     {
         if (string.IsNullOrWhiteSpace(owner))
             throw new InvalidOperationException("The navigation caller could not be identified.");
@@ -343,7 +348,7 @@ internal sealed partial class TravelHost : IDisposable
             var nav = await navigator.WaitAsync(token);
             try
             {
-                nav.UpdateConfiguration(Resolve(owner, movementOptions));
+                nav.UpdateConfiguration(Resolve(owner, movementOptions, report));
                 return await run(nav, token);
             }
             finally
@@ -496,8 +501,11 @@ internal sealed partial class TravelHost : IDisposable
             lifetime.Token, needsNavmesh: false);
 
     internal Task VisitNpcAsync(WorldTravel.NpcPlacement npc) =>
-        RunRouteAsync(UiOwner, "Approach NPC", $"{npc.Name} ({npc.Id}) in {npc.Zone}",
-            (nav, token) => nav.PathToInteractableAsync(npc.Territory, npc.Position, npc.Id, token));
+        VisitInteractableAsync(npc.Territory, npc.Position, npc.Id, npc.Name);
+
+    internal Task VisitInteractableAsync(uint territory, Vector3 position, uint baseId, string name) =>
+        RunRouteAsync(UiOwner, "Approach interactable", $"{name} ({baseId}) in {TerritoryLabels.ForLog(territory)}",
+            (nav, token) => nav.PathToInteractableAsync(territory, position, baseId, token));
 
     internal Task<uint[]> GetTravelDestinationsFromUiAsync(uint territory, CancellationToken token) =>
         WithNavigatorAsync(UiOwner, (nav, ct) => nav.GetTravelDestinationsAsync(territory, ct),

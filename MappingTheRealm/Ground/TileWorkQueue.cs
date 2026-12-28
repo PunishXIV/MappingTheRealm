@@ -17,6 +17,7 @@ internal sealed class TileWorkQueue
     private readonly Queue<Tile> transfers = new();
     private readonly Queue<Tile> extended = new();
 
+    internal bool HasMeshes => start < end;
     internal int WaveCount => waves.Count;
     internal bool HasExtended => extended.Count != 0;
 

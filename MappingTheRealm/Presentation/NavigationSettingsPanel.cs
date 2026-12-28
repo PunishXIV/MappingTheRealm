@@ -80,27 +80,7 @@ internal readonly struct NavigationSettingsPanel(NavigationPreferences prefs)
             panel.Number("##maxDrop", ref prefs.Ground.MaxDrop, 1f, 30f, "%.1f m");
             TravelUI.UiWidgets.EndSettingRow(start);
         }
-        var row = ImGui.GetCursorScreenPos();
-        var step = ImGui.GetFrameHeight();
-        TravelUI.UiWidgets.SettingRow($"{L.T("Used CPU Core Amount")} · 0 = auto ({GroundPreferences.AutomaticWorkerCount})", 2 * step + 30 * scale, step);
-        if (ImGui.Button("-##workers", new System.Numerics.Vector2(step)) && prefs.Ground.BuildThreads > 0)
-        {
-            prefs.Ground.BuildThreads--;
-            prefs.NotifyModified();
-        }
-        ImGui.SameLine(0, 0);
-        var value = prefs.Ground.BuildThreads.ToString(System.Globalization.CultureInfo.InvariantCulture);
-        var at = ImGui.GetCursorScreenPos();
-        TravelUI.UiWidgets.Bold(ImGui.GetWindowDrawList(), at + new System.Numerics.Vector2((30 * scale - ImGui.CalcTextSize(value).X) / 2,
-            (step - ImGui.GetTextLineHeight()) / 2), TravelUI.WorldTravelTheme.Text, value);
-        ImGui.Dummy(new System.Numerics.Vector2(30 * scale, step));
-        ImGui.SameLine(0, 0);
-        if (ImGui.Button("+##workers", new System.Numerics.Vector2(step)) && prefs.Ground.BuildThreads < Environment.ProcessorCount)
-        {
-            prefs.Ground.BuildThreads++;
-            prefs.NotifyModified();
-        }
-        TravelUI.UiWidgets.EndSettingRow(row);
+        panel.Speed();
     }
 
     private void Row(string label, ref bool value, string? hint = null, string? chip = null)
@@ -145,11 +125,31 @@ internal readonly struct NavigationSettingsPanel(NavigationPreferences prefs)
             TravelUI.UiWidgets.ValueRow("Current drop limit", Terrain.GroundMovement.Live.DropLimitText);
     }
 
+    private void Speed()
+    {
+        var ground = prefs.Ground;
+        var start = TravelUI.UiWidgets.ControlRow(L.T("Build speed"),
+            "Quiet uses one core per build at the lowest priority. Builds take much longer, especially in large zones. " +
+            "Balanced uses half the logical processors, and a quarter for jumps. Fast uses all but one. Custom uses your number for everything. " +
+            "Ground and flight builds can overlap, each with its own cores. Applies to the next build.");
+        using (var combo = ImRaii.Combo("##buildSpeed", L.T(ground.Speed.ToString())))
+            if (combo)
+                foreach (var speed in Enum.GetValues<BuildSpeed>())
+                    if (ImGui.Selectable(L.T(speed.ToString()), ground.Speed == speed) && ground.Speed != speed)
+                    {
+                        ground.SetSpeed(speed);
+                        prefs.NotifyModified();
+                    }
+        TravelUI.UiWidgets.EndSettingRow(start);
+        if (ground.Speed == BuildSpeed.Custom)
+            IntSlider(L.T("Used CPU Core Amount"), ref ground.BuildThreads, 1, Environment.ProcessorCount, "%d");
+    }
+
     internal void Workers()
     {
-        IntSlider(L.T("Used CPU Core Amount"), ref prefs.Ground.BuildThreads, 0, Environment.ProcessorCount, "%d",
-            $"The default uses half the logical processors. Set 0 to use all but one ({GroundPreferences.AutomaticWorkerCount}). Current workers: {prefs.Ground.WorkerCount}. Ground builds, flight map builds and parallel flight searches each use up to this many.");
-        Row(L.T("Lowest thread priority"), ref prefs.Ground.LowestPriority, "Run ground builds at the lowest thread priority.");
+        Speed();
+        if (prefs.Ground.Speed != BuildSpeed.Quiet)
+            Row(L.T("Lowest thread priority"), ref prefs.Ground.LowestPriority, "Run ground and flight builds at the lowest thread priority.");
         if (Svc.PluginInterface.IsDev)
             Row(L.T("Release memory after builds"), ref prefs.Ground.ReleaseMemoryAfterBuild,
                 "For development. A blocking, compacting full GC of the Dalamud heap after each zone build and prebuild; the game pauses briefly. " +

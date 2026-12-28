@@ -43,9 +43,8 @@ internal sealed class JumpFit : IDisposable
         var generator = new TransferGenerator(collision, GroundTiles.Body, new JumpPhysics { RunSpeed = speed });
         if (frames is null)
             return (generator.FitFrom(request.Standing, request.Takeoff, request.Landing, request.Direction, request.Rest, rates, token), -1f);
-        var plan = generator.FitFromSampled(request.Standing, request.Takeoff, request.Landing, request.Direction,
-            request.Rest, rates, frames, FrameTimeRing.RefitSamples, out var landingRate,
-            TransferGenerator.SampledLandingTolerance, token);
+        var plan = generator.FitClimb(request.Standing, request.Takeoff, request.Landing, request.Direction,
+            request.Rest, rates, frames, FrameTimeRing.RefitSamples, out var landingRate, token);
         return (plan, landingRate);
     }
 

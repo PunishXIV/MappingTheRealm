@@ -69,7 +69,7 @@ internal sealed partial class TravelHost
             (nav, token) => nav.PathToTerritoryAsync(territory, token), options));
         routes.PublishFunc(pathTo, (territory, position, options) => RunRouteAsync(pathTo.GetContext()?.SourcePlugin?.InternalName,
             "PathTo", $"{TerritoryLabels.ForLog(territory)} {position}",
-            (nav, token) => nav.PathToAsync(territory, position, token), options));
+            (nav, token) => nav.PathToAsync(territory, position, token, options?.MaxGroundSnapDistance ?? 0), options));
         routes.PublishFunc(pathToAllowPartial, (territory, position, options) => RunRouteAsync<PartialPathResult>(
             pathToAllowPartial.GetContext()?.SourcePlugin?.InternalName, "PathToAllowPartial",
             $"{TerritoryLabels.ForLog(territory)} {position}", (nav, token) => nav.PathToAllowPartialAsync(territory, position, token), options));
@@ -92,23 +92,23 @@ internal sealed partial class TravelHost
         routes.PublishFunc(vesper, options => RunRouteAsync(vesper.GetContext()?.SourcePlugin?.InternalName,
             "TravelToVesperBay", "Vesper Bay via ticket", (nav, token) => nav.TravelToVesperBayAsync(token), options));
         shutdown.PublishFunc(pathToInteractable, (territory, position, baseId, range, options) => RunRouteAsync(pathToInteractable.GetContext()?.SourcePlugin?.InternalName,
-            "PathToInteractable", $"{TerritoryLabels.ForLog(territory)}, base ID {baseId}, position {InteractablePosition(position)}, range {range}",
-            (nav, token) => nav.PathToInteractableAsync(territory, position, baseId, token, range), options));
+            "PathToInteractable", $"{TerritoryLabels.ForLog(territory)}, base ID {baseId}, position {InteractablePosition(position)}, range {MovementOptions.ResolveInteractionRange(options, range)}",
+            (nav, token) => nav.PathToInteractableAsync(territory, position, baseId, token, MovementOptions.ResolveInteractionRange(options, range)), options));
         shutdown.PublishFunc(pathToInteractableById, (territory, baseId, range, options) => RunRouteAsync(pathToInteractableById.GetContext()?.SourcePlugin?.InternalName,
-            "PathToInteractableById", $"{TerritoryLabels.ForLog(territory)}, base ID {baseId}, range {range}",
-            (nav, token) => nav.PathToInteractableAsync(territory, baseId, token, range), options));
+            "PathToInteractableById", $"{TerritoryLabels.ForLog(territory)}, base ID {baseId}, range {MovementOptions.ResolveInteractionRange(options, range)}",
+            (nav, token) => nav.PathToInteractableAsync(territory, baseId, token, MovementOptions.ResolveInteractionRange(options, range)), options));
         shutdown.PublishFunc(pathToAnyInteractable, (territory, position, baseIds, options) => RunRouteAsync(pathToAnyInteractable.GetContext()?.SourcePlugin?.InternalName,
             "PathToAnyInteractable", $"{TerritoryLabels.ForLog(territory)} {position}, base IDs {FormatIds(baseIds)}",
-            (nav, token) => nav.PathToAnyInteractableAsync(territory, position, baseIds, token), options));
+            (nav, token) => nav.PathToAnyInteractableAsync(territory, position, baseIds, token, MovementOptions.ResolveInteractionRange(options)), options));
         shutdown.PublishFunc(pathToHousingInteractable, (territory, position, baseId, ward, options) => RunRouteAsync(pathToHousingInteractable.GetContext()?.SourcePlugin?.InternalName,
             "PathToHousingInteractable", $"{TerritoryLabels.ForLog(territory)}, base ID {baseId}, ward {ward}",
-            (nav, token) => nav.PathToHousingInteractableAsync(territory, position, baseId, ward, token), options));
+            (nav, token) => nav.PathToHousingInteractableAsync(territory, position, baseId, ward, token, MovementOptions.ResolveInteractionRange(options)), options));
         shutdown.PublishFunc(pathToEnpc, (id, options) => RunRouteAsync(pathToEnpc.GetContext()?.SourcePlugin?.InternalName,
             "PathToEnpc", $"ENPC {id}",
-            (nav, token) => nav.PathToEnpcAsync(id, token), options));
+            (nav, token) => nav.PathToEnpcAsync(id, token, MovementOptions.ResolveInteractionRange(options)), options));
         shutdown.PublishFunc(getMenders, token => GetMendersFromIpcAsync(getMenders.GetContext()?.SourcePlugin?.InternalName, token));
         shutdown.PublishFunc(pathToNearestMender, options => RunRouteAsync(pathToNearestMender.GetContext()?.SourcePlugin?.InternalName,
-            "PathToNearestMender", "nearest reachable mender", (nav, token) => nav.PathToNearestMenderAsync(token), options));
+            "PathToNearestMender", "nearest reachable mender", (nav, token) => nav.PathToNearestMenderAsync(token, MovementOptions.ResolveInteractionRange(options)), options));
         shutdown.PublishFunc(visitWorld, worldId => VisitWorldFromIpcAsync(visitWorld.GetContext()?.SourcePlugin?.InternalName, worldId));
         BindNavigationEndpoints(pluginInterface);
         shutdown.PublishFunc(canReach, (territory, position, token, options) => CanReachFromIpcAsync(

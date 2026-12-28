@@ -92,35 +92,49 @@ internal sealed partial class ZonePage(NavigationSession session, Action inspect
 
     internal void Draw()
     {
+        DrawQueue();
         using var tabs = ImRaii.TabBar("##zones");
         if (!tabs) return;
         if (Svc.ClientState.IsLoggedIn)
         using (var tab = ImRaii.TabItem(L.T("Current zone"), SelectQueue == false ? ImGuiTabItemFlags.SetSelected : 0))
             if (tab) CurrentZone();
+        using (var tab = ImRaii.TabItem(L.T("Build zones")))
+            if (tab) BuildZones();
         using (var tab = ImRaii.TabItem(L.T("All zones"), SelectQueue == true ? ImGuiTabItemFlags.SetSelected : 0))
             if (tab) AllZones();
         SelectQueue = null;
     }
+
+    private readonly record struct ComponentStatus(BuildState State, string Text);
 
     private readonly record struct CurrentStatus(GroundStatistics Stats, MeshProgress Progress, bool Enabled, BuildState State, BuildState FlightState)
     {
         internal bool GroundMiss { get; init; }
         internal bool FlightMiss { get; init; }
 
-        private static string Status(BuildState state, bool miss) =>
-            miss ? L.T("Needs build") : state == BuildState.Unavailable ? L.T("Not loaded") : state.ToString();
+        internal MeshWork FlightWork { get; init; }
 
-        internal string Ground => !Enabled ? "Disabled" :
-            State != BuildState.Failed && Progress.WalkReadySeconds >= 0 ? "Walkable" : Status(State, GroundMiss);
-        internal string Jumps => !Enabled || !NavigationPreferences.Current.Ground.AllowJumps ? "Disabled" : Status(State, GroundMiss);
-        internal string Flight => Status(FlightState, FlightMiss);
+        private static ComponentStatus Status(BuildState state, bool miss, MeshWork work) => new(state, state switch
+        {
+            BuildState.Busy => L.T(work.ToString()),
+            _ when miss => L.T("Needs build"),
+            BuildState.Unavailable => L.T("Not loaded"),
+            _ => state.ToString()
+        });
+
+        private static ComponentStatus Disabled => new(BuildState.Unavailable, "Disabled");
+        internal ComponentStatus Ground => !Enabled ? Disabled :
+            State != BuildState.Failed && Progress.WalkReadySeconds >= 0 ? new(BuildState.Ready, "Walkable") : Status(State, GroundMiss, Progress.Work);
+        internal ComponentStatus Jumps => !Enabled || !NavigationPreferences.Current.Ground.AllowJumps ? Disabled : Status(State, GroundMiss, Progress.Work);
+        internal ComponentStatus Flight => Status(FlightState, FlightMiss, FlightWork);
     }
 
     private CurrentStatus ReadCurrentZone(uint id) => new(session.Ground.Statistics, session.Ground.Progress,
         NavigationPreferences.Current.GroundMeshWanted(id), session.Ground.GenerationState, session.Territory.LoadState)
         {
             GroundMiss = session.Ground.CacheMiss,
-            FlightMiss = session.Territory.FlightCacheMiss
+            FlightMiss = session.Territory.FlightCacheMiss,
+            FlightWork = session.Territory.FlightWork
         };
 
     private void CurrentZone()
@@ -304,24 +318,22 @@ internal sealed partial class ZonePage(NavigationSession session, Action inspect
         }
     }
 
-    private static bool IsReady(string state) => state is "Walkable" or nameof(BuildState.Ready);
-
-    private void Row(string label, string state, string? size, RebuildScope scope, Action inspect, bool disabled)
+    private void Row(string label, ComponentStatus status, string? size, RebuildScope scope, Action inspect, bool disabled)
     {
         using var id = ImRaii.PushId(label);
         ImGui.TableNextRow();
         ImGui.TableNextColumn();
         ImGui.TextUnformatted(label);
         ImGui.TableNextColumn();
-        if (state == nameof(BuildState.Busy)) ImGui.TextUnformatted(state);
+        if (status.State == BuildState.Busy) ImGui.TextUnformatted(status.Text);
         else
         {
-            var ready = IsReady(state);
-            DestinationTable.StatusIcon(ready, state, state, inline: !ready);
+            var ready = status.State == BuildState.Ready;
+            DestinationTable.StatusIcon(ready, status.Text, status.Text, inline: !ready);
             if (!ready)
             {
                 ImGui.SameLine();
-                ImGui.TextUnformatted(state);
+                ImGui.TextUnformatted(status.Text);
             }
         }
         ImGui.TableNextColumn();

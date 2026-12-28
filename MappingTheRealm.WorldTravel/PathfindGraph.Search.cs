@@ -125,6 +125,9 @@ internal partial class PathfindGraph
         var playerEdges = new List<GraphEdge>();
         if (startId >= 0)
             InjectPlayerEdges(startId, start, nav, walkProv, playerEdges, currentTerritoryReachable);
+        if (start.TerritoryId == goal.TerritoryId && GlobalState.Current?.FlightChecks?.TeleportArrival == start.TerritoryId &&
+            (directFlightCost.HasValue || directGoalReachable == true && directWalkLength.HasValue))
+            playerEdges.RemoveAll(edge => edge.Mode is TravelMode.Teleport or TravelMode.Return);
 
         bool goalIsOverflow = goalId >= _nodes.Length;
         if (goalIsOverflow)

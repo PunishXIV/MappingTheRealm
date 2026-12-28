@@ -11,6 +11,8 @@ namespace MappingTheRealm;
 
 internal sealed partial class RouteExecutor
 {
+    private uint teleportArrival;
+
     private void UpdateTeleport(MappingCommand command, bool navigationReady, ref CommandResult outcome)
     {
         var teleportTerritory = Svc.ClientState.TerritoryType;
@@ -64,7 +66,10 @@ internal sealed partial class RouteExecutor
         {
             outcome.Complete = TransitionCompleted(command);
             if (outcome.Complete)
+            {
+                teleportArrival = command.TargetTerritoryId;
                 return;
+            }
 
             var now = DateTime.UtcNow;
             var zoningStarted = observedTransition ||

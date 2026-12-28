@@ -14,6 +14,7 @@ internal enum MappingCommandType
     UsePortal,
     UseMoonTravel,
     UseEventPathMove,
+    UseReturn,
     Completed,
     Failed,
 }
@@ -37,6 +38,8 @@ internal readonly record struct MappingCommand(
     internal uint GroundMovement => (Flags >> GroundMovementShift) & GroundMovementMask;
     internal bool LandBeforeMove => (Flags & LandBeforeMoveFlag) != 0;
     internal bool DismountBeforeMove => (Flags & DismountBeforeMoveFlag) != 0;
+    internal bool IsGroundApproach(Vector3? approach) =>
+        Type == MappingCommandType.Move && GroundMovement != 2 && approach == Position;
     internal MappingCommand WithGroundMovement(uint movement) => this with
     {
         Flags = (Flags & ~(GroundMovementMask << GroundMovementShift)) |
@@ -52,6 +55,12 @@ internal readonly record struct MappingCommand(
         Type == MappingCommandType.Move && isFinalStep && destinationTerritory != 0 &&
         planOrigin != destinationTerritory && currentTerritory == destinationTerritory &&
         FromTerritoryId == destinationTerritory && TargetTerritoryId == destinationTerritory;
+
+    internal bool ShouldReplanWarpApproach(uint planOrigin, uint currentTerritory, bool movementObserved) =>
+        Type == MappingCommandType.Move && !movementObserved && PrimaryId != 0 &&
+        (Flags & 0xFFFF) == (uint)WorldTravel.Enums.NodeType.Warp &&
+        planOrigin != 0 && planOrigin != currentTerritory &&
+        FromTerritoryId == currentTerritory && TargetTerritoryId == currentTerritory;
 
     internal static string? OccultCrescentEntryError(int level, int role, int itemLevel, int requiredLevel, int requiredItemLevel)
     {
@@ -76,6 +85,7 @@ internal readonly record struct MappingCommand(
         MappingCommandType.UsePortal => "Using portal",
         MappingCommandType.UseMoonTravel => "Travelling to the moon",
         MappingCommandType.UseEventPathMove => "Taking scripted ride",
+        MappingCommandType.UseReturn => "Returning to base",
         _ => $"Command {(int)Type}"
     };
 }

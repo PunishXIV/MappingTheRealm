@@ -101,7 +101,16 @@ public class FlightMapBuilder
     internal void BuildTiles(Action? onTileFinished, int wantedThreads, CancellationToken token,
         HashSet<(int X, int Z)>? changed = null)
     {
-        int workers = ResolveWorkerCount(wantedThreads);
+        var priority = NavigationPreferences.Current.Ground.BuildPriority;
+        var previous = Thread.CurrentThread.Priority;
+        Thread.CurrentThread.Priority = priority;
+        try { BuildColumns(onTileFinished, ResolveWorkerCount(wantedThreads), priority, token, changed); }
+        finally { Thread.CurrentThread.Priority = previous; }
+    }
+
+    private void BuildColumns(Action? onTileFinished, int workers, ThreadPriority priority, CancellationToken token,
+        HashSet<(int X, int Z)>? changed)
+    {
         var volume = Map.Volume;
         int total = ColumnCount;
         var columns = volume == null ? null : new List<VoxelMap.ColumnCell>?[total];
@@ -130,12 +139,18 @@ public class FlightMapBuilder
         else
         {
             var options = new ParallelOptions { MaxDegreeOfParallelism = workers, CancellationToken = token };
-            Parallel.For(0, total, options, CreateWorker,
-                (index, _, worker) =>
+            Parallel.For(0, total, options, () =>
                 {
-                    Prepare(index, worker);
-                    return worker;
-                }, static _ => { });
+                    var worker = CreateWorker();
+                    var previous = Thread.CurrentThread.Priority;
+                    Thread.CurrentThread.Priority = priority;
+                    return (Worker: worker, Previous: previous);
+                },
+                (index, _, local) =>
+                {
+                    Prepare(index, local.Worker);
+                    return local;
+                }, static local => Thread.CurrentThread.Priority = local.Previous);
         }
 
         if (volume != null)

@@ -177,6 +177,19 @@ public sealed partial class TransferGenerator
                         Sprint: k == TransferKind.SprintJump), bumped);
             }
         }
+        if (best is { Plan: var climb, Bumped: true } &&
+            (climb.Kind == TransferKind.StandingJump || kind == TransferKind.WalkJump &&
+                Vector2.Distance(new(takeoff.X, takeoff.Z), new(landing.X, landing.Z)) <= bodyParams.Radius) &&
+            landing.Y > takeoff.Y + bodyParams.StepHeight && UnderOverhang(takeoff, climb.Direction) &&
+            ClearLaunch(climb with { Kind = TransferKind.StandingJump }, takeoff, landing, rates, fromRestOnly) is { } clear)
+            return clear;
+        if (best?.Plan is { Kind: TransferKind.StandingJump, Rest: > 0 } uphill &&
+            landing.Y - takeoff.Y < physics.Apex - BodyQueries.FringeSag &&
+            body.GroundSphereSupport(takeoff, BodyQueries.FringeSag, out var support) &&
+            support < takeoff.Y - Replay.NearMiss && landing.Y - support >= physics.Apex - BodyQueries.FringeSag &&
+            Ground(takeoff, uphill.Direction, -uphill.Rest, held: true) is { } start &&
+            body.Clear(start) && body.SweepClear(start, takeoff))
+            return uphill with { StandingDistance = uphill.Rest };
         if (best?.Plan is not { Kind: TransferKind.StandingJump } jump ||
             landing.Y - takeoff.Y < physics.Apex - Replay.NearMiss || body.NearestSupport(landing, Replay.NearMiss, out _))
             return best?.Plan;
@@ -194,6 +207,31 @@ public sealed partial class TransferGenerator
         back += launch * MathF.Max(0, Dt - 1 / rates[0]) * 0.5f;
         return Ground(takeoff, jump.Direction, -back) is { } stop && body.Clear(stop) && body.SweepClear(stop, takeoff)
             ? jump with { StandingDistance = back } : jump;
+    }
+
+    private bool UnderOverhang(Vector3 feet, Vector2 direction)
+    {
+        var end = feet + new Vector3(direction.X, 0, direction.Y) * WindUpReach;
+        return body.SweepFirstHit(feet, end, 0, out _, out var normal, out _) && normal.Y < 0;
+    }
+
+    private JumpPlan? ClearLaunch(JumpPlan plan, Vector3 takeoff, Vector3 landing, float[] rates, bool retry)
+    {
+        JumpPlan? first = null;
+        ReadOnlySpan<float> offsets = [0.4f, 0.35f, 0.3f, 0.25f, 0.2f, 0.15f, 0.1f];
+        foreach (var back in offsets)
+        {
+            if (Ground(takeoff, plan.Direction, -back, held: true) is not { } stop ||
+                MathF.Abs(stop.Y - takeoff.Y) > Replay.NearMiss || !body.Clear(stop) || !body.SweepClear(stop, takeoff))
+                continue;
+            var result = ValidateRates(ActiveReplay, plan.Kind, stop, 0, landing, plan.Direction, rates, true,
+                maxError: SampledLandingTolerance);
+            if (result.Error is not { } error) continue;
+            var candidate = plan with { Rest = 0, StandingDistance = back, LandingError = error };
+            if (!retry || first.HasValue) return candidate;
+            first = candidate;
+        }
+        return first;
     }
 
     private float? Error(TransferKind kind, float rest, Vector3 takeoff, Vector3 landing, Vector2 direction, float[] rates, bool uneven = false,

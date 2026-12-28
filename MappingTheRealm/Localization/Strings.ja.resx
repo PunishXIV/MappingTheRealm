@@ -24,7 +24,7 @@
   <data name="General" xml:space="preserve"><value>一般</value></data>
   <data name="Shortcuts" xml:space="preserve"><value>ショートカット</value></data>
   <data name="Display" xml:space="preserve"><value>表示</value></data>
-  <data name="Map tools" xml:space="preserve"><value>地図ツール</value></data>
+  <data name="Tools" xml:space="preserve"><value>???</value></data>
   <data name="Runtime diagnostics" xml:space="preserve"><value>動作診断</value></data>
   <data name="Performance" xml:space="preserve"><value>性能</value></data>
   <data name="Ground inspector" xml:space="preserve"><value>地上経路の確認</value></data>
@@ -56,7 +56,8 @@
   <data name="Stop on input" xml:space="preserve"><value>手動操作で停止</value></data>
   <data name="Manual movement stops navigation. Off lets the route continue after your input." xml:space="preserve"><value>手動移動でナビを停止します。オフでは操作後に移動を続けます。</value></data>
   <data name="Mesh folder" xml:space="preserve"><value>メッシュフォルダー</value></data>
-  <data name="Choose the same local folder on each client. Reload the plugin to apply. Existing files stay in place." xml:space="preserve"><value>各クライアントで同じローカルフォルダーを選び、プラグインを再読み込みしてください。既存のファイルは移動しません。</value></data>
+  <data name="Choose the same local folder on each client. Existing files stay in place." xml:space="preserve"><value>各クライアントで同じローカルフォルダーを選んでください。既存のファイルは移動しません。</value></data>
+  <data name="The new folder applies once travel and loading finish." xml:space="preserve"><value>移動と読み込みが終わると新しいフォルダーに切り替わります。</value></data>
   <data name="Choose folder" xml:space="preserve"><value>フォルダー選択</value></data>
   <data name="Use default" xml:space="preserve"><value>既定に戻す</value></data>
   <data name="Finish setup" xml:space="preserve"><value>設定を完了</value></data>
@@ -75,7 +76,9 @@
   <data name="Build" xml:space="preserve"><value>生成</value></data>
   <data name="Current zone" xml:space="preserve"><value>現在のエリア</value></data>
   <data name="All zones" xml:space="preserve"><value>全エリア</value></data>
-  <data name="Queue filtered zones" xml:space="preserve"><value>絞り込んだエリアを追加</value></data>
+  <data name="Add to queue" xml:space="preserve"><value>キューに追加</value></data>
+  <data name="Build zones" xml:space="preserve"><value>エリアを生成</value></data>
+  <data name="{0} waiting" xml:space="preserve"><value>待機中 {0}</value></data>
   <data name="Clear Eligible to include other layouts. Builds flight, ground and enabled jumps or fishing. Live layouts can require updates." xml:space="preserve"><value>「推奨」を外すと他のエリアも選べます。飛行と地上、設定に応じてジャンプと釣り場を生成します。入場時に更新が必要な場合があります。</value></data>
   <data name="Eligible" xml:space="preserve"><value>推奨</value></data>
   <data name="Cached" xml:space="preserve"><value>保存済み</value></data>
@@ -152,6 +155,10 @@
   <data name="In world" xml:space="preserve"><value>フィールド上</value></data>
   <data name="Lowest thread priority" xml:space="preserve"><value>スレッド優先度を最低にする</value></data>
   <data name="Used CPU Core Amount" xml:space="preserve"><value>使用するCPUコア数</value></data>
+  <data name="Build speed" xml:space="preserve"><value>生成速度</value></data>
+  <data name="Quiet" xml:space="preserve"><value>静音</value></data>
+  <data name="Balanced" xml:space="preserve"><value>バランス</value></data>
+  <data name="Fast" xml:space="preserve"><value>高速</value></data>
   <data name="Max drop depth" xml:space="preserve"><value>最大落下距離</value></data>
   <data name="Release memory after builds" xml:space="preserve"><value>生成後にメモリを解放</value></data>
   <data name="Reroute when stuck" xml:space="preserve"><value>移動停止時に経路を再計算</value></data>
@@ -173,11 +180,11 @@
   <data name="Minimum teleport distance" xml:space="preserve"><value>テレポの最短距離</value></data>
   <data name="Cost" xml:space="preserve"><value>費用</value></data>
   <data name="Loaded" xml:space="preserve"><value>読み込み済み</value></data>
+  <data name="Loading" xml:space="preserve"><value>読み込み中</value></data>
+  <data name="Updating" xml:space="preserve"><value>更新中</value></data>
   <data name="Building" xml:space="preserve"><value>生成中</value></data>
   <data name="Queued" xml:space="preserve"><value>待機中</value></data>
   <data name="Reading layout" xml:space="preserve"><value>配置を読み込み中</value></data>
-  <data name="Background generation" xml:space="preserve"><value>バックグラウンド生成</value></data>
-  <data name="{0} new zones queued" xml:space="preserve"><value>{0} エリアを追加しました</value></data>
   <data name="{0} zones" xml:space="preserve"><value>{0} エリア</value></data>
   <data name="Open cache folder" xml:space="preserve"><value>キャッシュを開く</value></data>
   <data name="Load or build zone data" xml:space="preserve"><value>エリアデータを読み込むか生成</value></data>
@@ -208,18 +215,19 @@
   <data name="Setup.Transfers" xml:space="preserve"><value>エーテライトは広域、都市内転送は近くの転送先を結びます。転送にはNPCや門があり、チョコボポーターは定期路線です。切ると島などに行けなくなる場合があります。&#10;&#10;最短距離を上げると同一エリアの短いテレポを避けます。</value></data>
   <data name="Setup.Fares" xml:space="preserve"><value>所持金1,200ギルで1,000ギルを残すと300ギルの経路は予算外です。0なら全額使えます。&#10;&#10;時間条件を有効にすると指定秒数以上短縮できない限り無料経路を優先します。切ると小さな短縮にも支払えます。残す金額は有効です。</value></data>
   <data name="Setup.Profiles" xml:space="preserve"><value>MTRからの移動に前の設定を使うには「Current settings」のままにします。プロファイルは任意です。&#10;&#10;予算を上げる前に節約用の設定に名前を付けて保存できます。選択中のプロファイルは後の変更より優先されるため、変更を使うときは元に戻します。</value></data>
-  <data name="Setup.Storage" xml:space="preserve"><value>経路用地形の保存先です。通常は既定のままで、同じPCの複数クライアントで容量を節約するには書き込み可能な同じローカルフォルダーを指定します。&#10;&#10;進行度で建物が異なる場合も地面タイルの複数版を保存できます。元のファイルは移動しないため、空の保存先では再読み込み後に生成が必要です。</value></data>
+  <data name="Setup.Storage" xml:space="preserve"><value>経路用地形の保存先です。通常は既定のままで、同じPCの複数クライアントで容量を節約するには書き込み可能な同じローカルフォルダーを指定します。&#10;&#10;進行度で建物が異なる場合も地面タイルの複数版を保存できます。元のファイルは移動しないため、空の保存先では生成が必要です。</value></data>
   <data name="Setup.Generation" xml:space="preserve"><value>自動読み込みはエリア移動時にキャッシュを確認します。自動生成をオフにすると一致するデータのみを使います。自動読み込みもオフにした場合はエリアごとに /mtr reload で読み込みまたは生成してください。地上メッシュを無効にしたエリアでは徒歩経路を使えません。&#10;&#10;釣りは立ち位置と向きを追加で探します。時間を節約するには切っておき、必要時に生成できます。表示は別に設定します。</value></data>
   <data name="Setup.Jumps" xml:space="preserve"><value>徒歩では届かない段差を結びますが、試験機能で失敗もあります。未生成のあるエリアでは11並列で徒歩のみ約21秒、ジャンプ込みで計68秒でした。地形やPCで変わります。&#10;&#10;戦闘中は落下が最大9 mに制限されます。戦闘外の自動設定ではHPが減っていても確認済みの落下に高さ制限はなく、残りHPが1になることがあります。上限を指定するには自動設定をオフにします。</value></data>
-  <data name="Setup.Resources" xml:space="preserve"><value>地上生成、飛行マップ生成、並列飛行探索それぞれが使うコア数の上限です。初期値は論理CPU数の半分（端数切り捨て）です。0に設定すると1つを残して使用します。どちらも最低1つ使用します。FPS低下時は小さな正数か地上生成の最低優先度を試します。&#10;&#10;進捗表示をクリックするとエリア管理が開きます。全エリアの一覧で出発前に生成を予約できます。コア数を減らすとゲームの負荷は軽くなりますが、待ち時間が延びることがあります。</value></data>
+  <data name="Setup.Resources" xml:space="preserve"><value>静音は生成ごとに1コアを最低優先度で使います。広いエリアでは特に時間がかかりますが、PCの負荷は軽くなります。バランスは地上と飛行に論理CPU数の半分、ジャンプに4分の1を使います。高速は1つを残してすべて使います。カスタムは指定した数をすべてに使います。地上と飛行の生成は同時に進むことがあり、それぞれ別にコアを使います。&#10;&#10;進捗表示をクリックするとエリア管理が開きます。全エリアの一覧で出発前に生成を予約できます。コア数を減らすとゲームの負荷は軽くなりますが、待ち時間が延びることがあります。</value></data>
   <data name="Setup.Flight" xml:space="preserve"><value>ランダム性は飛行経路の評価を変えます。0は再現性が高まり、上げても毎回変わるとは限りません。</value></data>
   <data name="Setup.Style" xml:space="preserve"><value>Directは経路に忠実です。BalancedとGentleは余裕があれば地上と飛行の角を丸め、地上の到着を緩やかにします。狭い道やジャンプ前、精密な到着では同じ場合があります。&#10;&#10;カメラ追従は進行方向を向き、高さで角度を変えます。自由に見るには切ります。</value></data>
   <data name="Setup.Recovery" xml:space="preserve"><value>「手動移動で中止」をオンにすると、自分でキャラクターを動かした時点で経路がキャンセルされます。オフにすると、経路を維持したまま途中で手動操作できます。移動操作をやめると、MTRは元の経路への復帰を試みます。復帰できない場合は、再検索に対応した経路であれば現在地から再計算します。&#10;&#10;指定速度を下回る状態が設定時間続くと停止します。誤検出時は時間を延ばします。再試行で経路を再検索し、オフなら停止したままです。</value></data>
+  <data name="Setup.Status" xml:space="preserve"><value>ステータスバーは移動できる小さなウィンドウです。移動中やゾーンデータの生成中に表示され、現在の手順と進行状況を示します。&#10;&#10;DTR表示は、ゲーム内時計の横のサーバー情報バーに状態を短く表示します。ステータスバーの代わりになり、待機中も表示されます。左クリックで移動を停止し、右クリックでMTRを開きます。</value></data>
   <data name="Setup.Map" xml:space="preserve"><value>マップには移動中の経路と出発前のプレビューを別々に表示できます。釣りは生成済みデータが必要です。未探索地域は探索漏れを示します。&#10;&#10;緑は徒歩、橙は移動接続、赤は地上で分断、水色は潜水です。床の上でShiftを押すと経路を確認できます。非表示でも計算は変わりません。</value></data>
   <data name="Setup.World" xml:space="preserve"><value>経由点で地図を開かず曲がり角を確認できます。釣りデータがあれば立ち位置と向きを表示します。地図とは別設定です。&#10;&#10;衝突面は視界を覆うことがあります。普段は切り、段差や見えない壁の確認時に使います。</value></data>
   <data name="Setup.Overlays" xml:space="preserve"><value>この2つは今回のみ有効です。地形で隠すと壁の奥の描画を遮り、切ると障害物越しに確認できます。&#10;&#10;UIで隠すとメニューが優先されます。ゲームとUIの解像度が異なると使えません。経路は変わりません。</value></data>
   <data name="Report.Export" xml:space="preserve"><value>診断レポートを保存</value></data>
-  <data name="Report.Privacy" xml:space="preserve"><value>設定、生成時間、経路イベント、直近のゲーム内座標をローカルのJSONに保存します。名前、チャット、ファイルパスは含みません。共有前に内容を確認してください。</value></data>
+  <data name="Report.Privacy" xml:space="preserve"><value>設定、生成時間、経路イベント、IPC 呼び出し元のプラグイン名、直近のゲーム内座標をローカルの JSON に保存します。キャラクター名、チャット、ファイルパスは含みません。共有前に内容を確認してください。</value></data>
   <data name="Report.Saved" xml:space="preserve"><value>保存しました</value></data>
   <data name="Report.Error" xml:space="preserve"><value>保存失敗。書き込み可能な場所で新しい名前を選んでください。</value></data>
   <data name="Building meshes" xml:space="preserve"><value>メッシュを構築中</value></data>

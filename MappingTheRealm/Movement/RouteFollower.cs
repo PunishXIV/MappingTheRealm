@@ -303,7 +303,7 @@ public sealed class RouteFollower : IDisposable
         switch (step.Outcome)
         {
             case TransferOutcome.Landed:
-                Advance(2);
+                Advance(route.JumpPassage(frame.Position, Tolerance));
                 guidance.Reset();
                 aim = frame.Position;
                 driver.RestoreWalking();
@@ -409,12 +409,14 @@ public sealed class RouteFollower : IDisposable
             driver.Idle(p);
             return;
         }
-        if (transfer.Plan.LedgeJump && p.Y < start.Y - GroundTiles.Body.StepHeight && route.Count == 3 &&
-            territory.Ground is { } ground && !territory.Blocked(p, [route[2]], false) &&
-            GroundRoutes.SupportedFinish(ground.Collision, p, route[2].Position, territory.GroundGuardAreas))
+        var slide = transfer.Plan.Slide;
+        var finish = slide ? 1 : 2;
+        if ((slide || transfer.Plan.LedgeJump) && p.Y < start.Y - GroundTiles.Body.StepHeight && route.Count == finish + 1 &&
+            territory.Ground is { } ground && !territory.Blocked(p, [route[finish]], false) &&
+            GroundRoutes.SupportedFinish(ground.Collision, p, route[finish].Position, territory.GroundGuardAreas, landed: true))
         {
-            Svc.Log.Information("Ledge jump landed at {Position}, supported walk to {Goal}", p, route[2].Position);
-            Advance(2);
+            Svc.Log.Information("Descent landed at {Position}, supported walk to {Goal}", p, route[finish].Position);
+            Advance(finish);
             activeWalkOff = null;
             guidance.Reset();
             progress.ResetStall();
@@ -422,7 +424,6 @@ public sealed class RouteFollower : IDisposable
             return;
         }
         if (p.Y < transfer.Landing.Y - 0.6f) { Stop(); return; }
-        var slide = transfer.Plan.Slide;
         if (slide && p.Y < (route.Previous?.Y ?? start.Y) - 0.6f &&
             p.Y > transfer.Landing.Y + GroundTiles.Body.StepHeight && Horizontal(p, transfer.Landing) <= 1.5f)
         {
@@ -456,16 +457,17 @@ public sealed class RouteFollower : IDisposable
         else settledSeconds = 0;
         if (!ReferenceEquals(activeWalkOff, transfer))
         {
-            var aligning = Horizontal(p, start) > 0.055f;
+            var aim = slide ? route.RidgeApproach(start, transfer.Plan.Direction) : start;
+            var aligning = Horizontal(p, aim) > (aim == start ? 0.055f : 0.012f);
             if (!route.OnWalkOffApproach(p, aligning || slide) || progress.Stalled(frame, lastPosition, route[0].Type, Riding)) { Stop(); return; }
             var lastStep = p - (lastPosition ?? p);
             lastPosition = p;
             if (aligning)
             {
-                var remaining = start - p;
+                var remaining = aim - p;
                 var scale = SteeringInput.FineApproachScale(new(remaining.X, remaining.Z), new(lastStep.X, lastStep.Z),
                     frame.Seconds, GroundMovement.Live.RunSpeed);
-                driver.Apply(p, start, WalkToggle.Off, MovementAllowed, false, scale);
+                driver.Apply(p, aim, aim == start ? WalkToggle.Off : WalkToggle.On, MovementAllowed, false, scale);
                 return;
             }
             activeWalkOff = transfer;
@@ -503,7 +505,7 @@ public sealed class RouteFollower : IDisposable
             Stop();
             return;
         }
-        if (transfer.Plan.LedgeJump && !ledgeJumpPressed && walkOffSeconds > frame.Seconds && MovementAllowed)
+        if (transfer.Plan.LedgeJump && !ledgeJumpPressed && MovementAllowed)
         {
             if (Vector3.DistanceSquared(p, start) > 0.1f * 0.1f || !MotionDriver.UseAction(2))
             {
@@ -635,7 +637,13 @@ public sealed class RouteFollower : IDisposable
             }
         }
         else standStillSeconds = 0;
+        var wasDiving = route.Diving;
         Advance(passage.Passed);
+        if (!wasDiving && route.NeedsDiveReplan(frame.Position))
+        {
+            Interrupt(stalled: false);
+            return;
+        }
         if (passage.InRange) route = Empty;
     }
 
@@ -755,7 +763,7 @@ public sealed class RouteFollower : IDisposable
             var lastStep = frame.Position - (lastPosition ?? frame.Position);
             var speed = Svc.Condition[ConditionFlag.Mounted]
                 ? WorldTravel.MappingNavigator.TravelCostModel.MountGroundSpeed2 : 2.4f;
-            inputScale = finalApproach
+            inputScale = finalApproach || step.FineApproach && step.Walk == WalkToggle.On
                 ? SteeringInput.StandApproachScale(new(remaining.X, remaining.Z), new(lastStep.X, lastStep.Z), frame.Seconds)
                 : SteeringInput.FineApproachScale(new(remaining.X, remaining.Z), new(lastStep.X, lastStep.Z), frame.Seconds, speed);
         }

@@ -25,7 +25,7 @@ internal sealed class NavigationRecording : IDisposable
         : export == null ? "Ready" : export.IsCompletedSuccessfully ? "Replay saved"
         : export.Exception?.GetBaseException().Message ?? "Saving replay...");
 
-    internal void Start()
+    internal void Start(TravelHost travel)
     {
         if (Active != null || Saving) return;
         try
@@ -38,8 +38,13 @@ internal sealed class NavigationRecording : IDisposable
                 System.Text.Encoding.UTF8, 65536);
             frames.WriteLine("ms,dt,territory,map,x,y,z,yaw,hp,combat,jumping,sprint,otherInput,planning,remaining,next,aimX,aimY,aimZ,scale,walking,transfer,recovery");
             lastPath = lastKey = error = null;
-            Active = new TravelReport("Navigation recording", "Manual", $"T{Svc.ClientState.TerritoryType}", "Session");
+            Active = new TravelReport("Navigation recording", "Manual", $"T{Svc.ClientState.TerritoryType}", "Session")
+            {
+                Settings = Settings.WorldTravelConfig.Replay.Capture()
+            };
             Active.Record("Recording started");
+            if (travel.LatestReport is { } route && route.Read().Active)
+                Active.ObserveRoute(route);
         }
         catch (Exception ex) { Failed(ex); }
     }
@@ -50,6 +55,8 @@ internal sealed class NavigationRecording : IDisposable
         try
         {
             var zone = Svc.ClientState.TerritoryType;
+            if (session.Travel.IsPathing && session.Travel.LatestReport?.Settings is { } settings)
+                report.Settings = settings;
             var map = Svc.ClientState.MapId;
             if (lastKey != session.Territory.CurrentKey)
             {

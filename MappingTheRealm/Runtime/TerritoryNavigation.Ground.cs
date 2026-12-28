@@ -128,7 +128,9 @@ public sealed partial class TerritoryNavigation
             !(Dive is { Count: > 0 } dive && (dive.Divable(from) || dive.Divable(to))))
         {
             var sprintReady = GroundMovement.SprintReady();
-            var canWait = !sprintReady && (GroundMovement.SprintCooldown() > 0 || GroundMovement.Live.RunSpeed >= 7.8f);
+            var cooldown = sprintReady ? 0f : GroundMovement.SprintCooldown();
+            var canWait = !sprintReady && (cooldown > 0 || GroundMovement.Live.RunSpeed >= 7.8f ||
+                TravelPlayer.Mounted && VistaTargets is { } targets && Array.IndexOf(targets, to) >= 0);
             rideAround |= TravelPlayer.Mounted;
             if (ActiveVistaCrossing?.Goal != to && TravelPlayer.RideSpeed is { } mountSpeed)
             {
@@ -159,7 +161,7 @@ public sealed partial class TerritoryNavigation
                 load.Token.ThrowIfCancellationRequested();
                 if (route.Count > 0)
                 {
-                    if (route is GroundRoute last) last.SprintIsLastResort = true;
+                    if (route is GroundRoute last) last.SprintIsLastResort = last.NeedsSprintWait(cooldown);
                     LogInfo("Ground route found with Sprint available at takeoff");
                     return route;
                 }
@@ -171,7 +173,7 @@ public sealed partial class TerritoryNavigation
                 load.Token.ThrowIfCancellationRequested();
                 if (route.Count > 0)
                 {
-                    if (canWait && route is GroundRoute last) last.SprintIsLastResort = true;
+                    if (canWait && route is GroundRoute last) last.SprintIsLastResort = last.NeedsSprintWait(cooldown);
                     LogInfo($"Own ground route found after retry with {exhausted?.Length ?? 0} exhausted transfers excluded");
                     return route;
                 }
@@ -289,6 +291,8 @@ public sealed partial class TerritoryNavigation
                     scene.Ground!.Collision, GroundTiles.Body, physics, rates!, rejected, maxDrop,
                     fromRest, sprintReady, cancel, scene.Ground.CollisionVersion, search);
                 if (ReferenceEquals(world, snapshot.World)) manager.ReturnSearch(search);
+                if (vistaWalk && found.Found && found.Points.Length > 0 && !crossing!.CanStartWalk(from, found.Points[0]))
+                    return new(false, "unsupported descent to the walking path", [], 0, found.Stats, [], [], 0);
                 if (found.Found) return found;
                 if (vistaWalk && crossing != null && ReferenceEquals(crossing.Source, world) &&
                     (!crossing.SlideLanding.HasValue || NavigationPreferences.Current.Ground.AllowJumps && crossing.DropDepth <= maxDrop))

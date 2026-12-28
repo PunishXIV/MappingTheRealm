@@ -179,7 +179,7 @@ public sealed partial class GroundMeshManager
                 prebuild = null;
                 bool success = !s.Ended && s.CacheFinished && !s.CacheFailed && s.Failed.Count == 0;
                 if (success && s.Rebuilt > 0 && s.ReusedAll == 0 && s.MeshOnly == 0 && s.WaveReused == 0 && s.FinishedSeconds > 0)
-                    groundBuildSamples[(s.Territory, s.WithJumps)] = new(s.FinishedSeconds, s.Workers);
+                    groundBuildSamples[(s.Territory, s.WithJumps)] = new(s.FinishedSeconds, s.Workers, s.JumpWorkers);
                 PrebuildFinished(s.Territory, success);
                 Svc.Log.Information("Ground prebuild of territory {Territory} {Result} after {Seconds} s; {Queued} queued",
                     s.Territory, success ? "done" : "failed", Fmt(s.Clock.Elapsed.TotalSeconds, "F1"), prebuildQueue.Count);

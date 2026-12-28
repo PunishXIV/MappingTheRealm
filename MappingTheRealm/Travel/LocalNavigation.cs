@@ -16,7 +16,15 @@ internal sealed class LocalNavigation(TerritoryNavigation manager, RouteFollower
 {
     internal Navigation.Terrain.GroundMeshManager? Ground => manager.Ground;
     internal object AvoidanceAreas => manager.Restrictions;
-    internal bool IsCurrent(MeasuredPath path) => ReferenceEquals(path.Scene, manager.CurrentMap);
+    internal bool IsCurrent(MeasuredPath path) =>
+        ReferenceEquals(path.Scene, manager.CurrentMap) && path.Route is not GroundRoute { Retired: true } &&
+        (path.Route is not GroundRoute { Snapshot: { } snapshot } ||
+            ReferenceEquals(snapshot, manager.Ground?.WalkSnapshot(manager.CurrentKey)));
+    internal bool HasLandingRoom(Vector3 point) =>
+        Ground?.Collision(new Geometry.Aabb(point, point).Expand(3))?.HasLandingRoom(point) == true;
+    internal bool IsSwimSurface(Vector3 point) =>
+        Ground?.Collision(new Geometry.Aabb(point, point).Expand(2)) is { } body &&
+        Transfers.TransferGenerator.InWater(body, point);
     internal bool IsDivePosition(Vector3 position) => manager.Dive?.Divable(position) == true;
     internal bool IsSubmergedLand(Vector3 position) => manager.Dive?.IsSubmergedLand(position) == true;
 
@@ -138,6 +146,11 @@ internal sealed class LocalNavigation(TerritoryNavigation manager, RouteFollower
 
     internal Vector3? FindLandableFloor(Vector3 position, float halfExtentXZ) =>
         manager.FindPointOnFloor(position, halfExtentXZ, allowUnreachable: false);
+    internal Vector3? FindWalkableInteractionPoint(Vector3 from, Vector3 target) =>
+        Ground?.WalkSnapshot(manager.CurrentKey) is { } mesh
+            ? Navigation.Terrain.GroundRoutes.WalkableInteractionPoint(mesh.World, mesh.Locator, from, target, WalkingPathValidation.ApproachHeight)
+            : null;
+
     internal Vector3? FindNearbyGround(Vector3 position, float halfExtentXZ = 0.75f, float halfExtentY = 1.5f) =>
         manager.FindNearestPointOnMesh(position, halfExtentXZ, halfExtentY);
 
@@ -157,9 +170,6 @@ internal sealed class LocalNavigation(TerritoryNavigation manager, RouteFollower
         {
             if (!IsCurrent(measured)) return false;
             route = measured.Route;
-            if (route is GroundRoute { Retired: true }) return false;
-            if (route is GroundRoute { Snapshot: { } snapshot } && !ReferenceEquals(snapshot, manager.Ground?.WalkSnapshot(manager.CurrentKey)))
-                return false;
             if (!measured.Apply()) return false;
         }
         else

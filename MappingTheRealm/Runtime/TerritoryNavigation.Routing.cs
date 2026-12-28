@@ -98,7 +98,7 @@ public sealed partial class TerritoryNavigation
         {
             await WaitForLandingMesh(goals, cancel).ConfigureAwait(false);
             bool transition = Dive is { Count: > 0 } water && (water.Divable(from) || goals.Any(p => water.Divable(p)));
-            int count = transition ? 1 : NavigationPreferences.Current.Ground.WorkerCount;
+            int count = transition ? 1 : NavigationPreferences.Current.Ground.SearchWorkerCount;
             var planners = new FlightQuery?[count];
             planners[0] = Query;
             int first = 0;

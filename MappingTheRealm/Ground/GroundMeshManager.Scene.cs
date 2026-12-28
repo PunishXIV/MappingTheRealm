@@ -96,7 +96,7 @@ public sealed partial class GroundMeshManager
                 }
                 var gates = new SceneDefinition();
                 foreach (var box in definition.Colliders)
-                    if (box.IsDoorBox) gates.Colliders.Add(box with { Active = true });
+                    if (box.IsDoorBox && !navmesh.IsEncounterWall(box.Key)) gates.Colliders.Add(box with { Active = true });
                 return (new GroundScene(definition.TerritoryID, baseKey, GroundTiles.SceneHash(baseKey, TerritoryRules.Version), inputs, layoutPoses, movingGroups,
                     links, TerritoryRules.IsFlyingSupported(definition))
                 {
@@ -229,7 +229,7 @@ public sealed partial class GroundMeshManager
     }
 
     internal Task<bool> RebuildChanged(string navmeshKey, IReadOnlyList<(Vector2 Min, Vector2 Max)> areas,
-        IReadOnlyDictionary<ColliderKey, ColliderSnapshot> liveColliders, SceneDefinition definition)
+        IReadOnlyList<(Vector2 Min, Vector2 Max)> jumpAreas, IReadOnlyDictionary<ColliderKey, ColliderSnapshot> liveColliders, SceneDefinition definition)
     {
         if (disposed || session is not { } s || s.NavmeshKey != navmeshKey || !AcceptsChanges || areas.Count == 0)
             return Task.FromResult(false);
@@ -250,11 +250,12 @@ public sealed partial class GroundMeshManager
             s.LiveRebuilding = true;
             s.JumpCancel?.Cancel();
         }
-        return Task.Run(() => LiveRebuild(s, definition, areas, touched, liveColliders, early));
+        var jumps = GroundTiles.TouchedTiles(jumpAreas, s.X0, s.Z0, s.X1, s.Z1);
+        return Task.Run(() => LiveRebuild(s, definition, areas, touched, jumps, liveColliders, early));
     }
 
     private bool LiveRebuild(Session s, SceneDefinition definition, IReadOnlyList<(Vector2 Min, Vector2 Max)> areas, List<(int X, int Z)> touched,
-        IReadOnlyDictionary<ColliderKey, ColliderSnapshot> liveColliders, bool early)
+        List<(int X, int Z)> jumps, IReadOnlyDictionary<ColliderKey, ColliderSnapshot> liveColliders, bool early)
     {
         var watch = Stopwatch.StartNew();
         IReadOnlyList<SoupInput>? inputs = null;
@@ -263,7 +264,9 @@ public sealed partial class GroundMeshManager
             var cancel = s.Cts.Token;
             s.JumpWork?.Wait(cancel);
             Dictionary<(int X, int Z), NavTile?> existing;
-            lock (s.Gate) existing = new(s.Meshes);
+            HashSet<(int X, int Z)> pending;
+            lock (s.Gate) (existing, pending) = (new(s.Meshes), [.. s.PendingJumps]);
+            if (!early) RememberJumps(s, s.LiveInputs ?? s.State.Inputs, touched.Except(jumps).ToList(), existing, pending, cancel);
             var extractor = new SceneExtractor(definition, s.State.LayoutPoses);
             inputs = SceneSoup.From(extractor, new Aabb(new Vector3(-1e9f), new Vector3(1e9f)), s.State.MovingGroups ?? [], out _);
             var changed = GroundTiles.PrepareWalking(inputs, touched, existing, areas, s.LiveCache, s.Workers, out var reusedMeshes, cancel);
@@ -283,7 +286,7 @@ public sealed partial class GroundMeshManager
                     s.ColliderBaseline = liveColliders;
                     s.LiveRebuilds++;
                     s.LiveRebuiltTiles += touched.Count;
-                    if (s.WithJumps) s.PendingJumps.UnionWith(touched);
+                    if (s.WithJumps) s.PendingJumps.UnionWith(jumps);
                 }))
                 return false;
             NavigationRecording.Active?.Record("Ground tile update", $"{reusedMeshes}/{touched.Count} meshes reused, {watch.ElapsedMilliseconds} ms");
@@ -319,8 +322,25 @@ public sealed partial class GroundMeshManager
         s.JumpWork = Task.Run(() => FinishJumps(s, live, stop));
     }
 
+    private static void RememberJumps(Session s, IReadOnlyList<SoupInput> inputs, List<(int X, int Z)> tiles,
+        Dictionary<(int X, int Z), NavTile?> meshes, HashSet<(int X, int Z)> pending, CancellationToken cancel)
+    {
+        if (!s.WithJumps || s.LiveCache is not { } cache || tiles.Count == 0) return;
+        try { GroundTiles.Remember(inputs, tiles, meshes, pending, cache, s.JumpWorkers, cancel); }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            Svc.Log.Warning(ex, "Jumps for territory {Territory} could not be kept for later", s.Territory);
+        }
+    }
+
     private bool FinishZone(Session s)
     {
+        if (s.Early is { } change)
+        {
+            Dictionary<(int X, int Z), NavTile?> finished;
+            lock (s.Gate) finished = new(s.Meshes);
+            RememberJumps(s, s.State.Inputs, GroundTiles.TouchedTiles(change.Areas, s.X0, s.Z0, s.X1, s.Z1), finished, [], s.Cts.Token);
+        }
         lock (s.Gate)
         {
             while (s.LiveRebuilding && !s.Ended) Monitor.Wait(s.Gate);
@@ -350,7 +370,7 @@ public sealed partial class GroundMeshManager
                 tiles = [.. s.PendingJumps];
                 existing = new(s.Meshes);
             }
-            var changed = GroundTiles.RebuildTouched(inputs, tiles, existing, true, s.LiveCache, s.Workers, out _, out var reused, cancel);
+            var changed = GroundTiles.RebuildTouched(inputs, tiles, existing, true, s.LiveCache, s.JumpWorkers, out _, out var reused, cancel);
             if (!PublishLive(s, _ => changed, true, cancel, s.PendingJumps.Clear)) return;
             NavigationRecording.Active?.Record("Ground jump update", $"{tiles.Length} tiles, {reused} transfer sets reused, {watch.ElapsedMilliseconds} ms");
             Svc.Log.Information("Ground live jumps for territory {Territory}: {Tiles} tiles, {Reused} transfer sets reused, {Seconds} s",

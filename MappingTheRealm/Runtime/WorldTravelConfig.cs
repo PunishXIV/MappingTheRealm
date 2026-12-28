@@ -1,6 +1,8 @@
 using System;
 using System.IO;
+using System.Linq;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 
 namespace MappingTheRealm.Navigation.Settings;
 
@@ -11,6 +13,8 @@ public static class WorldTravelConfig
     private static ulong _contentId;
     private static bool _unreadable;
     private static WorldTravelSettings _defaults = new();
+    private static ReplaySettings sharedReplay = new(Settings, Settings, "NoCharacter");
+    internal static volatile ReplaySettings Replay = sharedReplay;
 
     public static void Initialize(DirectoryInfo directory, WorldTravelSettings? defaults = null)
     {
@@ -19,6 +23,7 @@ public static class WorldTravelConfig
         NavigationPreferences.Current.WorldTravel ??= new();
         NavigationPreferences.Current.WorldTravel.ExcludedAetheryteIds ??= [];
         Settings = _defaults = defaults ?? NavigationPreferences.Current.WorldTravel;
+        Replay = sharedReplay = new(Settings, Settings, "NoCharacter");
     }
 
     public static void SwitchCharacter(ulong contentId)
@@ -29,28 +34,42 @@ public static class WorldTravelConfig
         _unreadable = false;
         Settings = _defaults;
         if (contentId == 0 || _directory is null)
+        {
+            Replay = sharedReplay;
             return;
+        }
 
         var file = Path.Combine(_directory.FullName, $"world-travel-{contentId:X16}.json");
         try
         {
             var settings = new WorldTravelSettings();
             settings.CopyMovementFrom(_defaults);
+            JObject? saved = null;
             if (File.Exists(file))
-                JsonConvert.PopulateObject(File.ReadAllText(file), settings);
+            {
+                var json = File.ReadAllText(file);
+                JsonConvert.PopulateObject(json, settings);
+                saved = JObject.Parse(json);
+            }
             Settings = settings;
+            Replay = new(_defaults, settings, saved == null ? "Missing" : "Loaded",
+                saved?.Properties().Select(p => p.Name), sharedReplay);
         }
         catch (Exception e)
         {
             Settings = new WorldTravelSettings();
             Settings.CopyMovementFrom(_defaults);
+            Replay = new(_defaults, Settings, "Unreadable", sharedHistory: sharedReplay);
             _unreadable = true;
             Svc.Log.Error($"Failed to load World Travel settings from {file}: {e}");
         }
     }
 
-    public static void NotifyModified()
+    public static void NotifyModified() => NotifyModified(false);
+
+    internal static void NotifyModified(bool setup)
     {
+        Replay.Modified(setup);
         if (_contentId == 0)
         {
             if (_defaults is MappingTheRealm.MappingPluginConfiguration shared)

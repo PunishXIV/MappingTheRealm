@@ -328,6 +328,10 @@ internal sealed partial class RouteExecutor : IDisposable
                 UpdateEventPathMove(command, ref outcome);
                 break;
 
+            case MappingCommandType.UseReturn:
+                UpdateReturn(command, ref outcome);
+                break;
+
             default:
                 Svc.Log.Warning("MappingTheRealm execution command {Command} is not wired yet", command.ActionLabel);
                 outcome.Failed = true;

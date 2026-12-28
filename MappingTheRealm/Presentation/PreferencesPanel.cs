@@ -29,6 +29,7 @@ internal sealed class PreferencesPanel(NavigationSession session, DestinationSea
     internal Action? PickAndGo;
     private int? listening;
     private string? conflict;
+    private string? folderError;
     private void Save() => Svc.PluginInterface.SavePluginConfig(Config);
 
     internal void DrawLanguage()
@@ -53,17 +54,29 @@ internal sealed class PreferencesPanel(NavigationSession session, DestinationSea
     internal void DrawFolder()
     {
         ImGui.TextWrapped(session.Territory.CacheDirectory);
-        ImGui.TextWrapped(T("Choose the same local folder on each client. Reload the plugin to apply. Existing files stay in place."));
+        ImGui.TextWrapped(T("Choose the same local folder on each client. Existing files stay in place."));
         if (ImGui.Button(T("Choose folder")))
             Dialogs.OpenFolderDialog(T("Mesh folder"), (ok, path) =>
             {
                 if (!ok || !Path.IsPathFullyQualified(path) || path.StartsWith(@"\\", StringComparison.Ordinal) || !Directory.Exists(path)) return;
-                Config.MeshFolder = Path.GetFullPath(path);
-                Save();
+                ChangeFolder(Path.GetFullPath(path));
             }, session.Territory.CacheDirectory, false);
         ImGui.SameLine();
-        if (ImGui.Button(T("Use default"))) { Config.MeshFolder = ""; Save(); }
-        if (Config.MeshFolder.Length > 0) ImGui.TextWrapped(Config.MeshFolder);
+        if (ImGui.Button(T("Use default"))) ChangeFolder("");
+        if (!session.MeshFolderIsActive && Config.MeshFolder.Length > 0) ImGui.TextWrapped(Config.MeshFolder);
+        if (session.MeshFolderPending) ImGui.TextWrapped(T("The new folder applies once travel and loading finish."));
+        if (folderError != null) ImGui.TextWrapped(folderError);
+
+        void ChangeFolder(string folder)
+        {
+            folderError = null;
+            try { session.ChangeMeshFolder(folder); }
+            catch (Exception error)
+            {
+                folderError = error.Message;
+                Svc.Log.Warning(error, "Cannot use mesh folder {Folder}", folder);
+            }
+        }
     }
 
     internal void DrawShortcuts()

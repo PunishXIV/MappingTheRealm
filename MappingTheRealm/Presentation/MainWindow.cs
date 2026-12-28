@@ -97,7 +97,7 @@ public class MainWindow : Window, IDisposable
 					new("Navigation", FontAwesomeIcon.Route, () => NavigationSettingsPanel.Draw(NavigationPreferences.Current, Svc.ClientState.TerritoryType, preferences)),
 					new("Display", FontAwesomeIcon.Eye, diagnostics.DrawDisplay),
 					new("Theme", FontAwesomeIcon.Palette, new ThemePage(session.Travel.Shared.Layout, SaveLayout).Draw),
-					new("Map tools", FontAwesomeIcon.Map, tools.Options),
+					new("Tools", FontAwesomeIcon.Map, tools.Options),
 				]),
 				new("Developer",
 				[

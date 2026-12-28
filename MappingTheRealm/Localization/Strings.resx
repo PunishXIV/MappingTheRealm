@@ -24,7 +24,7 @@
   <data name="General" xml:space="preserve"><value>General</value></data>
   <data name="Shortcuts" xml:space="preserve"><value>Shortcuts</value></data>
   <data name="Display" xml:space="preserve"><value>Display</value></data>
-  <data name="Map tools" xml:space="preserve"><value>Map tools</value></data>
+  <data name="Tools" xml:space="preserve"><value>Tools</value></data>
   <data name="Runtime diagnostics" xml:space="preserve"><value>Runtime diagnostics</value></data>
   <data name="Performance" xml:space="preserve"><value>Performance</value></data>
   <data name="Ground inspector" xml:space="preserve"><value>Ground inspector</value></data>
@@ -56,7 +56,8 @@
   <data name="Stop on input" xml:space="preserve"><value>Stop on input</value></data>
   <data name="Manual movement stops navigation. Off lets the route continue after your input." xml:space="preserve"><value>Manual movement stops navigation. Off lets the route continue after your input.</value></data>
   <data name="Mesh folder" xml:space="preserve"><value>Mesh folder</value></data>
-  <data name="Choose the same local folder on each client. Reload the plugin to apply. Existing files stay in place." xml:space="preserve"><value>Choose the same local folder on each client. Reload the plugin to apply. Existing files stay in place.</value></data>
+  <data name="Choose the same local folder on each client. Existing files stay in place." xml:space="preserve"><value>Choose the same local folder on each client. Existing files stay in place.</value></data>
+  <data name="The new folder applies once travel and loading finish." xml:space="preserve"><value>The new folder applies once travel and loading finish.</value></data>
   <data name="Choose folder" xml:space="preserve"><value>Choose folder</value></data>
   <data name="Use default" xml:space="preserve"><value>Use default</value></data>
   <data name="Finish setup" xml:space="preserve"><value>Finish setup</value></data>
@@ -75,7 +76,9 @@
   <data name="Build" xml:space="preserve"><value>Build</value></data>
   <data name="Current zone" xml:space="preserve"><value>Current zone</value></data>
   <data name="All zones" xml:space="preserve"><value>All zones</value></data>
-  <data name="Queue filtered zones" xml:space="preserve"><value>Queue filtered zones</value></data>
+  <data name="Add to queue" xml:space="preserve"><value>Add to queue</value></data>
+  <data name="Build zones" xml:space="preserve"><value>Build zones</value></data>
+  <data name="{0} waiting" xml:space="preserve"><value>{0} waiting</value></data>
   <data name="Clear Eligible to include other layouts. Builds flight, ground and enabled jumps or fishing. Live layouts can require updates." xml:space="preserve"><value>Clear Eligible to include other layouts. Builds flight, ground and enabled jumps or fishing. Live layouts can require updates.</value></data>
   <data name="Eligible" xml:space="preserve"><value>Eligible</value></data>
   <data name="Cached" xml:space="preserve"><value>Cached</value></data>
@@ -152,6 +155,10 @@
   <data name="In world" xml:space="preserve"><value>In world</value></data>
   <data name="Lowest thread priority" xml:space="preserve"><value>Lowest thread priority</value></data>
   <data name="Used CPU Core Amount" xml:space="preserve"><value>Used CPU Core Amount</value></data>
+  <data name="Build speed" xml:space="preserve"><value>Build speed</value></data>
+  <data name="Quiet" xml:space="preserve"><value>Quiet</value></data>
+  <data name="Balanced" xml:space="preserve"><value>Balanced</value></data>
+  <data name="Fast" xml:space="preserve"><value>Fast</value></data>
   <data name="Max drop depth" xml:space="preserve"><value>Max drop depth</value></data>
   <data name="Release memory after builds" xml:space="preserve"><value>Release memory after builds</value></data>
   <data name="Reroute when stuck" xml:space="preserve"><value>Reroute when stuck</value></data>
@@ -173,11 +180,11 @@
   <data name="Minimum teleport distance" xml:space="preserve"><value>Minimum teleport distance</value></data>
   <data name="Cost" xml:space="preserve"><value>Cost</value></data>
   <data name="Loaded" xml:space="preserve"><value>Loaded</value></data>
+  <data name="Loading" xml:space="preserve"><value>Loading</value></data>
+  <data name="Updating" xml:space="preserve"><value>Updating</value></data>
   <data name="Building" xml:space="preserve"><value>Building</value></data>
   <data name="Queued" xml:space="preserve"><value>Queued</value></data>
   <data name="Reading layout" xml:space="preserve"><value>Reading layout</value></data>
-  <data name="Background generation" xml:space="preserve"><value>Background generation</value></data>
-  <data name="{0} new zones queued" xml:space="preserve"><value>{0} new zones queued</value></data>
   <data name="{0} zones" xml:space="preserve"><value>{0} zones</value></data>
   <data name="Open cache folder" xml:space="preserve"><value>Open cache folder</value></data>
   <data name="Load or build zone data" xml:space="preserve"><value>Load or build zone data</value></data>
@@ -208,18 +215,19 @@
   <data name="Setup.Transfers" xml:space="preserve"><value>Aetherytes let you teleport across the world. The aethernet connects local shards. Warps include NPCs and objects such as gates, while porters offer fixed rides. Turning off a service removes those connections and can leave an island or another isolated destination unreachable.&#10;&#10;Raise minimum teleport distance to avoid short teleports within a zone.</value></data>
   <data name="Setup.Fares" xml:space="preserve"><value>Set a gil reserve to protect money for other purchases. For example, with 1,200 gil and a reserve of 1,000, a 300 gil fare is over budget. Set zero to allow spending down to your balance.&#10;&#10;Enable the time requirement to prefer a free alternative unless paying saves at least the number of seconds you choose. Turn it off to allow paid shortcuts even for small gains. The reserve still applies.</value></data>
   <data name="Setup.Profiles" xml:space="preserve"><value>Leave Current settings selected if you want changes on the previous pages to guide trips you start in MTR. You don’t need to create a profile.&#10;&#10;To reuse a combination, give it a name and save it. For example, save a set with paid travel restricted before relaxing your budget. A selected profile can override later edits until you switch back to Current settings.</value></data>
-  <data name="Setup.Storage" xml:space="preserve"><value>The mesh folder stores the terrain MTR uses to plan routes. Keep the default for a single client. If several clients run on this PC, choose the same writable local folder in each to reuse matching data and save disk space.&#10;&#10;Different story progress can change buildings. MTR can store different versions of affected ground tiles together. Switching folders leaves the old files behind, so an empty folder needs new builds after reload.</value></data>
+  <data name="Setup.Storage" xml:space="preserve"><value>The mesh folder stores the terrain MTR uses to plan routes. Keep the default for a single client. If several clients run on this PC, choose the same writable local folder in each to reuse matching data and save disk space.&#10;&#10;Different story progress can change buildings. MTR can store different versions of affected ground tiles together. Switching folders leaves the old files behind, so an empty folder needs new builds.</value></data>
   <data name="Setup.Generation" xml:space="preserve"><value>On zone entry, automatic loading checks the cache. Turn off automatic building to use only matching files. Turn off loading to handle every zone manually. Use /mtr reload to load or build the current zone. Disabling ground data removes walking routes here.&#10;&#10;Fishing adds a separate search for places to stand and directions to face. Leave it off to shorten builds if you rarely fish. You can build fishing data on demand and choose whether to display it later.</value></data>
   <data name="Setup.Jumps" xml:space="preserve"><value>Jumps and drops can connect ledges that walking alone cannot reach. They are experimental and can miss. One uncached zone took about 21 seconds for walking alone and 68 seconds total with jumps on 11 workers. Terrain and hardware affect the time. Leave this off for faster builds if you only need walking.&#10;&#10;Combat limits drops to 9 m. Outside combat, automatic mode allows verified drops without a depth limit, even at partial HP. A fall can leave you at 1 HP. Turn off automatic mode to set a maximum depth.</value></data>
-  <data name="Setup.Resources" xml:space="preserve"><value>Ground builds, flight map builds and parallel flight searches each use up to this many cores. The default uses half the logical processors, rounded down. Zero uses all but one. Both use at least one worker. If your frame rate dips, try a smaller positive number or enable lowest priority so ground builds yield to other work.&#10;&#10;Click the floating progress indicator to open Zone management. Use All zones to queue builds before you travel. Using fewer cores leaves more CPU time for the game but can lengthen the queue.</value></data>
+  <data name="Setup.Resources" xml:space="preserve"><value>Quiet uses one core for each build at the lowest priority. Builds take much longer, especially in large zones, but your PC has less to do. Balanced uses half the logical processors for walking and flight maps and a quarter for jumps. Fast uses all but one. Custom uses the number you choose for everything. Ground and flight builds can overlap, each with its own cores.&#10;&#10;Click the floating progress indicator to open Zone management. Use All zones to queue builds before you travel. Using fewer cores leaves more CPU time for the game but can lengthen the queue.</value></data>
   <data name="Setup.Flight" xml:space="preserve"><value>Randomness varies how the flight search scores possible paths. Set it to zero for more repeatable choices. Increasing it can vary a route, but won’t guarantee a different path each time.</value></data>
   <data name="Setup.Style" xml:space="preserve"><value>Direct follows the planned turns closely. Balanced and Gentle round corners on foot and in flight when space allows, and ease into ground arrivals. Narrow passages, jump approaches and precise arrivals can look the same in all three styles.&#10;&#10;Align camera turns your view with movement. Adjust camera height to change the viewing angle. Turn alignment off to keep looking around independently.</value></data>
   <data name="Setup.Recovery" xml:space="preserve"><value>With Cancel on manual movement enabled, moving your character manually cancels the route. Turn it off to steer partway through a trip while keeping the route active. When you release the movement controls, MTR tries to rejoin the path. If it can’t, it recalculates from your new position on routes that support rerouting.&#10;&#10;Stuck detection stops movement if speed stays below the tolerance for the entire timeout. Increase the timeout if a brief slowdown triggers it. Retry requests a new path after a stall. Without retry, movement stays stopped for you to intervene.</value></data>
+  <data name="Setup.Status" xml:space="preserve"><value>The status bar is a small movable window. It appears while MTR travels or builds zone data and shows the current step and progress.&#10;&#10;The DTR entry shows the same status as short text in the server info bar next to the game clock. It replaces the status bar and stays visible while MTR is idle. Left-click the entry to stop travel and local movement. Right-click it to open MTR.</value></data>
   <data name="Setup.Map" xml:space="preserve"><value>Active route shows the trip in progress on the game map. Preview shows a plan before you start. Hide either line to reduce clutter. Fishing markers need built fishing data, and undiscovered regions help you find gaps in your exploration.&#10;&#10;Ground reachability uses green for walking, orange for transfers, red for disconnected ground and cyan for diving. Hold Shift over a floor to check a route. Hiding a layer doesn’t change how MTR travels.</value></data>
   <data name="Setup.World" xml:space="preserve"><value>Waypoints draw the current path in the world so you can follow turns without opening the map. Fishing stands show where to stand and which direction to face when fishing data exists. These switches are independent of the map layers.&#10;&#10;Game collision draws the surfaces the game uses for movement. It can cover much of your view. Keep it off for everyday travel and turn it on to investigate a ledge or invisible wall.</value></data>
   <data name="Setup.Overlays" xml:space="preserve"><value>These two visibility settings last for this session only. Hide behind scene geometry keeps diagnostic drawings from showing through terrain and walls. Turn it off when you need to see what lies beyond an obstacle.&#10;&#10;Hide behind the game UI keeps drawings under your menus. If the game and UI render at different resolutions, this option is unavailable. Neither setting changes collision or route selection.</value></data>
   <data name="Report.Export" xml:space="preserve"><value>Save diagnostic report</value></data>
-  <data name="Report.Privacy" xml:space="preserve"><value>Save a local JSON file with settings, mesh timings, route events and recent in-game coordinates. No names, chat or file paths. Review before sharing.</value></data>
+  <data name="Report.Privacy" xml:space="preserve"><value>Save settings, mesh timings, route events, the calling IPC plugin and recent in-game coordinates to a local JSON file. Excludes character names, chat and file paths. Review before sharing.</value></data>
   <data name="Report.Saved" xml:space="preserve"><value>Report saved</value></data>
   <data name="Report.Error" xml:space="preserve"><value>Save failed. Choose a new filename in a writable folder.</value></data>
   <data name="Building meshes" xml:space="preserve"><value>Building meshes</value></data>

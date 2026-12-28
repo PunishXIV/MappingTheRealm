@@ -145,7 +145,8 @@ internal sealed partial class RouteExecutor
         }
         if (useDiveMovement)
             groundMovement = diveExitApproach || groundMovement == 2 || localNavigation.IsDivePosition(command.Position) ? 2u : 0u;
-        else if (requiresInteractionRange && !command.LandBeforeMove && Svc.Condition[ConditionFlag.InFlight])
+        else if (requiresInteractionRange && !command.LandBeforeMove && !command.IsGroundApproach(localInteractionApproach) &&
+                 Svc.Condition[ConditionFlag.InFlight])
             groundMovement = 2;
         var interactionFlight = requiresInteractionRange && groundMovement == 2 && !useDiveMovement &&
                                 !Svc.Condition[ConditionFlag.Swimming];
@@ -242,8 +243,6 @@ internal sealed partial class RouteExecutor
                 return;
             }
 
-            if (terminalApproach && IsTerminalNpc(GetTerminalInteractionTarget()))
-                terminalNpcArrivedByFlight = true;
             StopInteractionLanding();
             commandIssued = false;
             commandStarted = DateTime.UtcNow;
@@ -253,6 +252,40 @@ internal sealed partial class RouteExecutor
             groundMovement = 0;
             command = command.WithGroundMovement(groundMovement);
             activeCommand = command;
+        }
+
+        var swimSurface = moveDestination - Vector3.UnitY * WalkingPathValidation.NpcLandingHoverHeight;
+        if (terminalApproach && commandIssued && Svc.Condition[ConditionFlag.Swimming] &&
+            !Svc.Condition[ConditionFlag.Mounted] && npcLandingPath is { IsCompletedSuccessfully: true } &&
+            npcLandingPath.Result is { } entry && entry.Destination == moveDestination &&
+            Svc.Objects.LocalPlayer is { } swimmingPlayer &&
+            WalkingPathValidation.StaysOverInteractionFloor(swimmingPlayer.Position, swimSurface) &&
+            localNavigation.IsSwimSurface(swimSurface))
+        {
+            moveDestination = swimSurface;
+            RecordRouteActivity("Swimming beside the NPC", $"Checking interaction range for {interactionRangeBaseId}");
+        }
+        if (terminalApproach && npcFlight && commandIssued && Svc.Condition[ConditionFlag.InFlight] &&
+            !localNavigation.IsPathRunning && !localNavigation.IsSimplePathfindInProgress &&
+            Svc.Objects.LocalPlayer is { } swimmer &&
+            WalkingPathValidation.AtSwimDismount(swimmer.Position, swimSurface) &&
+            localNavigation.IsSwimSurface(swimSurface) &&
+            localNavigation.IsSwimSurface(swimmer.Position with { Y = swimSurface.Y }))
+        {
+            var now = DateTime.UtcNow;
+            if (interactionLandingHandoff == default) interactionLandingHandoff = now;
+            if (now - interactionLandingHandoff > TimeSpan.FromSeconds(5))
+            {
+                outcome.Failed = true;
+                outcome.FailureReason = "The client did not allow dismounting onto the swimming surface.";
+            }
+            else if (Svc.Condition[ConditionFlag.Mounted] && !Svc.Condition[ConditionFlag.MountOrOrnamentTransition] &&
+                     now - interactionDescentAttemptAt >= TimeSpan.FromSeconds(1) && IsReadyForMovement())
+            {
+                interactionDescentAttemptAt = now;
+                if (Dismount()) RecordRouteActivity("Dismounting to swim beside the NPC");
+            }
+            return;
         }
 
         if (requiresInteractionRange && !useDiveMovement && Svc.Condition[ConditionFlag.InFlight] &&
@@ -452,6 +485,12 @@ internal sealed partial class RouteExecutor
                     outcome.Failed = true;
                     outcome.FailureReason = $"local navigation did not accept the verified flight path to {flightMove.Destination}.";
                 }
+                else if (flightMove.Path is MeasuredPath stale && !localNavigation.IsCurrent(stale))
+                {
+                    plannedNpcLanding = null;
+                    flightMovePath = null;
+                    npcLandingPath = null;
+                }
                 return;
             }
 
@@ -529,9 +568,6 @@ internal sealed partial class RouteExecutor
                 : moveFinished && distance <= 1.5f && !IsGroundExit();
 
             var flightApproach = requiresInteractionRange && groundMovement == 2 && !useDiveMovement;
-            if (terminalApproach && npcLandingPath is { IsCompletedSuccessfully: true } && npcLandingPath.Result is { } npcLanding &&
-                npcLanding.Destination == moveDestination && IsGroundedForInteraction() && moveFinished)
-                terminalNpcArrivedByFlight = true;
             if (!outcome.Complete && moveFinished && (!moveObserved || flightApproach) &&
                 DateTime.UtcNow - commandLastAttempt < MoveStartupGrace)
                 return;
@@ -648,7 +684,12 @@ internal sealed partial class RouteExecutor
                 var next = CurrentRouteStepIndex + 1;
                 if ((command.Flags & DestinationTypeMask) == (uint)NodeType.Warp &&
                     next < CurrentRouteSteps.Length && player is not null)
-                    outcome.UnavailableWarp = GetUnavailableWarp(CurrentRouteSteps[next], command.PrimaryId, player.Position);
+                {
+                    if (command.ShouldReplanWarpApproach(CurrentRouteSteps[0].FromTerritoryId, currentTerritory, moveObserved))
+                        outcome.ReplanFromLiveOrigin = true;
+                    else
+                        outcome.UnavailableWarp = GetUnavailableWarp(CurrentRouteSteps[next], command.PrimaryId, player.Position);
+                }
                 if (moveStalled)
                     outcome.FailureReason = (groundMovement == 2 ? "Flight" : "Ground movement") +
                                     " made no movement progress. " + outcome.FailureReason;

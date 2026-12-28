@@ -11,4 +11,5 @@ internal enum TravelMode
     Portal,
     MoonTravel,
     EventPathMove,
+    Return,
 }

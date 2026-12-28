@@ -56,7 +56,7 @@ internal sealed partial class TravelHost
                 try
                 {
                     nav.RecordRouteActivity("Exploring region", $"{zone.Name}, {next.Length} remaining");
-                    await nav.PathToAreaAsync(zone.Territory, next.Box.Center, radius, includeHeight: false, token);
+                    await nav.PathToDiscoveryBoxAsync(zone.Territory, next.Box, radius, token);
                 }
                 catch (RouteExecutor.AreaRouteNotFoundException)
                 {

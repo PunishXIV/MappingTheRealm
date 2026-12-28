@@ -39,11 +39,15 @@ internal partial class MappingNavigator
                     }
 
                     var arrival = PopRanges.GetValueOrDefault(exitObj.ReturnInstanceId);
+                    var transform = instanceObject.Transform;
+                    var tiltedLocalGate = popRange.Location?.TerritoryId == territory.Id &&
+                        (transform.Rotation.X != 0 || transform.Rotation.Z != 0);
                     Territory.ExitRange exitRange = new(instanceObject.InstanceId)
                     {
                         Position = new Vector3(
                             (float)Math.Round(instanceObject.Transform.Translation.X, 3),
-                            (float)Math.Round(GateHeight(instanceObject.Transform.Translation.Y, instanceObject.Transform.Scale.Y, arrival), 3),
+                            (float)Math.Round(tiltedLocalGate ? transform.Translation.Y :
+                                GateHeight(transform.Translation.Y, transform.Scale.Y, arrival), 3),
                             (float)Math.Round(instanceObject.Transform.Translation.Z, 3)),
                         Scale = new Vector3(
                             (float)Math.Round(instanceObject.Transform.Scale.X, 3),

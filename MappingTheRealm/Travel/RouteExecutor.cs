@@ -64,7 +64,6 @@ internal sealed partial class RouteExecutor : IDisposable
     private Vector3 terminalInteractablePosition;
     private Vector3? localInteractionApproach;
     private float terminalInteractableRange;
-    private bool terminalNpcArrivedByFlight;
     private volatile bool disposed;
     private TaskCompletionSource<uint>? routeCompletion;
     private int routeStopVersion;
@@ -90,12 +89,13 @@ internal sealed partial class RouteExecutor : IDisposable
     internal void UpdateConfiguration(MappingConfiguration configuration)
     {
         rejectedFlights.Clear();
-        MappingTheRealmCore.Configure(configuration);
+        teleportArrival = 0;
         SetMovementConfiguration(configuration);
     }
 
     private void SetMovementConfiguration(MappingConfiguration configuration)
     {
+        MappingTheRealmCore.Configure(configuration);
         movementConfiguration = configuration;
         localNavigation.UseJumps = configuration.UseJumps;
         mountId = configuration.MountId;
@@ -111,8 +111,17 @@ internal sealed partial class RouteExecutor : IDisposable
     public async Task PathToAsync(
         uint territoryId,
         Vector3 position,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        float maxGroundSnapDistance = 0)
     {
+        AreaGroundSearch.ValidateSnapDistance(maxGroundSnapDistance);
+        if (maxGroundSnapDistance > 0)
+        {
+            ArgumentOutOfRangeException.ThrowIfZero(territoryId);
+            await PathToAreaAsync(territoryId, position, maxGroundSnapDistance, true, cancellationToken,
+                groundSnap: true).ConfigureAwait(false);
+            return;
+        }
         if (TryGetHousingDistrict(territoryId, out _))
             await EnsureDefaultHousingWardAsync(territoryId, cancellationToken)
                 .ConfigureAwait(false);
@@ -202,14 +211,16 @@ internal sealed partial class RouteExecutor : IDisposable
     }
 
     internal async Task PathToAreaAsync(uint territoryId, Vector3 center, float radius, bool includeHeight, CancellationToken token,
-        bool vista = false, bool landForEmote = false, bool landAndDismount = false)
+        bool vista = false, bool landForEmote = false, bool landAndDismount = false, ExploreBox? discovery = null,
+        bool interactionApproach = false, bool groundSnap = false)
     {
         if (!float.IsFinite(radius) || radius <= 0)
             throw new ArgumentOutOfRangeException(nameof(radius), radius, "Radius must be finite and positive.");
         if (!float.IsFinite(center.X) || !float.IsFinite(center.Y) || !float.IsFinite(center.Z))
             throw new ArgumentOutOfRangeException(nameof(center), center, "Center must be finite.");
 
-        bool InRange(Vector3 point) => AreaGroundSearch.InRange(point, center, radius, includeHeight);
+        if (!interactionApproach && !groundSnap) ActiveReport?.RecordArea(territoryId, center, radius, includeHeight);
+        bool InRange(Vector3 point) => discovery?.Contains(point) ?? AreaGroundSearch.InRange(point, center, radius, includeHeight);
         bool AtApproach(Vector3 position, Vector3 target)
         {
             if (!InRange(position)) return false;
@@ -218,7 +229,7 @@ internal sealed partial class RouteExecutor : IDisposable
             return !vista || IsGroundedForInteraction() || AreaGroundSearch.InRange(position, target, 0.25f, includeHeight: false);
         }
 
-        await PathToTerritoryAsync(territoryId, token, new TerritoryApproach(center, radius, ResolveFloor: !includeHeight)).ConfigureAwait(false);
+        await PathToTerritoryAsync(territoryId, token, new TerritoryApproach(center, groundSnap ? 0 : radius, ResolveFloor: !includeHeight)).ConfigureAwait(false);
         var (start, arrived) = await Svc.Framework.RunOnFrameworkThread(() =>
         {
             var position = Svc.Objects.LocalPlayer?.Position ??
@@ -227,7 +238,7 @@ internal sealed partial class RouteExecutor : IDisposable
                 !vista || Svc.Condition[ConditionFlag.Diving] || IsGroundedForInteraction();
             return (position, InRange(position) && ready);
         }).WaitAsync(token).ConfigureAwait(false);
-        if (arrived && (!landAndDismount || await FinishAreaAsync().ConfigureAwait(false))) return;
+        if (!groundSnap && arrived && (!landAndDismount || await FinishAreaAsync().ConfigureAwait(false))) return;
 
         async Task<bool> FinishAreaAsync()
         {
@@ -259,12 +270,24 @@ internal sealed partial class RouteExecutor : IDisposable
                     localNavigation.CheckMeshWait(ref meshWait, $"area in {TerritoryLabels.ForLog(territoryId)}");
                     return null;
                 }
+                if (groundSnap)
+                    return AreaGroundSearch.GroundSnapCandidates(start, center, radius, localNavigation.FindNearbyGround);
                 return AreaGroundSearch.FindCandidates(start, center, radius, includeHeight, localNavigation.FindNearbyGround,
                     localNavigation.FindMapFlagFloor, preferCenter: vista,
                     findHeightMatchedFloor: vista ? point => localNavigation.FindLandableFloor(point + Vector3.UnitY * radius, 0.5f) : null);
             }).WaitAsync(token).ConfigureAwait(false);
             if (candidates is not null) break;
             await Task.Delay(250, token).ConfigureAwait(false);
+        }
+
+        if (groundSnap)
+        {
+            RecordRouteActivity("Ground snap", $"Requested {center}, maximum {radius} yalms, {candidates.Length} candidates");
+            if (candidates.Length <= 1)
+            {
+                await PathToAsync(territoryId, candidates.Length == 0 ? center : candidates[0], 0, token).ConfigureAwait(false);
+                return;
+            }
         }
 
         if (diveGoal is { } destination)
@@ -293,13 +316,17 @@ internal sealed partial class RouteExecutor : IDisposable
             }
         }
 
+        var attempts = 0;
+        if (vista) localNavigation.SetVistaTargets(candidates);
         if (vista && useFlight && candidates.Length > 0 &&
             await Svc.Framework.RunOnFrameworkThread(() => TravelPlayer.CanFly).WaitAsync(token) &&
             await localNavigation.VistaLandings(candidates, new(center, radius), token).ConfigureAwait(false) is { } landings)
         {
             var crossingRoute = landings.FirstOrDefault().Crossing;
             localNavigation.SetVistaCrossing(crossingRoute);
-            var goal = crossingRoute?.Goal ?? candidates[0];
+            var primary = crossingRoute?.Goal ?? candidates[0];
+            var goal = primary;
+            VistaWalk? finish = null;
             var grounded = await Svc.Framework.RunOnFrameworkThread(IsGroundedForInteraction).WaitAsync(token);
             var walk = grounded ? await FindDirectPath(start, goal, token).ConfigureAwait(false) : default;
             if (WalkingPathValidation.CheckVistaLandings(walk.Reachable, walk.Length, localWalkThreshold, minMountDistance))
@@ -310,20 +337,35 @@ internal sealed partial class RouteExecutor : IDisposable
                 {
                     token.ThrowIfCancellationRequested();
                     var floor = option.Floor;
+                    MeasuredPath? approach = null;
+                    var areas = localNavigation.AvoidanceAreas;
+                    var collision = localNavigation.Ground?.CollisionVersion();
                     if (!InRange(floor))
                     {
-                        Vector3? reachable = null;
-                        foreach (var candidate in candidates)
-                        {
-                            if (option.Crossing is { } crossing && candidate != crossing.Goal) continue;
-                            if ((await FindDirectPath(floor, candidate, token).ConfigureAwait(false)).Reachable != true) continue;
-                            reachable = candidate;
-                            break;
-                        }
+                        var reachable = await AreaGroundSearch.FindVistaWalkAsync(candidates,
+                            async p =>
+                            {
+                                var path = await FindDirectPath(floor, p, token).ConfigureAwait(false);
+                                approach = path.Path;
+                                return path.Reachable == true;
+                            },
+                            option.Crossing?.Goal).ConfigureAwait(false);
                         if (reachable is null) continue;
                         goal = reachable.Value;
+                        if (option.Crossing == null && floor.Y < goal.Y && approach != null)
+                        {
+                            foreach (var higher in AreaGroundSearch.VistaLandingsAlongPath(approach, floor, localNavigation.HasLandingRoom))
+                            {
+                                if (await HasApproachFlightAsync(higher).ConfigureAwait(false) != true) continue;
+                                var shorter = await FindDirectPath(higher, goal, token).ConfigureAwait(false);
+                                if (shorter.Reachable != true || shorter.Length >= RouteLength.Measure(approach, floor, goal)) continue;
+                                approach = shorter.Path;
+                                floor = higher;
+                                break;
+                            }
+                        }
                     }
-                    if (await HasApproachFlightAsync(floor).ConfigureAwait(false) != true) continue;
+                    if (floor == option.Floor && await HasApproachFlightAsync(floor).ConfigureAwait(false) != true) continue;
                     var inside = InRange(floor);
                     RecordRouteActivity(inside ? "Landing inside the vista" : "Landing outside the vista", $"Approach from {floor}");
                     await PathToAsync(territoryId, floor, [], token,
@@ -343,12 +385,18 @@ internal sealed partial class RouteExecutor : IDisposable
                         continue;
                     }
                     if (inside) return;
+                    if (approach is { HasMeasuredGroundEnd: true, Route: Navigation.Movement.GroundRoute { Ride: false } } && collision != null)
+                        finish = new(floor, approach, areas, collision);
                     landed = true;
                     break;
                 }
                 if (!landed && failedLanding != null) throw failedLanding;
-                if (!landed && walk.Reachable == true) goal = crossingRoute?.Goal ?? candidates[0];
-                if (!landed && walk.Reachable != true)
+                if (!landed && walk.Reachable == true) goal = primary;
+                else if (!landed && grounded && await AreaGroundSearch.FindVistaWalkAsync(candidates,
+                    async p => (await FindDirectPath(start, p, token).ConfigureAwait(false)).Reachable == true,
+                    alreadyChecked: primary).ConfigureAwait(false) is { } alternate)
+                    goal = alternate;
+                else if (!landed)
                 {
                     var settings = Navigation.NavigationPreferences.Current.Ground;
                     const string reason = "Mounts cannot land at this vista. ";
@@ -362,8 +410,24 @@ internal sealed partial class RouteExecutor : IDisposable
             var previous = movementConfiguration;
             try
             {
-                SetMovementConfiguration(previous with { UseFlight = false, UseMount = false, UseSprint = false, RequireGroundTravel = true, RequireUnmountedTravel = true });
-                await PathToAsync(territoryId, goal, [], token, areaContains: InRange).ConfigureAwait(false);
+                SetMovementConfiguration(previous with
+                {
+                    StayInZone = true, UseAetherytes = false, UseAethernet = false, UseWarps = false, UseChocoboPorter = false,
+                    UseFlight = false, UseMount = false, UseSprint = false, RequireGroundTravel = true, RequireUnmountedTravel = true
+                });
+                try
+                {
+                    await PathToAsync(territoryId, goal, [], token, areaContains: InRange, vistaWalk: finish).ConfigureAwait(false);
+                }
+                catch (Exception error) when (crossingRoute == null && error is RouteNotFoundException or RouteStepFailedException)
+                {
+                    foreach (var point in candidates.Where(p => p != goal).Take(2))
+                    {
+                        token.ThrowIfCancellationRequested();
+                        if (await TryCandidateAsync(point).ConfigureAwait(false)) return;
+                    }
+                    throw;
+                }
             }
             finally
             {
@@ -372,14 +436,14 @@ internal sealed partial class RouteExecutor : IDisposable
             return;
         }
 
-        var attempts = 0;
-        async Task<bool> TryCandidateAsync(Vector3 point, bool transportOnly = false)
+        async Task<bool> TryCandidateAsync(Vector3 point, bool transportOnly = false, VistaWalk? walk = null)
         {
             var completed = false;
             try
             {
-                await PathToAsync(territoryId, point, [], token, areaContains: p => AtApproach(p, point),
-                    transportOnly: transportOnly).ConfigureAwait(false);
+                if (groundSnap) RecordRouteActivity("Trying ground snap", $"{point}, {Vector3.Distance(point, center)} yalms from request");
+                await PathToAsync(territoryId, point, [], token, areaContains: groundSnap ? null : p => AtApproach(p, point),
+                    transportOnly: transportOnly, vistaWalk: walk).ConfigureAwait(false);
                 attempts++;
                 completed = true;
             }
@@ -393,6 +457,7 @@ internal sealed partial class RouteExecutor : IDisposable
                 Svc.Log.Warning("MappingTheRealm area approach to {Position} failed: {Reason}", point, error.Message);
             }
 
+            if (groundSnap && completed) return true;
             var (currentTerritory, currentPosition) = await ReadRouteOriginAsync(token).ConfigureAwait(false);
             if (currentTerritory != territoryId || currentPosition is not { } position)
                 throw new InvalidOperationException("The player left the destination territory during the area route.");
@@ -406,21 +471,41 @@ internal sealed partial class RouteExecutor : IDisposable
             await TryCandidateAsync(candidates[0], transportOnly: true).ConfigureAwait(false))
             return;
 
-        if (vista) localNavigation.SetVistaTargets(candidates);
         var transportCandidates = new List<Vector3>(3);
         foreach (var point in candidates)
         {
             token.ThrowIfCancellationRequested();
             if (attempts >= 3) break;
-            var direct = (await FindDirectPath(start, point, token).ConfigureAwait(false)).Reachable == true
-                ? true : await HasApproachFlightAsync(point).ConfigureAwait(false);
+            VistaWalk? walk = null;
+            async Task<bool> HasApproachWalkAsync(Vector3 target)
+            {
+                var areas = localNavigation.AvoidanceAreas;
+                var collision = localNavigation.Ground?.CollisionVersion();
+                var path = await FindDirectPath(start, target, token).ConfigureAwait(false);
+                if (vista && collision != null && path.Path is { HasMeasuredGroundEnd: true } measured)
+                    walk = new(start, measured, areas, collision);
+                return path.Reachable == true;
+            }
+            var direct = await AreaGroundSearch.HasDirectApproachAsync(point, CheckFlightFirst(start, point),
+                HasApproachFlightAsync, HasApproachWalkAsync).ConfigureAwait(false);
             if (direct != true)
             {
-                if (direct == false && transportCandidates.Count < 3)
+                if ((direct == false || groundSnap) && transportCandidates.Count < 3)
                     transportCandidates.Add(point);
                 continue;
             }
-            if (await TryCandidateAsync(point).ConfigureAwait(false)) return;
+            if (await TryCandidateAsync(point, walk: walk).ConfigureAwait(false)) return;
+        }
+
+        if (discovery != null && useFlight && attempts < 3 &&
+            await Svc.Framework.RunOnFrameworkThread(() => TravelPlayer.CanFly).WaitAsync(token))
+        {
+            foreach (var point in discovery.FlightTargets(start))
+            {
+                if (await HasApproachFlightAsync(point).ConfigureAwait(false) != true) continue;
+                if (await TryCandidateAsync(point).ConfigureAwait(false)) return;
+                if (attempts >= 3) break;
+            }
         }
 
         foreach (var point in transportCandidates)
@@ -546,8 +631,48 @@ internal sealed partial class RouteExecutor : IDisposable
         if (TryGetHousingDistrict(territoryId, out _))
             await EnsureDefaultHousingWardAsync(territoryId, cancellationToken)
                 .ConfigureAwait(false);
-        await PathToAsync(territoryId, position, [baseId], cancellationToken, range,
-            followUniqueLiveNpc: followUniqueLiveNpc).ConfigureAwait(false);
+        Task Approach() => PathToAsync(territoryId, position, [baseId], cancellationToken, range,
+            followUniqueLiveNpc: followUniqueLiveNpc);
+        var stopVersion = Volatile.Read(ref routeStopVersion);
+        try
+        {
+            await Approach().ConfigureAwait(false);
+        }
+        catch (RouteNotFoundException)
+        {
+            var (radius, diving) = await Svc.Framework.RunOnFrameworkThread(() =>
+            {
+                if (Svc.ClientState.TerritoryType != territoryId || !localNavigation.IsReady ||
+                    Svc.Objects.LocalPlayer is not { } player ||
+                    FindLiveInteractionTarget([baseId], position) is { IsTargetable: false })
+                    return (0f, false);
+                var dive = localNavigation.IsDivePosition(position);
+                var radius = WalkingPathValidation.InteractionSearchRadius(range,
+                    Svc.Data.GetExcelSheet<ENpcBase>().GetRowOrDefault(baseId).HasValue,
+                    dive && Svc.Data.GetExcelSheet<EObj>().GetRowOrDefault(baseId).HasValue);
+                return (Vector3.DistanceSquared(player.Position, position) > radius * radius ? radius : 0f, dive);
+            }).WaitAsync(cancellationToken).ConfigureAwait(false);
+            if (radius == 0) throw;
+            var previous = movementConfiguration;
+            try
+            {
+                if (stopVersion != Volatile.Read(ref routeStopVersion)) throw new OperationCanceledException(cancellationToken);
+                RecordRouteActivity("Looking for an interaction approach", $"Object {baseId} near {position}, radius {radius}");
+                SetMovementConfiguration(previous with
+                {
+                    StayInZone = true, UseAetherytes = false, UseAethernet = false, UseWarps = false, UseChocoboPorter = false
+                });
+                await PathToAreaAsync(territoryId, position, radius, true, cancellationToken,
+                    landAndDismount: !diving, interactionApproach: true).ConfigureAwait(false);
+                if (stopVersion != Volatile.Read(ref routeStopVersion)) throw new OperationCanceledException(cancellationToken);
+                await Approach().ConfigureAwait(false);
+            }
+            finally
+            {
+                SetMovementConfiguration(previous);
+                if (ActiveReport is { } report) report.Goal = (territoryId, position);
+            }
+        }
     }
 
     public async Task PathToInteractableAsync(uint territoryId, uint baseId, CancellationToken cancellationToken = default, float range = 0)
@@ -581,7 +706,7 @@ internal sealed partial class RouteExecutor : IDisposable
         uint territoryId,
         Vector3 position,
         uint[] baseIds,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default, float range = 0)
     {
         ArgumentNullException.ThrowIfNull(baseIds);
         if (baseIds.Length == 0 || Array.Exists(baseIds, id => id == 0))
@@ -589,7 +714,7 @@ internal sealed partial class RouteExecutor : IDisposable
         if (TryGetHousingDistrict(territoryId, out _))
             await EnsureDefaultHousingWardAsync(territoryId, cancellationToken)
                 .ConfigureAwait(false);
-        await PathToAsync(territoryId, position, baseIds, cancellationToken).ConfigureAwait(false);
+        await PathToAsync(territoryId, position, baseIds, cancellationToken, range).ConfigureAwait(false);
     }
 
     public async Task PathToHousingInteractableAsync(
@@ -597,12 +722,12 @@ internal sealed partial class RouteExecutor : IDisposable
         Vector3 position,
         uint baseId,
         int ward,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default, float range = 0)
     {
         ArgumentOutOfRangeException.ThrowIfZero(baseId);
         ValidateHousingWard(territoryId, ward);
         await EnsureHousingWardAsync(territoryId, ward, cancellationToken).ConfigureAwait(false);
-        await PathToAsync(territoryId, position, baseId, cancellationToken).ConfigureAwait(false);
+        await PathToAsync(territoryId, position, [baseId], cancellationToken, range).ConfigureAwait(false);
     }
 
     private async Task PathToAsync(
@@ -622,7 +747,7 @@ internal sealed partial class RouteExecutor : IDisposable
         bool followUniqueLiveNpc = false,
         Predicate<Vector3>? areaContains = null,
         bool preferCloseInteraction = true,
-        bool transportOnly = false)
+        bool transportOnly = false, VistaWalk? vistaWalk = null)
     {
         ObjectDisposedException.ThrowIf(disposed, this);
         if (ActiveReport is { } report) report.Goal=(territoryId,position);
@@ -658,9 +783,9 @@ internal sealed partial class RouteExecutor : IDisposable
                 terminalInteractableBaseId == 0 ? (uint?)null : terminalInteractableBaseId,
                 terminalInteractableRange);
             await ExecuteWithWarpRetryAsync(from, start,
-                (source, current, excluded) => BeginPathAsync(source, current, territoryId, position, cancellationToken, excluded, areaContains, transportOnly),
+                (source, current, excluded) => BeginPathAsync(source, current, territoryId, position, cancellationToken, excluded, areaContains, transportOnly, vistaWalk),
                 $"{TerritoryLabels.ForLog(territoryId)} {position}", cancellationToken).ConfigureAwait(false);
-            if (preferCloseInteraction && terminalInteractableBaseId != 0 && interactableRange == 0 && !terminalNpcArrivedByFlight)
+            if (preferCloseInteraction && terminalInteractableBaseId != 0 && interactableRange == 0)
                 await FinishCloseInteractionAsync(cancellationToken).ConfigureAwait(false);
         }
         finally
@@ -673,7 +798,6 @@ internal sealed partial class RouteExecutor : IDisposable
             localInteractionApproach = null;
             localDiveApproach = null;
             terminalInteractableRange = 0;
-            terminalNpcArrivedByFlight = false;
             plannedNpcLanding = null;
             terminalFollowsUniqueLiveNpc = false;
         }
@@ -710,8 +834,9 @@ internal sealed partial class RouteExecutor : IDisposable
                     var planning = System.Diagnostics.Stopwatch.StartNew();
                     RecordRouteActivity("Planning route", $"From {TerritoryLabels.ForLog(from)} {start} to {destination}");
                     initialFlight = null;
-                    plannedDoorWalk = null;
+                    plannedWalk = null;
                     routeFlightChecks.FailedDirect = null;
+                    routeFlightChecks.TeleportArrival = teleportArrival;
                     var (source, origin) = (from, start);
                     var planned = await SprintWaitFilter.PlanAsync(routeFlightChecks, () => begin(source, origin, excluded))
                         .ConfigureAwait(false);
@@ -770,7 +895,7 @@ internal sealed partial class RouteExecutor : IDisposable
             if (ReferenceEquals(routeCompletion, completion)) routeCompletion = null;
             routeFlightChecks = null;
             initialFlight = null;
-            plannedDoorWalk = null;
+            plannedWalk = null;
             sprintReservations = null;
             routeFlightToken = default;
         }
@@ -780,7 +905,7 @@ internal sealed partial class RouteExecutor : IDisposable
         Svc.Framework.RunOnFrameworkThread(() => (Svc.ClientState.TerritoryType, Svc.Objects.LocalPlayer?.Position))
             .WaitAsync(token);
 
-    public Task PathToEnpcAsync(uint enpcId, CancellationToken cancellationToken = default)
+    public Task PathToEnpcAsync(uint enpcId, CancellationToken cancellationToken = default, float range = 0)
     {
         var currentTerritory = Svc.ClientState.TerritoryType;
         var locations = core.GetEnpcLocations(enpcId);
@@ -792,7 +917,7 @@ internal sealed partial class RouteExecutor : IDisposable
         }
         if (location == default)
             throw new RouteFailure("UnknownLocation", $"MappingTheRealm has no eligible location for ENPC {enpcId}.");
-        return PathToInteractableAsync(location.TerritoryId, location.Position, enpcId, cancellationToken);
+        return PathToInteractableAsync(location.TerritoryId, location.Position, enpcId, cancellationToken, range);
     }
 
     internal (uint BaseId, string Name, uint TerritoryId, Vector3 Position, Vector3 ApproachPosition)[] GetMenders() =>
@@ -803,7 +928,7 @@ internal sealed partial class RouteExecutor : IDisposable
 
     internal int CurrentHousingWard => core.CurrentHousingWard;
 
-    internal async Task PathToNearestActorAsync(uint[] ids, ActorSearch kind, CancellationToken cancellationToken)
+    internal async Task PathToNearestActorAsync(uint[] ids, ActorSearch kind, CancellationToken cancellationToken, float range = 0)
     {
         ArgumentNullException.ThrowIfNull(ids);
         IEnumerable<MappingEnpcLocation> Locations(uint id)
@@ -824,11 +949,11 @@ internal sealed partial class RouteExecutor : IDisposable
             throw new RouteFailure("NoRoute", $"No reachable {kind} was found by MappingTheRealm.");
 
         var destination = candidates[index];
-        await PathToInteractableAsync(destination.Location.TerritoryId, destination.Location.Position, destination.Id, cancellationToken)
+        await PathToInteractableAsync(destination.Location.TerritoryId, destination.Location.Position, destination.Id, cancellationToken, range)
             .ConfigureAwait(false);
     }
 
-    internal async Task PathToNearestMenderAsync(CancellationToken token)
+    internal async Task PathToNearestMenderAsync(CancellationToken token, float range = 0)
     {
         var (territory, origin) = await ReadRouteOriginAsync(token).ConfigureAwait(false);
         var start = origin ?? throw new InvalidOperationException("The local player is not available.");
@@ -841,7 +966,7 @@ internal sealed partial class RouteExecutor : IDisposable
             throw new RouteFailure("NoRoute", "No reachable mender was found by MappingTheRealm.");
 
         var destination = candidates[index];
-        await PathToInteractableAsync(destination.TerritoryId, destination.Position, destination.BaseId, token)
+        await PathToInteractableAsync(destination.TerritoryId, destination.Position, destination.BaseId, token, range)
             .ConfigureAwait(false);
     }
 

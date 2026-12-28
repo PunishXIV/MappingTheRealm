@@ -41,6 +41,8 @@ internal sealed class NavigationSettingsPayload(NavigationPreferences settings)
     public bool AutoBuildFishing { get => settings.Ground.AutoBuildFishing; set => settings.Ground.AutoBuildFishing = value; }
     public int MovementStyle { get => settings.Movement.Style; set => settings.Movement.Style = Math.Clamp(value, 0, 2); }
 
+    public int BuildSpeed { get => (int)settings.Ground.Speed; set => settings.Ground.Speed = (BuildSpeed)Math.Clamp(value, 0, 3); }
+
     internal static string Serialize(NavigationPreferences preferences) => new JObject
     {
         ["Version"] = 1,
@@ -67,6 +69,7 @@ internal sealed class NavigationSettingsPayload(NavigationPreferences settings)
         }
         if (payload[nameof(GroundAutomaticDropLimit)] == null && payload[nameof(GroundMaxDrop)] != null)
             preferences.Ground.AutomaticDropLimit = preferences.Ground.MaxDrop == 9f;
+        if (payload[nameof(BuildSpeed)] == null) preferences.Ground.MigrateSpeed();
         preferences.WorldTravel.ExcludedAetheryteIds ??= [];
         preferences.Ground.DisabledTerritories ??= [];
     }

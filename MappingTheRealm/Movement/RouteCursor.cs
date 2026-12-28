@@ -26,6 +26,9 @@ internal sealed class RouteCursor : IReadOnlyList<Waypoint>
     internal bool RebuildPending { get; private set; }
     internal bool HasTransfers { get; }
     internal bool Diving { get; private set; }
+    internal bool NeedsDiveReplan(Vector3 position) =>
+        CanRetry && !Planar && Diving && Count > 1 && Surface < 0 &&
+        this[0].Position.Y > position.Y && ReplanGoal.Y < position.Y;
     internal bool InVolume => Diving || Surface >= 0;
     internal bool GroundLeg => IsGround && !InVolume;
     internal bool PrecisionExit => GroundLeg && Index >= 2 && Count > 1 && this[0].Transfer == null &&
@@ -38,6 +41,18 @@ internal sealed class RouteCursor : IReadOnlyList<Waypoint>
     internal int Jump => Relative(jump);
     internal int Sprint => Relative(sprint);
     internal int HeavyDrop => heavyDrop < jump ? Relative(heavyDrop) : -1;
+
+    internal int JumpPassage(Vector3 position, float tolerance)
+    {
+        if (!GroundLeg || Count < 4 || GateDestination.HasValue || ArrivalYaw.HasValue ||
+            this[^2].Transfer is not { Tile: -1, Index: -1, Kind: TransferKind.Jump or TransferKind.WalkJump or TransferKind.StandingJump } ||
+            Vector3.DistanceSquared(position, this[^1].Position) > tolerance * tolerance)
+            return 2;
+        for (var i = 2; i < Count; ++i)
+            if (this[i].Type != WaypointKind.Default || i != Count - 2 && this[i].Transfer != null)
+                return 2;
+        return Count;
+    }
 
     internal int DropPassage(GroundTransfer drop, Vector3 position, float tolerance)
     {
@@ -126,7 +141,10 @@ internal sealed class RouteCursor : IReadOnlyList<Waypoint>
         Previous = this[count - 1].Position;
         var end = Index + count;
         for (; Index < end; ++Index)
+        {
             if (Source[Index].Type == WaypointKind.Dive) Diving = true;
+            else if (Source[Index].Type == WaypointKind.Surface) Diving = false;
+        }
 
         if (surface < Index)
         {
@@ -178,10 +196,11 @@ internal sealed class RouteCursor : IReadOnlyList<Waypoint>
     {
         distance = 0f;
         var index = Sprint;
-        if (index < 0) return false;
+        if (index < 0 || Index > 0 && Source[Index - 1].Transfer is { Plan.Kind: TransferKind.Drop }) return false;
         var previous = new Vector2(position.X, position.Z);
         foreach (ref readonly var point in Remaining[..(index + 1)])
         {
+            if (point.Transfer is { Plan.Kind: TransferKind.Drop }) return false;
             var next = new Vector2(point.Position.X, point.Position.Z);
             distance += Vector2.Distance(previous, next);
             if (distance > PreparationDistance) return false;
@@ -250,6 +269,16 @@ internal sealed class RouteCursor : IReadOnlyList<Waypoint>
             start = end.Position;
         }
         return skip;
+    }
+
+    internal Vector3 RidgeApproach(Vector3 edge, Vector2 direction)
+    {
+        if (Previous is not { } entry || entry.Y >= edge.Y) return edge;
+        var offset = (entry - edge) with { Y = 0 };
+        var forward = new Vector3(direction.X, 0, direction.Y);
+        var along = offset - Vector3.Dot(offset, forward) * forward;
+        return along.LengthSquared() < 0.035f * 0.035f ? edge :
+            edge + Vector3.Normalize(along) * 0.025f - forward * 0.045f;
     }
 
     internal bool OnWalkOffApproach(Vector3 position, bool allowSlope) =>

@@ -154,6 +154,7 @@ internal partial class MappingNavigator : IDisposable
         AddSharedEventWarpSources();
         ReadEntrances();
         OccultAethernetShards = ReadOccultAethernetShards();
+        BozjaAethernetShards = ReadBozjaAethernetShards();
         AddOccultCrescentWarps();
         AddIslandSanctuaryWarp();
         AddBozjaWarps();
@@ -210,6 +211,7 @@ internal partial class MappingNavigator : IDisposable
             new WksAethernetProvider(this),
             new OccultAethernetProvider(OccultAethernetShards),
             new FirmamentAethernetProvider(FirmamentShards),
+            new BozjaAethernetProvider(BozjaAethernetShards),
             new AetheryteProvider(this),
             new WarpProvider(this),
             new ExitRangeProvider(this),

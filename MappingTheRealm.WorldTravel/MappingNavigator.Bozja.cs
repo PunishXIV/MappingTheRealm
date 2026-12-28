@@ -1,5 +1,7 @@
 using MappingTheRealm.WorldTravel.Enums;
+using MappingTheRealm.WorldTravel.Interfaces;
 using MappingTheRealm.WorldTravel.Models;
+using MappingTheRealm.WorldTravel.Runtime;
 using ContentFinderCondition = Lumina.Excel.Sheets.ContentFinderCondition;
 
 namespace MappingTheRealm.WorldTravel;
@@ -12,6 +14,56 @@ internal partial class MappingNavigator
     internal uint BozjaEntranceEventId { get; private set; }
 
     private static readonly uint[] BozjaZones = [735, 778];
+
+    internal sealed record BozjaShard(TerritoryNode Node, uint PlaceNameId, uint UnlockQuest)
+    {
+        public bool IsAttuned(RuntimeQueryContext ctx) => true; // TODO
+    }
+
+    // customtalk 721578 has all the bozja stuff
+    private List<BozjaShard> ReadBozjaAethernetShards()
+    {
+        var shards = new List<BozjaShard>();
+
+        (uint objId, uint placeName, uint questId)[] shardData = [
+            // bozja
+            (2011160, 3529,     0),
+            (2011162, 3530, 69481),
+            (2011163, 3531, 69484),
+            (2011142, 3575, 69484),
+
+            // zad
+            (2011572, 3664,     0),
+            (2011573, 3665, 69628),
+            (2011574, 3666, 69629),
+            (2011575, 3667, 69629)
+        ];
+
+        foreach (var (objId, placeName, questId) in shardData)
+        {
+            if (!EObjs.TryGetValue(objId, out var eobj))
+                continue;
+
+            foreach (var location in eobj.Location)
+                shards.Add(new BozjaShard(new TerritoryNode
+                {
+                    TerritoryId = location.TerritoryId,
+                    Position = location.Position3D,
+                    DistancedPosition = location.PositionInFront(3),
+                    Type = NodeType.BozjaAethernet,
+                    MetadataId = eobj.Id,
+                }, placeName, questId));
+        }
+
+        return shards;
+    }
+
+    internal List<BozjaShard> BozjaAethernetShards { get; }
+
+    private sealed class BozjaAethernetProvider(List<BozjaShard> shards) : IMovementProvider
+    {
+        public IEnumerable<TerritoryNode> GetAnchorNodes() => shards.Select(shard => shard.Node);
+    }
 
     private void AddBozjaWarps()
     {
@@ -33,15 +85,15 @@ internal partial class MappingNavigator
                 continue;
 
             var territory = duty.TerritoryType.RowId;
+            if (BozjaAethernetShards.Find(shard => shard.Node.TerritoryId == territory) is not { } camp)
+                continue;
 
             var warpId = BozjaWarpPrefix | territory;
-
-            // TODO: no hardcode
-            var bozjaCamp = new System.Numerics.Vector3(-201.94f, 5.027f, 846.96f);
+            var arrival = camp.Node.DistancedPosition ?? camp.Node.Position;
             var warp = new Warp(warpId, GetTerritoryPlaceName(territory), string.Empty, 1, [duty.UnlockCriteria.RowId], 0, 0, 0, false)
             {
                 DataId = npc.Id,
-                PopRange = new PopRange(warpId) { Location = new Location(territory, bozjaCamp.X, bozjaCamp.Y, bozjaCamp.Z, 0) },
+                PopRange = new PopRange(warpId) { Location = new Location(territory, arrival.X, arrival.Y, arrival.Z, 0) },
                 WarpType = WarpType.ENpc,
             };
             foreach (var source in npc.Location)

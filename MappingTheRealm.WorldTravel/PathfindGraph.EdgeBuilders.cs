@@ -124,6 +124,28 @@ internal partial class PathfindGraph
         }
     }
 
+    // TODO: combine with above
+    private void BuildBozjaAethernetEdges(MappingNavigator nav, WalkProvider walkProv)
+    {
+        var shards = nav.BozjaAethernetShards
+            .Select(shard => (Shard: shard, Node: walkProv.GetAnchorInstance(shard.Node)))
+            .Where(entry => _nodeToId.ContainsKey(entry.Node)).ToArray();
+        foreach (var (source, sourceNode) in shards)
+        foreach (var (target, targetNode) in shards)
+        {
+            if (sourceNode.TerritoryId != targetNode.TerritoryId || source.PlaceNameId == target.PlaceNameId)
+                continue;
+
+            _adjacency[_nodeToId[sourceNode]].Add(new GraphEdge(
+                _nodeToId[targetNode], MappingNavigator.TravelCostModel.AethernetFixedCost,
+                TravelMode.Aethernet, NodeType.BozjaAethernet,
+                $"{source.Node.MetadataId}:{target.PlaceNameId}:bozja",
+                () => GlobalState.Current is { } state && source.IsAttuned(state) && target.IsAttuned(state) &&
+                    state.ExcludedWarp != ((ulong)uint.MaxValue << 32 | source.Node.MetadataId)));
+            EdgeCount++;
+        }
+    }
+
     private void BuildFirmamentAethernetEdges(MappingNavigator nav, WalkProvider walkProv)
     {
         var destinations = nav.FirmamentShards.DistinctBy(shard => shard.PlaceNameId).ToArray();

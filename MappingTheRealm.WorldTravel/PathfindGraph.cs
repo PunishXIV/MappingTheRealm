@@ -54,7 +54,7 @@ internal partial class PathfindGraph
     public int EdgeCount { get; private set; }
 
     internal static bool CanWalkFrom(NodeType type) =>
-        type is NodeType.PopRange or NodeType.WksAethernet or NodeType.OccultAethernet or NodeType.ChocoboPorter;
+        type is NodeType.PopRange or NodeType.WksAethernet or NodeType.OccultAethernet or NodeType.BozjaAethernet or NodeType.ChocoboPorter;
 
     private static bool IsPorterApproach(GraphEdge edge) =>
         edge.DestType == NodeType.ChocoboPorter && edge.Mode != TravelMode.ChocoboPorter;
@@ -157,6 +157,7 @@ internal partial class PathfindGraph
         BuildAethernetEdges(aethernetByGroup, walkProv);
         BuildWksAethernetEdges(nav, walkProv);
         BuildOccultAethernetEdges(nav, walkProv);
+        BuildBozjaAethernetEdges(nav, walkProv);
         BuildFirmamentAethernetEdges(nav, walkProv);
         _aethernetArrivals = _adjacency.SelectMany(edges => edges)
             .Where(edge => edge.Mode == TravelMode.Aethernet).Select(edge => edge.ToNodeId).ToHashSet();

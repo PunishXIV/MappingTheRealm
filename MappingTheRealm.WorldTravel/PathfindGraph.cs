@@ -156,8 +156,8 @@ internal partial class PathfindGraph
         BuildWalkEdges(nav, walkProv, reachabilityData);
         BuildAethernetEdges(aethernetByGroup, walkProv);
         BuildWksAethernetEdges(nav, walkProv);
-        BuildOccultAethernetEdges(nav, walkProv);
-        BuildBozjaAethernetEdges(nav, walkProv);
+        BuildInstanceAethernetEdges(nav.OccultAethernetShards, walkProv);
+        BuildInstanceAethernetEdges(nav.BozjaAethernetShards, walkProv);
         BuildFirmamentAethernetEdges(nav, walkProv);
         _aethernetArrivals = _adjacency.SelectMany(edges => edges)
             .Where(edge => edge.Mode == TravelMode.Aethernet).Select(edge => edge.ToNodeId).ToHashSet();

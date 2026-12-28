@@ -15,9 +15,10 @@ internal partial class MappingNavigator
 
     private static readonly uint[] BozjaZones = [735, 778];
 
-    internal sealed record BozjaShard(TerritoryNode Node, uint PlaceNameId, uint UnlockQuest)
+    internal sealed record BozjaShard(TerritoryNode Node, uint PlaceNameId, uint UnlockQuest) : InstanceShard(Node, PlaceNameId)
     {
-        public bool IsAttuned(RuntimeQueryContext ctx) => true; // TODO
+        internal override string MetadataType => "bozja";
+        internal override bool IsAttuned(RuntimeQueryContext runtime) => true; // TODO
     }
 
     // customtalk 721578 has all the bozja stuff

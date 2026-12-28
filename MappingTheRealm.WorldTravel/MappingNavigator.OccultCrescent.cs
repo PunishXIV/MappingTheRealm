@@ -19,9 +19,10 @@ internal partial class MappingNavigator
 
     internal Location? OccultCrescentReturn { get; private set; }
 
-    internal sealed record OccultShard(TerritoryNode Node, uint PlaceNameId, ushort UnlockIndex)
+    internal sealed record OccultShard(TerritoryNode Node, uint PlaceNameId, ushort UnlockIndex) : InstanceShard(Node, PlaceNameId)
     {
-        internal bool IsAttuned(RuntimeQueryContext runtime) =>
+        internal override string MetadataType => "occult";
+        internal override bool IsAttuned(RuntimeQueryContext runtime) =>
             runtime.CurrentTerritory == Node.TerritoryId &&
             runtime.OccultAethernetAttunements is { } mask &&
             (UnlockIndex == ushort.MaxValue || (UnlockIndex < 24 && (mask & (1u << UnlockIndex)) != 0));

@@ -283,7 +283,7 @@ internal partial class MappingNavigator
             "housing" => Aetherytes.Values.FirstOrDefault(a => a.IsHousingAethernet &&
                 a.Location.TerritoryId == territory && a.SubIndex == id)?.Name,
             "wks" => WksAetherytes.Values.FirstOrDefault(a => a.TerritoryId == territory && a.TeleportIndex == id)?.Name,
-            "firmament" or "occult" => _gameData.GetExcelSheet<PlaceName>()?.GetRowOrDefault(id)?.Name.ExtractText(),
+            "firmament" or "occult" or "bozja" => _gameData.GetExcelSheet<PlaceName>()?.GetRowOrDefault(id)?.Name.ExtractText(),
             _ => null
         };
         return string.IsNullOrWhiteSpace(name) ? null : name;

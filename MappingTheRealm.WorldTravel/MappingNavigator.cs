@@ -11,6 +11,7 @@ using AetheryteSheet = Lumina.Excel.Sheets.Aetheryte;
 using Warp = MappingTheRealm.WorldTravel.Models.Warp;
 using WarpSheet = Lumina.Excel.Sheets.Warp;
 using QuestSheet = Lumina.Excel.Sheets.Quest;
+using MappingTheRealm.WorldTravel.Runtime;
 
 namespace MappingTheRealm.WorldTravel;
 
@@ -90,6 +91,13 @@ internal partial class MappingNavigator : IDisposable
         _gameData.GetExcelSheet<RawRow>(name: sheetName) is { } sheet && sheet.TryGetRow(rowId, out var row)
             ? row.ReadStringColumn(1).ExtractText().Trim()
             : string.Empty;
+
+
+    internal abstract record InstanceShard(TerritoryNode Node, uint PlaceNameId)
+    {
+        internal abstract string MetadataType { get; }
+        internal abstract bool IsAttuned(RuntimeQueryContext runtime);
+    }
 
     public bool IsInstanceContentWarp(uint warpId, out uint eventId)
     {

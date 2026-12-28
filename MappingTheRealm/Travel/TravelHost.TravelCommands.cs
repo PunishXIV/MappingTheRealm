@@ -1,7 +1,9 @@
 using System;
 using System.Linq;
+using System.Numerics;
 using System.Threading.Tasks;
 using Dalamud.Game;
+using Dalamud.Game.ClientState.Objects.Enums;
 using FFXIVClientStructs.FFXIV.Client.Game;
 using Lumina.Excel.Sheets;
 
@@ -30,6 +32,13 @@ internal sealed partial class TravelHost
             });
         }
 
+        if (words[0].Equals("interactable", StringComparison.OrdinalIgnoreCase))
+        {
+            if (words.Length != 2 || !uint.TryParse(words[1], out var baseId) || baseId == 0)
+                throw new InvalidOperationException("Use /mtr interactable <base ID>.");
+            return GoToInteractableAsync(baseId);
+        }
+
         if (words[0].Equals("gc", StringComparison.OrdinalIgnoreCase))
         {
             if (words.Length != 1) throw new InvalidOperationException("Use /mtr gc.");
@@ -46,8 +55,7 @@ internal sealed partial class TravelHost
             _ => null
         };
         if (residence is { } type)
-            return RunRouteAsync(UiOwner, "EnterResidence", type.ToString(),
-                (nav, token) => nav.EnterOwnedResidenceAsync(type, token));
+            return EnterResidenceAsync(type);
 
         if (words[0].Equals("address", StringComparison.OrdinalIgnoreCase))
         {
@@ -98,6 +106,41 @@ internal sealed partial class TravelHost
         }
 
         throw new InvalidOperationException("Use " + TravelCommandUsage + ".");
+    }
+
+    private async Task EnterResidenceAsync(EstateType type)
+    {
+        var requestedAt = StopGeneration;
+        World? home = null;
+        if (type != EstateType.ApartmentRoom)
+            home = await Svc.Framework.RunOnFrameworkThread(() =>
+                Svc.Objects.LocalPlayer is { } player && player.CurrentWorld.RowId != player.HomeWorld.RowId
+                    ? player.HomeWorld.ValueNullable : null);
+        if (home is { } destination)
+        {
+            await VisitWorldAsync(destination, UiOwner);
+            if (requestedAt != StopGeneration) throw new OperationCanceledException("Residence travel stopped.");
+        }
+
+        await RunRouteAsync(UiOwner, "EnterResidence", type.ToString(), async (nav, token) =>
+        {
+            if (home is { } world)
+                await WaitForWorldVisitAsync(() => HousingManager.GetOwnedHouseId(type).WorldId == world.RowId,
+                    10, $"The requested residence was not found on {world.Name.ExtractText()}.", token);
+            await nav.EnterOwnedResidenceAsync(type, token);
+        });
+    }
+
+    private Task GoToInteractableAsync(uint baseId)
+    {
+        var player = Svc.Objects.LocalPlayer;
+        var live = player is null ? null : Svc.Objects
+            .Where(o => o.BaseId == baseId && o.IsTargetable && o.ObjectKind is ObjectKind.EventNpc or ObjectKind.EventObj)
+            .MinBy(o => Vector3.DistanceSquared(o.Position, player.Position));
+        return live is not null
+            ? VisitInteractableAsync(Svc.ClientState.TerritoryType, live.Position, baseId, live.Name.TextValue)
+            : RunRouteAsync(UiOwner, "PathToNearestInteractable", $"base ID {baseId}",
+                (nav, token) => nav.PathToNearestActorAsync([baseId], ActorSearch.Interactable, token));
     }
 
     private static int MatchDistrict(string[] words, string district)

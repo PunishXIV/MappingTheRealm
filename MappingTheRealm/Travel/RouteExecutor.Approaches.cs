@@ -96,11 +96,13 @@ internal sealed partial class RouteExecutor
         return null;
     }
 
+    private (Vector3 Start, Vector3 Destination, MeasuredPath Path)? plannedWalk;
+
     private bool TrySubmitPlannedApproach(Vector3 destination, uint movementMode)
     {
         if (triedPlannedApproach) return false;
-        var walked = movementMode != 2 && destination == localInteractionApproach && plannedDoorWalk is { } door &&
-            Svc.Objects.LocalPlayer?.Position == door.Start && TrySubmitMove(destination, movementMode, path: door.Path);
+        var walked = movementMode != 2 && plannedWalk is { } walk && destination == walk.Destination &&
+            Svc.Objects.LocalPlayer?.Position == walk.Start && TrySubmitMove(destination, movementMode, path: walk.Path);
         if (!walked && !TrySubmitMove(destination, movementMode)) return false;
 
         triedPlannedApproach = true;
@@ -120,7 +122,9 @@ internal sealed partial class RouteExecutor
             return false;
 
         var position = target.Position;
-        var destination = localNavigation.FindNearbyGround(position, 5f, 3f);
+        var destination = movementMode != 2 && Svc.Objects.LocalPlayer is { } player
+            ? FindNpcWalkPoint(target, player.Position, GetCustomInteractionRange(command)) : null;
+        destination ??= localNavigation.FindNearbyGround(position, 5f, 3f);
         if (destination is not { } ground ||
             (triedPlannedApproach && Vector3.DistanceSquared(ground, command.Position) <= 0.25f * 0.25f) ||
             !TrySubmitMove(ground, movementMode))
@@ -131,6 +135,16 @@ internal sealed partial class RouteExecutor
         Svc.Log.Information("MappingTheRealm approaching live object {BaseId} (object ID {ObjectId}) at {Position}, planned waypoint {Waypoint}",
             target.BaseId, target.GameObjectId, position, command.Position);
         return true;
+    }
+
+    private Vector3? FindNpcWalkPoint(IGameObject target, Vector3 start, float range)
+    {
+        if (target.ObjectKind != Dalamud.Game.ClientState.Objects.Enums.ObjectKind.EventNpc ||
+            localNavigation.FindWalkableInteractionPoint(start, target.Position) is not { } point)
+            return null;
+        var delta = target.Position - point;
+        return WalkingPathValidation.IsMeasuredInteractionApproach(delta, range, IsInsideInteractionRange(target, delta, false))
+            ? point : null;
     }
 
     private bool TrySubmitNearbyApproach(IGameObject target, uint movementMode, Vector3? playerPosition = null)
@@ -164,7 +178,7 @@ internal sealed partial class RouteExecutor
     }
 
     private IEnumerable<Vector3> GetInteractionApproachFloors(Vector3 position, float radius, Vector3 preferred,
-        float groundHeight, float? aetheryteCombinedRadius)
+        float groundHeight, float? aetheryteCombinedRadius, float? eventObjectRange = null)
     {
         var seen = new HashSet<Vector3>();
         if (TryAddFloor(preferred, out var preferredFloor))
@@ -197,7 +211,9 @@ internal sealed partial class RouteExecutor
             var result = localNavigation.FindLandableFloor(probe with { Y = groundHeight + 2f }, 0.5f);
             floor = result.GetValueOrDefault();
             return result.HasValue &&
-                   WalkingPathValidation.IsInteractionApproachFloor(floor, position, radius, groundHeight, aetheryteCombinedRadius) &&
+                   (eventObjectRange is { } range
+                       ? WalkingPathValidation.CanApproachEventObject(position - floor, range)
+                       : WalkingPathValidation.IsInteractionApproachFloor(floor, position, radius, groundHeight, aetheryteCombinedRadius)) &&
                    seen.Add(floor);
         }
     }
@@ -243,7 +259,8 @@ internal sealed partial class RouteExecutor
                     planned.Destination - Vector3.UnitY * WalkingPathValidation.NpcLandingHoverHeight) <= 0.75f * 0.75f)
                 range = MathF.Max(range, Vector3.Distance(floor, target.Position) + 0.25f);
         }
-        var groundHeight = target.ObjectKind == Dalamud.Game.ClientState.Objects.Enums.ObjectKind.Aetheryte ? approachHeight : null;
+        var groundHeight = target.ObjectKind is Dalamud.Game.ClientState.Objects.Enums.ObjectKind.Aetheryte
+            or Dalamud.Game.ClientState.Objects.Enums.ObjectKind.EventObj ? approachHeight : null;
         if (player.Position.Y - floor.Y <= WalkingPathValidation.InteractionDescentHeight &&
             WalkingPathValidation.IsAboveInteractionFloor(player.Position, floor, target.Position, range, groundHeight) &&
             FindInteractionCollisionFloor(probe) is { } collisionFloor &&

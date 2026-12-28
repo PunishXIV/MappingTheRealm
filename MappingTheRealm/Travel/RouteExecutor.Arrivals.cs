@@ -135,8 +135,16 @@ internal sealed partial class RouteExecutor
         else if (interactionLandingStarted != default)
         {
             if (Svc.Condition[ConditionFlag.Swimming] || Svc.Objects.LocalPlayer is not { } descending ||
-                !WalkingPathValidation.StaysOverInteractionFloor(descending.Position, interactionLandingFloor))
+                !WalkingPathValidation.StaysOverInteractionFloor(descending.Position, interactionLandingFloor) &&
+                WalkingPathValidation.CheckBelowFloor(descending.Position, interactionLandingFloor, now - interactionLandingStarted)
+                    != WalkingPathValidation.BelowFloorAction.Wait)
                 failure = "The character left the verified landing area before the ground-only move.";
+            else if (Svc.Condition[ConditionFlag.InFlight] && IsReadyForMovement() &&
+                     now - interactionDescentAttemptAt >= TimeSpan.FromMilliseconds(200))
+            {
+                interactionDescentAttemptAt = now;
+                interactionDescent.TryStart(out _);
+            }
         }
         else if (now - interactionLandingHandoff >= TimeSpan.FromMilliseconds(150) &&
                  now - interactionDescentAttemptAt >= TimeSpan.FromMilliseconds(200) &&

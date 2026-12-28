@@ -22,6 +22,8 @@ internal sealed class RealmNavigator : IDisposable
     internal CoreTravelStep[] CurrentRouteSteps => executor.CurrentRouteSteps;
     internal int CurrentRouteStepIndex => executor.CurrentRouteStepIndex;
     internal TravelReport? ActiveReport { set => executor.ActiveReport = value; }
+    internal Task PathToDiscoveryBoxAsync(uint territory, ExploreBox box, float radius, CancellationToken token) =>
+        executor.PathToAreaAsync(territory, box.Center, radius, false, token, discovery: box);
     internal void RecordRouteActivity(string summary, string? detail = null) =>
         executor.RecordRouteActivity(summary, detail);
 
@@ -33,8 +35,8 @@ internal sealed class RealmNavigator : IDisposable
 
     internal Task<bool> VisitVistaAsync(Navigation.DiscoveryDestination vista, CancellationToken token, Func<bool>? canRecord = null) => executor.VisitVistaAsync(vista, token, canRecord);
 
-    public Task PathToAsync(uint territoryId, Vector3 position, CancellationToken token = default) =>
-        executor.PathToAsync(territoryId, position, token);
+    public Task PathToAsync(uint territoryId, Vector3 position, CancellationToken token = default, float maxGroundSnapDistance = 0) =>
+        executor.PathToAsync(territoryId, position, token, maxGroundSnapDistance);
 
     internal Task<bool> TryApproachFishingStandAsync(uint territoryId, Vector3 position, CancellationToken token) =>
         executor.TryApproachFishingStandAsync(territoryId, position, token);
@@ -86,34 +88,34 @@ internal sealed class RealmNavigator : IDisposable
         uint territoryId,
         Vector3 position,
         uint[] baseIds,
-        CancellationToken token = default) =>
-        executor.PathToAnyInteractableAsync(territoryId, position, baseIds, token);
+        CancellationToken token = default, float range = 0) =>
+        executor.PathToAnyInteractableAsync(territoryId, position, baseIds, token, range);
 
     public Task PathToHousingInteractableAsync(
         uint territoryId,
         Vector3 position,
         uint baseId,
         int ward,
-        CancellationToken token = default) =>
-        executor.PathToHousingInteractableAsync(territoryId, position, baseId, ward, token);
+        CancellationToken token = default, float range = 0) =>
+        executor.PathToHousingInteractableAsync(territoryId, position, baseId, ward, token, range);
 
-    public Task PathToEnpcAsync(uint enpcId, CancellationToken token = default) =>
-        executor.PathToEnpcAsync(enpcId, token);
+    public Task PathToEnpcAsync(uint enpcId, CancellationToken token = default, float range = 0) =>
+        executor.PathToEnpcAsync(enpcId, token, range);
 
     internal Task<WorldTravel.Connection[]> NetworkAsync(uint territory, CancellationToken token) => executor.NetworkAsync(territory,token);
     internal TravelPlace[] GetTravelPlaces() => executor.GetTravelPlaces();
     internal (uint BaseId, string Name, uint TerritoryId, Vector3 Position, Vector3 ApproachPosition)[] GetMenders() =>
         executor.GetMenders();
 
-    internal Task PathToNearestMenderAsync(CancellationToken token) => executor.PathToNearestMenderAsync(token);
+    internal Task PathToNearestMenderAsync(CancellationToken token, float range = 0) => executor.PathToNearestMenderAsync(token, range);
     internal Task<uint[]> GetTravelDestinationsAsync(uint territory, CancellationToken token) =>
         executor.GetTravelDestinationsAsync(territory, token);
     internal (int Nodes, int Edges) GetGraphSummary() => executor.GetGraphSummary();
 
     internal int CurrentHousingWard => executor.CurrentHousingWard;
 
-    internal Task PathToNearestActorAsync(uint[] ids, ActorSearch kind, CancellationToken token) =>
-        executor.PathToNearestActorAsync(ids, kind, token);
+    internal Task PathToNearestActorAsync(uint[] ids, ActorSearch kind, CancellationToken token, float range = 0) =>
+        executor.PathToNearestActorAsync(ids, kind, token, range);
 
     internal Task<int> FindClosestDestinationAsync((uint TerritoryId, Vector3 Position)[] destinations, CancellationToken token) =>
         executor.FindClosestDestinationAsync(destinations, token);

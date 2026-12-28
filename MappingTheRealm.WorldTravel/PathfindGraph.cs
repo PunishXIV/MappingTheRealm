@@ -230,7 +230,8 @@ internal partial class PathfindGraph
                 MappingNavigator.TravelCostModel.ZoneTransitionFixedCost,
                 TravelMode.MoonTravel,
                 NodeType.PopRange,
-                $"{route.NpcId}:{route.PlanetId}"));
+                $"{route.NpcId}:{route.PlanetId}",
+                () => GlobalState.Current?.ExcludedWarp != ((ulong)uint.MaxValue << 32 | route.NpcId)));
             EdgeCount++;
         }
 

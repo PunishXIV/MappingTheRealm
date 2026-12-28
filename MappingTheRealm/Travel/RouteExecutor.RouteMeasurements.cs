@@ -320,7 +320,7 @@ internal sealed partial class RouteExecutor
         {
             var reason = walkingIsFaster ? "Walking is faster than teleporting." : "The approach is shorter than the minimum teleport distance.";
             if (QueryOptions.Value == null) ActiveReport?.Record("Nearby teleport skipped",
-                $"Aetheryte {teleport.MetadataId}. {reason} Walk {walk.Length:F1} m, flight {flightLength:F1} m, minimum {minimumDistance} m.",
+                $"{teleport.Mode} {teleport.MetadataId}. {reason} Walk {walk.Length:F1} m, flight {flightLength:F1} m, minimum {minimumDistance} m.",
                 updateStatus: false);
             Svc.Log.Debug("MappingTheRealm skipped nearby teleport to aetheryte {AetheryteId}; walk {Walk:F1}, flight {Flight:F1}, minimum {Minimum}",
                 teleport.MetadataId, walk.Length, flightLength, minimumDistance);

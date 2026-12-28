@@ -96,6 +96,23 @@ internal partial class PathfindGraph
             if (nav.CurrentHopsToGoal.ContainsKey(territory) || territory == nav.CurrentGoal?.TerritoryId)
                 playerEdges.Add(edge);
         }
+
+        if (GetReturnEdge(nav, walkProv, playerNode) is { } home)
+            playerEdges.Add(home);
+    }
+
+    private GraphEdge? GetReturnEdge(MappingNavigator nav, WalkProvider walkProv, TerritoryNode origin)
+    {
+        if (!MappingConfig.UseAetherytes || GlobalState.Current is not { ReturnActionId: not 0 } state ||
+            nav.GetReturn(origin.TerritoryId) is not { } home || home.ActionId != state.ReturnActionId ||
+            state.ExcludedWarp == (ulong)home.ActionId << 32 || IsAtTeleportArrival(origin, home.Arrival) ||
+            !_nodeToId.TryGetValue(walkProv.GetAnchorInstance(home.Arrival), out var arrivalId))
+            return null;
+
+        var action = home.ActionId.ToString();
+        if (state.FlightChecks?.LocalTeleportChecks.TryGetValue((action, origin.TerritoryId, origin.Position), out var skip) == true && skip)
+            return null;
+        return new GraphEdge(arrivalId, MappingNavigator.TravelCostModel.ReturnFixedCost, TravelMode.Return, NodeType.PopRange, action);
     }
 
     private IEnumerable<GraphEdge> GetTeleportEdges(MappingNavigator nav, WalkProvider walkProv, TerritoryNode? origin = null)

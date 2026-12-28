@@ -122,6 +122,9 @@ internal sealed class CoreRouteExecution
             CoreTravelMode.EventPathMove when TryTwo(step.MetadataId, out var rideId, out var rideNpcId) =>
                 new(MappingCommandType.UseEventPathMove, step.To.Position, step.From.Position,
                     rideNpcId, rideId, 0, step.From.TerritoryId, step.To.TerritoryId),
+            CoreTravelMode.Return when TryOne(step.MetadataId, out var returnAction) =>
+                new(MappingCommandType.UseReturn, step.To.Position, null, returnAction,
+                    0, 0, step.From.TerritoryId, step.To.TerritoryId),
             _ => new(MappingCommandType.Failed),
         };
     }

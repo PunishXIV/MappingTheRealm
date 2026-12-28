@@ -13,21 +13,15 @@ internal partial class MappingNavigator
             _gameData.GetExcelSheet<WKSTerritoryInfo>() is not { } territoryInfo)
             return [];
 
-        var planets = territoryInfo.Select(row => row.TerritoryType.RowId).ToHashSet();
-        var (npcId, sourceLocation) = entrance.Npcs.SelectMany(npc => npc.Location, (npc, location) => (npc.Id, location))
-            .FirstOrDefault(candidate => !planets.Contains(candidate.location.TerritoryId));
-        if (sourceLocation is null)
-            return [];
-
-        var source = new TerritoryNode
+        var sources = entrance.Npcs.SelectMany(npc => npc.Location, (npc, location) => new TerritoryNode
         {
-            TerritoryId = sourceLocation.TerritoryId,
-            Position = sourceLocation.Position3D,
+            TerritoryId = location.TerritoryId,
+            Position = location.Position3D,
             Type = NodeType.MoonTravel,
-            MetadataId = npcId,
-        };
+            MetadataId = npc.Id,
+        }).ToArray();
 
-        var routes = new List<MoonTravelRoute>(4);
+        var routes = new List<MoonTravelRoute>();
         foreach (var row in territoryInfo)
         {
             var territoryId = row.TerritoryType.RowId;
@@ -55,8 +49,9 @@ internal partial class MappingNavigator
                 Type = NodeType.PopRange,
                 MetadataId = planetId,
             };
-            routes.Add(new MoonTravelRoute(
-                source, destination, npcId, planetId));
+            foreach (var source in sources)
+                if (source.TerritoryId != territoryId)
+                    routes.Add(new MoonTravelRoute(source, destination, source.MetadataId, planetId));
         }
 
         return routes;

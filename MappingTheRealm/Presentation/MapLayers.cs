@@ -119,7 +119,7 @@ internal sealed partial class GameFishingMap
             uint color = walking ? step.GroundMovement switch
             {
                 GroundMovementMode.Flight => Fly, GroundMovementMode.GroundMount => Mount, _ => Foot
-            } : step.Mode == TravelMode.Teleport ? Teleport : Transit;
+            } : step.Mode is TravelMode.Teleport or TravelMode.Return ? Teleport : Transit;
             if (to || !walking) view.Legend.Mark(color);
             var result = cached?[i] ?? default;
             bool hover = false;

@@ -24,7 +24,7 @@
   <data name="General" xml:space="preserve"><value>Général</value></data>
   <data name="Shortcuts" xml:space="preserve"><value>Raccourcis</value></data>
   <data name="Display" xml:space="preserve"><value>Affichage</value></data>
-  <data name="Map tools" xml:space="preserve"><value>Outils de carte</value></data>
+  <data name="Tools" xml:space="preserve"><value>Outils</value></data>
   <data name="Runtime diagnostics" xml:space="preserve"><value>Diagnostic d’exécution</value></data>
   <data name="Performance" xml:space="preserve"><value>Performances</value></data>
   <data name="Ground inspector" xml:space="preserve"><value>Inspection du sol</value></data>
@@ -56,7 +56,8 @@
   <data name="Stop on input" xml:space="preserve"><value>Arrêt sur saisie</value></data>
   <data name="Manual movement stops navigation. Off lets the route continue after your input." xml:space="preserve"><value>Un déplacement manuel arrête la navigation. Sinon, le trajet reprend après la saisie.</value></data>
   <data name="Mesh folder" xml:space="preserve"><value>Dossier des maillages</value></data>
-  <data name="Choose the same local folder on each client. Reload the plugin to apply. Existing files stay in place." xml:space="preserve"><value>Choisissez le même dossier local pour chaque client. Rechargez le plugin. Les fichiers existants restent en place.</value></data>
+  <data name="Choose the same local folder on each client. Existing files stay in place." xml:space="preserve"><value>Choisissez le même dossier local pour chaque client. Les fichiers existants restent en place.</value></data>
+  <data name="The new folder applies once travel and loading finish." xml:space="preserve"><value>Le nouveau dossier s’applique dès la fin du trajet et du chargement.</value></data>
   <data name="Choose folder" xml:space="preserve"><value>Choisir un dossier</value></data>
   <data name="Use default" xml:space="preserve"><value>Par défaut</value></data>
   <data name="Finish setup" xml:space="preserve"><value>Terminer</value></data>
@@ -75,7 +76,9 @@
   <data name="Build" xml:space="preserve"><value>Générer</value></data>
   <data name="Current zone" xml:space="preserve"><value>Zone actuelle</value></data>
   <data name="All zones" xml:space="preserve"><value>Toutes les zones</value></data>
-  <data name="Queue filtered zones" xml:space="preserve"><value>Ajouter les zones filtrées</value></data>
+  <data name="Add to queue" xml:space="preserve"><value>Ajouter à la file</value></data>
+  <data name="Build zones" xml:space="preserve"><value>Générer des zones</value></data>
+  <data name="{0} waiting" xml:space="preserve"><value>{0} en attente</value></data>
   <data name="Clear Eligible to include other layouts. Builds flight, ground and enabled jumps or fishing. Live layouts can require updates." xml:space="preserve"><value>Décochez « Recommandées » pour inclure les autres zones. Génère vol et sol, sauts et pêche si activés. Une mise à jour peut être nécessaire sur place.</value></data>
   <data name="Eligible" xml:space="preserve"><value>Recommandées</value></data>
   <data name="Cached" xml:space="preserve"><value>En cache</value></data>
@@ -152,6 +155,10 @@
   <data name="In world" xml:space="preserve"><value>En jeu</value></data>
   <data name="Lowest thread priority" xml:space="preserve"><value>Priorité minimale</value></data>
   <data name="Used CPU Core Amount" xml:space="preserve"><value>Cœurs CPU utilisés</value></data>
+  <data name="Build speed" xml:space="preserve"><value>Vitesse de génération</value></data>
+  <data name="Quiet" xml:space="preserve"><value>Discret</value></data>
+  <data name="Balanced" xml:space="preserve"><value>Équilibré</value></data>
+  <data name="Fast" xml:space="preserve"><value>Rapide</value></data>
   <data name="Max drop depth" xml:space="preserve"><value>Chute maximale</value></data>
   <data name="Release memory after builds" xml:space="preserve"><value>Libérer la mémoire après génération</value></data>
   <data name="Reroute when stuck" xml:space="preserve"><value>Recalculer en cas de blocage</value></data>
@@ -173,11 +180,11 @@
   <data name="Minimum teleport distance" xml:space="preserve"><value>Distance minimale de téléportation</value></data>
   <data name="Cost" xml:space="preserve"><value>Coût</value></data>
   <data name="Loaded" xml:space="preserve"><value>Chargé</value></data>
+  <data name="Loading" xml:space="preserve"><value>Chargement</value></data>
+  <data name="Updating" xml:space="preserve"><value>Mise à jour</value></data>
   <data name="Building" xml:space="preserve"><value>En cours</value></data>
   <data name="Queued" xml:space="preserve"><value>En attente</value></data>
   <data name="Reading layout" xml:space="preserve"><value>Lecture de la disposition</value></data>
-  <data name="Background generation" xml:space="preserve"><value>Génération en arrière-plan</value></data>
-  <data name="{0} new zones queued" xml:space="preserve"><value>{0} zones ajoutées</value></data>
   <data name="{0} zones" xml:space="preserve"><value>{0} zones</value></data>
   <data name="Open cache folder" xml:space="preserve"><value>Ouvrir le dossier du cache</value></data>
   <data name="Load or build zone data" xml:space="preserve"><value>Charger ou générer les données de zone</value></data>
@@ -208,18 +215,19 @@
   <data name="Setup.Transfers" xml:space="preserve"><value>Les éthérites permettent les longs trajets, le réseau urbain relie les éclats. Les passages utilisent des PNJ ou des portes et les porteurs suivent des lignes fixes. Retirer un service peut isoler une île.&#10;&#10;Augmente la distance minimale pour éviter les téléportations locales courtes.</value></data>
   <data name="Setup.Fares" xml:space="preserve"><value>Avec 1 200 gils et une réserve de 1 000, un trajet à 300 dépasse le budget. Zéro autorise la totalité du solde.&#10;&#10;Active le seuil pour préférer un trajet gratuit tant que payer ne fait pas gagner les secondes demandées. Sans seuil, un petit gain suffit. La réserve reste valable.</value></data>
   <data name="Setup.Profiles" xml:space="preserve"><value>Laisse « Current settings » pour utiliser tes choix précédents lors des voyages lancés dans MTR. Aucun profil n’est requis.&#10;&#10;Enregistre par exemple tes choix économiques sous un nom avant de relever ton budget. Un profil sélectionné peut remplacer les modifications suivantes jusqu’au retour à « Current settings ».</value></data>
-  <data name="Setup.Storage" xml:space="preserve"><value>Le dossier contient le terrain utilisé pour les trajets. Garde le dossier proposé pour un seul client. Plusieurs clients sur ce PC peuvent partager un dossier local accessible en écriture pour économiser de la place.&#10;&#10;Les bâtiments varient avec la progression. Plusieurs versions des dalles concernées peuvent coexister. Les anciens fichiers restent en place. Un dossier vide exige une nouvelle génération après rechargement.</value></data>
+  <data name="Setup.Storage" xml:space="preserve"><value>Le dossier contient le terrain utilisé pour les trajets. Garde le dossier proposé pour un seul client. Plusieurs clients sur ce PC peuvent partager un dossier local accessible en écriture pour économiser de la place.&#10;&#10;Les bâtiments varient avec la progression. Plusieurs versions des dalles concernées peuvent coexister. Les anciens fichiers restent en place. Un dossier vide exige une nouvelle génération.</value></data>
   <data name="Setup.Generation" xml:space="preserve"><value>Le chargement automatique vérifie le cache à chaque changement de zone. Désactive la génération automatique pour utiliser uniquement les fichiers compatibles. Sans chargement automatique, utilise /mtr reload dans chaque zone. Sans maillage au sol, les trajets à pied sont indisponibles ici.&#10;&#10;La pêche ajoute une recherche des positions et orientations. Laisse-la désactivée pour gagner du temps. Tu peux générer ces données à la demande et régler leur affichage séparément.</value></data>
   <data name="Setup.Jumps" xml:space="preserve"><value>Sauts et chutes relient des corniches inaccessibles à pied. Encore expérimentaux, ils peuvent échouer. Une zone sans cache avec 11 tâches a pris environ 21 secondes à pied et 68 au total avec sauts. La durée varie selon le terrain et le matériel.&#10;&#10;En combat, la chute est limitée à 9 m. Hors combat, le mode automatique autorise les chutes vérifiées sans limite de hauteur, même si tes PV sont réduits. Une chute peut te laisser à 1 PV. Désactive ce mode pour fixer une hauteur maximale.</value></data>
-  <data name="Setup.Resources" xml:space="preserve"><value>Le sol, les cartes de vol et les recherches de vol parallèles utilisent chacun au plus ce nombre de cœurs. Par défaut, la moitié des processeurs logiques est utilisée, arrondie à l’entier inférieur. Zéro les utilise tous sauf un. Au moins un processeur est toujours utilisé. Si les images ralentissent, baisse le nombre ou la priorité du calcul au sol.&#10;&#10;Clique sur la progression pour ouvrir la gestion des zones. Dans « Toutes les zones », prépare les données avant ton voyage. Réduire le nombre de cœurs laisse plus de temps au jeu mais peut allonger l’attente.</value></data>
+  <data name="Setup.Resources" xml:space="preserve"><value>Discret utilise un cœur par génération avec la priorité la plus basse. C’est bien plus long, surtout dans les grandes zones, mais le PC est moins sollicité. Équilibré utilise la moitié des processeurs logiques pour le sol et le vol, et un quart pour les sauts. Rapide les utilise tous sauf un. Personnalisé applique partout le nombre choisi. Les générations du sol et du vol peuvent se chevaucher, chacune avec ses propres cœurs.&#10;&#10;Clique sur la progression pour ouvrir la gestion des zones. Dans « Toutes les zones », prépare les données avant ton voyage. Réduire le nombre de cœurs laisse plus de temps au jeu mais peut allonger l’attente.</value></data>
   <data name="Setup.Flight" xml:space="preserve"><value>Le hasard varie le score des chemins. Zéro rend le choix plus stable. Une valeur élevée ne garantit pas un chemin différent.</value></data>
   <data name="Setup.Style" xml:space="preserve"><value>Direct suit les virages de près. Balanced et Gentle arrondissent les courbes au sol et en vol si possible et adoucissent les arrivées au sol. Passages étroits, sauts et arrivées précises peuvent rester identiques.&#10;&#10;L’alignement tourne la caméra avec toi. La hauteur règle l’angle. Désactive-le pour regarder librement.</value></data>
   <data name="Setup.Recovery" xml:space="preserve"><value>Si « Annuler en cas de déplacement manuel » est activé, déplacer ton personnage annule le trajet. Désactive cette option pour prendre la main en cours de route tout en gardant le trajet actif. Quand tu relâches les commandes, MTR tente de rejoindre le chemin prévu. Si ce n’est pas possible et que le trajet le permet, MTR recalcule le chemin depuis ta nouvelle position.&#10;&#10;La détection arrête le mouvement sous la vitesse minimale pendant tout le délai. Allonge-le en cas de fausse alerte. Réessayer cherche un autre trajet. Sinon tu restes sur place.</value></data>
+  <data name="Setup.Status" xml:space="preserve"><value>La barre d’état est une petite fenêtre déplaçable. Elle apparaît pendant un trajet ou une génération et affiche l’étape et la progression.&#10;&#10;L’entrée DTR affiche l’état en texte court dans la barre d’infos serveur, près de l’horloge du jeu. Elle remplace la barre d’état et reste visible au repos. Un clic gauche arrête le trajet et le déplacement, un clic droit ouvre MTR.</value></data>
   <data name="Setup.Map" xml:space="preserve"><value>La carte affiche le trajet en cours et l’aperçu avant le départ. Masque chaque ligne au besoin. La pêche exige des données générées. Les régions inconnues aident à explorer.&#10;&#10;Vert indique la marche, orange un transfert, rouge un sol isolé et cyan la plongée. Maintiens Maj sur un étage pour tester le trajet. Masquer un calque ne change pas le calcul.</value></data>
   <data name="Setup.World" xml:space="preserve"><value>Les points montrent les virages dans le monde. Avec les données de pêche, les positions indiquent où te placer et regarder. La carte reste indépendante.&#10;&#10;Les collisions montrent les surfaces physiques et peuvent masquer la vue. Laisse-les cachées sauf pour examiner une corniche ou un mur invisible.</value></data>
   <data name="Setup.Overlays" xml:space="preserve"><value>Ces options durent une session. Masque les tracés derrière les murs ou désactive ce filtre pour voir au-delà.&#10;&#10;La seconde option dégage les menus et exige une résolution identique pour le jeu et l’interface. Le calcul du trajet reste inchangé.</value></data>
   <data name="Report.Export" xml:space="preserve"><value>Enregistrer le diagnostic</value></data>
-  <data name="Report.Privacy" xml:space="preserve"><value>Enregistre localement les réglages, temps de génération, événements et coordonnées récentes du jeu en JSON. Aucun nom, message ou chemin de fichier. Vérifie avant de partager.</value></data>
+  <data name="Report.Privacy" xml:space="preserve"><value>Enregistre localement les réglages, temps de génération, événements, plugin appelant via IPC et coordonnées récentes du jeu en JSON. Sans noms de personnage, messages ni chemins de fichiers. Vérifie avant de partager.</value></data>
   <data name="Report.Saved" xml:space="preserve"><value>Rapport enregistré</value></data>
   <data name="Report.Error" xml:space="preserve"><value>Échec de l’enregistrement. Choisis un nouveau nom dans un dossier accessible en écriture.</value></data>
   <data name="Building meshes" xml:space="preserve"><value>Création des maillages</value></data>

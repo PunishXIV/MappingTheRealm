@@ -123,7 +123,7 @@ public sealed partial class GroundMeshManager
                     var p = ProgressOf(s);
                     using var process = Process.GetCurrentProcess();
                     var perch = s.Perches;
-                    Svc.Log.Information("Mesh for territory {Territory}: {Tiles} tiles ({Cached} cached, {Built} built), reused {ReusedAll} tiles, {MeshOnly} with new transfers, {Rebuilt} rebuilt, {Seconds} s, {Rate} tiles/s with {Workers} workers at {Priority} priority, {Polygons} polygons; " +
+                    Svc.Log.Information("Mesh for territory {Territory}: {Tiles} tiles ({Cached} cached, {Built} built), reused {ReusedAll} tiles, {MeshOnly} with new transfers, {Rebuilt} rebuilt, {Seconds} s, {Rate} tiles/s with {Workers} workers ({JumpWorkers} for jumps) at {Priority} priority, {Polygons} polygons; " +
                         "walking ready after {WalkReadySeconds} s; jumps ready after {NormalReadySeconds} s; extended gap fill on {ExtendedTiles} tiles until {ExtendedSeconds} s; " +
                         "worker time {SoupSeconds} s collecting soups, {BuildSeconds} s building; " +
                         "allocated {WorkerMb} MB in workers ({SoupMb} MB collecting soups), {PublishMb} MB in the publisher; {Gcs} GCs paused {GcPauseMs} ms; " +
@@ -131,7 +131,7 @@ public sealed partial class GroundMeshManager
                         "perches candidates {Candidates}, restored seed {RestoredSeed}, pairwise {RestoredPairwise}, shortcut {RestoredShortcut}, junk {Junk}, " +
                         "removed drop {RemovedDrop}, jump {RemovedJump}, walk jump {RemovedWalkJump}, standing jump {RemovedStandingJump}, sprint jump {RemovedSprintJump}, " +
                         "searches {Searches}, node limits {NodeLimitHits}, wall seconds {PerchWallSeconds}, cpu seconds {PerchCpuSeconds}; private bytes {PrivateBytes}",
-                        s.Territory, s.Total, s.Loaded, s.Built, s.ReusedAll, s.MeshOnly, s.Rebuilt, Fmt(seconds, "F1"), Fmt(seconds > 0 ? s.Total / seconds : 0, "F1"), s.Workers, s.BuildPriority, s.Polygons,
+                        s.Territory, s.Total, s.Loaded, s.Built, s.ReusedAll, s.MeshOnly, s.Rebuilt, Fmt(seconds, "F1"), Fmt(seconds > 0 ? s.Total / seconds : 0, "F1"), s.Workers, s.JumpWorkers, s.BuildPriority, s.Polygons,
                         Fmt(s.WalkReadySeconds, "F1"), Fmt(s.NormalReadySeconds, "F1"), s.ExtendedTiles, Fmt(s.ExtendedSeconds, "F1"),
                         Fmt(s.SoupTicks / (double)Stopwatch.Frequency, "F1"), Fmt(s.BuildTicks / (double)Stopwatch.Frequency, "F1"), Fmt(p.WorkerMb, "F0"),
                         Fmt(Interlocked.Read(ref s.SoupBytes) / 1048576.0, "F0"), Fmt(p.PublishMb, "F0"), p.Gcs, Fmt(p.GcPauseMs, "F0"),

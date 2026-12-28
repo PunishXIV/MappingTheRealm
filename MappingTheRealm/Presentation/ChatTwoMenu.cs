@@ -32,7 +32,7 @@ internal sealed class ChatTwoMenu : IDisposable
 
         void Draw(string id, PlayerPayload? sender, ulong contentId, Payload? payload, SeString? senderText, SeString? message)
         {
-            if (id != registration || !tools.MenuEnabled || Svc.Objects.LocalPlayer == null) return;
+            if (id != registration || !tools.ChatTwoEnabled || Svc.Objects.LocalPlayer == null) return;
             if (payload is MapLinkPayload clicked)
                 Link(clicked, 0);
             else if (message != null)

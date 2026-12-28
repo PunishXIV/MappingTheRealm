@@ -19,16 +19,20 @@ internal sealed partial class TravelHost
     internal IEnumerable<string> ProfileNames => configuration.Profiles.Keys.Prepend("Current settings");
     internal bool ProfileNameTaken(string name) => ProfileNames.Concat(RoutePolicies.Keys).Contains(name, StringComparer.OrdinalIgnoreCase);
 
-    private MappingConfiguration Resolve(string? owner, MovementOptions? options)
+    private MappingConfiguration Resolve(string? owner, MovementOptions? options, TravelReport? report = null)
     {
         var profile = options?.Profile ?? (owner == UiOwner ? configuration.ActiveProfile : null);
         var config = CurrentConfiguration();
+        MovementOptions? policy = null;
         if (profile != null && profile != "Current settings")
         {
-            if (!RoutePolicies.TryGetValue(profile,out var policy) && !configuration.Profiles.TryGetValue(profile,out policy))
+            if (!RoutePolicies.TryGetValue(profile,out policy) && !configuration.Profiles.TryGetValue(profile,out policy))
                 throw new ArgumentException($"Unknown travel profile '{profile}'.");
             config = config.WithMovementOptions(policy);
         }
-        return config.WithMovementOptions(options);
+        var effective = config.WithMovementOptions(options);
+        if (report != null)
+            report.Settings = Navigation.Settings.WorldTravelConfig.Replay.Capture(effective, policy, options, owner == UiOwner);
+        return effective;
     }
 }

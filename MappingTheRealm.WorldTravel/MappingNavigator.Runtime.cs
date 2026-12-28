@@ -348,6 +348,7 @@ internal partial class MappingNavigator
         public static readonly float FlySpeed = 20.0f;
         public static readonly float MountTransitionCost = 2.0f;
         public static readonly float TeleportFixedCost = 11.0f;
+        public static readonly float ReturnFixedCost = 9.0f;
         public static readonly float AethernetFixedCost = 3.0f;
         public static readonly float WarpNpcFixedCost = 6.0f;
         public static readonly float LocalWarpFixedCost = 7.0f;

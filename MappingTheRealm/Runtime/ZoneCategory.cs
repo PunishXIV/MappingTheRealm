@@ -2,6 +2,8 @@ namespace MappingTheRealm.Navigation;
 
 internal enum ZoneCategory { Overworld, Duties, Housing, Other, Unused }
 
+internal enum ZonePreset { Visit, Overworld, Duties }
+
 internal static class ZoneCategories
 {
     internal static ZoneCategory Classify(bool inUse, uint use, bool duty, bool questBattle, bool exclusive) =>
@@ -39,6 +41,13 @@ internal static class ZoneCategories
         _ when !string.IsNullOrWhiteSpace(contentType) => contentType,
         _ when questBattle => "Quest battles",
         _ => "Other",
+    };
+
+    internal static bool InPreset(ZonePreset preset, ZoneCategory category, ZoneBuildKind kind) => preset switch
+    {
+        ZonePreset.Overworld => category == ZoneCategory.Overworld,
+        ZonePreset.Duties => category == ZoneCategory.Overworld || category == ZoneCategory.Duties && kind != ZoneBuildKind.FieldVariant,
+        _ => false,
     };
 
     internal static bool RequiresLiveLayout(uint use) => use == 13;

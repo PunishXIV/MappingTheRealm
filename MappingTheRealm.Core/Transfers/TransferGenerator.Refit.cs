@@ -41,6 +41,29 @@ public sealed partial class TransferGenerator
         FitFromSampled(standing, takeoff, landing, direction, plannedRest, rates, frames, samples,
             out landingRate, sampledLandingTolerance, default);
 
+    internal JumpPlan? FitClimb(Vector3 standing, Vector3 takeoff, Vector3 landing, Vector2 direction,
+        float plannedRest, float[] rates, float[] frames, int samples, out float landingRate, CancellationToken cancel)
+    {
+        var plan = FitFromSampled(standing, takeoff, landing, direction, plannedRest, rates, frames, samples,
+            out landingRate, SampledLandingTolerance, cancel);
+        if (plan is not { Rest: > 0 } || landingRate >= 1 || landing.Y <= standing.Y ||
+            body.NearestSupport(landing, Replay.NearMiss, out _) ||
+            !body.GroundSphereSupport(landing, bodyParams.StepHeight, out _, out var contact) ||
+            contact.Y <= landing.Y + Replay.NearMiss)
+            return plan;
+        var inset = landing + new Vector3(direction.X, 0, direction.Y) * bodyParams.Radius;
+        if (!body.NearestSupport(inset, bodyParams.StepHeight, out var y) || y < contact.Y ||
+            y - standing.Y >= physics.Apex - Replay.NearMiss)
+            return plan;
+        inset.Y = y;
+        if (!body.Clear(inset) || !body.SweepClear(contact, inset)) return plan;
+        var alternative = FitFromSampled(standing, takeoff, inset, direction, plannedRest, rates, frames, samples,
+            out var rate, SampledLandingTolerance, cancel);
+        if (alternative == null || alternative.Value.Rest <= plan.Value.Rest || rate <= landingRate) return plan;
+        landingRate = rate;
+        return alternative;
+    }
+
     internal JumpPlan? FitFromSampled(Vector3 standing, Vector3 takeoff, Vector3 landing, Vector2 direction,
         float plannedRest, float[] rates, float[] frames, int samples, out float landingRate,
         float sampledLandingTolerance, CancellationToken cancel)
@@ -63,6 +86,8 @@ public sealed partial class TransferGenerator
         if (frames is null && float.IsNaN(reach)) return null;
         Span<int> order = stackalloc int[JumpVariants.Length];
         var count = StandingOrder(reach, plannedRest, order);
+        if (plannedRest == 0 && reach > PressPastTakeoff + Replay.NearMiss && UnderOverhang(takeoff, direction))
+            count = Math.Min(1, count);
         if (count == 0) return null;
         _ = rates[0];
         if (!body.Clear(standing))
@@ -91,6 +116,7 @@ public sealed partial class TransferGenerator
         var fringe = landing.Y - standing.Y >= physics.Apex - Replay.NearMiss &&
             !body.NearestSupport(landing, Replay.NearMiss, out _);
         var bestBumped = true;
+        var bestContacts = int.MaxValue;
         var secondPass = ReferenceEquals(replay, extendedReplay);
         for (var i = 0; i < order.Length; i++)
         {
@@ -115,6 +141,8 @@ public sealed partial class TransferGenerator
                 }
                 var successes = 0;
                 var score = 0;
+                var contacts = 0;
+                var compareContacts = bumped && bestBumped && !fringe && landing.Y > standing.Y;
                 var canWinTie = best is not { } chosen || bestBumped && !bumped
                     || bestBumped == bumped && error < chosen.LandingError;
                 for (var sample = 0; sample < samples; sample++)
@@ -129,11 +157,15 @@ public sealed partial class TransferGenerator
                     {
                         successes++;
                         score += fullCredit;
+                        if (result.HeldInAir) contacts += result.Bumps;
+                        if (rest > 0 && result.HeldInAir && !fringe && landing.Y > standing.Y &&
+                            OvershootsWithoutContact(pathFrames, result, turned, landing, sampledLandingTolerance))
+                            --score;
                         if (fringe && !CleanPeak(pathFrames, result, turned, landing, rates[0]))
                             --score;
                     }
                     var remainingBest = score + fullCredit * (samples - sample - 1);
-                    if (remainingBest < bestScore || !fringe && remainingBest == bestScore && !canWinTie)
+                    if (remainingBest < bestScore || !fringe && remainingBest == bestScore && !canWinTie && !compareContacts)
                         break;
                 }
                 if (score == fullCredit * samples && !bumped)
@@ -141,6 +173,8 @@ public sealed partial class TransferGenerator
                     landingRate = 1;
                     return new(kind, rest, error, turned);
                 }
+                if (compareContacts && contacts != bestContacts)
+                    canWinTie = contacts < bestContacts;
                 if (score > bestScore || score == bestScore && (successes > bestSuccesses ||
                     successes == bestSuccesses && canWinTie))
                 {
@@ -148,12 +182,24 @@ public sealed partial class TransferGenerator
                     bestScore = score;
                     bestSuccesses = successes;
                     bestBumped = bumped;
+                    bestContacts = contacts;
                 }
             }
         }
         if (frames is not null && best is not null)
             landingRate = (float)bestSuccesses / samples;
         return best;
+    }
+
+    private static bool OvershootsWithoutContact(List<ReplayFrame> frames, ReplayResult result, Vector2 direction, Vector3 landing, float tolerance)
+    {
+        foreach (var frame in frames)
+        {
+            if (!frame.Airborne) continue;
+            var remaining = landing - frame.Feet;
+            return result.TakeoffSpeed * result.AirSeconds > Vector2.Dot(new(remaining.X, remaining.Z), direction) + tolerance;
+        }
+        return false;
     }
 
     private bool CleanPeak(List<ReplayFrame> frames, ReplayResult result, Vector2 direction, Vector3 landing, float rate)

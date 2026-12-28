@@ -33,7 +33,7 @@ internal sealed class PerformancePage(NavigationSession session, WorldDiagnostic
     private bool warmup;
     private long idleStart;
     private bool Busy => session.Travel.IsPathing || session.Movement.TaskInProgress || session.Follower.Waypoints.Count != 0;
-    private static int Workers => NavigationPreferences.Current.Ground.WorkerCount;
+    private static int Workers => NavigationPreferences.Current.Ground.SearchWorkerCount;
 
     internal void Draw()
     {

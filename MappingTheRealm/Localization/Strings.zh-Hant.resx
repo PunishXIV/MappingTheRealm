@@ -24,7 +24,7 @@
   <data name="General" xml:space="preserve"><value>一般</value></data>
   <data name="Shortcuts" xml:space="preserve"><value>快捷鍵</value></data>
   <data name="Display" xml:space="preserve"><value>顯示</value></data>
-  <data name="Map tools" xml:space="preserve"><value>地圖工具</value></data>
+  <data name="Tools" xml:space="preserve"><value>??</value></data>
   <data name="Runtime diagnostics" xml:space="preserve"><value>執行診斷</value></data>
   <data name="Performance" xml:space="preserve"><value>效能</value></data>
   <data name="Ground inspector" xml:space="preserve"><value>地面檢查</value></data>
@@ -56,7 +56,8 @@
   <data name="Stop on input" xml:space="preserve"><value>手動操作時停止</value></data>
   <data name="Manual movement stops navigation. Off lets the route continue after your input." xml:space="preserve"><value>手動移動會停止導航。關閉後操作結束會繼續導航。</value></data>
   <data name="Mesh folder" xml:space="preserve"><value>網格資料夾</value></data>
-  <data name="Choose the same local folder on each client. Reload the plugin to apply. Existing files stay in place." xml:space="preserve"><value>各用戶端選擇同一本機資料夾並重新載入外掛。原檔案不會移動。</value></data>
+  <data name="Choose the same local folder on each client. Existing files stay in place." xml:space="preserve"><value>各用戶端選擇同一本機資料夾。原檔案不會移動。</value></data>
+  <data name="The new folder applies once travel and loading finish." xml:space="preserve"><value>移動和載入結束後將切換到新資料夾。</value></data>
   <data name="Choose folder" xml:space="preserve"><value>選擇資料夾</value></data>
   <data name="Use default" xml:space="preserve"><value>使用預設值</value></data>
   <data name="Finish setup" xml:space="preserve"><value>完成設定</value></data>
@@ -75,7 +76,9 @@
   <data name="Build" xml:space="preserve"><value>產生</value></data>
   <data name="Current zone" xml:space="preserve"><value>目前區域</value></data>
   <data name="All zones" xml:space="preserve"><value>所有區域</value></data>
-  <data name="Queue filtered zones" xml:space="preserve"><value>將篩選區域加入佇列</value></data>
+  <data name="Add to queue" xml:space="preserve"><value>加入佇列</value></data>
+  <data name="Build zones" xml:space="preserve"><value>產生區域</value></data>
+  <data name="{0} waiting" xml:space="preserve"><value>{0} 個等待中</value></data>
   <data name="Clear Eligible to include other layouts. Builds flight, ground and enabled jumps or fishing. Live layouts can require updates." xml:space="preserve"><value>取消推薦可包含其他區域。產生飛行、地面和已啟用的跳躍或釣點。進入後可能需要更新。</value></data>
   <data name="Eligible" xml:space="preserve"><value>推薦</value></data>
   <data name="Cached" xml:space="preserve"><value>已快取</value></data>
@@ -152,6 +155,10 @@
   <data name="In world" xml:space="preserve"><value>遊戲場景</value></data>
   <data name="Lowest thread priority" xml:space="preserve"><value>最低執行緒優先順序</value></data>
   <data name="Used CPU Core Amount" xml:space="preserve"><value>使用的 CPU 核心數</value></data>
+  <data name="Build speed" xml:space="preserve"><value>產生速度</value></data>
+  <data name="Quiet" xml:space="preserve"><value>低負載</value></data>
+  <data name="Balanced" xml:space="preserve"><value>均衡</value></data>
+  <data name="Fast" xml:space="preserve"><value>快速</value></data>
   <data name="Max drop depth" xml:space="preserve"><value>最大落差</value></data>
   <data name="Release memory after builds" xml:space="preserve"><value>產生後釋放記憶體</value></data>
   <data name="Reroute when stuck" xml:space="preserve"><value>卡住時重新尋路</value></data>
@@ -173,11 +180,11 @@
   <data name="Minimum teleport distance" xml:space="preserve"><value>最短傳送距離</value></data>
   <data name="Cost" xml:space="preserve"><value>費用</value></data>
   <data name="Loaded" xml:space="preserve"><value>已載入</value></data>
+  <data name="Loading" xml:space="preserve"><value>載入中</value></data>
+  <data name="Updating" xml:space="preserve"><value>更新中</value></data>
   <data name="Building" xml:space="preserve"><value>產生中</value></data>
   <data name="Queued" xml:space="preserve"><value>排隊中</value></data>
   <data name="Reading layout" xml:space="preserve"><value>讀取佈局</value></data>
-  <data name="Background generation" xml:space="preserve"><value>背景產生</value></data>
-  <data name="{0} new zones queued" xml:space="preserve"><value>已加入 {0} 個區域</value></data>
   <data name="{0} zones" xml:space="preserve"><value>{0} 個區域</value></data>
   <data name="Open cache folder" xml:space="preserve"><value>開啟快取資料夾</value></data>
   <data name="Load or build zone data" xml:space="preserve"><value>載入或產生區域資料</value></data>
@@ -208,18 +215,19 @@
   <data name="Setup.Transfers" xml:space="preserve"><value>大水晶用於遠端傳送，都市傳送網連接小水晶。區域轉移包括 NPC 和門，陸行鳥運輸走固定路線。關閉某項服務可能導致無法抵達孤島。&#10;&#10;提高最短距離可避免區域內短途傳送。</value></data>
   <data name="Setup.Fares" xml:space="preserve"><value>持有 1200 金幣並預留 1000 時，300 的費用就超出預算。設為零可用全部餘額。&#10;&#10;開啟時間條件後，只有至少節省指定秒數才優先付費，否則優先免費路線。關閉後少量提速也可付費，預留金額仍生效。</value></data>
   <data name="Setup.Profiles" xml:space="preserve"><value>保留 Current settings 即可讓從 MTR 發起的旅行使用前面的選擇。無需建立設定檔。&#10;&#10;例如提高預算前，可將省錢方案命名儲存。選取的設定檔可能覆蓋之後的修改，切回 Current settings 即可使用新設定。</value></data>
-  <data name="Setup.Storage" xml:space="preserve"><value>這裡儲存尋路地形。單一用戶端建議保留預設值，同一電腦的多個用戶端可選擇同一個可寫入的本機資料夾以節省空間。&#10;&#10;進度不同可能改變建築，相關地面區塊可儲存多個版本。原檔案不會搬移，選擇空資料夾後重新載入外掛會需要重新產生。</value></data>
+  <data name="Setup.Storage" xml:space="preserve"><value>這裡儲存尋路地形。單一用戶端建議保留預設值，同一電腦的多個用戶端可選擇同一個可寫入的本機資料夾以節省空間。&#10;&#10;進度不同可能改變建築，相關地面區塊可儲存多個版本。原檔案不會搬移，選擇空資料夾後需要重新產生。</value></data>
   <data name="Setup.Generation" xml:space="preserve"><value>自動載入會在切換區域時檢查快取。關閉自動產生後只使用相符的檔案。若同時關閉自動載入，請在每個區域使用 /mtr reload 手動載入或產生資料。關閉目前區域的地面網格後無法規劃步行路線。&#10;&#10;釣魚會額外搜尋站位和朝向。不常釣魚可關閉以縮短產生時間，按需產生後再單獨設定顯示。</value></data>
   <data name="Setup.Jumps" xml:space="preserve"><value>跳躍和落下能連接步行無法抵達的平台，但仍屬實驗功能，可能失誤。某區首次使用 11 個工作執行緒時僅步行約 21 秒，含跳躍共約 68 秒。實際取決於地形和硬體。&#10;&#10;戰鬥中最多下落 9 公尺。非戰鬥時，自動模式對已驗證的落差不設高度上限，即使體力未滿也一樣。下落後體力可能只剩 1 點。關閉自動模式可設定最大落差。</value></data>
-  <data name="Setup.Resources" xml:space="preserve"><value>地面產生、飛行地圖產生與並行飛行搜尋各自最多使用此核心數。預設使用一半的邏輯處理器，無條件捨去小數。設為 0 時僅保留一個邏輯處理器，其餘全部使用。兩種情況都至少使用一個。掉幀時可調低為較小正數或降低地面產生優先權。&#10;&#10;點擊浮動進度條開啟區域管理。在全部區域中可提前排隊產生。減少核心數能為遊戲保留更多處理時間，但可能延長等待。</value></data>
+  <data name="Setup.Resources" xml:space="preserve"><value>低負載模式下，每項產生工作以最低優先權使用一個核心。耗時會明顯增加，大型區域尤其如此，但電腦負擔較小。均衡模式使用一半的邏輯處理器產生地面和飛行資料，四分之一用於跳躍。快速模式僅保留一個邏輯處理器。自訂模式對所有產生工作使用你選擇的數量。地面與飛行產生可能同時進行，並各自占用核心。&#10;&#10;點擊浮動進度條開啟區域管理。在全部區域中可提前排隊產生。減少核心數能為遊戲保留更多處理時間，但可能延長等待。</value></data>
   <data name="Setup.Flight" xml:space="preserve"><value>隨機性會影響飛行路徑評分。0 的結果更穩定，提高也不保證每次路線都不同。</value></data>
   <data name="Setup.Style" xml:space="preserve"><value>Direct 緊跟轉折。Balanced 和 Gentle 會在空間足夠時平滑地面與飛行轉彎，並在地面抵達前減速。窄路、起跳和精確抵達可能沒有差別。&#10;&#10;相機對齊會跟隨移動方向，高度調整俯仰角。關閉後可自由觀察。</value></data>
   <data name="Setup.Recovery" xml:space="preserve"><value>開啟「手動移動時取消」後，手動移動角色會取消路線。關閉後，路線保持有效，你可以在途中接手操控。放開移動按鍵或搖桿後，MTR 會嘗試回到原路線。如果無法回到原路線，且該路線支援重新規劃，MTR 會從目前位置重新尋路。&#10;&#10;速度持續低於門檻並達到逾時時間就會停止。短暫停頓造成誤判時可延長時間。開啟重試會重新尋路，否則保持停止。</value></data>
+  <data name="Setup.Status" xml:space="preserve"><value>狀態列是可移動的小視窗，在移動或產生區域資料時顯示目前步驟和進度。&#10;&#10;DTR 項目在遊戲時鐘旁的伺服器資訊列中以短文字顯示狀態。它會取代狀態列，閒置時也保持顯示。左鍵點擊停止移動，右鍵點擊開啟 MTR。</value></data>
   <data name="Setup.Map" xml:space="preserve"><value>遊戲地圖可分別顯示行進路線和出發前預覽。釣點需已產生的資料，未探索區域可協助補全探索。&#10;&#10;綠色為步行，橙色為轉移，紅色為地面不連通，青色為潛水。停留在樓層上按住 Shift 可檢查路線。隱藏圖層不影響規劃。</value></data>
   <data name="Setup.World" xml:space="preserve"><value>路徑點讓你無需開啟地圖就能看見轉彎。釣魚資料可顯示站位和朝向。這些開關獨立於地圖。&#10;&#10;碰撞面會遮擋視線。平常建議關閉，檢查階梯或隱形牆時開啟。</value></data>
   <data name="Setup.Overlays" xml:space="preserve"><value>這兩項僅在本次執行有效。場景遮擋會隱藏牆後圖形，關閉可透過障礙查看。&#10;&#10;介面遮擋讓選單保持清晰。遊戲與介面解析度不同時不可用。兩項均不影響碰撞或路線選擇。</value></data>
   <data name="Report.Export" xml:space="preserve"><value>儲存診斷報告</value></data>
-  <data name="Report.Privacy" xml:space="preserve"><value>在本機 JSON 檔案中儲存設定、產生耗時、路線事件和近期遊戲內座標。不含姓名、聊天或檔案路徑。分享前請檢查。</value></data>
+  <data name="Report.Privacy" xml:space="preserve"><value>在本機 JSON 檔案中儲存設定、產生耗時、路線事件、發起 IPC 呼叫的外掛名稱和近期遊戲內座標。不含角色名稱、聊天或檔案路徑。分享前請檢查。</value></data>
   <data name="Report.Saved" xml:space="preserve"><value>已儲存</value></data>
   <data name="Report.Error" xml:space="preserve"><value>儲存失敗。請在可寫入的資料夾中選擇新檔名。</value></data>
   <data name="Building meshes" xml:space="preserve"><value>正在建立導航網格</value></data>

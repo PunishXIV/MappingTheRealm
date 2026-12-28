@@ -330,6 +330,10 @@ public static partial class GroundRoutes
         }
     }
 
+    internal static Vector3? WalkableInteractionPoint(NavWorld world, PointLocator locator, Vector3 from, Vector3 center, float halfHeight) =>
+        LocateStart(locator, ref from, out var start) && InteractionPoint(world, locator, start, center, out var point, halfHeight)
+            ? point : null;
+
     internal const float InteractionRadius = 5;
     private static bool InteractionPoint(NavWorld world, PointLocator locator, long start, Vector3 center, out Vector3 point, float halfHeight = 4f)
     {

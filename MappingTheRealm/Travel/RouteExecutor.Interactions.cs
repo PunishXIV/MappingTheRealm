@@ -50,7 +50,7 @@ internal sealed partial class RouteExecutor
         if (IsTerminalInteractable(command.TargetTerritoryId, command.Position))
             return GetTerminalInteractionTarget();
 
-        var ids = GetInteractionTargetIds(command, baseId, GetCustomInteractionRange(command));
+        var ids = GetInteractionTargetIds(command, baseId);
         var target = FindLiveInteractionTarget(ids, command.Position);
         return target is { IsTargetable: true } &&
                Vector3.Distance(target.Position, command.Position) <= 12f + target.HitboxRadius ? target : null;
@@ -70,7 +70,7 @@ internal sealed partial class RouteExecutor
             return details;
 
         var customRange = GetCustomInteractionRange(command);
-        var ids = GetInteractionTargetIds(command, baseId, customRange);
+        var ids = GetInteractionTargetIds(command, baseId);
         var target = FindLiveInteractionTargetForMove(command, baseId) ?? FindLiveInteractionTarget(ids, playerPosition);
         if (target is null)
             return $"{details} No matching live object was loaded for base ID(s) {string.Join(", ", ids.Take(16))}{(ids.Length > 16 ? ", ..." : string.Empty)}.";
@@ -112,8 +112,8 @@ internal sealed partial class RouteExecutor
         CurrentRouteStepIndex == CurrentRouteSteps.Length - 1 &&
         IsTerminalInteractable(command.TargetTerritoryId, command.Position) ? terminalInteractableRange : 0;
 
-    private uint[] GetInteractionTargetIds(MappingCommand command, uint baseId, float customRange) =>
-        customRange == 0 && IsTerminalInteractable(command.TargetTerritoryId, command.Position) &&
+    private uint[] GetInteractionTargetIds(MappingCommand command, uint baseId) =>
+        IsTerminalInteractable(command.TargetTerritoryId, command.Position) &&
         terminalInteractableBaseIds is { Length: > 1 } alternatives ? alternatives : [baseId];
 
     private static IGameObject? FindLiveInteractionTarget(uint[] ids, Vector3? referencePosition) =>

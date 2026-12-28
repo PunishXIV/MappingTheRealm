@@ -12,11 +12,19 @@ namespace MappingTheRealm.Navigation.Terrain;
 public static partial class GroundRoutes
 {
     internal static bool SupportedFinish(Func<Aabb, BodyQueries?> collision, Vector3 from, Vector3 goal,
-        IReadOnlyList<(Vector2 Min, Vector2 Max)> blocked)
+        IReadOnlyList<(Vector2 Min, Vector2 Max)> blocked, bool landed = false)
     {
         if (Vector3.DistanceSquared(from, goal) > 4 || CrossesChange(from, goal, blocked) ||
             collision(new Aabb(from, from).Encapsulate(goal).Expand(2)) is not { } body ||
             !body.Clear(from) || !body.Clear(goal) || !body.SweepClear(from, goal)) return false;
+        if (landed && !body.StandingFace(from, 0.1f, out _))
+        {
+            if (!body.GroundSphereSupport(from, GroundTiles.Body.StepHeight, out var plane, out var contact) ||
+                MathF.Abs(contact.Y - from.Y) > 0.08f || MathF.Abs(plane - from.Y) > GroundTiles.Body.StepHeight ||
+                Vector3.Dot((contact - from) with { Y = 0 }, goal - contact) <= 0 ||
+                !body.SweepClear(from, contact) || !Supported(body, contact, goal)) return false;
+            from.Y = plane;
+        }
         for (int i = 0; i <= 20; i++)
             if (!body.StandingFace(Vector3.Lerp(from, goal, i / 20f), 0.1f, out _)) return false;
         return true;
@@ -36,7 +44,8 @@ public static partial class GroundRoutes
 
         maxDrop = Math.Min(maxDrop, from.Y - goal.Y + 1);
         ReadOnlySpan<int> rates = [30, 36, 60, 90, 120, 144];
-        var replay = new Replay(body, GroundTiles.Body, new JumpPhysics());
+        var physics = new JumpPhysics();
+        var replay = new Replay(body, GroundTiles.Body, physics);
         var heading = MathF.Atan2(delta.Y, delta.X);
         var trace = new List<ReplayFrame>();
         var candidates = new List<(float Angle, Vector3 End, float Speed, int Frames)>();
@@ -81,7 +90,8 @@ public static partial class GroundRoutes
             return new(true, jump ? "jump from intermediate ledge" : "slow step from intermediate ledge", [from, end, goal],
                 Vector3.Distance(from, end) + Vector3.Distance(end, goal), default,
                 [new(0, TransferKind.Drop, direction, -1, -1)],
-                [new(TransferKind.Drop, 0, 0, direction, WalkOffDrop: depth) { WalkInput = speed / TransferGenerator.WalkSpeed, LedgeJump = jump }], 1);
+                [new(TransferKind.Drop, 0, 0, direction, WalkOffDrop: depth)
+                    { WalkInput = speed / (jump ? physics.RunSpeed : TransferGenerator.WalkSpeed), LedgeJump = jump }], 1);
         }
         return null;
 

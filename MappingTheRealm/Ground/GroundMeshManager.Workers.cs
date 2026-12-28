@@ -14,12 +14,12 @@ namespace MappingTheRealm.Navigation.Terrain;
 
 public sealed partial class GroundMeshManager
 {
-    private static bool Take(Session s, out (int X, int Z) tile, out TileJob kind)
+    private static bool Take(Session s, bool meshOnly, out (int X, int Z) tile, out TileJob kind)
     {
         lock (s.Gate)
             while (!s.Ended)
             {
-                if (s.Jobs.TryTake(s.NormalReadySeconds >= 0, out tile, out kind))
+                if ((!meshOnly || s.Jobs.HasMeshes) && s.Jobs.TryTake(s.NormalReadySeconds >= 0, out tile, out kind))
                     return true;
                 if ((!s.Reachable && s.NormalReady == s.Total && !s.Jobs.HasExtended) ||
                     (s.Reachable && s.Publication.Done == s.Total))
@@ -183,6 +183,7 @@ public sealed partial class GroundMeshManager
                         else s.Jobs.EnqueueWave(i);
                     }
                     s.WavePending = s.Jobs.WaveCount;
+                    if (s.WavePending > 0) s.HasTileWork = true;
                     Monitor.PulseAll(s.Gate);
                     while (!s.Ended && s.WavePending != 0) Monitor.Wait(s.Gate);
                     if (s.Ended) return;
@@ -211,7 +212,7 @@ public sealed partial class GroundMeshManager
             for (var i = 0; i < positions.Length; i++) output.Add((positions[i].X, positions[i].Z, waves.FinalTile(i)));
             var beforeFilter = new NavTile?[positions.Length];
             for (var i = 0; i < positions.Length; i++) beforeFilter[i] = output[i].Tile;
-            var perches = PerchFilter.Run(output, s.Seeds, s.Workers);
+            var perches = PerchFilter.Run(output, s.Seeds, s.JumpWorkers);
             cancel.ThrowIfCancellationRequested();
             var spanner = TransferSpanner.Run(output, cancel);
             Svc.Log.Information("Ground spanner for territory {Territory}: dropped {Dropped} of {Before} transfers, {NodeLimitHits} node limits, {Seconds} s",
@@ -258,7 +259,7 @@ public sealed partial class GroundMeshManager
         }
     }
 
-    private static void Work(Session s)
+    private static void Work(Session s, bool meshOnly)
     {
         var cancel = s.Cts.Token;
         var around = new List<NavTile>(8);
@@ -279,7 +280,7 @@ public sealed partial class GroundMeshManager
         var neighbours = new (int X, int Z)[8];
         try
         {
-            while (!cancel.IsCancellationRequested && Take(s, out var tile, out var kind))
+            while (!cancel.IsCancellationRequested && Take(s, meshOnly, out var tile, out var kind))
             {
                 NavTile? built = null;
                 TileFingerprint fingerprint = default;
@@ -387,6 +388,7 @@ public sealed partial class GroundMeshManager
                             {
                                 if (s.WithJumps)
                                 {
+                                    s.HasTileWork = true;
                                     var result = GenerateTransfers(s, tile, mesh, around, cancel);
                                     built = mesh.WithTransfers(result.Normal);
                                     if (result.State.HasExtendedWork)
@@ -459,6 +461,7 @@ public sealed partial class GroundMeshManager
                         }
                         else
                         {
+                            s.HasTileWork = true;
                             var body = Soup(s, tile.X, tile.Z);
                             built = GroundTiles.BuildMesh(body, tile.X, tile.Z, cancel, out var buildTicks);
                             Interlocked.Add(ref s.BuildTicks, buildTicks);
@@ -482,7 +485,6 @@ public sealed partial class GroundMeshManager
                     s.StoreMesh(tile, built);
                     if (kind == TileJob.Mesh)
                     {
-                        if (!validatedMeshHash.HasValue) s.ChangedTiles = true;
                         if (!s.Failed.Contains(tile))
                         {
                             s.Fingerprints[tile] = fingerprint;

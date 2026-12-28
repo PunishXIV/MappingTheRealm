@@ -46,6 +46,7 @@ public sealed partial class GroundMeshManager : IDisposable
     private sealed class Session(GroundScene state, string navmeshKey, uint optInTerritory, IReadOnlyDictionary<ColliderKey, ColliderSnapshot>? colliderBaseline, IReadOnlyDictionary<ulong, FFXIVClientStructs.FFXIV.Client.LayoutEngine.Transform> settledFilePoses, int x0, int z0, int x1, int z1, Vector3 position, string cacheFile, string tilesFile, string seedFile) : IDisposable
     {
         public readonly string CacheFile = cacheFile;
+        public readonly string Folder = Path.GetDirectoryName(cacheFile)!;
         public readonly string TilesFile = tilesFile;
         public readonly string SeedFile = seedFile;
         public ulong SceneHash = state.Hash;
@@ -134,7 +135,7 @@ public sealed partial class GroundMeshManager : IDisposable
         public int Loaded;
         public int Built;
         public int ReusedAll, MeshOnly, Rebuilt;
-        public bool ChangedTiles;
+        public volatile bool HasTileWork;
         public int OriginalEntryCount, RestoredVariants;
         public readonly Dictionary<(int X, int Z), TileReuse.WaveEntry> RestoredWaves = [];
         public readonly HashSet<(int X, int Z)> Failed = [];
@@ -150,7 +151,7 @@ public sealed partial class GroundMeshManager : IDisposable
         public long WorkerBytes;
         public long SoupTicks, BuildTicks;
         public long SoupBytes;
-        public int Workers;
+        public int Workers, JumpWorkers;
         public ThreadPriority BuildPriority;
         public bool IgnoreCache, CacheOnly;
         public volatile bool CacheMiss;
@@ -192,7 +193,7 @@ public sealed partial class GroundMeshManager : IDisposable
         public bool InRange((int X, int Z) t) => t.X >= X0 && t.X <= X1 && t.Z >= Z0 && t.Z <= Z1;
     }
 
-    private readonly DirectoryInfo cacheFolder;
+    private volatile DirectoryInfo cacheFolder;
     private readonly string seedFile;
     private string? pendingKey;
     private string? failedKey;
@@ -224,6 +225,22 @@ public sealed partial class GroundMeshManager : IDisposable
     {
         this.cacheFolder = cacheFolder;
         this.seedFile = seedFile;
+    }
+
+    internal void ChangeCacheFolder(DirectoryInfo folder)
+    {
+        cacheFolder = folder;
+        prebuildResults.Clear();
+        if (prebuild is { } building) PausePrebuild(building, "waiting for the current zone");
+        else if (preparingTerritory is { } reading)
+        {
+            StopPreparing();
+            prebuildQueue.Insert(0, reading);
+        }
+        pendingKey = null;
+        pendingStartId++;
+        failedKey = null;
+        if (session is { } s) End(s);
     }
 
     internal volatile FurnitureCollision? Furniture;
@@ -340,7 +357,7 @@ public sealed partial class GroundMeshManager : IDisposable
                 WaveCompleted = s.Waves != null && s.Polygons > 0 && s.WaveSeconds == 0 ? s.WaveCompleted : null,
                 Finalizing = s.WaveSeconds > 0 || phase == MeshPhase.Ready,
                 Work = MeshActivity.Ground(s.Loading, s.OriginalEntryCount > 0,
-                    s.ChangedTiles || s.Built > 0 || s.IgnoreTransfers || s.WithJumps && !s.JumpsComplete,
+                    s.HasTileWork || s.Built > 0,
                     s.LiveRebuilding || s.PendingJumps.Count != 0)
             };
         }
@@ -479,7 +496,7 @@ public sealed partial class GroundMeshManager : IDisposable
                 if (s != null) s.CheckRequested = false;
                 var scene = new SceneDefinition();
                 scene.FillFromActiveLayout();
-                navmesh.StabilizeLayout(scene);
+                navmesh.StabilizeGround(scene);
                 var furnishings = scene.RemoveRuntimeFurnishings(scene.IsCosmicExploration);
                 var plots = navmesh.Plots;
                 plots?.ApplyBases(scene);
@@ -544,11 +561,16 @@ public sealed partial class GroundMeshManager : IDisposable
             return;
         }
         s.Loading = true;
-        var workers = s.Workers = NavigationPreferences.Current.Ground.WorkerCount;
-        var priority = s.BuildPriority = prebuild || NavigationPreferences.Current.Ground.LowestPriority ? ThreadPriority.Lowest : ThreadPriority.BelowNormal;
+        var preferences = NavigationPreferences.Current.Ground;
+        var workers = s.Workers = preferences.WorkerCount;
+        var jumpWorkers = s.JumpWorkers = s.WithJumps ? preferences.JumpWorkerCount : workers;
+        var priority = s.BuildPriority = prebuild ? ThreadPriority.Lowest : preferences.BuildPriority;
         s.Threads.Add(NewThread(() => LoadAndStart(s), "MappingTheRealm ground loader"));
         for (var i = 0; i < workers; i++)
-            s.Threads.Add(NewThread(() => Work(s), $"MappingTheRealm ground worker {i}"));
+        {
+            var meshOnly = i >= jumpWorkers;
+            s.Threads.Add(NewThread(() => Work(s, meshOnly), $"MappingTheRealm ground worker {i}"));
+        }
         s.Threads.Add(NewThread(() => Publish(s), "MappingTheRealm ground publisher"));
         s.Coordinator = new Thread(Coordinate) { IsBackground = true, Priority = ThreadPriority.BelowNormal, Name = "MappingTheRealm ground waves" };
         s.Threads.Add(s.Coordinator);

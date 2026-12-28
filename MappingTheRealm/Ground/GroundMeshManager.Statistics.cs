@@ -34,7 +34,7 @@ public sealed partial class GroundMeshManager
         {
             if (session is not { } s) return default;
             lock (s.Gate)
-                return new(s.CacheFile, s.Workers, s.ReusedAll, s.MeshOnly, s.Rebuilt,
+                return new(s.CacheFile, s.WalkReadySeconds >= 0 ? s.JumpWorkers : s.Workers, s.ReusedAll, s.MeshOnly, s.Rebuilt,
                     s.Failed.Count, s.WithJumps, s.Totals);
         }
     }

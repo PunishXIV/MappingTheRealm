@@ -20,6 +20,22 @@ public sealed class GroundRoute(int capacity) : List<Waypoint>(capacity)
     internal Vector3? GateDestination { get; set; }
     internal bool Ride { get; init; }
     internal bool SprintIsLastResort { get; set; }
+    internal bool NeedsSprintWait(float cooldown)
+    {
+        if (cooldown <= 0) return true;
+        var required = cooldown * GroundMovementMath.RunSpeed(true) + RouteCursor.PreparationDistance;
+        var distance = 0f;
+        for (var i = 0; i < Count; ++i)
+        {
+            if (i > 0)
+            {
+                var delta = this[i].Position - this[i - 1].Position;
+                distance += new Vector2(delta.X, delta.Z).Length();
+            }
+            if (this[i].Transfer is { Plan.Sprint: true }) return distance < required;
+        }
+        return true;
+    }
     private readonly CancellationToken lifetime;
     private readonly PointLocator? locator;
 

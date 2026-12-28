@@ -25,6 +25,8 @@ internal sealed partial class NavigationSession : IDisposable
     internal ZoneGeneration Generation { get; }
     private readonly NavigationStorage storage;
     internal bool MeshFolderIsActive => storage.MeshFolderIsActive;
+    private System.IO.DirectoryInfo? pendingMeshFolder;
+    internal bool MeshFolderPending => pendingMeshFolder != null;
 
     private sealed class ZoneBuilder(NavigationSession session) : IZoneBuilder
     {
@@ -65,18 +67,42 @@ internal sealed partial class NavigationSession : IDisposable
             BindFishingEndpoints(plugin);
             BindExploration(plugin);
             BindAreas(plugin);
-            if (storage.MeshFolderIsActive && storage.Shared.SetupPrebuild is { } queued)
-            {
-                Ground.QueuePrebuild(queued.Where(NavigationPreferences.Current.GroundMeshWanted));
-                storage.Shared.SetupPrebuild = null;
-                plugin.SavePluginConfig(storage.Shared);
-            }
+            QueueSetupPrebuild();
         }
         catch (Exception error)
         {
             shutdown.Rollback(error);
             throw;
         }
+    }
+
+    private void QueueSetupPrebuild()
+    {
+        if (!storage.MeshFolderIsActive || storage.Shared.SetupPrebuild is not { } queued) return;
+        Ground.QueuePrebuild(queued.Where(NavigationPreferences.Current.GroundMeshWanted));
+        storage.Shared.SetupPrebuild = null;
+        Svc.PluginInterface.SavePluginConfig(storage.Shared);
+    }
+
+    internal void ChangeMeshFolder(string folder)
+    {
+        var opened = storage.OpenMeshFolder(folder);
+        storage.Shared.MeshFolder = folder;
+        Svc.PluginInterface.SavePluginConfig(storage.Shared);
+        pendingMeshFolder = storage.MeshFolderIsActive ? null : opened;
+    }
+
+    private void ApplyMeshFolder()
+    {
+        if (pendingMeshFolder is not { } folder || Travel.IsPathing || Movement.TaskInProgress || Follower.Waypoints.Count != 0 ||
+            Territory.PathfindInProgress || Svc.Condition[ConditionFlag.BetweenAreas] || Svc.Condition[ConditionFlag.BetweenAreas51])
+            return;
+        pendingMeshFolder = null;
+        storage.MeshCache = folder;
+        Ground.ChangeCacheFolder(folder);
+        Territory.ChangeCacheFolder(folder);
+        QueueSetupPrebuild();
+        Svc.Log.Information("Mesh folder changed to {Folder}", folder.FullName);
     }
 
     internal void Update(IFramework framework)
@@ -86,6 +112,7 @@ internal sealed partial class NavigationSession : IDisposable
         Territory.Update();
         if (!Territory.LayoutDeferred)
         {
+            ApplyMeshFolder();
             if (zoneTerritory != Svc.ClientState.TerritoryType) RefreshAreas();
             Ground.Update(Territory);
             Territory.AnnounceGround();

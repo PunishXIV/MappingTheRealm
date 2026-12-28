@@ -72,7 +72,7 @@ internal sealed class FailurePanel(NavigationSession session, Action currents, A
     private static string Diagnose(MeshSnapshot mesh,Vector3 start,Vector3 end,AvoidanceArea[] areas)
     {
         var p=new Vector2(end.X,end.Z);
-        if (areas.Any(a=>a.Ground && a.Penalty==0 && a.Intersects(p,p))) return "The destination is inside a ground exclusion. Check Settings → Map tools.";
+        if (areas.Any(a=>a.Ground && a.Penalty==0 && a.Intersects(p,p))) return "The destination is inside a ground exclusion. Check Settings → Tools.";
         if (!mesh.Locator.Nearest(end,new(2),3,out var goal,out _)) return "No walkable surface near this elevation. Check the floor in the map inspector.";
         var origin=mesh.Locator.Locate(start);
         if (origin==PolyRef.None) return "The current position is off the ground mesh.";

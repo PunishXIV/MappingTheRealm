@@ -140,15 +140,16 @@ internal sealed class GroundCommands(NavigationSession navigation, MainWindow wi
         else if (args.Length == 3 && args[1] == "threads" && int.TryParse(args[2], out var threads) &&
                  threads >= 0 && threads <= Environment.ProcessorCount)
         {
+            NavigationPreferences.Current.Ground.Speed = threads == 0 ? BuildSpeed.Balanced : BuildSpeed.Custom;
             NavigationPreferences.Current.Ground.BuildThreads = threads;
             NavigationPreferences.Current.NotifyModified();
-            Svc.Chat.Print($"Used CPU core amount: {threads}{(threads == 0 ? " (automatic)" : "")}. Applies to the next session; use /mtr groundmesh rebuild.");
+            Svc.Chat.Print($"{(threads == 0 ? "Build speed: Balanced" : $"Used CPU core amount: {threads}")}. Applies to the next session; use /mtr groundmesh rebuild.");
         }
         else if (args.Length == 3 && args[1] == "lowest" && args[2] is "on" or "off")
         {
             NavigationPreferences.Current.Ground.LowestPriority = args[2] == "on";
             NavigationPreferences.Current.NotifyModified();
-            Svc.Chat.Print($"Ground build lowest priority: {args[2]}. Applies to the next session; use /mtr groundmesh rebuild.");
+            Svc.Chat.Print($"Lowest build priority: {args[2]}. Applies to the next session; use /mtr groundmesh rebuild.");
         }
         else if (args.Length == 1)
         {

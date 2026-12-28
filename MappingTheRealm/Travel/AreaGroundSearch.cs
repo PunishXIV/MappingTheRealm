@@ -2,11 +2,22 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
+using System.Threading.Tasks;
 
 namespace MappingTheRealm;
 
 internal static class AreaGroundSearch
 {
+    internal static void ValidateSnapDistance(float distance)
+    {
+        if (!float.IsFinite(distance) || distance < 0)
+            throw new ArgumentOutOfRangeException(nameof(distance), distance, "MaxGroundSnapDistance must be finite and nonnegative.");
+    }
+
+    internal static Vector3[] GroundSnapCandidates(Vector3 start, Vector3 point, float distance,
+        Func<Vector3, float, float, Vector3?> nearest) =>
+        distance > 0 ? FindCandidates(start, point, distance, true, nearest, _ => null, preferCenter: true) : [];
+
     internal static bool InRange(Vector3 point, Vector3 center, float radius, bool includeHeight)
     {
         var delta = point - center;
@@ -16,6 +27,32 @@ internal static class AreaGroundSearch
 
     internal static bool AtDiveVista(Vector3 point, Vector3 center, float radius, bool diving) =>
         diving && InRange(point, center, radius, includeHeight: true);
+
+    internal static async Task<bool?> HasDirectApproachAsync(Vector3 point, bool flightFirst,
+        Func<Vector3, Task<bool?>> flight, Func<Vector3, Task<bool>> walk)
+    {
+        if (!flightFirst && await walk(point).ConfigureAwait(false)) return true;
+        var result = await flight(point).ConfigureAwait(false);
+        if (flightFirst && result != true && await walk(point).ConfigureAwait(false)) return true;
+        return result;
+    }
+
+    internal static IEnumerable<Vector3> VistaLandingsAlongPath(IReadOnlyList<Vector3> path, Vector3 floor, Func<Vector3, bool> canLand)
+    {
+        for (int i = path.Count - 2; i > 0; --i)
+            if (path[i].Y > floor.Y && canLand(path[i])) yield return path[i];
+    }
+
+    internal static async Task<Vector3?> FindVistaWalkAsync(Vector3[] candidates, Func<Vector3, Task<bool>> reachable,
+        Vector3? crossingGoal = null, Vector3? alreadyChecked = null)
+    {
+        foreach (var point in candidates)
+        {
+            if (point == alreadyChecked || crossingGoal.HasValue && point != crossingGoal) continue;
+            if (await reachable(point).ConfigureAwait(false)) return point;
+        }
+        return null;
+    }
 
     internal static Vector3[] FindCandidates(Vector3 start, Vector3 center, float radius, bool includeHeight,
         Func<Vector3, float, float, Vector3?> findNearbyGround, Func<Vector3, Vector3?> findMapFlagFloor,

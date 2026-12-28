@@ -61,6 +61,14 @@ public sealed partial class TerritoryNavigation
         ApplyLayoutStates(scene);
     }
 
+    internal bool IsEncounterWall(ulong key) => encounterArenas.ContainsKey((uint)(key >> 32));
+
+    internal void StabilizeGround(SceneDefinition scene)
+    {
+        StabilizeLayout(scene);
+        scene.OpenEncounterArenas(encounterArenas);
+    }
+
     private unsafe void ApplyLayoutStates(SceneDefinition scene)
     {
         scene.ApplyDoorStates(fileDoors, fileDoorLeaves, fileRaisedDoorLeaves);

@@ -227,6 +227,9 @@ internal static unsafe class ClientStructsRuntime
             var actions = ActionManager.Instance();
             context.CanSprint = actions is not null &&
                                 actions->GetActionStatus(ActionType.GeneralAction, 4) == 0;
+            if (navigator.GetReturn(context.CurrentTerritory) is { } home && actions is not null &&
+                actions->GetActionStatus(ActionType.Action, home.ActionId) == 0)
+                context.ReturnActionId = home.ActionId;
         }
         catch { }
 
@@ -314,6 +317,14 @@ internal static unsafe class ClientStructsRuntime
         var status = actions->GetActionStatus(ActionType.GeneralAction, TeleportGeneralAction,
             checkRecastActive: false, checkCastingActive: false, outOptExtraInfo: &permission);
         return IsTeleportRestriction(status, permission);
+    }
+
+    internal static bool UseReturn(uint actionId)
+    {
+        var actions = ActionManager.Instance();
+        var player = Control.GetLocalPlayer();
+        return actions is not null && player is not null && actions->GetActionStatus(ActionType.Action, actionId) == 0 &&
+            actions->UseAction(ActionType.Action, actionId, player->GetGameObjectId());
     }
 
     internal static bool IsTeleportRestriction(uint status, uint permission) =>

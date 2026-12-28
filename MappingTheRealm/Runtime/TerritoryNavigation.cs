@@ -143,12 +143,18 @@ public sealed partial class TerritoryNavigation : IDisposable
 	internal TerritoryWorkQueue Work => _work;
 	public bool PathfindInProgress => _work.Searches > 0;
 
-	private readonly DirectoryInfo _cacheDir;
+	private volatile DirectoryInfo _cacheDir;
 
 	public TerritoryNavigation(DirectoryInfo cacheDir)
 	{
 		_cacheDir = cacheDir;
 		cacheDir.Create();
+	}
+
+	internal void ChangeCacheFolder(DirectoryInfo folder)
+	{
+		_cacheDir = folder;
+		if (CurrentKey.Length > 0) ReloadLayout(true, !NavigationPreferences.Current.AutoBuild);
 	}
 
 	public void Dispose() => Retire();

@@ -110,6 +110,13 @@ internal sealed partial class RouteExecutor : IDisposable
         return started;
     }
 
+    private bool CheckFlightFirst(Vector3 start, Vector3 goal) =>
+        !requireGroundTravel && useFlight &&
+        Vector3.Distance(start, goal) > Math.Max(localWalkThreshold, minMountDistance) &&
+        !localNavigation.IsDivePosition(start) && !localNavigation.IsDivePosition(goal);
+
+    private sealed record VistaWalk(Vector3 Floor, MeasuredPath Path, object Areas, object Collision);
+
     private async Task<bool> BeginPathAsync(
         uint startTerritoryId,
         Vector3 start,
@@ -117,7 +124,7 @@ internal sealed partial class RouteExecutor : IDisposable
         Vector3 goal,
         CancellationToken cancellationToken,
         ulong excludedWarp,
-        Predicate<Vector3>? areaContains, bool transportOnly)
+        Predicate<Vector3>? areaContains, bool transportOnly, VistaWalk? vistaWalk)
     {
         ObjectDisposedException.ThrowIf(disposed, this);
         var queryCancellation = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
@@ -200,24 +207,35 @@ internal sealed partial class RouteExecutor : IDisposable
                     : null;
                 if (airborneNpc && crystalApproach is null)
                     interactionApproach = await TryNpcLandingAsync(start, queryCancellation.Token).ConfigureAwait(false);
-                var checkedFlight = areaContains is null && interactionApproach is null && crystalApproach is null &&
+                var checkedFlight = (!terminal || areaContains is null) && interactionApproach is null && crystalApproach is null &&
                     (terminal || localNavigation.IsReady) &&
-                    !requireGroundTravel && useFlight && routeFlightChecks != null &&
+                    routeFlightChecks != null &&
                     !routeFlightChecks.GroundAlternatives.ContainsKey(new(startTerritoryId, start, goal)) &&
-                    Vector3.Distance(start, goal) > Math.Max(localWalkThreshold, minMountDistance) &&
-                    !localNavigation.IsDivePosition(start) && !localNavigation.IsDivePosition(goal);
+                    CheckFlightFirst(start, goal);
                 if (checkedFlight)
                     directFlightLength = await FindDirectFlightLengthAsync(startTerritoryId, start, goal, queryCancellation.Token,
                         checks: routeFlightChecks, recordFailure: !terminal).ConfigureAwait(false);
                 if (directFlightLength is { } flight &&
                     routeFlightChecks?.Landings.ContainsKey(new(startTerritoryId, start, goal)) == false &&
-                    WalkingPathValidation.FlightBeatsGround(goal - start, terminal ? terminalInteractableRange : 0, flight))
+                    WalkingPathValidation.FlightBeatsGround(goal - start, terminal ? terminalInteractableRange : null, flight))
                     directGoalReachable = false;
+                else if (vistaWalk is { } finish && Vector3.DistanceSquared(start, finish.Floor) <= 0.25f * 0.25f &&
+                    ReferenceEquals(finish.Areas, localNavigation.AvoidanceAreas) &&
+                    ReferenceEquals(finish.Collision, localNavigation.Ground?.CollisionVersion()) &&
+                    localNavigation.IsCurrent(finish.Path))
+                {
+                    plannedWalk = (start, goal, finish.Path);
+                    directWalkLength = RouteLength.Measure(finish.Path, start, goal);
+                    directGoalReachable = true;
+                }
                 else if (interactionApproach is null)
                 {
                     var directPath = await FindDirectPath(start, goal, queryCancellation.Token).ConfigureAwait(false);
                     directGoalReachable = directPath.Reachable;
                     directWalkLength = directPath.Length;
+                    if (areaContains != null && requireUnmountedTravel && requireGroundTravel &&
+                        directPath.Path is { HasMeasuredGroundEnd: true } measured)
+                        plannedWalk = (start, goal, measured);
                     if (checkedFlight && routeFlightChecks?.FailedDirect is { } failed)
                         routeFlightChecks.FailedDirect = directGoalReachable.HasValue ? (failed.Leg, directWalkLength) : null;
                     directWalkPartialEnd = directPath.PartialEnd;
@@ -247,7 +265,11 @@ internal sealed partial class RouteExecutor : IDisposable
                         Svc.Log.Information("MappingTheRealm planning to reachable ground {Approach} near interactable {BaseId} at {Goal}",
                             approach.Position, terminalInteractableBaseId, goal);
                         goal = approach.Position;
-                        checkedFlight = false;
+                        checkedFlight = checkedFlight && !approach.Flying && directFlightLength is null &&
+                            await Svc.Framework.RunOnFrameworkThread(() => IsTerminalNpc(GetTerminalInteractionTarget()))
+                                .WaitAsync(queryCancellation.Token).ConfigureAwait(false);
+                        if (checkedFlight && routeFlightChecks != null)
+                            routeFlightChecks.FailedDirect = (new(startTerritoryId, start, goal), approach.Length);
                         directFlightLength = null;
                         directGoalReachable = approach.Flying ? null : true;
                         directWalkLength = approach.Flying ? null : approach.Length;
@@ -289,8 +311,9 @@ internal sealed partial class RouteExecutor : IDisposable
                 if (directFlightLength.HasValue)
                     routeFlightChecks?.Confirmed.Add(new(startTerritoryId, start, goal));
                 var endpointDistance = Vector3.Distance(start, goal);
-                if (directFlightLength is null && endpointDistance <= localWalkThreshold &&
-                    directWalkLength is { } length && length <= localWalkThreshold)
+                if (directFlightLength is null && directWalkLength is { } length &&
+                    (endpointDistance <= localWalkThreshold && length <= localWalkThreshold ||
+                     requireGroundTravel && requireUnmountedTravel && vistaWalk != null && plannedWalk != null))
                 {
                     var startedLocal = await RunSnapshotQueryAsync(
                         startTerritoryId,
@@ -303,10 +326,9 @@ internal sealed partial class RouteExecutor : IDisposable
                     if (startedLocal)
                     {
                         RecordRouteActivity("Selected direct local route",
-                            $"Walking path is {length:F1} m within the {localWalkThreshold:F1} m local route threshold.");
+                            $"Walking path is {length:F1} m.");
                         Svc.Log.Information(
-                            "MappingTheRealm selected direct local route: {Length:F1} <= {Threshold:F1}",
-                            length, localWalkThreshold);
+                            "MappingTheRealm selected direct local route: {Length:F1} m", length);
                     }
                     await ResetExecutionStateAsync(startedLocal, queryCancellation.Token).ConfigureAwait(false);
                     return startedLocal;
@@ -345,7 +367,8 @@ internal sealed partial class RouteExecutor : IDisposable
     private bool IsLocalGoalComplete(uint territoryId, Vector3 start, Vector3 goal)
     {
         if (IsTerminalInteractable(territoryId, goal))
-            return IsTerminalInteractionReady(Svc.Objects.LocalPlayer?.Position ?? start, "local precheck", logRejected: true);
+            return IsTerminalInteractionReady(Svc.Objects.LocalPlayer?.Position ?? start, "local precheck",
+                logRejected: true, allowDiving: localNavigation.IsDivePosition(goal));
         return Vector3.DistanceSquared(start, goal) <= 1.5f * 1.5f;
     }
 

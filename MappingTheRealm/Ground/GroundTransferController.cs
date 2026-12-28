@@ -1,6 +1,7 @@
 using System;
 using System.Globalization;
 using System.Numerics;
+using MappingTheRealm.Geometry;
 using MappingTheRealm.Ground;
 using MappingTheRealm.Transfers;
 
@@ -59,6 +60,7 @@ internal struct OffLevelWatch
 
 public sealed class GroundTransferController
 {
+    private static readonly float NearApex = new JumpPhysics().Apex - BodyQueries.FringeSag;
     private const float MovingPressShort = 0.03f;
     private const float SprintPressSpeed = 7.4f;
     private static readonly float WindUp = new JumpPhysics().WindUp;
@@ -67,6 +69,7 @@ public sealed class GroundTransferController
     private JumpPlan _plan;
     private Vector3 _last;
     private bool _haveLast, _linedUp, _settled, _backing, _refitRequested, _pressed, _airborneSeen, _risen;
+    private bool _canDeferLaunch;
     private int _still, _grounded;
     private float _bestShortfall, _touchdownSeconds;
     private float _runUpTime, _running, _blocked, _lastSpeed, _sincePress = -1, _launchY, _missedLandingSeconds;
@@ -97,6 +100,7 @@ public sealed class GroundTransferController
         _current = null;
         _expired = null;
         _haveLast = _linedUp = _settled = _backing = _refitRequested = _pressed = _airborneSeen = _risen = false;
+        _canDeferLaunch = false;
         _still = _grounded = 0;
         _bestShortfall = _touchdownSeconds = 0;
         _runUpTime = _running = _blocked = _lastSpeed = 0;
@@ -156,6 +160,7 @@ public sealed class GroundTransferController
     {
         _refitRequested = false;
         _settled = true;
+        _canDeferLaunch = plan.HasValue && rate * WindUp > 1;
         if (plan is { } fitted)
         {
             _plan = fitted with { Sprint = _plan.Sprint };
@@ -305,16 +310,20 @@ public sealed class GroundTransferController
             var aim = DirectionAim(here, at, takeoff.Y, dir);
             return new(true, aim, walk, false, null, TransferOutcome.None, null);
         }
-        var stop = at - dir * (_plan.StandingDistance ?? (_plan.Rest + 0.1f));
+        var shortRunUp = transfer.Plan.Rest > 0 && !transfer.Plan.StandingDistance.HasValue &&
+            landing.Y - takeoff.Y >= NearApex;
+        var precise = transfer.Plan.StandingDistance.HasValue || shortRunUp;
+        const float positioningError = 0.01f;
+        var stop = at - dir * (_plan.StandingDistance ?? (precise ? _plan.Rest : _plan.Rest + 0.1f));
         var stopAim = new Vector3(stop.X, takeoff.Y, stop.Y);
         if (!_settled)
         {
             var walk = Vector2.Distance(here, stop) <= 1.5f ? WalkToggle.On : WalkToggle.Leave;
-            var tolerance = _plan.StandingDistance.HasValue ? 0.01f : 0.1f;
+            var tolerance = precise ? positioningError : 0.1f;
             if (Vector2.Distance(here, stop) > tolerance && !_refitRequested)
             {
                 _still = 0;
-                return new(true, stopAim, walk, false, null, TransferOutcome.None, null, _plan.StandingDistance.HasValue);
+                return new(true, stopAim, walk, false, null, TransferOutcome.None, null, precise);
             }
             _still = hadPrevious && Vector3.DistanceSquared(position, previous) < 1e-4f ? _still + 1 : 0;
             if (_still < 3 || _refitRequested)
@@ -323,7 +332,14 @@ public sealed class GroundTransferController
             return new(true, position, walk, false,
                 new(position, takeoff, landing, dir, _plan.Rest), TransferOutcome.None, "refit");
         }
-        if (_plan.Rest <= 0 || 30 * _running >= TransferGenerator.PressSpeed(_plan.Rest) || along >= 0)
+        if (_canDeferLaunch && _running == 0 && dt >= WindUp && hadPrevious &&
+            Vector3.DistanceSquared(position, previous) < 1e-4f)
+        {
+            _canDeferLaunch = false;
+            return new(true, position, WalkToggle.Leave, false, null, TransferOutcome.None, null);
+        }
+        if (_plan.Rest <= 0 || 30 * _running >= TransferGenerator.PressSpeed(_plan.Rest) ||
+            along >= (shortRunUp ? positioningError : 0))
             return Press(position, landing, WalkToggle.Off);
         _running += dt;
         var runAim = here + dir;

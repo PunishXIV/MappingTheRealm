@@ -222,7 +222,41 @@ internal sealed partial class RouteExecutor
         }
     }
 
+    private void UpdateReturn(MappingCommand command, ref CommandResult outcome)
+    {
+        var now = DateTime.UtcNow;
+        if (commandPhase == 0)
+        {
+            if (IsReadyForMovement(requireNavmesh: false) && AddonHelper.IsScreenReady() && !TravelPlayer.IsMoving &&
+                WorldTravel.GameInterop.ClientStructsRuntime.UseReturn(command.PrimaryId))
+            {
+                commandPhase = 1;
+                commandStarted = now;
+                return;
+            }
+        }
+        else if (TransitionCompleted(command))
+        {
+            teleportArrival = command.TargetTerritoryId;
+            outcome.Complete = true;
+            return;
+        }
+
+        if (now - commandStarted <= TimeSpan.FromSeconds(commandPhase == 0 ? 10 : observedTransition ? 60 : 12)) return;
+        outcome.Failed = true;
+        outcome.FailureReason = commandPhase == 0 ? "Return could not be used." : "Return did not complete.";
+        outcome.UnavailableWarp = (ulong)command.PrimaryId << 32;
+    }
+
     private void UpdateMoonTravel(MappingCommand command, ref CommandResult outcome)
+    {
+        AdvanceMoonTravel(command, ref outcome);
+        if (!outcome.Failed) return;
+        outcome.UnavailableWarp = (ulong)uint.MaxValue << 32 | command.PrimaryId;
+        outcome.FailureReason = "The cosmic exploration transport did not start or finish in time.";
+    }
+
+    private void AdvanceMoonTravel(MappingCommand command, ref CommandResult outcome)
     {
         if (commandPhase == 0)
         {

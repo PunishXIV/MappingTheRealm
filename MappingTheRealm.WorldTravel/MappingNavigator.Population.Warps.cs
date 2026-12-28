@@ -6,6 +6,7 @@ using Lumina.Excel.Sheets;
 using MappingTheRealm.WorldTravel.Enums;
 using MappingTheRealm.WorldTravel.GameData;
 using MappingTheRealm.WorldTravel.Models;
+using MappingTheRealm.WorldTravel.Runtime;
 using Warp = MappingTheRealm.WorldTravel.Models.Warp;
 using WarpSheet = Lumina.Excel.Sheets.Warp;
 
@@ -37,6 +38,8 @@ internal partial class MappingNavigator
 
         var warp = new Warp(IslandSanctuaryWarpId, option, confirmation, 1, [quest], 0, 0, 0, false)
         {
+            AvailabilityCheck = () => GlobalState.Current is not { } state ||
+                state.CompletedQuestIds.Contains(quest) || state.ActiveQuestSequences.GetValueOrDefault(quest) == 255,
             DataId = ferryman.Id,
             PopRange = new PopRange(IslandSanctuaryWarpId) { Location = arrival },
             WarpType = WarpType.ENpc,

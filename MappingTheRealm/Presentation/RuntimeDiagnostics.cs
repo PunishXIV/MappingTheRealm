@@ -39,7 +39,7 @@ internal sealed class RuntimeDiagnostics(NavigationSession session)
         {
             var recording = NavigationRecording.Active != null;
             using (ImRaii.Disabled(recording || recorder.Saving))
-                if (ImGui.Button("Start recording")) recorder.Start();
+                if (ImGui.Button("Start recording")) recorder.Start(session.Travel);
             ImGui.SameLine();
             using (ImRaii.Disabled(!recording))
                 if (ImGui.Button("Stop and save ZIP")) recorder.Stop();

@@ -12,7 +12,7 @@ internal sealed partial class ZonePage
     private int calibrationRevision = -1;
     private List<Area>? calibratedCatalog;
 
-    private void DrawBuildEstimate(string label, IEnumerable<Area> areas, Dictionary<string, ZoneBuildCache>? cache)
+    private (int Count, ZoneBuildTime Time) EstimateBuild(IEnumerable<Area> areas, Dictionary<string, ZoneBuildCache>? cache)
     {
         var ground = session.Ground;
         var source = catalog!.Result;
@@ -31,7 +31,6 @@ internal sealed partial class ZonePage
         var prefs = NavigationPreferences.Current;
         int cores = prefs.Ground.WorkerCount;
         bool jumps = prefs.Ground.AllowJumps;
-        double seconds = 0;
         double groundSeconds = 0;
         double jumpSeconds = 0;
         double flightSeconds = 0;
@@ -42,25 +41,31 @@ internal sealed partial class ZonePage
             var files = cache == null ? ZoneBuildCache.None
                 : cache.GetValueOrDefault(area.Key) | cache.GetValueOrDefault(area.BuildKey);
             var build = area.Build.Estimate(cores, cores, jumps,
-                prefs.Ground.AutoBuildFishing, files, calibration.Factor(area.Build, jumps));
+                prefs.Ground.AutoBuildFishing, files, calibration.Factor(area.Build, jumps), prefs.Ground.JumpWorkerCount);
             double pacedTotal = Math.Max(GroundMeshManager.PrebuildPollSeconds, build.Total);
-            seconds += pacedTotal;
             groundSeconds += build.Ground + (pacedTotal - build.Total);
             jumpSeconds += build.Jumps;
             flightSeconds += build.Flight;
             fishingSeconds += build.Fishing;
             count++;
         }
+        return (count, new(groundSeconds, jumpSeconds, flightSeconds, fishingSeconds));
+    }
+
+    private void DrawBuildEstimate(string label, IEnumerable<Area> areas, Dictionary<string, ZoneBuildCache>? cache)
+    {
+        var (count, time) = EstimateBuild(areas, cache);
         if (count == 0) return;
-        var duration = EstimateTime(seconds);
+        var preferences = NavigationPreferences.Current.Ground;
+        var duration = EstimateTime(time.Total);
         var culture = CultureInfo.CurrentCulture;
         var layouts = count == 1 ? L.T("1 layout") : string.Format(culture, L.T("{0} layouts"), count);
         ImGui.TextWrapped(string.Format(culture, L.T("{0} · {1} · about {2} of build time"), L.T(label), layouts, duration));
-        ImGui.TextWrapped($"{L.T("Used CPU Core Amount")}: {cores}");
-        var stages = new List<string>(4) { Stage("Ground and setup", groundSeconds) };
-        if (jumps) stages.Add(Stage("Jumps", jumpSeconds));
-        if (flightSeconds > 0) stages.Add(Stage("Flight", flightSeconds));
-        if (fishingSeconds > 0) stages.Add(Stage("Fishing", fishingSeconds));
+        ImGui.TextWrapped($"{L.T("Build speed")}: {L.T(preferences.Speed.ToString())}");
+        var stages = new List<string>(4) { Stage("Ground and setup", time.Ground) };
+        if (preferences.AllowJumps) stages.Add(Stage("Jumps", time.Jumps));
+        if (time.Flight > 0) stages.Add(Stage("Flight", time.Flight));
+        if (time.Fishing > 0) stages.Add(Stage("Fishing", time.Fishing));
         ImGui.TextWrapped(string.Join(" · ", stages));
         if (ImGui.IsItemHovered())
         {
@@ -68,7 +73,7 @@ internal sealed partial class ZonePage
             ImGui.SetTooltip($"{files}\n{L.T("Ground includes layout setup, cache checks and queue pacing. Jump work can overlap walking mesh generation, so the split is approximate.")}\n{L.T("The estimate learns from completed cold ground builds in this session. Pauses for free memory or the current zone are excluded.")}");
         }
 
-        static string Stage(string name, double time) => $"{L.T(name)} {EstimateTime(time)}";
+        static string Stage(string name, double seconds) => $"{L.T(name)} {EstimateTime(seconds)}";
     }
 
     private static string EstimateTime(double seconds)

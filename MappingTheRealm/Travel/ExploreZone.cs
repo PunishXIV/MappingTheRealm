@@ -21,6 +21,20 @@ internal sealed record ExploreBox(Vector3 Center, Vector3 Size, float Yaw, bool 
 
     internal Vector2 Corner(float x, float z) => new Vector2(Center.X, Center.Z) +
         Vector2.Transform(new Vector2(x * Size.X, z * Size.Z), Matrix3x2.CreateRotation(-Yaw));
+
+    internal IEnumerable<Vector3> FlightTargets(Vector3 start)
+    {
+        var points = new List<Vector3> { Center };
+        for (int x = -1; x <= 1; x++)
+        for (int z = -1; z <= 1; z++)
+        {
+            if (x == 0 && z == 0) continue;
+            var scale = Cylinder && x != 0 && z != 0 ? 0.6f : 0.85f;
+            var p = Corner(x * scale, z * scale);
+            points.Add(new(p.X, Center.Y, p.Y));
+        }
+        return points.Where(Contains).OrderBy(p => Vector3.DistanceSquared(start, p));
+    }
 }
 
 internal sealed record ExploreRegion(byte Id, ExploreBox[] Boxes);

@@ -218,7 +218,7 @@ internal sealed class GuidedTravel(NavigationSession session) : IDisposable
             else if (waypoints.IsFaulted || waypoints.IsCanceled)
                 status = "Local path unavailable";
         }
-        else if (step.FromTerritoryId == current && step.Mode != TravelMode.Teleport)
+        else if (step.FromTerritoryId == current && step.Mode is not (TravelMode.Teleport or TravelMode.Return))
         {
             marker = step.From;
         }
@@ -270,6 +270,7 @@ internal sealed class GuidedTravel(NavigationSession session) : IDisposable
         return step.Mode switch
         {
             TravelMode.Teleport => $"Teleport to {crystal ?? zone}",
+            TravelMode.Return => "Use Return",
             TravelMode.Aethernet => $"Aethernet to {session.Travel.ShardName(step) ?? zone}",
             TravelMode.ExitRange => $"Exit to {zone}",
             TravelMode.Walk => step.GroundMovement switch

@@ -131,7 +131,8 @@ internal sealed class LegacyNavigationIpc(NavigationSession session) : IDisposab
         {
             gate.RegisterAction((points, fly) =>
             {
-                NavigationRecording.Active?.Record("IPC Path.MoveTo", $"fly={fly} count={points.Count} goal={points.LastOrDefault()}");
+                NavigationRecording.Active?.Record("IPC Path.MoveTo", $"fly={fly} count={points.Count} goal={points.LastOrDefault()}",
+                    ipcCaller: gate.GetContext()?.SourcePlugin?.InternalName);
                 if (!CanMove()) throw new InvalidOperationException("Local movement is unavailable.");
                 var route = points.ConvertAll(p => new Waypoint(Position(p)));
                 if (route.Count > 0 && Svc.Objects.LocalPlayer is { } player &&
@@ -147,7 +148,7 @@ internal sealed class LegacyNavigationIpc(NavigationSession session) : IDisposab
         });
         Publish(ipc.GetIpcProvider<object>(Channel("Path.Stop")), (life, gate) => life.PublishAction(gate, () =>
         {
-            NavigationRecording.Active?.Record("IPC Path.Stop");
+            NavigationRecording.Active?.Record("IPC Path.Stop", ipcCaller: gate.GetContext()?.SourcePlugin?.InternalName);
             if (Svc.Framework.IsInFrameworkUpdateThread && !session.Travel.IsPathing)
                 session.Movement.Stop();
         }));
@@ -157,13 +158,13 @@ internal sealed class LegacyNavigationIpc(NavigationSession session) : IDisposab
         Publish(ipc.GetIpcProvider<List<Vector3>>(Channel("Path.ListWaypoints")), (life, gate) => life.PublishFunc(gate,
             () => session.Follower.Waypoints.Select(point => point.Position).ToList()));
         Publish(ipc.GetIpcProvider<Vector3, bool, bool>(Channel("SimpleMove.PathfindAndMoveTo")), (life, gate) => life.PublishFunc(gate,
-            (point, fly) => PlanMove(point, fly, null)));
+            (point, fly) => PlanMove(point, fly, null, gate.GetContext()?.SourcePlugin?.InternalName)));
         Publish(ipc.GetIpcProvider<Vector3, bool, float, bool>(Channel("SimpleMove.PathfindAndMoveCloseTo")), (life, gate) => life.PublishFunc(gate,
-            (point, fly, range) => PlanMove(point, fly, range)));
-        bool PlanMove(Vector3 point, bool fly, float? range)
+            (point, fly, range) => PlanMove(point, fly, range, gate.GetContext()?.SourcePlugin?.InternalName)));
+        bool PlanMove(Vector3 point, bool fly, float? range, string? caller)
         {
             var accepted = CanMove() && session.Movement.MoveTo(Position(point), fly, range.HasValue ? Extent(range.Value) : 0);
-            NavigationRecording.Active?.Record("IPC SimpleMove", $"{point} fly={fly} range={range} accepted={accepted}");
+            NavigationRecording.Active?.Record("IPC SimpleMove", $"{point} fly={fly} range={range} accepted={accepted}", ipcCaller: caller);
             return accepted;
         }
         Publish(ipc.GetIpcProvider<bool>(Channel("SimpleMove.PathfindInProgress")), (life, gate) => life.PublishFunc(gate, () => session.Movement.TaskInProgress));

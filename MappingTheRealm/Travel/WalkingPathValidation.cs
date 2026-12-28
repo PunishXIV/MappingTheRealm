@@ -24,7 +24,7 @@ internal static class WalkingPathValidation
     internal static bool NeedsShardApproach(bool inRange, bool rangeRejected) => rangeRejected || !inRange;
 
     internal static bool PrefersCloseInteraction(ObjectKind kind, Vector3 delta) =>
-        kind is ObjectKind.EventNpc or ObjectKind.EventObj &&
+        kind == ObjectKind.EventObj &&
         delta.LengthSquared() > CloseInteractionRange * CloseInteractionRange;
 
     internal static bool IsMeasuredInteractionApproach(Vector3 delta, float requestedRange, bool insideNormalRange) =>
@@ -39,12 +39,15 @@ internal static class WalkingPathValidation
     internal static bool CheckVistaLandings(bool? reachable, float? walkLength, float walkThreshold, uint mountDistance) =>
         reachable != true || walkLength > Math.Max(walkThreshold, mountDistance);
 
-    internal static bool FlightBeatsGround(Vector3 delta, float requestedRange, float flightLength) =>
+    internal static bool FlightBeatsGround(Vector3 delta, float? interactionRange, float flightLength) =>
         WorldTravel.MappingNavigator.TravelCostModel.FlightTravelCost(flightLength, false) <
-        (MathF.Sqrt(HorizontalSquared(delta)) - UnloadedApproachRadius(requestedRange)) /
+        (MathF.Sqrt(HorizontalSquared(delta)) - (interactionRange is { } range ? UnloadedApproachRadius(range) : 0)) /
         WorldTravel.MappingNavigator.TravelCostModel.MountGroundSpeed2;
 
     internal static float UnloadedApproachRadius(float requestedRange) => requestedRange > 0 ? requestedRange : 7f;
+
+    internal static float InteractionSearchRadius(float range, bool npc, bool submergedObject) =>
+        npc || submergedObject ? MathF.Min(UnloadedApproachRadius(range), npc ? 6f : 3f) : 0f;
 
     internal static Vector3 PreferredApproach(Vector3 position, float radius, Vector3? partialEnd) =>
         partialEnd is { } end && Vector3.DistanceSquared(end, position) <= radius * radius ? end : position;
@@ -106,11 +109,20 @@ internal static class WalkingPathValidation
     internal const float InteractionHoverHeight = 0.25f;
     internal const float NpcLandingHoverHeight = 1.75f;
 
+    internal static bool AtSwimDismount(Vector3 player, Vector3 surface) =>
+        player.Y - surface.Y <= InteractionDescentHeight &&
+        (StaysOverInteractionFloor(player, surface) || IsJustBelowInteractionFloor(player, surface));
+
     internal static bool IsNpcLandingFloor(Vector3 offset) =>
         HorizontalSquared(offset) >= 1.5f * 1.5f && MathF.Abs(offset.Y) <= 2f;
 
-    internal static bool CanApproachEventObject(Vector3 delta, float requestedRange) =>
-        IsMeasuredInteractionApproach(delta, requestedRange, IsInsideInteractionRange(delta, ObjectKind.EventObj, 0));
+    internal static bool CanApproachEventObject(Vector3 delta, float requestedRange)
+    {
+        if (delta.Y <= ApproachHeight)
+            return IsMeasuredInteractionApproach(delta, requestedRange, IsInsideInteractionRange(delta, ObjectKind.EventObj, 0));
+        var reach = MathF.Min(UnloadedApproachRadius(requestedRange), 3f);
+        return delta.LengthSquared() <= reach * reach;
+    }
 
     internal static bool CanInteractFromNpcLanding(Vector3 delta, float requestedRange, float combinedRadius) =>
         IsNpcLandingFloor(delta) && IsMeasuredInteractionApproach(delta, requestedRange,

@@ -194,6 +194,8 @@ public static partial class GroundRoutes
         internal NavWorld? Source { get; init; }
         internal Vector3? SlideLanding { get; init; }
         internal float DropDepth => SlideLanding is { } end ? Exit.Y - Math.Min(Goal.Y, end.Y) : 0;
+        internal bool CanStartWalk(Vector3 from, Vector3 start) =>
+            SlideLanding == null || from.Y - start.Y <= GroundTiles.Body.StepHeight;
 
         private bool RidgeSupported(BodyQueries body)
         {
@@ -236,9 +238,22 @@ public static partial class GroundRoutes
             {
                 if (Vector3.DistanceSquared(first.Points[^1], Entry) > 0.01f) return null;
                 var direction = Vector2.Normalize(new Vector2(Goal.X - Exit.X, Goal.Z - Exit.Z));
-                return new(true, "supported ridge descent", [.. first.Points, Exit, Goal],
-                    first.Length + Vector3.Distance(Entry, Exit) + Vector3.Distance(Exit, Goal), first.Stats,
-                    [new(first.Points.Length, TransferKind.Drop, direction, -1, -1)],
+                var climb = new List<Vector3>(first.Points.Length);
+                var length = first.Length;
+                foreach (var point in first.Points)
+                {
+                    if (climb.Count >= 2 && climb[^2].Y < climb[^1].Y && climb[^1].Y < point.Y &&
+                        SupportedFinish(collision, climb[^2], point, blocked))
+                    {
+                        length += Vector3.Distance(climb[^2], point) - Vector3.Distance(climb[^2], climb[^1]) -
+                            Vector3.Distance(climb[^1], point);
+                        climb.RemoveAt(climb.Count - 1);
+                    }
+                    climb.Add(point);
+                }
+                return new(true, "supported ridge descent", [.. climb, Exit, Goal],
+                    length + Vector3.Distance(Entry, Exit) + Vector3.Distance(Exit, Goal), first.Stats,
+                    [new(climb.Count, TransferKind.Drop, direction, -1, -1)],
                     [new(TransferKind.Drop, 0, 0, direction, WalkOffDrop: DropDepth) { Slide = true }], 1);
             }
             var last = FindWalk(world, locator, NewSearch(), Exit, Goal, blocked, cancel);

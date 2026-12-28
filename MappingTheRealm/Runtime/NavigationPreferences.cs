@@ -1,6 +1,7 @@
 using MappingTheRealm.Navigation.Settings;
 using System;
 using System.Collections.Generic;
+using System.Threading;
 
 namespace MappingTheRealm.Navigation;
 
@@ -73,23 +74,42 @@ internal sealed class FlightPreferences
     internal float Randomness = 1f;
 }
 
+internal enum BuildSpeed { Quiet, Balanced, Fast, Custom }
+
 internal readonly record struct RemoteWalkSettings(uint[] Disabled, bool Jumps, int Workers);
 
 internal sealed class GroundPreferences
 {
-    internal RemoteWalkSettings CaptureRemoteWalks(bool useJumps = true) => new([.. DisabledTerritories], useJumps && AllowJumps, WorkerCount);
+    internal RemoteWalkSettings CaptureRemoteWalks(bool useJumps = true) => new([.. DisabledTerritories], useJumps && AllowJumps, SearchWorkerCount);
 
     internal bool AutoBuildFishing;
     internal HashSet<uint> DisabledTerritories = [];
     internal bool AllowJumps = true;
     internal float MaxDrop = 9f;
     internal bool AutomaticDropLimit = true;
+    internal BuildSpeed Speed = BuildSpeed.Balanced;
     internal int BuildThreads;
-    internal static int FirstInstallWorkerCount => Math.Max(1, Environment.ProcessorCount / 2);
-    internal static int AutomaticWorkerCount => Math.Max(1, Environment.ProcessorCount - 1);
-    internal int WorkerCount => BuildThreads > 0
-        ? Math.Min(BuildThreads, Environment.ProcessorCount)
-        : AutomaticWorkerCount;
+    internal static int HalfWorkerCount => Math.Max(1, Environment.ProcessorCount / 2);
+    internal int WorkerCount => Speed switch
+    {
+        BuildSpeed.Quiet => 1,
+        BuildSpeed.Fast => Math.Max(1, Environment.ProcessorCount - 1),
+        BuildSpeed.Custom => Math.Clamp(BuildThreads, 1, Environment.ProcessorCount),
+        _ => HalfWorkerCount
+    };
+    internal int JumpWorkerCount => Speed == BuildSpeed.Balanced ? Math.Max(1, Environment.ProcessorCount / 4) : WorkerCount;
+    internal int SearchWorkerCount => Speed == BuildSpeed.Quiet ? HalfWorkerCount : WorkerCount;
+    internal ThreadPriority BuildPriority => LowestPriority || Speed == BuildSpeed.Quiet ? ThreadPriority.Lowest : ThreadPriority.BelowNormal;
     internal bool LowestPriority;
+
+    internal void SetSpeed(BuildSpeed speed)
+    {
+        if (speed == BuildSpeed.Custom && Speed != BuildSpeed.Custom) BuildThreads = WorkerCount;
+        Speed = speed;
+    }
+
+    internal void MigrateSpeed() =>
+        Speed = BuildThreads <= 0 || BuildThreads == HalfWorkerCount ? BuildSpeed.Balanced : BuildSpeed.Custom;
+
     internal bool ReleaseMemoryAfterBuild;
 }

@@ -91,6 +91,7 @@ internal sealed class RealmCommands : IDisposable
                     /mtr find [text] - Search destinations.
                     /mtr flag — Travel to the current map flag.
                     /mtr address <number> — Travel to a saved address.
+                    /mtr interactable <base ID> — Travel to the nearest NPC or object with this base ID.
                     """ + "\n" + string.Join("\n", help),
             });
         }

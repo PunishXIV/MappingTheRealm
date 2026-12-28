@@ -52,6 +52,9 @@ public static class SceneSoup
                     instance.LayoutBounds is { } layoutBounds ? new Aabb(layoutBounds.Min, layoutBounds.Max) : null));
             }
         }
+        foreach (var range in scene.GroundRanges)
+            if (range.Bounds.Intersects(region))
+                inputs.Add(new(range, null, TriangleFlags.None, TriangleFlags.None, null));
         return inputs;
     }
 

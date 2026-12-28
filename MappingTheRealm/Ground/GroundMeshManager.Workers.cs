@@ -160,6 +160,12 @@ public sealed partial class GroundMeshManager
                 }
                 return;
             }
+            if (!s.State.IsDuty && GroundTiles.HasMapArea(s.State.Inputs))
+            {
+                var closed = waves.CloseUnlandable(SceneryArea, s.Workers, cancel,
+                    (tile, mesh, wanted) => GroundTiles.Unlandable(GroundTiles.Soup(s.State.Inputs, tile.X, tile.Z), mesh, wanted));
+                Svc.Log.Information("Ground scenery for territory {Territory}: {Closed} large areas closed to jumps", s.Territory, closed);
+            }
             lock (s.Gate) { s.Waves = waves; s.WaveMeshes = meshes; s.SnappedSeeds = waves.SnappedSeeds; }
             var waveClock = Stopwatch.StartNew();
             for (var wave = 0; ; wave++)
@@ -221,9 +227,9 @@ public sealed partial class GroundMeshManager
             for (var i = 0; i < positions.Length; i++)
             {
                 cancel.ThrowIfCancellationRequested();
-                if (beforeFilter[i] is { } unfiltered && !s.Failed.Contains(positions[i]))
+                if (waves.Generated(i) is { } generated && !s.Failed.Contains(positions[i]))
                     savedJobs[positions[i]] = TileReuse.WaveEntry.Capture(inputs[i], waves.Processed(i),
-                        unfiltered.Transfers, waves.Batches(i));
+                        generated, waves.Batches(i));
             }
             lock (s.Gate)
             {

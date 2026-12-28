@@ -379,7 +379,7 @@ public sealed partial class TransferGenerator
     private (int, Vector3, Vector3, long, Vector2, TransferKind, float, float)? Keep(PointLocator locator, int poly, Vector3 takeoff, Vector3 landing,
         Vector2 direction, TransferKind kind, float penalty, float rest)
     {
-        if (PressedInWater(body, kind, takeoff))
+        if (PressedInWater(body, kind, takeoff) || body.Soup.Limits?.LeavesExit(takeoff, landing) == true)
             return null;
         var landingRef = locator.Locate(landing, 0.3f);
         if (landingRef == PolyRef.None && locator.Nearest(landing, new(0.6f, 0.6f), 0.3f, out var near, out var point))

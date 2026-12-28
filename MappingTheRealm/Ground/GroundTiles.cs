@@ -50,7 +50,7 @@ public static class GroundTiles
     {
         var bounds = Aabb.Empty;
         for (var i = 0; i < inputs.Count; i++)
-            if (inputs[i].Instance.Source != InstanceSource.ExitRange)
+            if (!GroundLimits.IsRange(inputs[i].Instance.Source))
                 bounds = bounds.Union(inputs[i].LayoutBounds ?? inputs[i].Instance.Bounds);
         if (bounds.Min.X > bounds.Max.X) return (0, 0, -1, -1);
         var size = TileSize;
@@ -64,7 +64,31 @@ public static class GroundTiles
 
     public static CollisionSoup Soup(IReadOnlyList<SoupInput> inputs, int x, int z)
     {
-        return GroundSoupAdapter.Build(inputs, SoupRegion(x, z), Body).Body;
+        var region = SoupRegion(x, z);
+        var soup = GroundSoupAdapter.Build(inputs, region, Body).Body;
+        return soup.Count == 0 ? soup : soup.WithLimits(GroundLimits.From(inputs.Select(input => input.Instance),
+            new(region.Min with { Y = soup.Bounds.Min.Y }, region.Max with { Y = soup.Bounds.Max.Y })));
+    }
+
+    internal static bool HasMapArea(IReadOnlyList<SoupInput> inputs) => inputs.Any(input => input.Instance.Source == InstanceSource.MapRange);
+
+    internal static bool[] Unlandable(CollisionSoup soup, NavTile mesh, bool[] wanted)
+    {
+        var body = new BodyQueries(soup, new CollisionBvh(soup), Body);
+        var result = new bool[mesh.PolyCount];
+        for (var p = 0; p < result.Length; p++)
+        {
+            if (!wanted[p]) continue;
+            var centre = Vector3.Zero;
+            var corners = mesh.EdgeCount(p);
+            for (var e = 0; e < corners; e++)
+            {
+                var v = mesh.VertexOf(p, e);
+                centre += new Vector3(mesh.X[v], mesh.Y[v], mesh.Z[v]);
+            }
+            result[p] = body.StandingTriangle(centre / corners, 1.5f, out var triangle) && (soup.Flags[triangle] & TriangleFlags.Unlandable) != 0;
+        }
+        return result;
     }
 
     public static List<(int X, int Z)> TouchedTiles(IReadOnlyList<(Vector2 Min, Vector2 Max)> areas, int x0, int z0, int x1, int z1)
@@ -400,16 +424,26 @@ public static class GroundTiles
         buffer ??= new List<FingerprintItem>();
         buffer.Clear();
         var region = SoupRegion(x, z);
+        SoupInput? area = null;
+        var covered = false;
         for (var i = 0; i < inputs.Count; i++)
         {
             var input = inputs[i];
             var instance = input.Instance;
-            if (!instance.Bounds.Intersects(region) || instance.Source == InstanceSource.ExitRange ||
+            if (instance.Source == InstanceSource.MapRange)
+            {
+                area ??= input;
+                covered |= instance.Bounds.Intersects(region);
+            }
+            if (!instance.Bounds.Intersects(region) ||
                 (instance.Source == InstanceSource.Collider && MaterialRules.Conditional(instance.Material)) ||
                 (instance.Kind is InstanceKind.Terrain or InstanceKind.FileMesh && input.Mesh is null))
                 continue;
             buffer.Add(TileReuse.Item(instance, input.Mesh, input.InstanceSet, input.InstanceClear, input.TriangleSet));
         }
+        // Outside every map area nothing is walkable, which must not look like a scene without map areas.
+        if (!covered && area is { } far)
+            buffer.Add(TileReuse.Item(far.Instance, null, far.InstanceSet, far.InstanceClear, null));
         return TileReuse.Fingerprint(buffer);
     }
 

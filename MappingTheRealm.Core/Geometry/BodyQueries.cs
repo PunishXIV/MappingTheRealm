@@ -286,6 +286,7 @@ public sealed class BodyQueries
 
     public bool Clear(Vector3 feet, float padding = 0)
     {
+        if (soup.Limits is { } limits && !limits.Allows(feet)) return false;
         var center = Center(feet);
         var radius = body.Radius + padding;
         var visitor = new ClearVisitor(soup, center, radius);

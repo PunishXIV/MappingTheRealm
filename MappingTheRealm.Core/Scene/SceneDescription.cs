@@ -6,7 +6,7 @@ using MappingTheRealm.Geometry;
 namespace MappingTheRealm.Scene;
 
 public enum InstanceKind { Terrain, FileMesh, Box, Sphere, Cylinder, PlaneOneSided, PlaneTwoSided }
-public enum InstanceSource { Terrain, BgPart, Collider, ExitRange }
+public enum InstanceSource { Terrain, BgPart, Collider, ExitRange, MapRange }
 
 public sealed record SceneInstance(
     ulong Key, InstanceKind Kind, string Path, Matrix4x4 Transform, Aabb Bounds,

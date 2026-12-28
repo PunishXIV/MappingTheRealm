@@ -104,6 +104,7 @@ internal static class SceneCompare
             .AppendLine($"BgParts: live={live.BgParts.Count}, files={files.BgParts.Count}")
             .AppendLine($"Colliders: live={live.Colliders.Count}, files={files.Colliders.Count}")
             .AppendLine($"ExitRanges: live={live.ExitRanges.Count}, files={files.ExitRanges.Count}")
+            .AppendLine($"MapRanges: live={live.MapRanges.Count}, files={files.MapRanges.Count}")
             .AppendLine($"PopRanges: live={live.PopRanges.Count}, files={files.PopRanges.Count}")
             .AppendLine($"EventRanges: live={live.EventRanges.Count}, files={files.EventRanges.Count}")
             .AppendLine($"ClientPaths: live={live.ClientPaths.Count}, files={files.ClientPaths.Count}")
@@ -137,6 +138,8 @@ internal static class SceneCompare
             Add(result, value.Key, new("Collider:" + value.Type, value.Transform, value.Crc, value.Material, value.Mask, false, 0, 0), report, side, kinds, ref total, ref different);
         foreach (var value in scene.ExitRanges)
             Add(result, value.Key, new("ExitRange", value.Transform, 0, 0, 0, false, value.Destination, value.Territory), report, side, kinds, ref total, ref different);
+        foreach (var value in scene.MapRanges)
+            Add(result, value.Key, new("MapRange:" + value.Shape, value.Transform, 0, 0, 0, false, 0, 0), report, side, kinds, ref total, ref different);
         return result;
     }
 

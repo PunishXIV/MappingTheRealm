@@ -24,7 +24,9 @@ public readonly record struct LayoutCollider(ulong Key, Transform Transform, uin
     internal ulong? NavigationMaterial => MaterialRules.ResolveCollider(Material, Active, ClosedDoor, AutoDoor);
 }
 
-public readonly record struct LayoutExit(ulong Key, Transform Transform, uint Destination, ushort Territory);
+public readonly record struct LayoutExit(ulong Key, Transform Transform, uint Destination, ushort Territory, uint Return, float Heading);
+
+public readonly record struct LayoutArea(ulong Key, Transform Transform, ColliderType Shape);
 
 public readonly record struct LayoutRange(ulong Key, Transform Transform);
 
@@ -100,6 +102,7 @@ public class SceneDefinition
     public List<BackgroundPart> BgParts = new();
     public List<LayoutCollider> Colliders = new();
     public List<LayoutExit> ExitRanges = new();
+    public List<LayoutArea> MapRanges = new();
     public Dictionary<uint, Vector3> PopRanges = new();
     public List<LayoutRange> EventRanges = new();
     public List<LayoutPath> ClientPaths = new();
@@ -121,6 +124,42 @@ public class SceneDefinition
 
     internal Vector3[] GateSides() => Terrain.GroundRoutes.GateSides(Colliders.Where(box => box.IsDoorBox).OrderBy(box => box.Key)
         .Select(box => new Terrain.GroundRoutes.Gate(box.Key, box.Transform.Translation, box.Transform.Scale, box.Transform.Rotation)));
+
+    internal List<SceneInstance> GroundRanges()
+    {
+        var ranges = new List<SceneInstance>();
+        if (MapRanges.Count == 0 && ExitRanges.Count == 0 || IsDuty) return ranges;
+        if (!MapRanges.Exists(area => AreaKind(area.Shape) == null))
+            foreach (var (key, transform, shape) in MapRanges)
+            {
+                var (world, bounds) = Placement(transform);
+                ranges.Add(GroundLimits.MapArea(key, AreaKind(shape)!.Value, world, bounds));
+            }
+        if (PopRanges.Count != 0 && GroundLimits.From(ranges, new(new(float.MinValue), new(float.MaxValue))) is { } limits &&
+            !PopRanges.Values.Any(limits.Allows))
+            ranges.Clear();
+        foreach (var exit in ExitRanges)
+        {
+            if (exit.Territory == 0 || exit.Territory == TerritoryID || exit.Return == 0) continue;
+            var (world, bounds) = Placement(exit.Transform);
+            ranges.Add(GroundLimits.ZoneExit(exit.Key, world, bounds, exit.Heading));
+        }
+        return ranges;
+
+        static InstanceKind? AreaKind(ColliderType shape) => shape switch
+        {
+            ColliderType.Box => InstanceKind.Box,
+            ColliderType.Sphere => InstanceKind.Sphere,
+            ColliderType.Cylinder => InstanceKind.Cylinder,
+            _ => null,
+        };
+        static (Matrix4x4, Geometry.Aabb) Placement(Transform transform)
+        {
+            var world = transform.Compose();
+            var bounds = CollisionBounds.Corners(new(world), false);
+            return (world, new(bounds.Min, bounds.Max));
+        }
+    }
 
     internal bool IsDuty => EnglishData.Row<Lumina.Excel.Sheets.TerritoryType>(TerritoryID)?.ContentFinderCondition.RowId != 0;
 
@@ -196,6 +235,7 @@ public class SceneDefinition
         BgParts.Clear();
         Colliders.Clear();
         ExitRanges.Clear();
+        MapRanges.Clear();
         PopRanges.Clear();
         EventRanges.Clear();
         ClientPaths.Clear();

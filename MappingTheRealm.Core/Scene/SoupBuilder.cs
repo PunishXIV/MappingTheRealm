@@ -35,7 +35,7 @@ internal sealed class SceneCollision(Aabb region, IMeshSource? source = null, bo
             mesh = AnalyticMeshes.Create(item.Kind, item.Transform);
         else if (source != null)
             mesh = source.Load(item.Path);
-        if (mesh is null || item.Source == InstanceSource.ExitRange) return;
+        if (mesh is null || GroundLimits.IsRange(item.Source)) return;
 
         const TriangleFlags overrideBits = ~(TriangleFlags.OneSided | TriangleFlags.Analytic);
         set &= overrideBits;

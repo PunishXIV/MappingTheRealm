@@ -226,8 +226,13 @@ internal static partial class SceneFiles
                             result?.WaterRanges.Add(water);
                             break;
                         case InstanceType.ExitRange:
-                            var exit = new LayoutExit(key, transform, U32(data, instance + 0x48), U16(data, instance + 0x42));
+                            var exit = new LayoutExit(key, transform, U32(data, instance + 0x48), U16(data, instance + 0x42),
+                                U32(data, instance + 0x4C), BitConverter.Int32BitsToSingle(I32(data, instance + 0x50)));
                             result?.ExitRanges.Add(exit);
+                            break;
+                        case InstanceType.MapRange:
+                            if (data[instance + 0x36] != 0)
+                                result?.MapRanges.Add(new(key, transform, (ColliderType)I32(data, instance + 0x30)));
                             break;
                         case InstanceType.PopRange:
                             if (result != null) result.PopRanges[(uint)(key >> 32)] = transform.Translation;

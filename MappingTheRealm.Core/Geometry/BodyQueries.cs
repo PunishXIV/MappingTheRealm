@@ -286,6 +286,7 @@ public sealed class BodyQueries
 
     public bool Clear(Vector3 feet, float padding = 0)
     {
+        if (soup.Limits is { } limits && !limits.Allows(feet)) return false;
         var center = Center(feet);
         var radius = body.Radius + padding;
         var visitor = new ClearVisitor(soup, center, radius);
@@ -545,6 +546,13 @@ public sealed class BodyQueries
         hitDistance = (float)visitor.T;
         triangle = visitor.Triangle;
         return triangle >= 0;
+    }
+
+    public bool WallBetween(Vector3 fromFeet, Vector3 toFeet)
+    {
+        var offset = toFeet - fromFeet;
+        var distance = offset.Length();
+        return distance > 0 && Raycast(Center(fromFeet), offset / distance, distance, out _, out _);
     }
 
     private static readonly Vector3[] Axes = [Vector3.UnitX, -Vector3.UnitX, Vector3.UnitY, -Vector3.UnitY, Vector3.UnitZ, -Vector3.UnitZ];

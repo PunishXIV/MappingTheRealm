@@ -34,6 +34,7 @@ public sealed class ReachableWaves
     private readonly bool includeNarrowWalks;
     private WalkingPieces? pieces;
     private bool[] reached = [];
+    private bool[] closed = [];
 
     public WorldBuilder WorldBuilder => builder;
     public int TileCount => tiles.Length;
@@ -125,6 +126,7 @@ public sealed class ReachableWaves
         {
             pieces = new WalkingPieces(builder.World, includeNarrowWalks);
             reached = new bool[pieces.PieceCount];
+            closed = new bool[pieces.PieceCount];
             for (var i = 0; i < tiles.Length; i++)
             {
                 var tile = tiles[i];
@@ -220,8 +222,9 @@ public sealed class ReachableWaves
                     tile.Spread[j] = true;
                     if (!byId.TryGetValue(item.LandingTile, out var destinationIndex)) continue;
                     var destination = tiles[destinationIndex];
-                    destination.Reached[item.LandingPoly] = true;
                     var piece = destination.Pieces[item.LandingPoly];
+                    if (closed[piece]) continue;
+                    destination.Reached[item.LandingPoly] = true;
                     if (reached[piece]) continue;
                     reached[piece] = true;
                     changed = true;
@@ -273,16 +276,63 @@ public sealed class ReachableWaves
                 if (!byId.TryGetValue(links.LandingTile[j], out var destinationIndex)) continue;
                 var destination = tiles[destinationIndex];
                 var piece = destination.Pieces[links.LandingPoly[j]];
+                if (closed[piece]) continue;
                 if (!reached[piece]) { reached[piece] = true; newPieces++; }
                 destination.Reached[links.LandingPoly[j]] = true;
             }
         return newPieces;
     }
 
+    // Dismounting is not possible on this ground, but flying over it is, so it only limits where jumps may lead:
+    // a large part of the map that no arrival walks to and that is mostly such ground is scenery.
+    public int CloseUnlandable(float minArea, int workers, CancellationToken cancel, Func<(int X, int Z), NavTile, bool[], bool[]> unlandable)
+    {
+        if (pieces is null) throw new InvalidOperationException("Walking pieces are not known yet");
+        var area = new double[pieces.PieceCount];
+        var marked = new double[pieces.PieceCount];
+        foreach (var tile in tiles)
+            for (var p = 0; p < tile.Pieces.Length; p++)
+                area[tile.Pieces[p]] += Area(tile.Mesh!, p);
+        Parallel.ForEach(tiles, new ParallelOptions { CancellationToken = cancel, MaxDegreeOfParallelism = Math.Max(1, workers) }, tile =>
+        {
+            var wanted = Array.ConvertAll(tile.Pieces, piece => !reached[piece] && area[piece] > minArea);
+            if (!Array.Exists(wanted, static w => w)) return;
+            var found = unlandable(tile.Position, tile.Mesh!, wanted);
+            lock (marked)
+                for (var p = 0; p < wanted.Length; p++)
+                    if (wanted[p] && found[p]) marked[tile.Pieces[p]] += Area(tile.Mesh!, p);
+        });
+        var count = 0;
+        for (var i = 0; i < closed.Length; i++)
+            if (closed[i] = marked[i] > area[i] / 2) count++;
+        return count;
+    }
+
+    private static double Area(NavTile mesh, int poly)
+    {
+        var twice = 0.0;
+        for (var e = 0; e < mesh.EdgeCount(poly); e++)
+        {
+            int a = mesh.VertexOf(poly, e), b = mesh.VertexOf(poly, e + 1);
+            twice += (double)mesh.X[a] * mesh.Z[b] - (double)mesh.X[b] * mesh.Z[a];
+        }
+        return Math.Abs(twice) / 2;
+    }
+
+    public TileTransfers? Generated(int tile)
+    {
+        var state = tiles[tile];
+        return state.Mesh is { } mesh ? TileTransfers.Group(mesh.PolyCount, state.Items) : null;
+    }
+
     public NavTile? FinalTile(int tile)
     {
         var state = tiles[tile];
-        return state.Mesh?.WithTransfers(TileTransfers.Group(state.Mesh.PolyCount, state.Items));
+        if (state.Mesh is not { } mesh) return null;
+        var open = state.Items;
+        if (Array.IndexOf(closed, true) >= 0)
+            open = open.FindAll(item => !byId.TryGetValue(item.LandingTile, out var landing) || !closed[tiles[landing].Pieces[item.LandingPoly]]);
+        return mesh.WithTransfers(TileTransfers.Group(mesh.PolyCount, open));
     }
 
     private static void Neighbours((int X, int Z) tile, Span<(int X, int Z)> result)

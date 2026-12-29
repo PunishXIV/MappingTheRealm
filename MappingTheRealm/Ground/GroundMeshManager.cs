@@ -42,6 +42,7 @@ public sealed partial class GroundMeshManager : IDisposable
 {
     private const int PublishIntervalMs = 250;
     private const float ReorderDistance = 64f;
+    private const float SceneryArea = 1000f;
 
     private sealed class Session(GroundScene state, string navmeshKey, uint optInTerritory, IReadOnlyDictionary<ColliderKey, ColliderSnapshot>? colliderBaseline, IReadOnlyDictionary<ulong, FFXIVClientStructs.FFXIV.Client.LayoutEngine.Transform> settledFilePoses, int x0, int z0, int x1, int z1, Vector3 position, string cacheFile, string tilesFile, string seedFile) : IDisposable
     {

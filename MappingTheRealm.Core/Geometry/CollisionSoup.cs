@@ -1,4 +1,5 @@
 using System.Numerics;
+using MappingTheRealm.Scene;
 
 namespace MappingTheRealm.Geometry;
 
@@ -43,6 +44,7 @@ public sealed class CollisionSoup
     }
 
     internal ulong MaterialBits { get; }
+    public GroundLimits? Limits { get; private init; }
     public int Count => a.Length;
     public Aabb Bounds { get; }
     public ReadOnlySpan<Vector3> A => a;
@@ -52,6 +54,9 @@ public sealed class CollisionSoup
     public ReadOnlySpan<int> Instance => instance;
     public ReadOnlySpan<TriangleFlags> Flags => flags;
     public ReadOnlySpan<Aabb> TriangleBounds => triangleBounds;
+
+    internal CollisionSoup WithLimits(GroundLimits? limits) => limits is null ? this :
+        new(a, b, c, material, instance, flags, triangleBounds, Bounds, MaterialBits) { Limits = limits };
 
     public sealed class Builder
     {

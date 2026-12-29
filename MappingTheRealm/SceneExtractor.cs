@@ -58,6 +58,7 @@ public class SceneExtractor
 
 	public Dictionary<string, CollisionModel> Meshes { get; } = [];
 	public List<AABB> ExitRangeBounds { get; } = [];
+	internal List<SceneInstance> GroundRanges { get; }
 
 	public const string KeyPlaneOneSided = "<plane one-sided>";
 	private const string Box = "<box>", Sphere = "<sphere>", Cylinder = "<cylinder>";
@@ -90,6 +91,7 @@ public class SceneExtractor
 	{
 		ArgumentNullException.ThrowIfNull(readFile);
 		RaisedDoorLeaves = scene.RaisedDoorLeaves;
+		GroundRanges = scene.GroundRanges();
 		_warn = warn;
 		Meshes.EnsureCapacity(Templates.Length + scene.MeshPaths.Count);
 		foreach (var (key, kind, geometry) in Templates)

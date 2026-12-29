@@ -123,6 +123,20 @@ internal static class SceneDump
             WriteTransform(json, exit.Transform);
             json.WriteNumber("destInstance", exit.Destination);
             json.WriteNumber("destTerritory", exit.Territory);
+            json.WriteNumber("returnInstance", exit.Return);
+            json.WriteNumber("heading", exit.Heading);
+            json.WriteEndObject();
+        }
+        json.WriteEndArray();
+        json.WritePropertyName("MapRanges");
+        json.WriteStartArray();
+        foreach (var area in scene.MapRanges)
+        {
+            json.WriteStartObject();
+            json.WriteNumber("key", area.Key);
+            json.WritePropertyName("transform");
+            WriteTransform(json, area.Transform);
+            json.WriteNumber("type", (int)area.Shape);
             json.WriteEndObject();
         }
         json.WriteEndArray();

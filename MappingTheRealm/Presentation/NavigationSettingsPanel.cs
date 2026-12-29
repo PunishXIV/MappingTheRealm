@@ -187,6 +187,9 @@ internal readonly struct NavigationSettingsPanel(NavigationPreferences prefs)
     internal void InWorld()
     {
         Row(L.T("Active waypoints"), ref prefs.Display.ShowWaypoints);
+        Row(L.T("Sparkle route trail"), ref prefs.Display.SparkleRoute, "Draw routes in the world as drifting sparkles instead of a line with arrows.");
+        using (ImRaii.Disabled(!prefs.Display.SparkleRoute))
+            Slider(L.T("Sparkle intensity"), ref prefs.Display.SparkleIntensity, 0.25f, 4f, "%.2fx", "How densely sparkles fill the route.");
         Row(L.T("Fishing stands"), ref prefs.Display.ShowFishingInWorld);
         Row(L.T("Game collision"), ref prefs.Display.ShowCollision, "Always draw the game's collision.");
     }

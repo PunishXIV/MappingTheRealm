@@ -139,6 +139,8 @@
   <data name="Water body" xml:space="preserve"><value>Water body</value></data>
   <data name="Active route" xml:space="preserve"><value>Active route</value></data>
   <data name="Active waypoints" xml:space="preserve"><value>Active waypoints</value></data>
+  <data name="Sparkle route trail" xml:space="preserve"><value>Sparkle route trail</value></data>
+  <data name="Sparkle intensity" xml:space="preserve"><value>Sparkle intensity</value></data>
   <data name="Align camera to movement" xml:space="preserve"><value>Align camera to movement</value></data>
   <data name="Automatic drop limit" xml:space="preserve"><value>Automatic drop limit</value></data>
   <data name="Automatically load cached zone data" xml:space="preserve"><value>Automatically load cached zone data</value></data>

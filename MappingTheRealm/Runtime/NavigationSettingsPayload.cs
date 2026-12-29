@@ -16,6 +16,8 @@ internal sealed class NavigationSettingsPayload(NavigationPreferences settings)
     public bool UseDtrBar { get => settings.Display.UseDtrBar; set => settings.Display.UseDtrBar = value; }
     public bool DetailedStatusHud { get => settings.Display.DetailedStatusHud; set => settings.Display.DetailedStatusHud = value; }
     public bool ShowWaypoints { get => settings.Display.ShowWaypoints; set => settings.Display.ShowWaypoints = value; }
+    public bool SparkleRoute { get => settings.Display.SparkleRoute; set => settings.Display.SparkleRoute = value; }
+    public float SparkleIntensity { get => settings.Display.SparkleIntensity; set => settings.Display.SparkleIntensity = Math.Clamp(value, 0.25f, 4f); }
     public bool ForceShowGameCollision { get => settings.Display.ShowCollision; set => settings.Display.ShowCollision = value; }
     public bool CancelMoveOnUserInput { get => settings.Movement.CancelOnInput; set => settings.Movement.CancelOnInput = value; }
     public bool StopOnStuck { get => settings.Movement.StopOnStall; set => settings.Movement.StopOnStall = value; }

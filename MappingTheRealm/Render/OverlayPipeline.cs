@@ -10,7 +10,15 @@ using Buffer = SharpDX.Direct3D11.Buffer;
 namespace MappingTheRealm.Navigation.Render;
 
 [StructLayout(LayoutKind.Sequential)]
-internal readonly record struct OverlayPrimitive(Vector3 From, Vector3 To, float HalfWidth, uint Color);
+internal readonly record struct OverlayPrimitive(Vector3 From, Vector3 To, float HalfWidth, uint Color, float Shape = 0);
+
+// Values must match the shape constants in OverlayShader.
+internal enum OverlayShape
+{
+    Circle = 0,
+    Heart = 1,
+    Sparkle = 2
+}
 
 public sealed class OverlayPipeline : IDisposable
 {
@@ -67,7 +75,8 @@ public sealed class OverlayPipeline : IDisposable
                 PrimitiveColumn("Position", 0, Format.R32G32B32_Float),
                 PrimitiveColumn("Position", 1, Format.R32G32B32_Float),
                 PrimitiveColumn("Width", 0, Format.R32_Float),
-                PrimitiveColumn("Color", 0, Format.R8G8B8A8_UNorm)
+                PrimitiveColumn("Color", 0, Format.R8G8B8A8_UNorm),
+                PrimitiveColumn("Shape", 0, Format.R32_Float)
             ]);
             var depth = DepthStencilStateDescription.Default();
             depth.IsDepthEnabled = false;

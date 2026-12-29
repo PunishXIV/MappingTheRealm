@@ -36,6 +36,8 @@ internal sealed class DisplayPreferences
     internal bool DetailedStatusHud;
     internal bool UseDtrBar;
     internal bool ShowWaypoints;
+    internal bool SparkleRoute = true;
+    internal float SparkleIntensity = 4;
     internal bool ShowCollision;
     internal bool ShowFishingOnGameMap;
     internal bool ShowExploration;

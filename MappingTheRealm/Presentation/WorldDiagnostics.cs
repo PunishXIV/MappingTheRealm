@@ -136,6 +136,7 @@ internal sealed class WorldDiagnostics : IDisposable
         if ((fixedStart ?? Svc.Objects.LocalPlayer?.Position) is not { } startPosition) return;
         var accent = ImGui.GetColorU32(WorldTravelTheme.Route);
         var pride = WorldTravelTheme.IsPride(ThemePart.Route);
+        var display = NavigationPreferences.Current.Display;
         var firstLine = overlay.LineCount;
         var ink = ImGui.GetColorU32(WorldTravelTheme.Card);
         var light = ImGui.GetColorU32(WorldTravelTheme.TextPrimary);
@@ -143,7 +144,9 @@ internal sealed class WorldDiagnostics : IDisposable
         var waypoints = points as IReadOnlyList<Waypoint>;
         var start = overlay.Vertex(startPosition + lift);
         var end = start;
-        for (int pass = 0; pass < 2; pass++)
+        // Measure route distance from the first waypoint so the sparkles don't slide along as the player moves.
+        var travelled = first < points.Count ? -Vector3.Distance(startPosition, position(points[first])) : 0;
+        for (int pass = display.SparkleRoute ? 1 : 0; pass < 2; pass++)
         {
             end = start;
             for (int i = first; i < points.Count; i++)
@@ -152,7 +155,10 @@ internal sealed class WorldDiagnostics : IDisposable
                 end = overlay.Vertex(position(points[i]) + lift);
                 var arc = waypoints != null && i > 0 &&
                     (waypoints[i - 1].Transfer != null || waypoints[i].Type == WaypointKind.ClientPathEnd);
-                overlay.RouteSegment(from, end, arc, pass == 0, pride ? null : accent, ink, light);
+                if (display.SparkleRoute)
+                    travelled = overlay.SparkleSegment(from, end, arc, travelled, display.SparkleIntensity, pride ? WorldTravelTheme.RainbowColor : _ => accent, ink, light);
+                else
+                    overlay.RouteSegment(from, end, arc, pass == 0, pride ? null : accent, ink, light);
             }
             if (pride && pass == 0) overlay.FillRouteGradient(firstLine, WorldTravelTheme.RainbowColor);
         }

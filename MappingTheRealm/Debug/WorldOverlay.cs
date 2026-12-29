@@ -22,7 +22,7 @@ public sealed partial class WorldOverlay : IDisposable
     private bool prepared, submitted, occlusion, hideUI, haveDepth;
 
     private readonly List<(Vector3 From, Vector3 To, uint Color, int Width)> lines = [];
-    private readonly List<(Vector3 Center, float Radius, uint Color)> circles = [];
+    private readonly List<(Vector3 Center, float Radius, uint Color, OverlayShape Shape)> circles = [];
     private MeshStream<OverlayPrimitive>? primitives;
     private int primitiveCapacity;
     private Vector2 offset;
@@ -178,7 +178,7 @@ public sealed partial class WorldOverlay : IDisposable
             foreach (var line in lines)
                 primitives.Write(new(line.From - origin, line.To - origin, line.Width * 0.5f, line.Color));
             foreach (var point in circles)
-                primitives.Write(new(point.Center - origin, point.Center - origin, point.Radius, point.Color));
+                primitives.Write(new(point.Center - origin, point.Center - origin, point.Radius, point.Color, (float)point.Shape));
         }
         finally { primitives.End(); }
         effect.DrawPrimitives(render, primitives);

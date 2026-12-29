@@ -1,4 +1,5 @@
 using FFXIVClientStructs.FFXIV.Common.Component.BGCollision.Math;
+using MappingTheRealm.Navigation.Render;
 using System;
 using System.Numerics;
 
@@ -79,12 +80,12 @@ public sealed partial class WorldOverlay
         return true;
     }
 
-    internal void Marker(in OverlayVertex point, float radius, uint color)
+    internal void Marker(in OverlayVertex point, float radius, uint color, OverlayShape shape = OverlayShape.Circle)
     {
-        if (point.Outside == 0) circles.Add((point.Screen, radius, color));
+        if (point.Outside == 0) circles.Add((point.Screen, radius, color, shape));
     }
 
-    internal void Heart(in OverlayVertex point, float radius, uint color) => Marker(point, -radius, color);
+    internal void Heart(in OverlayVertex point, float radius, uint color) => Marker(point, radius, color, OverlayShape.Heart);
 
     internal void Edge(in OverlayVertex start, in OverlayVertex end, uint color, int thickness = 1)
     {
@@ -149,6 +150,78 @@ public sealed partial class WorldOverlay
             lines.Add((tail + wing, tip, light, 3));
             lines.Add((tail - wing, tip, light, 3));
         }
+    }
+
+    // Spacing and crowding gap at intensity 1; higher intensity divides both.
+    private const float SparkleSpacing = 2.5f;
+    private const float SparkleMinScreenGap = 10;
+    private const long SparkleDriftMs = 1200;
+    private const long SparkleTwinkleMs = 1600;
+    private const float RainbowLength = 40;
+    private const float SparkleSideScatter = 1.2f;
+    private const float SparkleLiftScatter = 0.5f;
+
+    // Sparkles sit at fixed route distances, so the trail stays put in the world and only drifts towards the goal.
+    private float SparkleEdge(OverlayVertex start, OverlayVertex end, float travelled, float intensity, Func<float, uint> color, uint ink, uint light)
+    {
+        float worldLength = Vector3.Distance(start.World, end.World);
+        if (!(worldLength > 0) || !float.IsFinite(worldLength)) return travelled;
+        if (!ProjectEdge(start, end, out _, out _, out float first, out float last)) return travelled + worldLength;
+
+        var along = end.World - start.World;
+        var sideways = new Vector3(-along.Z, 0, along.X);
+        sideways = sideways.LengthSquared() > 0 ? Vector3.Normalize(sideways) : Vector3.UnitX;
+        float spacing = SparkleSpacing / intensity;
+        long driftCycles = Environment.TickCount64 / SparkleDriftMs;
+        float drift = Environment.TickCount64 % SparkleDriftMs / (float)SparkleDriftMs;
+        float twinkle = Environment.TickCount64 % SparkleTwinkleMs / (float)SparkleTwinkleMs;
+        int firstSparkle = (int)MathF.Ceiling((travelled + first * worldLength) / spacing - drift);
+        float lastSparkle = (travelled + last * worldLength) / spacing - drift;
+        for (int index = firstSparkle; index <= lastSparkle; index++)
+        {
+            // Each drift cycle moves every sparkle up one index, so this stays the same for a sparkle's whole life.
+            long sparkleId = index - driftCycles;
+            float distance = (index + drift) * spacing;
+            var onPath = SparkleAt(distance);
+            var next = SparkleAt(distance + spacing);
+            var screenSpacing = new Vector2(next.X - onPath.X, next.Y - onPath.Y).Length();
+            if ((sparkleId & (ThinningStride(screenSpacing, SparkleMinScreenGap / intensity) - 1)) != 0) continue;
+
+            // Cubed so most sparkles hug the path and only a few stray out.
+            float stray = MathF.Pow(SignedNoise(sparkleId, 1), 3);
+            var scattered = Vector3.Lerp(start.World, end.World, (distance - travelled) / worldLength)
+                + sideways * (stray * SparkleSideScatter)
+                + Vector3.UnitY * (MathF.Abs(stray) * SignedNoise(sparkleId, 2) * SparkleLiftScatter);
+            var vertex = Vertex(scattered);
+            if (vertex.Outside != 0) continue;
+
+            float radius = (5 + 2.5f * MathF.Sin(MathF.Tau * (twinkle + sparkleId * 0.618f))) * (1 - 0.4f * MathF.Abs(stray));
+            float hue = distance / RainbowLength;
+            circles.Add((vertex.Screen, radius + 2.5f, ink, OverlayShape.Sparkle));
+            circles.Add((vertex.Screen, radius, color(hue - MathF.Floor(hue)), OverlayShape.Sparkle));
+            circles.Add((vertex.Screen, radius * 0.25f, light, OverlayShape.Circle));
+        }
+        return travelled + worldLength;
+
+        Vector3 SparkleAt(float distance) => Project(Vector4.Lerp(start.Clip, end.Clip, (distance - travelled) / worldLength));
+    }
+
+    // Repeatable value in [-1, 1] per sparkle; salt picks an independent stream.
+    private static float SignedNoise(long sparkleId, uint salt)
+    {
+        uint hash = unchecked((uint)sparkleId * 0x9E3779B9u ^ salt * 0x85EBCA6Bu);
+        hash ^= hash >> 15;
+        hash *= 0x2C1B3C6Du;
+        hash ^= hash >> 12;
+        return hash / (float)uint.MaxValue * 2 - 1;
+    }
+
+    // Keep every 2nd, 4th, ... sparkle where they would crowd together in the distance.
+    private static int ThinningStride(float screenSpacing, float minScreenGap)
+    {
+        int stride = 1;
+        while (stride < 64 && screenSpacing * stride < minScreenGap) stride <<= 1;
+        return stride;
     }
 
     public void DrawWorldTriangle(Vector3 a, Vector3 b, Vector3 c, uint color, int thickness = 1)
@@ -265,16 +338,8 @@ public sealed partial class WorldOverlay
     {
         var previous = start;
         if (arc)
-        {
-            float length = Vector3.Distance(start.World, end.World);
             for (int i = 1; i < 8; ++i)
-            {
-                float t = i / 8f;
-                var point = Vector3.Lerp(start.World, end.World, t);
-                point.Y += length * t * (1 - t);
-                DrawTo(Vertex(point));
-            }
-        }
+                DrawTo(Vertex(ArcPoint(start.World, end.World, i / 8f)));
         DrawTo(end);
 
         void DrawTo(OverlayVertex next)
@@ -283,5 +348,28 @@ public sealed partial class WorldOverlay
             else RouteEdge(previous, next, accent, ink, light);
             previous = next;
         }
+    }
+
+    internal float SparkleSegment(OverlayVertex start, OverlayVertex end, bool arc, float travelled, float intensity, Func<float, uint> color, uint ink, uint light)
+    {
+        var previous = start;
+        if (arc)
+            for (int i = 1; i < 8; ++i)
+                DrawTo(Vertex(ArcPoint(start.World, end.World, i / 8f)));
+        DrawTo(end);
+        return travelled;
+
+        void DrawTo(OverlayVertex next)
+        {
+            travelled = SparkleEdge(previous, next, travelled, intensity, color, ink, light);
+            previous = next;
+        }
+    }
+
+    private static Vector3 ArcPoint(Vector3 start, Vector3 end, float t)
+    {
+        var point = Vector3.Lerp(start, end, t);
+        point.Y += Vector3.Distance(start, end) * t * (1 - t);
+        return point;
     }
 }

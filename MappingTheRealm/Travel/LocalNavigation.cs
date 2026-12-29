@@ -6,6 +6,7 @@ using Dalamud.Game.ClientState.Objects.Enums;
 using System.Threading;
 using System.Threading.Tasks;
 using MappingTheRealm.Ground.Build;
+using MappingTheRealm.Ground;
 using MappingTheRealm.IO;
 using MappingTheRealm.Navigation;
 using MappingTheRealm.Navigation.Movement;
@@ -70,16 +71,19 @@ internal sealed class LocalNavigation(TerritoryNavigation manager, RouteFollower
     }
 
     internal async Task<(Vector2 Origin, int Size, float[] Heights)?> WalkableGridAsync(Vector3 center, float radius, float cellSize,
-        CancellationToken token)
+        float rotation, CancellationToken token)
     {
-        var across = 2 * radius / cellSize;
-        if (!(across is > 0 and <= 1024))
+        var half = MathF.Ceiling(radius / cellSize);
+        if (!(half is > 0 and <= 512))
             throw new ArgumentOutOfRangeException(nameof(cellSize), "The grid must be between 1 and 1024 cells across.");
+        if (!float.IsFinite(rotation))
+            throw new ArgumentOutOfRangeException(nameof(rotation));
         if (manager.CurrentGround is not { } mesh)
             return null;
-        var size = (int)MathF.Ceiling(across) + 1;
-        var origin = new Vector2(MathF.Floor((center.X - radius) / cellSize), MathF.Floor((center.Z - radius) / cellSize)) * cellSize;
-        return (origin, size, await Task.Run(() => mesh.Locator.SampleFloors(origin, size, cellSize, center.Y, token), token));
+        var size = 2 * (int)half;
+        var origin = new PointLocator.SampleFrame(new(center.X, center.Z), rotation).World(-half * cellSize, -half * cellSize);
+        var frame = new PointLocator.SampleFrame(origin, rotation);
+        return (origin, size, await Task.Run(() => mesh.Locator.SampleFloors(frame, size, cellSize, center.Y, token), token));
     }
 
     internal bool? IsLandable(Vector3 point) =>

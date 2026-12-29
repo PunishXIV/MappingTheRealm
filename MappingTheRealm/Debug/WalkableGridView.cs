@@ -3,6 +3,7 @@ using Dalamud.Interface.Textures;
 using Dalamud.Interface.Textures.TextureWraps;
 using Dalamud.Interface.Utility.Raii;
 using Dalamud.Plugin.Ipc;
+using MappingTheRealm.Ground;
 using MappingTheRealm.Navigation.TravelUI;
 using System;
 using System.Collections.Generic;
@@ -20,7 +21,7 @@ internal sealed class WalkableGridView : IDisposable
     private const float HeightRange = 10;
     private static readonly (float Radius, float Cell)[] Cases = [(15, 0.5f), (30, 0.5f), (30, 0.25f), (60, 0.5f), (100, 0.5f), (256, 0.5f), (1024, 2)];
 
-    private sealed record Sample(WalkableGrid? Grid, Vector3 Center, float Radius, float Cell, double CallMs, double TotalMs)
+    private sealed record Sample(WalkableGrid? Grid, Vector3 Center, float Radius, float Cell, float Rotation, double CallMs, double TotalMs)
     {
         internal byte[] Pixels = [];
         internal int Filled;
@@ -29,13 +30,13 @@ internal sealed class WalkableGridView : IDisposable
 
     private readonly WorldOverlay overlay;
     private readonly CancellationTokenSource lifetime = new();
-    private readonly ICallGateSubscriber<Vector3, float, float, CancellationToken, Task<WalkableGrid?>> request;
+    private readonly ICallGateSubscriber<Vector3, float, float, float, CancellationToken, Task<WalkableGrid?>> request;
     private readonly ICallGateSubscriber<uint, Vector2, Vector2, object> groundChanged;
     private readonly List<Sample> measured = [];
     private Task<Sample>? pending;
     private Sample? shown;
     private IDalamudTextureWrap? texture;
-    private float radius = 30, cell = 0.5f;
+    private float radius = 30, cell = 0.5f, rotation;
     private bool follow = true, drawWorld = true, stale = true, benchmarking;
     private string? error;
     private int changes;
@@ -44,7 +45,7 @@ internal sealed class WalkableGridView : IDisposable
     internal WalkableGridView(WorldOverlay overlay)
     {
         this.overlay = overlay;
-        request = Svc.PluginInterface.GetIpcSubscriber<Vector3, float, float, CancellationToken, Task<WalkableGrid?>>("MappingTheRealm.GetWalkableGrid");
+        request = Svc.PluginInterface.GetIpcSubscriber<Vector3, float, float, float, CancellationToken, Task<WalkableGrid?>>("MappingTheRealm.GetWalkableGrid");
         groundChanged = Svc.PluginInterface.GetIpcSubscriber<uint, Vector2, Vector2, object>("MappingTheRealm.GroundChanged");
         groundChanged.Subscribe(OnGroundChanged);
     }
@@ -78,6 +79,8 @@ internal sealed class WalkableGridView : IDisposable
             ImGui.SetNextItemWidth(220);
             stale |= ImGui.SliderFloat("Cell size (m)", ref cell, 0.25f, 2, "%.2f", ImGuiSliderFlags.AlwaysClamp);
             cell = MathF.Max(cell, 2 * radius / MaxCells);
+            ImGui.SetNextItemWidth(220);
+            stale |= ImGui.SliderAngle("Rotation", ref rotation, -180, 180);
             UiWidgets.SwitchLabel("Refresh while moving and after ground changes", ref follow);
             UiWidgets.SwitchLabel("Draw in the world", ref drawWorld);
             var refresh = ImGui.Button("Refresh");
@@ -91,7 +94,7 @@ internal sealed class WalkableGridView : IDisposable
             if (!benchmarking && pending == null && (refresh || follow && (stale || moved && error == null)))
             {
                 stale = false;
-                pending = MeasureAsync(position, radius, cell, true);
+                pending = MeasureAsync(position, radius, cell, rotation, true);
             }
         }
         if (benchmarking)
@@ -102,7 +105,7 @@ internal sealed class WalkableGridView : IDisposable
             if (benchmarking && pending == null)
             {
                 var next = Cases[measured.Count / (Runs + 1)];
-                pending = MeasureAsync(position, next.Radius, next.Cell, false);
+                pending = MeasureAsync(position, next.Radius, next.Cell, 0, false);
             }
         }
 
@@ -140,13 +143,13 @@ internal sealed class WalkableGridView : IDisposable
         texture = Svc.Texture.CreateFromRaw(RawImageSpecification.Rgba32(size, size), sample.Pixels, "MappingTheRealm walkable grid");
     }
 
-    private async Task<Sample> MeasureAsync(Vector3 center, float radius, float cell, bool image)
+    private async Task<Sample> MeasureAsync(Vector3 center, float radius, float cell, float rotation, bool image)
     {
         var start = Stopwatch.GetTimestamp();
-        var work = request.InvokeFunc(center, radius, cell, lifetime.Token);
+        var work = request.InvokeFunc(center, radius, cell, rotation, lifetime.Token);
         var call = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
         var grid = await work.ConfigureAwait(false);
-        var sample = new Sample(grid, center, radius, cell, call, Stopwatch.GetElapsedTime(start).TotalMilliseconds);
+        var sample = new Sample(grid, center, radius, cell, rotation, call, Stopwatch.GetElapsedTime(start).TotalMilliseconds);
         if (!image || grid is not { } result) return sample;
         var pixels = new byte[result.Heights.Length * 4];
         for (var i = 0; i < result.Heights.Length; i++)
@@ -174,7 +177,8 @@ internal sealed class WalkableGridView : IDisposable
         ImGui.TextUnformatted($"{grid.Size} x {grid.Size} cells    {grid.Heights.Length * sizeof(float) / 1024:N0} KiB    {sample.TotalMs:F2} ms total    {sample.CallMs:F3} ms on the game thread");
         ImGui.TextUnformatted(sample.Filled == 0 ? "No walkable cells" :
             $"{100f * sample.Filled / grid.Heights.Length:F0}% walkable    Height {sample.Lowest:F1} to {sample.Highest:F1}");
-        ImGui.TextDisabled($"North is up. Green is level with the sample center, blue is {HeightRange:F0} m or more below, red is {HeightRange:F0} m or more above.");
+        ImGui.TextDisabled($"{(sample.Rotation == 0 ? "North is up" : "Up is the grid's own north")}. Green is level with the sample center, blue is {HeightRange:F0} m or more below, red is {HeightRange:F0} m or more above.");
+        var frame = new PointLocator.SampleFrame(grid.Origin, sample.Rotation);
         if (texture != null)
         {
             var side = MathF.Max(120, MathF.Min(ImGui.GetContentRegionAvail().X, 480));
@@ -182,14 +186,16 @@ internal sealed class WalkableGridView : IDisposable
             var draw = ImGui.GetWindowDrawList();
             draw.AddRectFilled(start, start + new Vector2(side), 0xff181818);
             ImGui.Image(texture.Handle, new Vector2(side));
-            var at = (new Vector2(position.X, position.Z) - grid.Origin) / sample.Cell;
+            var (column, row) = frame.Local(position.X, position.Z);
+            var at = new Vector2((float)column, (float)row) / sample.Cell;
             if (ImGui.IsItemHovered())
             {
                 var hovered = (ImGui.GetMousePos() - start) / side * grid.Size;
                 var x = Math.Clamp((int)hovered.X, 0, grid.Size - 1);
                 var z = Math.Clamp((int)hovered.Y, 0, grid.Size - 1);
                 var height = grid.Heights[z * grid.Size + x];
-                ImGui.SetTooltip($"Heights[{z} * {grid.Size} + {x}]\n{(float.IsNaN(height) ? "NaN" : $"{height:F2}")}\nX {grid.Origin.X + (x + 0.5f) * sample.Cell:F2}    Z {grid.Origin.Y + (z + 0.5f) * sample.Cell:F2}");
+                var point = frame.World((x + 0.5f) * sample.Cell, (z + 0.5f) * sample.Cell);
+                ImGui.SetTooltip($"Heights[{z} * {grid.Size} + {x}]\n{(float.IsNaN(height) ? "NaN" : $"{height:F2}")}\nX {point.X:F2}    Z {point.Y:F2}");
             }
             if (at.X >= 0 && at.Y >= 0 && at.X < grid.Size && at.Y < grid.Size)
                 draw.AddCircleFilled(start + at / grid.Size * side, 4, 0xffffffff);
@@ -200,9 +206,9 @@ internal sealed class WalkableGridView : IDisposable
             for (var x = 0; x < grid.Size; x += step)
             {
                 var height = grid.Heights[z * grid.Size + x];
-                if (!float.IsNaN(height))
-                    overlay.DrawWorldPointFilled(new(grid.Origin.X + (x + 0.5f) * sample.Cell, height + 0.04f, grid.Origin.Y + (z + 0.5f) * sample.Cell),
-                        2, Color(height - sample.Center.Y));
+                if (float.IsNaN(height)) continue;
+                var point = frame.World((x + 0.5f) * sample.Cell, (z + 0.5f) * sample.Cell);
+                overlay.DrawWorldPointFilled(new(point.X, height + 0.04f, point.Y), 2, Color(height - sample.Center.Y));
             }
     }
 
@@ -219,7 +225,7 @@ internal sealed class WalkableGridView : IDisposable
         {
             var runs = measured.GetRange(first + 1, Runs);
             runs.Sort(static (a, b) => a.TotalMs.CompareTo(b.TotalMs));
-            var size = (int)MathF.Ceiling(2 * runs[0].Radius / runs[0].Cell) + 1;
+            var size = 2 * (int)MathF.Ceiling(runs[0].Radius / runs[0].Cell);
             var call = 0.0;
             foreach (var run in runs) call = Math.Max(call, run.CallMs);
             ImGui.TableNextRow();

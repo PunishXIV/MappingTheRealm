@@ -39,11 +39,11 @@ internal sealed partial class TravelHost
             (point, xz, y) => local.FindNearbyGround(Position(point), Extent(xz), Extent(y)));
         shutdown.PublishFunc(plugin.GetIpcProvider<Vector3, bool, float, Vector3?>("MappingTheRealm.GetFloor"),
             (point, unreachable, radius) => local.Floor(Position(point), unreachable, Extent(radius)));
-        shutdown.PublishFunc(plugin.GetIpcProvider<Vector3, float, float, CancellationToken, Task<WalkableGrid?>>("MappingTheRealm.GetWalkableGrid"),
-            async (center, radius, cellSize, token) =>
+        shutdown.PublishFunc(plugin.GetIpcProvider<Vector3, float, float, float, CancellationToken, Task<WalkableGrid?>>("MappingTheRealm.GetWalkableGrid"),
+            async (center, radius, cellSize, rotation, token) =>
             {
                 using var request = CancellationTokenSource.CreateLinkedTokenSource(token, lifetime.Token);
-                return await local.WalkableGridAsync(Position(center), Extent(radius), Extent(cellSize), request.Token);
+                return await local.WalkableGridAsync(Position(center), Extent(radius), Extent(cellSize), rotation, request.Token);
             });
         var groundChanged = plugin.GetIpcProvider<uint, Vector2, Vector2, object>("MappingTheRealm.GroundChanged");
         void AnnounceGround(uint territory, Vector2 min, Vector2 max)

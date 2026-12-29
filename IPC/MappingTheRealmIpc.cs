@@ -33,7 +33,7 @@ public sealed class MappingTheRealmIpc
     private readonly ICallGateSubscriber<Vector3?> getMapFlagPosition;
     private readonly ICallGateSubscriber<Vector3, float, float, Vector3?> getNearestPointOnMesh;
     private readonly ICallGateSubscriber<Vector3, bool, float, Vector3?> getFloor;
-    private readonly ICallGateSubscriber<Vector3, float, float, CancellationToken, Task<WalkableGrid?>> getWalkableGrid;
+    private readonly ICallGateSubscriber<Vector3, float, float, float, CancellationToken, Task<WalkableGrid?>> getWalkableGrid;
     private readonly ICallGateSubscriber<uint, Vector2, Vector2, object> groundChanged;
     private readonly ICallGateSubscriber<Vector3, Vector3, bool, CancellationToken, Task<Vector3[]>> calculatePath;
     private readonly ICallGateSubscriber<Vector3, Vector3, bool, CancellationToken, Task<float?>> getPathDistance;
@@ -105,7 +105,7 @@ public sealed class MappingTheRealmIpc
         getMapFlagPosition = pluginInterface.GetIpcSubscriber<Vector3?>("MappingTheRealm.GetMapFlagPosition");
         getNearestPointOnMesh = pluginInterface.GetIpcSubscriber<Vector3, float, float, Vector3?>("MappingTheRealm.GetNearestPointOnMesh");
         getFloor = pluginInterface.GetIpcSubscriber<Vector3, bool, float, Vector3?>("MappingTheRealm.GetFloor");
-        getWalkableGrid = pluginInterface.GetIpcSubscriber<Vector3, float, float, CancellationToken, Task<WalkableGrid?>>("MappingTheRealm.GetWalkableGrid");
+        getWalkableGrid = pluginInterface.GetIpcSubscriber<Vector3, float, float, float, CancellationToken, Task<WalkableGrid?>>("MappingTheRealm.GetWalkableGrid");
         groundChanged = pluginInterface.GetIpcSubscriber<uint, Vector2, Vector2, object>("MappingTheRealm.GroundChanged");
         calculatePath = pluginInterface.GetIpcSubscriber<Vector3, Vector3, bool, CancellationToken, Task<Vector3[]>>("MappingTheRealm.CalculatePath");
         getPathDistance = pluginInterface.GetIpcSubscriber<Vector3, Vector3, bool, CancellationToken, Task<float?>>("MappingTheRealm.GetPathDistance");
@@ -182,8 +182,15 @@ public sealed class MappingTheRealmIpc
     public Vector3? GetFloor(Vector3 point, bool allowUnreachable = false, float radius = 5) =>
         getFloor.InvokeFunc(point, allowUnreachable, radius);
 
-    public Task<WalkableGrid?> GetWalkableGridAsync(Vector3 center, float radius = 30, float cellSize = 0.5f, CancellationToken token = default) =>
-        getWalkableGrid.InvokeFunc(center, radius, cellSize, token);
+    /// <summary>
+    /// Heights of the floors closest to the center's height, NaN where there is no floor. Null if no walking mesh is ready.
+    /// The grid is centered exactly on <paramref name="center"/>.
+    /// Size is always even, so the center is the shared corner of the four middle cells. Rotation is in radians, like an actor's.
+    /// The center of cell (x, z) is Origin + (x + 0.5) * cellSize * (cos, -sin) + (z + 0.5) * cellSize * (sin, cos).
+    /// </summary>
+    public Task<WalkableGrid?> GetWalkableGridAsync(Vector3 center, float radius = 30, float cellSize = 0.5f, float rotation = 0,
+        CancellationToken token = default) =>
+        getWalkableGrid.InvokeFunc(center, radius, cellSize, rotation, token);
 
     public event Action<uint, Vector2, Vector2> GroundChanged
     {

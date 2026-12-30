@@ -473,7 +473,7 @@ public static partial class GroundRoutes
         IReadOnlyList<(Vector2 Min, Vector2 Max)> blocked, bool transfers, Func<Aabb, BodyQueries?>? collision,
         BodyParams? body, JumpPhysics? physics, float[]? rates, CancellationToken cancel,
         IReadOnlySet<(int, int)>? excluded = null, float maxDrop = 9f,
-        IReadOnlySet<(int Tile, int Index)>? fromRest = null, bool sprintReady = false)
+        IReadOnlySet<(int Tile, int Index)>? fromRest = null, bool sprintReady = false, bool dropsOnly = false)
     {
         if (!LocateStart(locator, ref from, out var start))
             return new(false, "start off mesh", [], 0, default, [], [], 0);
@@ -485,7 +485,7 @@ public static partial class GroundRoutes
         var validated = transfers
             ? FindValidated(world, search, collision ?? throw new ArgumentNullException(nameof(collision)),
                 body ?? throw new ArgumentNullException(nameof(body)), physics ?? throw new ArgumentNullException(nameof(physics)),
-                from, start, end, goal, rates, excluded, maxDrop, cancel, fromRest, sprintReady, locator)
+                from, start, end, goal, rates, excluded, maxDrop, cancel, fromRest, sprintReady, locator, dropsOnly)
             : null;
         var path = validated?.Path ?? search.Find(world, from, start, end, goal, LinksOnly(world), cancel: cancel);
         if (validated != null && path.Found && from.Y - end.Y > TransferGenerator.JumpDownLimit &&

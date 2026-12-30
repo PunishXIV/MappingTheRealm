@@ -276,7 +276,7 @@ internal sealed class LocalNavigation(TerritoryNavigation manager, RouteFollower
     }
 
     public async Task<List<Vector3>> Pathfind(Vector3 from, Vector3 to, bool fly, CancellationToken cancellationToken,
-        uint exitRangeId = 0, bool walkOnly = false, bool toInteraction = false)
+        uint exitRangeId = 0, bool walkOnly = false, bool toInteraction = false, float maxDrop = 0)
     {
         var origin = new PathQueryOrigin();
         DateTime meshWait = default;
@@ -313,6 +313,7 @@ internal sealed class LocalNavigation(TerritoryNavigation manager, RouteFollower
         async Task<List<Vector3>> Measure(object scene)
         {
             var pending = toInteraction ? manager.QueryInteractionPath(from, to, exitRangeId, cancellationToken) :
+                walkOnly && maxDrop > 0 && exitRangeId == 0 ? manager.QueryWalkingPath(from, to, maxDrop, cancellationToken) :
                 exitRangeId == 0 && !walkOnly ? manager.QueryOwnGroundPath(from, to, fly, cancel: cancellationToken) :
                 manager.QueryPath(from, to, flying: exitRangeId != 0, externalCancel: cancellationToken, exitRangeId: exitRangeId);
             var route = await pending.ConfigureAwait(false);

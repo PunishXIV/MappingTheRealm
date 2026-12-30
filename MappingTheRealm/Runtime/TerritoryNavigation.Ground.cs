@@ -190,10 +190,27 @@ public sealed partial class TerritoryNavigation
         return path;
     }
 
+    // path that can be followed without jumping; drops are only available if transfers are enabled in settings
+    internal async Task<List<Waypoint>> QueryWalkingPath(Vector3 from, Vector3 to, float maxDrop, CancellationToken cancel)
+    {
+        var load = _active;
+        if (maxDrop > 0 && NavigationPreferences.Current.Ground.AllowJumps && !TravelPlayer.Mounted && !MountAccess.RidingBorrowedMount() &&
+            !(Dive is { Count: > 0 } dive && (dive.Divable(from) || dive.Divable(to))))
+        {
+            var query = new GroundRouteQuery(this, from, to, false, null, null, null, null) { DropsOnly = maxDrop };
+            var route = await RunExclusive(load, query.Execute, cancel).ConfigureAwait(false);
+            load!.Token.ThrowIfCancellationRequested();
+            if (route.Count > 0) return route;
+        }
+        cancel.ThrowIfCancellationRequested();
+        return await QueuePath(load, new(from, to, false, 0, null, 0, 0, false), cancel).ConfigureAwait(false);
+    }
+
     private sealed class GroundRouteQuery(TerritoryNavigation manager, Vector3 from, Vector3 to, bool sprintReady, GroundPreviewReport? report,
         MeshSnapshot? excludedSnapshot, FailedTransfer[]? excluded, FailedTransfer[]? failedForRest, float? rideSpeed = null)
     {
         internal MeshSnapshot? MissingGoal { get; private set; }
+        internal float? DropsOnly { get; init; } // if set, never jump, and don't drop further than this
 
         public List<Waypoint> Execute(CancellationToken cancel)
         {
@@ -280,6 +297,9 @@ public sealed partial class TerritoryNavigation
                 if (rideSpeed.HasValue)
                     return GroundRoutes.FindRide(world, locator, GroundRoutes.NewSearch(), from, to, blocked,
                         scene.Ground!.Collision, GroundTiles.Body, physics, rates!, rejected, maxDrop, cancel);
+                if (DropsOnly is { } dropLimit)
+                    return GroundRoutes.FindRoute(world, locator, GroundRoutes.NewSearch(), from, to, blocked, true, scene.Ground!.Collision,
+                        GroundTiles.Body, physics, rates!, cancel, rejected, MathF.Min(maxDrop, dropLimit), dropsOnly: true);
                 var crossing = manager.ActiveVistaCrossing;
                 var vistaWalk = crossing?.Goal == to;
                 var jumps = !vistaWalk && NavigationPreferences.Current.Ground.AllowJumps;

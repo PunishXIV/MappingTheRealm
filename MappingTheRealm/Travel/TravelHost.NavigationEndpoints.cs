@@ -55,6 +55,8 @@ internal sealed partial class TravelHost
         shutdown.Append(() => local.GroundChanged -= AnnounceGround);
         shutdown.PublishFunc(plugin.GetIpcProvider<Vector3, Vector3, bool, CancellationToken, Task<Vector3[]>>("MappingTheRealm.CalculatePath"),
             async (from, to, fly, token) => (await QueryPathAsync(from, to, fly, token)).ToArray());
+        shutdown.PublishFunc(plugin.GetIpcProvider<Vector3, Vector3, CancellationToken, Task<Vector3[]>>("MappingTheRealm.CalculateWalkingPath"),
+            async (from, to, token) => (await QueryPathAsync(from, to, false, token, walkOnly: true)).ToArray());
         shutdown.PublishFunc(plugin.GetIpcProvider<Vector3, Vector3, bool, CancellationToken, Task<float?>>("MappingTheRealm.GetPathDistance"),
             async (from, to, fly, token) =>
             {
@@ -101,10 +103,10 @@ internal sealed partial class TravelHost
             (_, token) => localNavigation.FollowAsync(territory, points, fly, plan, token), options);
     }
 
-    private async Task<List<Vector3>> QueryPathAsync(Vector3 from, Vector3 to, bool fly, CancellationToken token)
+    private async Task<List<Vector3>> QueryPathAsync(Vector3 from, Vector3 to, bool fly, CancellationToken token, bool walkOnly = false)
     {
         using var request = CancellationTokenSource.CreateLinkedTokenSource(token, lifetime.Token);
-        return await localNavigation.Pathfind(Position(from), Position(to), fly, request.Token);
+        return await localNavigation.Pathfind(Position(from), Position(to), fly, request.Token, walkOnly: walkOnly);
     }
 
     private string NavigationStatus()

@@ -36,6 +36,7 @@ public sealed class MappingTheRealmIpc
     private readonly ICallGateSubscriber<Vector3, float, float, float, CancellationToken, Task<WalkableGrid?>> getWalkableGrid;
     private readonly ICallGateSubscriber<uint, Vector2, Vector2, object> groundChanged;
     private readonly ICallGateSubscriber<Vector3, Vector3, bool, CancellationToken, Task<Vector3[]>> calculatePath;
+    private readonly ICallGateSubscriber<Vector3, Vector3, float, CancellationToken, Task<Vector3[]>> calculateWalkingPath;
     private readonly ICallGateSubscriber<Vector3, Vector3, bool, CancellationToken, Task<float?>> getPathDistance;
     private readonly ICallGateSubscriber<Vector3, bool, Task> moveTo;
     private readonly ICallGateSubscriber<Vector3[], bool, Task> moveAlongPath;
@@ -108,6 +109,7 @@ public sealed class MappingTheRealmIpc
         getWalkableGrid = pluginInterface.GetIpcSubscriber<Vector3, float, float, float, CancellationToken, Task<WalkableGrid?>>("MappingTheRealm.GetWalkableGrid");
         groundChanged = pluginInterface.GetIpcSubscriber<uint, Vector2, Vector2, object>("MappingTheRealm.GroundChanged");
         calculatePath = pluginInterface.GetIpcSubscriber<Vector3, Vector3, bool, CancellationToken, Task<Vector3[]>>("MappingTheRealm.CalculatePath");
+        calculateWalkingPath = pluginInterface.GetIpcSubscriber<Vector3, Vector3, float, CancellationToken, Task<Vector3[]>>("MappingTheRealm.CalculateWalkingPath");
         getPathDistance = pluginInterface.GetIpcSubscriber<Vector3, Vector3, bool, CancellationToken, Task<float?>>("MappingTheRealm.GetPathDistance");
         moveTo = pluginInterface.GetIpcSubscriber<Vector3, bool, Task>("MappingTheRealm.MoveTo");
         moveAlongPath = pluginInterface.GetIpcSubscriber<Vector3[], bool, Task>("MappingTheRealm.MoveAlongPath");
@@ -200,6 +202,11 @@ public sealed class MappingTheRealmIpc
 
     public Task<Vector3[]> CalculatePathAsync(Vector3 from, Vector3 to, bool fly, CancellationToken token = default) =>
         calculatePath.InvokeFunc(from, to, fly, token);
+
+    /// <summary>Calculates a ground path that never requires jumping, so that callers can follow it by just walking.</summary>
+    /// <param name="maxDrop">The path can walk off ledges up to this high, if jumps and drops are enabled in settings. Zero means no drops.</param>
+    public Task<Vector3[]> CalculateWalkingPathAsync(Vector3 from, Vector3 to, float maxDrop = 0, CancellationToken token = default) =>
+        calculateWalkingPath.InvokeFunc(from, to, maxDrop, token);
 
     public Task<float?> GetPathDistanceAsync(Vector3 from, Vector3 to, bool fly, CancellationToken token = default) =>
         getPathDistance.InvokeFunc(from, to, fly, token);

@@ -711,8 +711,17 @@ public static class GroundTiles
 
     internal static void Publish(string temp, string path)
     {
-        if (File.Exists(path)) File.Replace(temp, path, null);
-        else File.Move(temp, path);
+        for (var attempt = 1; ; attempt++)
+            try
+            {
+                if (File.Exists(path)) File.Replace(temp, path, null);
+                else File.Move(temp, path);
+                return;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException && attempt < 20 && File.Exists(temp))
+            {
+                Thread.Sleep(100);
+            }
     }
 
     private static bool AnyWalkable(CollisionSoup soup, float x0, float z0, float x1, float z1)

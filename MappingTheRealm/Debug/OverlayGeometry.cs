@@ -1,4 +1,5 @@
 using FFXIVClientStructs.FFXIV.Common.Component.BGCollision.Math;
+using MappingTheRealm.Navigation.Render;
 using System;
 using System.Numerics;
 
@@ -6,7 +7,7 @@ namespace MappingTheRealm.Navigation.Debug;
 
 public sealed partial class WorldOverlay
 {
-    private Vector3 Project(Vector4 clip)
+    internal Vector3 Project(Vector4 clip)
     {
         float reciprocal = 1 / clip.W;
         float x = 0.5f * ViewportSize.X * (1 + clip.X * reciprocal);
@@ -42,7 +43,7 @@ public sealed partial class WorldOverlay
         _ => clip.W - clip.Z
     };
 
-    private bool ProjectEdge(in OverlayVertex start, in OverlayVertex end,
+    internal bool ProjectEdge(in OverlayVertex start, in OverlayVertex end,
         out Vector3 from, out Vector3 to, out float first, out float last)
     {
         from = start.Screen;
@@ -79,12 +80,12 @@ public sealed partial class WorldOverlay
         return true;
     }
 
-    internal void Marker(in OverlayVertex point, float radius, uint color)
+    internal void Marker(in OverlayVertex point, float radius, uint color, OverlayShape shape = OverlayShape.Circle)
     {
-        if (point.Outside == 0) circles.Add((point.Screen, radius, color));
+        if (point.Outside == 0) circles.Add((point.Screen, radius, color, shape));
     }
 
-    internal void Heart(in OverlayVertex point, float radius, uint color) => Marker(point, -radius, color);
+    internal void Heart(in OverlayVertex point, float radius, uint color) => Marker(point, radius, color, OverlayShape.Heart);
 
     internal void Edge(in OverlayVertex start, in OverlayVertex end, uint color, int thickness = 1)
     {
@@ -265,16 +266,8 @@ public sealed partial class WorldOverlay
     {
         var previous = start;
         if (arc)
-        {
-            float length = Vector3.Distance(start.World, end.World);
             for (int i = 1; i < 8; ++i)
-            {
-                float t = i / 8f;
-                var point = Vector3.Lerp(start.World, end.World, t);
-                point.Y += length * t * (1 - t);
-                DrawTo(Vertex(point));
-            }
-        }
+                DrawTo(Vertex(ArcPoint(start.World, end.World, i / 8f)));
         DrawTo(end);
 
         void DrawTo(OverlayVertex next)
@@ -283,5 +276,12 @@ public sealed partial class WorldOverlay
             else RouteEdge(previous, next, accent, ink, light);
             previous = next;
         }
+    }
+
+    internal static Vector3 ArcPoint(Vector3 start, Vector3 end, float t)
+    {
+        var point = Vector3.Lerp(start, end, t);
+        point.Y += Vector3.Distance(start, end) * t * (1 - t);
+        return point;
     }
 }

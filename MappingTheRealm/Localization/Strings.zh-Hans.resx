@@ -140,6 +140,14 @@
   <data name="Water body" xml:space="preserve"><value>水域</value></data>
   <data name="Active route" xml:space="preserve"><value>当前路线</value></data>
   <data name="Active waypoints" xml:space="preserve"><value>当前路径点</value></data>
+  <data name="Route in the world" xml:space="preserve"><value>游戏场景中的路线</value></data>
+  <data name="Style" xml:space="preserve"><value>样式</value></data>
+  <data name="Line" xml:space="preserve"><value>线条</value></data>
+  <data name="Sparkles" xml:space="preserve"><value>星光</value></data>
+  <data name="Hearts" xml:space="preserve"><value>爱心</value></data>
+  <data name="Stars" xml:space="preserve"><value>星星</value></data>
+  <data name="Paws" xml:space="preserve"><value>爪印</value></data>
+  <data name="Density" xml:space="preserve"><value>密度</value></data>
   <data name="Align camera to movement" xml:space="preserve"><value>镜头跟随移动</value></data>
   <data name="Automatic drop limit" xml:space="preserve"><value>自动限制落差</value></data>
   <data name="Automatically load cached zone data" xml:space="preserve"><value>自动加载缓存的区域数据</value></data>

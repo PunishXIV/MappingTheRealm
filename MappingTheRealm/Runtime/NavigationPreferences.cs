@@ -36,6 +36,8 @@ internal sealed class DisplayPreferences
     internal bool DetailedStatusHud;
     internal bool UseDtrBar;
     internal bool ShowWaypoints;
+    internal RouteStyle RouteStyle;
+    internal float TrailDensity = RouteTrail.MaxDensity;
     internal bool ShowCollision;
     internal bool ShowFishingOnGameMap;
     internal bool ShowExploration;

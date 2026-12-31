@@ -140,6 +140,14 @@
   <data name="Water body" xml:space="preserve"><value>수역</value></data>
   <data name="Active route" xml:space="preserve"><value>활성 경로</value></data>
   <data name="Active waypoints" xml:space="preserve"><value>활성 경유지</value></data>
+  <data name="Route in the world" xml:space="preserve"><value>필드 경로</value></data>
+  <data name="Style" xml:space="preserve"><value>스타일</value></data>
+  <data name="Line" xml:space="preserve"><value>선</value></data>
+  <data name="Sparkles" xml:space="preserve"><value>반짝임</value></data>
+  <data name="Hearts" xml:space="preserve"><value>하트</value></data>
+  <data name="Stars" xml:space="preserve"><value>별</value></data>
+  <data name="Paws" xml:space="preserve"><value>발바닥</value></data>
+  <data name="Density" xml:space="preserve"><value>밀도</value></data>
   <data name="Align camera to movement" xml:space="preserve"><value>이동 방향으로 카메라 맞춤</value></data>
   <data name="Automatic drop limit" xml:space="preserve"><value>자동 낙하 제한</value></data>
   <data name="Automatically load cached zone data" xml:space="preserve"><value>저장된 지역 데이터 자동 로드</value></data>

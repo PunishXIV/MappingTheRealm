@@ -8,12 +8,11 @@ namespace MappingTheRealm.WorldTravel;
 
 internal partial class MappingNavigator
 {
+    private const uint ContentTypeSaveTheQueen = 29;
     private const uint BozjaWarpPrefix = 0xFFF20000;
 
     internal static bool IsBozjaWarp(uint id) => (id & 0xFFFF0000u) == BozjaWarpPrefix;
     internal uint BozjaEntranceEventId { get; private set; }
-
-    private static readonly uint[] BozjaZones = [735, 778];
 
     internal sealed record BozjaShard(TerritoryNode Node, uint PlaceNameId, uint UnlockQuest) : InstanceShard(Node, PlaceNameId)
     {
@@ -81,11 +80,8 @@ internal partial class MappingNavigator
             if (warpNpc.Location.All(location => location.TerritoryId != source.TerritoryId))
                 warpNpc.Location.Add(source);
 
-        foreach (var dutyId in BozjaZones)
+        foreach (var duty in duties.Where(d => d.ContentType.RowId == ContentTypeSaveTheQueen))
         {
-            if (!duties.TryGetRow(dutyId, out var duty))
-                continue;
-
             var territory = duty.TerritoryType.RowId;
             if (BozjaAethernetShards.Find(shard => shard.Node.TerritoryId == territory) is not { } camp)
                 continue;

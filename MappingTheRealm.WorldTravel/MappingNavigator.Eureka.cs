@@ -1,3 +1,4 @@
+using FFXIVClientStructs.FFXIV.Client.Game;
 using MappingTheRealm.WorldTravel.Enums;
 using MappingTheRealm.WorldTravel.GameData;
 using MappingTheRealm.WorldTravel.Interfaces;
@@ -10,12 +11,11 @@ namespace MappingTheRealm.WorldTravel;
 
 internal partial class MappingNavigator
 {
+    private const uint ContentTypeEureka = 26;
     private const uint EurekaWarpPrefix = 0xFFF40000;
 
     internal static bool IsEurekaWarp(uint id) => (id & 0xFFFF0000u) == EurekaWarpPrefix;
     internal uint EurekaEntranceEventId { get; private set; }
-
-    private static readonly uint[] EurekaZones = [283, 581, 598, 639];
 
     internal sealed record EurekaShard(TerritoryNode Node, uint PlaceNameId) : InstanceShard(Node, PlaceNameId)
     {
@@ -83,11 +83,8 @@ internal partial class MappingNavigator
             if (warpNpc.Location.All(location => location.TerritoryId != source.TerritoryId))
                 warpNpc.Location.Add(source);
 
-        foreach (var dutyId in EurekaZones)
+        foreach (var duty in duties.Where(d => d.ContentType.RowId == ContentTypeEureka))
         {
-            if (!duties.TryGetRow(dutyId, out var duty))
-                continue;
-
             var territory = duty.TerritoryType.RowId;
             if (EurekaAethernetShards.Find(shard => shard.Node.TerritoryId == territory) is not { } camp)
                 continue;

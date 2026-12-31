@@ -162,6 +162,12 @@ internal static unsafe class AddonRuntime
                     ? AdvanceSimpleAethernetUi(navigator, destinationPlaceNameId, sourcePlaceNameId)
                     : -2;
             }
+            else if (TerritoryAccess.IsEurekaTerritory(territory))
+            {
+                return navigator.EurekaAethernetShards.Find(shard => shard.Node.TerritoryId == territory && shard.Node.MetadataId == sourceBaseId)?.PlaceNameId is { } sourcePlaceNameId
+                    ? AdvanceSimpleAethernetUi(navigator, destinationPlaceNameId, sourcePlaceNameId)
+                    : -2;
+            }
             else
             {
                 return -1;

@@ -17,7 +17,7 @@ internal sealed partial class RouteExecutor
     {
         var isWksAethernet = (command.Flags & 2) != 0;
         var isHousingAethernet = (command.Flags & 4) != 0;
-        var isScriptedShard = (command.Flags & (8 | 16 | 32)) != 0;
+        var isScriptedShard = (command.Flags & (8 | 16 | 32 | 64)) != 0;
         if (!isWksAethernet && !isHousingAethernet && !isScriptedShard)
         {
             outcome.Complete = AdvanceRegularAethernet(command, out outcome.FailureReason);

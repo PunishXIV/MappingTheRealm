@@ -120,6 +120,12 @@ internal partial class MappingNavigator : IDisposable
             return true;
         }
 
+        if (IsEurekaWarp(warpId))
+        {
+            eventId = EurekaEntranceEventId;
+            return true;
+        }
+
         return false;
     }
 
@@ -168,9 +174,11 @@ internal partial class MappingNavigator : IDisposable
         ReadEntrances();
         OccultAethernetShards = ReadOccultAethernetShards();
         BozjaAethernetShards = ReadBozjaAethernetShards();
+        EurekaAethernetShards = ReadEurekaAethernetShards();
         AddOccultCrescentWarps();
         AddIslandSanctuaryWarp();
         AddBozjaWarps();
+        AddEurekaWarps();
         AddScriptedQuestWarps(1000460, 133, 205);
         AddScriptedQuestWarps(1016234, 419, 427);
         AddScriptedQuestWarps(1006585, 153, 204);
@@ -227,6 +235,7 @@ internal partial class MappingNavigator : IDisposable
             new OccultAethernetProvider(OccultAethernetShards),
             new FirmamentAethernetProvider(FirmamentShards),
             new BozjaAethernetProvider(BozjaAethernetShards),
+            new EurekaAethernetProvider(EurekaAethernetShards),
             new AetheryteProvider(this),
             new WarpProvider(this),
             new ExitRangeProvider(this),

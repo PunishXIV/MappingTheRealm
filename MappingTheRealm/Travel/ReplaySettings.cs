@@ -93,7 +93,8 @@ internal sealed class ReplaySettings
             if (effective is { } e)
             {
                 Set(nameof(e.UseAetherytes), e.UseAetherytes, profile?.UseAetherytes, options?.UseAetherytes);
-                Set(nameof(e.MinimumTeleportDistance), e.MinimumTeleportDistance, null, null);
+                Set(nameof(e.MinimumTeleportDistance), e.MinimumTeleportDistance,
+                    profile?.MinimumTeleportDistance, options?.MinimumTeleportDistance);
                 Set(nameof(e.MinimumGilReserve), e.MinimumGilReserve, profile?.MinimumGilReserve, options?.MinimumGilReserve);
                 Set(nameof(e.MinimumPaidTravelSavingsSeconds), e.MinimumPaidTravelSavingsSeconds,
                     profile?.MinimumPaidTravelSavingsSeconds, options?.MinimumPaidTravelSavingsSeconds);
@@ -107,7 +108,7 @@ internal sealed class ReplaySettings
                 Set(nameof(e.UseSprint), e.UseSprint, profile?.UseSprint, options?.UseSprint);
                 Set(nameof(e.MinMountDistance), e.MinMountDistance, profile?.MinMountDistance, options?.MinMountDistance);
                 Set(nameof(e.MinRunDistance), e.MinRunDistance, profile?.MinRunDistance, options?.MinRunDistance);
-                Set(nameof(e.UseJumps), e.UseJumps, profile?.UseJumps, options?.UseJumps);
+                Set(nameof(e.UseJumps), e.PlansJumps, profile?.UseJumps, options?.UseJumps);
                 Set(nameof(e.UseConnectionCheck), e.UseConnectionCheck, profile?.UseConnectionCheck, options?.UseConnectionCheck);
                 Set(nameof(e.StayInZone), e.StayInZone, profile?.StayInZone, options?.StayInZone);
                 Set(nameof(e.PreferCheapest), e.PreferCheapest, profile?.PreferCheapest, options?.PreferCheapest);

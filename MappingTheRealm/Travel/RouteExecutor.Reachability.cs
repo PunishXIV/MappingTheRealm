@@ -56,7 +56,7 @@ internal sealed partial class RouteExecutor
                 var territory = Svc.ClientState.TerritoryType;
                 var position = player.Position;
                 return (territory, position, CaptureRouteOrigin(territory, position, goalTerritoryId, false),
-                    Navigation.NavigationPreferences.Current.Ground.CaptureRemoteWalks(PlanningOptions.UseJumps));
+                    Navigation.NavigationPreferences.Current.Ground.CaptureRemoteWalks(PlanningOptions.UseJumps, PlanningOptions.JumpsRequested));
             })).ConfigureAwait(false);
             if (captured is not { } state)
                 return (false, false, false);
@@ -103,6 +103,8 @@ internal sealed partial class RouteExecutor
 
         PlanningSnapshot? reusable = initial;
         Vector3? localGoal = startTerritory == goalTerritory ? goal : null;
+        if (checks != null)
+            checks.StartWalkLengths = localGoal.HasValue && directReachable.HasValue ? checks.StartWalkLengths ?? [] : null;
         if (localGoal is { } destination && !directReachable.HasValue)
         {
             reusable = null;
@@ -163,7 +165,8 @@ internal sealed partial class RouteExecutor
                 else if (pass == 0 && useAethernet && localGoal is { } target && goals != null &&
                     ReachabilityProbe.AethernetPair(dependencies, starts, goals) is { } pair)
                 {
-                    var before = checks?.GoalWalkLengths.Count;
+                    var before = checks?.MeasuredWalks;
+                    var startsBefore = checks?.StartWalkLengths?.Count;
                     var batch = await Svc.Framework.RunOnFrameworkThread<Task<bool[]>>(RouteMetrics.Timed(() =>
                     {
                         token.ThrowIfCancellationRequested();
@@ -176,10 +179,11 @@ internal sealed partial class RouteExecutor
                     var connectedPair = await batch.ConfigureAwait(false);
                     probeResults[ProbeKey(start, pair.Departure, false)] = connectedPair[0];
                     probeResults[ProbeKey(target, pair.Arrival, true)] = connectedPair[1];
-                    replan = checks?.GoalWalkLengths.Count != before;
+                    replan = checks?.MeasuredWalks != before;
                     if (usedInitial && replan && connectedPair[0] && connectedPair[1])
                     {
-                        if (checks!.TryKeepMeasuredShard(initial.Runtime, pair.Arrival.NodeId, target))
+                        if (checks!.StartWalkLengths?.Count == startsBefore &&
+                            checks.TryKeepMeasuredShard(initial.Runtime, pair.Arrival.NodeId, target))
                             replan = false;
                         else
                             reusable = initial;
@@ -200,11 +204,11 @@ internal sealed partial class RouteExecutor
                     var connected = false;
                     foreach (var probe in candidates[id])
                     {
-                        var measuredCount = checks?.GoalWalkLengths.Count;
+                        var measuredCount = checks?.MeasuredWalks;
                         if (!await CheckProbeAsync(reverse ? localGoal!.Value : start, probe, reverse)
                                 .ConfigureAwait(false))
                             continue;
-                        replan |= checks?.GoalWalkLengths.Count != measuredCount;
+                        replan |= checks?.MeasuredWalks != measuredCount;
                         connected = true;
                         break;
                     }
@@ -324,15 +328,28 @@ internal sealed partial class RouteExecutor
         Vector3 origin, ReachabilityProbe probe, bool reverse, CancellationToken token, FlightRouteChecks? checks = null)
     {
         if (!reverse && probe.IsGroundExitCandidate)
+        {
+            await localNavigation.WaitForLandingMeshAsync(Svc.ClientState.TerritoryType, token).ConfigureAwait(false);
             return await FindGroundExitPathAsync(origin, [probe.Position], token, probe.IsGroundExitCenter)
                 .ConfigureAwait(false) is not null;
+        }
 
         var from = reverse ? probe.Position : origin;
         var to = reverse ? origin : probe.Position;
-        var lengths = reverse ? checks?.GoalWalkLengths : null;
+        var lengths = reverse ? checks?.GoalWalkLengths : checks?.StartWalkLengths;
         if (Vector3.DistanceSquared(from, to) < 0.01f)
         {
             lengths?.TryAdd((probe.NodeId, origin), Vector3.Distance(from, to));
+            return true;
+        }
+
+        var leg = new FlightLeg(Svc.ClientState.TerritoryType, from, to);
+        if (!reverse && checks != null && !ReferenceEquals(checks, routeFlightChecks) &&
+            checks.WarpCrossings.GetValueOrDefault(leg).HasValue) return true;
+        if (checks != null && ReferenceEquals(checks, routeFlightChecks) && MeasuredConnection(leg) is { } cached)
+        {
+            token.ThrowIfCancellationRequested();
+            lengths?.TryAdd((probe.NodeId, origin), RouteLength.Measure(cached, from, to));
             return true;
         }
 
@@ -354,7 +371,7 @@ internal sealed partial class RouteExecutor
                 .WaitAsync(token).ConfigureAwait(false))
         {
             if (partialEnd is null &&
-                await localNavigation.Pathfind(from, to, fly: false, token, toInteraction: true).ConfigureAwait(false) is { Count: > 0 } approach)
+                await FindInteractionWalkAsync(from, to, token).ConfigureAwait(false) is { Count: > 0 } approach)
             {
                 partialEnd = approach[^1];
                 partialLength = RouteLength.Measure(approach, from, approach[^1]);
@@ -380,16 +397,18 @@ internal sealed partial class RouteExecutor
             .ConfigureAwait(false);
         if (path.Count == 0)
             return false;
-        lengths?.TryAdd((probe.NodeId, origin), RouteLength.Measure(path, floor, to));
+        lengths?.TryAdd((probe.NodeId, origin), RouteLength.Measure(path, reverse ? floor : from, reverse ? to : floor));
         return true;
     }
 
     private async Task<(Vector3 Destination, List<Vector3> Path, Vector3? Trigger)?> FindGroundExitPathAsync(
         Vector3 start, IEnumerable<Vector3> candidates, CancellationToken token, bool tryCenterApproaches = true, bool walkOnly = false)
     {
+        Vector3? center = null;
         foreach (var candidate in candidates)
         {
             var isCenter = tryCenterApproaches;
+            if (isCenter) center = candidate;
             tryCenterApproaches = false;
             var floor = await FindExitFloorAsync(candidate).ConfigureAwait(false);
             if (floor is not { } destination)
@@ -397,7 +416,8 @@ internal sealed partial class RouteExecutor
 
             if (Vector3.DistanceSquared(start, destination) < 0.01f)
                 return (destination, [destination], null);
-            var path = await localNavigation.Pathfind(start, destination, fly: false, token, walkOnly: walkOnly || !PlanningOptions.UseJumps).ConfigureAwait(false);
+            var path = await localNavigation.Pathfind(start, destination, fly: false, token, walkOnly: walkOnly || !PlanningOptions.UseJumps,
+                jumpsRequested: PlanningOptions.JumpsRequested).ConfigureAwait(false);
             if (WalkingPathValidation.ReachesDestination(path, start, destination))
                 return (destination, path, null);
 
@@ -423,7 +443,21 @@ internal sealed partial class RouteExecutor
                 return (approach, path, destination);
             }
         }
-        return null;
+        if (walkOnly || center is not { } missed || await FindExitEntranceAsync(missed).ConfigureAwait(false) is not { } entrance)
+            return null;
+        var walk = await FindCompleteWalkingPathAsync(start, entrance, token).ConfigureAwait(false);
+        return walk.Count > 0 ? (entrance, walk, null) : null;
+
+        Task<Vector3?> FindExitEntranceAsync(Vector3 point) => Svc.Framework.RunOnFrameworkThread(() =>
+        {
+            if (localNavigation.IsDivePosition(point)) return null;
+            var boxes = localNavigation.ExitBoxes;
+            foreach (var box in boxes)
+                if (TravelData.GetExitRanges().TryGetValue(box.Id, out var exit) && exit.Position == point &&
+                    exit.Arrival?.Location is { } arrival)
+                    return Navigation.ExitBox.Entrance(boxes, box.Id, arrival.Position3D, spot => localNavigation.FindNearbyGround(spot, 0.5f, 48f));
+            return null;
+        }).WaitAsync(token);
 
         Task<Vector3?> FindExitFloorAsync(Vector3 point) => Svc.Framework.RunOnFrameworkThread(() =>
             localNavigation.FindNearbyGround(point, 0.5f, 48f) ??
@@ -458,7 +492,8 @@ internal sealed partial class RouteExecutor
     {
         var reservations = sprintReservations;
         var territory = Svc.ClientState.TerritoryType;
-        var path = await localNavigation.Pathfind(from, to, fly: false, cancellationToken, walkOnly: walkOnly || !PlanningOptions.UseJumps).ConfigureAwait(false);
+        var path = await localNavigation.Pathfind(from, to, fly: false, cancellationToken, walkOnly: walkOnly || !PlanningOptions.UseJumps,
+            jumpsRequested: PlanningOptions.JumpsRequested).ConfigureAwait(false);
         if (path.Count == 0) return path;
         if (WalkingPathValidation.ReachesDestination(path, from, to))
         {

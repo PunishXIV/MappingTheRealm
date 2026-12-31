@@ -54,10 +54,10 @@ internal sealed class NavigationInspector : IDisposable
     {
         if (territory.Map?.Volume is not { } grid || territory.Query is not { } query)
         {
-            ImGui.TextDisabled("No flight volume loaded for this territory.");
+            ImGui.TextDisabled(L.T("No flight volume loaded for this territory."));
             return;
         }
-        UiWidgets.SwitchLabel("Use raycasts for flight routing", ref territory.UseRaycasts);
+        UiWidgets.SwitchLabel(L.T("Use raycasts for flight routing"), ref territory.UseRaycasts);
         volume ??= new(grid, query.VolumeQuery, tree, overlay);
         Probe(grid, volume);
         volume.Draw();
@@ -73,12 +73,12 @@ internal sealed class NavigationInspector : IDisposable
     private void Probe(VoxelMap grid, FlightInspector inspector)
     {
         ImGui.Separator();
-        ImGui.TextUnformatted("Flight probe");
-        if (ImGui.Button(picking ? "Cancel picking" : "Pick surface")) picking = !picking;
+        ImGui.TextUnformatted(L.T("Flight probe"));
+        if (ImGui.Button(picking ? L.T("Cancel picking") : L.T("Pick surface"))) picking = !picking;
         ImGui.SameLine();
-        if (ImGui.Button("Use player position")) surface = Svc.Objects.LocalPlayer?.Position;
+        if (ImGui.Button(L.T("Use player position"))) surface = Svc.Objects.LocalPlayer?.Position;
         ImGui.SameLine();
-        if (ImGui.Button("Clear probe"))
+        if (ImGui.Button(L.T("Clear probe")))
         {
             surface = probe = origin = landing = null;
             result = null;
@@ -90,35 +90,35 @@ internal sealed class NavigationInspector : IDisposable
             if (clicked) { surface = hit; picking = false; }
         }
         ImGui.SetNextItemWidth(200);
-        ImGui.SliderFloat("Height above surface", ref altitude, 0, 100, "%.1f m");
+        ImGui.SliderFloat(L.T("Height above surface"), ref altitude, 0, 100, "%.1f m");
         if (surface is not { } point) return;
         var target = point + Vector3.UnitY * altitude;
         overlay.DrawWorldPointFilled(target, 5, 0xff00ffff);
-        if (probe != target || ImGui.Button("Retest from player"))
+        if (probe != target || ImGui.Button(L.T("Retest from player")))
         {
             probe = target;
             var cell = grid.FindLeafVoxel(target);
             voxel = cell.voxel;
             landing = territory.FindPointOnFloor(target);
             origin = Svc.Objects.LocalPlayer?.Position;
-            result = voxel == VoxelMap.InvalidVoxel ? "Outside flight volume" :
-                !cell.empty ? "Occupied voxel" : "Free voxel";
+            result = voxel == VoxelMap.InvalidVoxel ? L.T("Outside flight volume") :
+                !cell.empty ? L.T("Occupied voxel") : L.T("Free voxel");
             if (cell.empty && voxel != VoxelMap.InvalidVoxel && origin is { } from)
             {
                 var start = grid.FindLeafVoxel(from);
-                result += !start.empty || start.voxel == VoxelMap.InvalidVoxel ? " / player outside free space" :
-                    VoxelSearch.LineOfSight(grid, start.voxel, voxel, from, target) ? " / clear ray" : " / blocked ray";
+                result += !start.empty || start.voxel == VoxelMap.InvalidVoxel ? L.T(" / player outside free space") :
+                    VoxelSearch.LineOfSight(grid, start.voxel, voxel, from, target) ? L.T(" / clear ray") : L.T(" / blocked ray");
             }
         }
-        ImGui.TextUnformatted($"{result}    Voxel {voxel:X}    {target:F2}");
+        ImGui.TextUnformatted(L.F($"{result}    Voxel {voxel:X}    {target:F2}"));
         if (voxel != VoxelMap.InvalidVoxel) inspector.VisualizeVoxel(voxel);
         if (origin is { } source) overlay.DrawWorldLine(source, target, 0xffffffff);
         if (landing is { } floor)
         {
-            ImGui.TextUnformatted($"Ground below probe    {floor:F2}");
+            ImGui.TextUnformatted(L.F($"Ground below probe    {floor:F2}"));
             overlay.DrawWorldPointFilled(floor, 5, 0xff00ff00);
             overlay.DrawWorldLine(target, floor, 0xff00ff00);
         }
-        else ImGui.TextDisabled("No landing floor found.");
+        else ImGui.TextDisabled(L.T("No landing floor found."));
     }
 }

@@ -6,6 +6,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Numerics;
 using System.Text;
+using System.Runtime.ExceptionServices;
 using System.Threading;
 using System.Threading.Tasks;
 using MappingTheRealm.Geometry;
@@ -34,18 +35,6 @@ public static class GroundTiles
         groups.Contains(key & 0xFFFFFFFFFFFF0000UL) ||
         groups.Contains(key & 0xFFFFFFFFFFFFFF00UL);
 
-    public static Aabb PosedBounds(SoupInput input, Matrix4x4 transform)
-    {
-        var analytic = input.Instance.Kind is not (InstanceKind.Terrain or InstanceKind.FileMesh);
-        var mesh = analytic ? AnalyticMeshes.Create(input.Instance.Kind, transform) : input.Mesh;
-        if (mesh is null || mesh.Vertices.Length == 0)
-            return input.Instance.Bounds;
-        var box = Aabb.Empty;
-        for (var i = 0; i < mesh.Vertices.Length; i++)
-            box = box.Encapsulate(analytic ? mesh.Vertices[i] : Vector3.Transform(mesh.Vertices[i], transform));
-        return box;
-    }
-
     public static (int X0, int Z0, int X1, int Z1) TileRange(IReadOnlyList<SoupInput> inputs)
     {
         var bounds = Aabb.Empty;
@@ -66,8 +55,23 @@ public static class GroundTiles
     {
         var region = SoupRegion(x, z);
         var soup = GroundSoupAdapter.Build(inputs, region, Body).Body;
-        return soup.Count == 0 ? soup : soup.WithLimits(GroundLimits.From(inputs.Select(input => input.Instance),
-            new(region.Min with { Y = soup.Bounds.Min.Y }, region.Max with { Y = soup.Bounds.Max.Y })));
+        return soup.Count == 0 ? soup : soup.WithLimits(Limits(inputs, region));
+    }
+
+    private static bool HasGround(SoupInput input, Aabb region) => !GroundLimits.IsRange(input.Instance.Source) &&
+        input.Instance.Bounds.Intersects(region) &&
+        !(input.Instance.Source == InstanceSource.Collider && MaterialRules.Conditional(input.Instance.Material)) &&
+        !(input.Instance.Kind is InstanceKind.Terrain or InstanceKind.FileMesh && input.Mesh is null);
+
+    private static GroundLimits? Limits(IReadOnlyList<SoupInput> inputs, Aabb region)
+    {
+        var ranges = new List<SceneInstance>();
+        var ground = Aabb.Empty;
+        for (var i = 0; i < inputs.Count; i++)
+            if (GroundLimits.IsRange(inputs[i].Instance.Source)) ranges.Add(inputs[i].Instance);
+            else if (HasGround(inputs[i], region)) ground = ground.Union(inputs[i].Instance.Bounds);
+        return ranges.Count == 0 || ground.Min.Y > ground.Max.Y ? null
+            : GroundLimits.From(ranges, new(region.Min with { Y = ground.Min.Y }, region.Max with { Y = ground.Max.Y }));
     }
 
     internal static bool HasMapArea(IReadOnlyList<SoupInput> inputs) => inputs.Any(input => input.Instance.Source == InstanceSource.MapRange);
@@ -173,23 +177,32 @@ public static class GroundTiles
         }
     }
 
-    internal static void PrepareGate(IReadOnlyList<SoupInput> inputs, SoupInput gate,
-        IReadOnlyList<(int X, int Z)> touched, IReadOnlyDictionary<(int X, int Z), NavTile?> existing,
-        bool withJumps, LiveCache cache, CancellationToken cancel, int workers = 1)
+    internal static List<SoupInput> SwitchGate(IReadOnlyList<SoupInput> inputs, SoupInput gate)
     {
         var alternate = new List<SoupInput>(inputs);
         if (alternate.RemoveAll(i => i.Instance.Source == InstanceSource.Collider && i.Instance.Key == gate.Instance.Key) == 0)
             alternate.Add(gate);
-        RebuildTouched(alternate, touched, existing, withJumps, cache, workers, out _, out _, cancel);
-        RebuildTouched(inputs, touched, existing, withJumps, cache, workers, out _, out _, cancel);
+        return alternate;
+    }
+
+    internal static List<((int X, int Z) Tile, NavTile Mesh)> PrepareGate(IReadOnlyList<SoupInput> inputs, SoupInput gate,
+        IReadOnlyList<(int X, int Z)> touched, IReadOnlyDictionary<(int X, int Z), NavTile?> existing,
+        LiveCache cache, CancellationToken cancel, int workers = 1,
+        Func<IReadOnlyList<SoupInput>, (int X, int Z), SavedTile?>? stored = null)
+    {
+        List<((int X, int Z) Tile, NavTile Mesh)> Rebuild(IReadOnlyList<SoupInput> state) => RebuildTouched(state, touched, existing,
+            false, cache, workers, out _, out _, cancel, stored == null ? null : tile => stored(state, tile));
+        var switched = Rebuild(SwitchGate(inputs, gate));
+        Rebuild(inputs);
+        return switched;
     }
 
     internal static WalkingChange PrepareWalking(IReadOnlyList<SoupInput> inputs, IReadOnlyList<(int X, int Z)> touched,
         IReadOnlyDictionary<(int X, int Z), NavTile?> existing, IReadOnlyList<(Vector2 Min, Vector2 Max)> areas,
-        LiveCache? cache, int workers, out int reusedMeshes, CancellationToken cancel)
+        LiveCache? cache, int workers, out int reusedMeshes, CancellationToken cancel, Func<(int X, int Z), SavedTile?>? stored = null)
     {
         var tiles = touched.ToHashSet();
-        return new(RebuildTouched(inputs, touched, existing, false, cache, workers, out reusedMeshes, out _, cancel)
+        return new(RebuildTouched(inputs, touched, existing, false, cache, workers, out reusedMeshes, out _, cancel, stored)
             .Where(r => tiles.Contains(r.Tile)).ToDictionary(r => r.Tile, r => r.Mesh), areas);
     }
 
@@ -199,26 +212,70 @@ public static class GroundTiles
 
     internal static bool CanLoadWithoutBuilding(IReadOnlyList<SoupInput> inputs,
         IReadOnlyDictionary<(int X, int Z), TileEntry> entries, int x0, int z0, int x1, int z1,
-        bool withJumps, bool jumpsComplete, Dictionary<(int X, int Z), TileFingerprint> fingerprints, CancellationToken cancel)
+        bool withJumps, bool jumpsComplete, Dictionary<(int X, int Z), TileFingerprint> fingerprints, CancellationToken cancel,
+        GroundStore? store = null)
     {
-        if (withJumps && !jumpsComplete || entries.Count != (x1 - x0 + 1) * (z1 - z0 + 1)) return false;
+        if (withJumps && !jumpsComplete) return false;
+        using var layer = store?.OpenLayer();
+        var found = new Dictionary<(int X, int Z), TileEntry>();
         var buffer = new List<FingerprintItem>();
-        Span<(int X, int Z)> adjacent = stackalloc (int, int)[8];
         for (var z = z0; z <= z1; z++)
             for (var x = x0; x <= x1; x++)
             {
                 cancel.ThrowIfCancellationRequested();
-                if (!entries.TryGetValue((x, z), out var entry)) return false;
                 var fingerprint = Fingerprint(inputs, x, z, buffer);
-                if (!TileReuse.Matches(entry.Fingerprint, fingerprint)) return false;
+                if (!entries.TryGetValue((x, z), out var entry) || !TileReuse.Matches(entry.Fingerprint, fingerprint))
+                {
+                    if (store?.Mesh(layer, (x, z), fingerprint) is not { } saved) return false;
+                    entry = saved.Entry;
+                }
                 fingerprints[(x, z)] = fingerprint;
-                if (!withJumps || entry.Mesh == TileReuse.Absent) continue;
-                Neighbours(x, z, adjacent);
-                for (var n = 0; n < adjacent.Length; n++)
-                    if (entry.Neighbours[n] != (entries.TryGetValue(adjacent[n], out var other) ? other.Mesh : TileReuse.Absent))
-                        return false;
+                found[(x, z)] = entry;
             }
+        if (!withJumps) return true;
+        foreach (var (tile, entry) in found)
+        {
+            cancel.ThrowIfCancellationRequested();
+            if (entry.Mesh == TileReuse.Absent) continue;
+            var inputsHere = new TileEntry(fingerprints[tile], entry.Mesh, NeighbourHashes(found, tile));
+            if (!(entries.TryGetValue(tile, out var known) && GroundVariants.Same(known, inputsHere)) &&
+                store?.Find(layer, tile, inputsHere) is not { Jumps: true }) return false;
+        }
         return true;
+    }
+
+    private static ulong[] NeighbourHashes(Dictionary<(int X, int Z), TileEntry> entries, (int X, int Z) tile)
+    {
+        Span<(int X, int Z)> adjacent = stackalloc (int, int)[8];
+        Neighbours(tile.X, tile.Z, adjacent);
+        var hashes = new ulong[8];
+        for (var n = 0; n < hashes.Length; n++)
+            hashes[n] = entries.TryGetValue(adjacent[n], out var near) ? near.Mesh : TileReuse.Absent;
+        return hashes;
+    }
+
+    internal static HashSet<(int X, int Z)> WithNeighbours(IEnumerable<(int X, int Z)> tiles)
+    {
+        var all = new HashSet<(int X, int Z)>();
+        Span<(int X, int Z)> adjacent = stackalloc (int, int)[8];
+        foreach (var tile in tiles)
+        {
+            all.Add(tile);
+            Neighbours(tile.X, tile.Z, adjacent);
+            foreach (var near in adjacent) all.Add(near);
+        }
+        return all;
+    }
+
+    internal static void UpdateEntries(ZoneState zone, IReadOnlyCollection<(int X, int Z)> changed, bool withJumps)
+    {
+        foreach (var tile in changed)
+            zone.Entries[tile] = new(Fingerprint(zone.Inputs, tile.X, tile.Z),
+                zone.Meshes.GetValueOrDefault(tile) is { PolyCount: > 0 } mesh ? MeshHash(mesh) : TileReuse.Absent, GroundStore.NoNeighbours);
+        if (!withJumps) return;
+        foreach (var tile in WithNeighbours(changed))
+            if (zone.Entries.TryGetValue(tile, out var entry))
+                zone.Entries[tile] = entry with { Neighbours = NeighbourHashes(zone.Entries, tile) };
     }
 
     internal static bool SameInputs(IReadOnlyList<SoupInput> before, IReadOnlyList<SoupInput> after)
@@ -241,7 +298,7 @@ public static class GroundTiles
     internal static List<((int X, int Z) Tile, NavTile Mesh)> RebuildTouched(IReadOnlyList<SoupInput> inputs,
         IReadOnlyList<(int X, int Z)> touched, IReadOnlyDictionary<(int X, int Z), NavTile?> existing, bool withJumps,
         LiveCache? cache, int workers, out int reusedMeshes, out int reusedJumps, CancellationToken cancel,
-        IReadOnlyDictionary<(int X, int Z), NavTile?>? prepared = null)
+        Func<(int X, int Z), SavedTile?>? stored = null)
     {
         reusedMeshes = 0;
         var hits = 0;
@@ -264,11 +321,12 @@ public static class GroundTiles
             var soup = Soup(inputs, tile.X, tile.Z);
             var hash = cache == null ? 0 : SoupHash(soup);
             NavTile? mesh = null;
-            var reused = prepared != null ? prepared.TryGetValue(tile, out mesh) :
-                cache != null && cache.Meshes.TryGet(id, hash, 0, [], out mesh);
+            var reused = cache != null && cache.Meshes.TryGet(id, hash, 0, [], out mesh);
             if (!reused)
             {
-                mesh = BuildMesh(soup, tile.X, tile.Z, cancel, out _);
+                var saved = stored?.Invoke(tile);
+                reused = saved != null;
+                mesh = saved is { } found ? found.Mesh : BuildMesh(soup, tile.X, tile.Z, cancel, out _);
                 cache?.Meshes.Save(id, hash, 0, [], mesh);
             }
             built[i] = (soup, hash, mesh, reused);
@@ -366,14 +424,7 @@ public static class GroundTiles
     internal static void Remember(IReadOnlyList<SoupInput> inputs, IReadOnlyList<(int X, int Z)> tiles,
         IReadOnlyDictionary<(int X, int Z), NavTile?> meshes, HashSet<(int X, int Z)> incomplete, LiveCache cache, int workers, CancellationToken cancel)
     {
-        Span<(int X, int Z)> neighbours = stackalloc (int, int)[8];
-        var all = new HashSet<(int X, int Z)>(tiles);
-        foreach (var tile in tiles)
-        {
-            Neighbours(tile.X, tile.Z, neighbours);
-            foreach (var near in neighbours) all.Add(near);
-        }
-        var order = all.Where(tile => meshes.ContainsKey(tile) &&
+        var order = WithNeighbours(tiles).Where(tile => meshes.ContainsKey(tile) &&
             !incomplete.Any(i => Math.Abs(i.X - tile.X) <= 1 && Math.Abs(i.Z - tile.Z) <= 1)).ToArray();
         ForEachTile(order.Length, workers, i =>
         {
@@ -387,7 +438,7 @@ public static class GroundTiles
         }, cancel);
     }
 
-    private static List<NavTile> Around((int X, int Z) tile, Func<(int X, int Z), NavTile?> find)
+    internal static List<NavTile> Around((int X, int Z) tile, Func<(int X, int Z), NavTile?> find)
     {
         var around = new List<NavTile>(8);
         Span<(int X, int Z)> neighbours = stackalloc (int, int)[8];
@@ -397,7 +448,7 @@ public static class GroundTiles
         return around;
     }
 
-    private static void ForEachTile(int count, int workers, Action<int> build, CancellationToken cancel)
+    internal static void ForEachTile(int count, int workers, Action<int> build, CancellationToken cancel)
     {
         Parallel.For(0, count, new ParallelOptions { CancellationToken = cancel, MaxDegreeOfParallelism = Math.Max(1, workers) }, () =>
             {
@@ -424,20 +475,19 @@ public static class GroundTiles
         buffer ??= new List<FingerprintItem>();
         buffer.Clear();
         var region = SoupRegion(x, z);
+        var limited = Limits(inputs, region) != null;
         SoupInput? area = null;
         var covered = false;
         for (var i = 0; i < inputs.Count; i++)
         {
             var input = inputs[i];
             var instance = input.Instance;
-            if (instance.Source == InstanceSource.MapRange)
+            if (limited && instance.Source == InstanceSource.MapRange)
             {
-                area ??= input;
+                if (area is not { } first || instance.Key < first.Instance.Key) area = input;
                 covered |= instance.Bounds.Intersects(region);
             }
-            if (!instance.Bounds.Intersects(region) ||
-                (instance.Source == InstanceSource.Collider && MaterialRules.Conditional(instance.Material)) ||
-                (instance.Kind is InstanceKind.Terrain or InstanceKind.FileMesh && input.Mesh is null))
+            if (GroundLimits.IsRange(instance.Source) ? !limited || !instance.Bounds.Intersects(region) : !HasGround(input, region))
                 continue;
             buffer.Add(TileReuse.Item(instance, input.Mesh, input.InstanceSet, input.InstanceClear, input.TriangleSet));
         }
@@ -527,7 +577,7 @@ public static class GroundTiles
     public static ZoneFileHeader TransferHeader(uint territory, ulong sceneHash)
     {
         var header = Header(territory, sceneHash);
-        return header with { BuilderHash = AddFloat(header.BuilderHash, 3f) };
+        return header with { BuilderHash = AddFloat(header.BuilderHash, GroundLimits.Disabled ? 2f : 3f) };
     }
 
     public static (string Ground, string Tiles, string Jumps) CacheFiles(string folder, string baseKey)
@@ -566,9 +616,9 @@ public static class GroundTiles
                     continue;
                 }
                 bool missing = false;
-                if (mesh != null && withJumps)
+                if (mesh != null)
                 {
-                    if (entry.Neighbours[0] != TileReuse.NoTransfers && jumps != null &&
+                    if (withJumps && entry.Neighbours[0] != TileReuse.NoTransfers && jumps != null &&
                         jumps.TryRead(t.X, t.Z, out var hash, out var raw) && hash == entry.Mesh)
                         mesh = mesh.WithTransfers(TransferBlob.Decode(raw, mesh.Id, mesh.PolyCount));
                     else missing = true;
@@ -578,7 +628,9 @@ public static class GroundTiles
         }
 
         if (readers == 1) ReadRange(0);
-        else Parallel.For(0, readers, new ParallelOptions { CancellationToken = cancel, MaxDegreeOfParallelism = readers }, ReadRange);
+        else
+            try { Parallel.For(0, readers, new ParallelOptions { CancellationToken = cancel, MaxDegreeOfParallelism = readers }, ReadRange); }
+            catch (AggregateException ex) { ExceptionDispatchInfo.Throw(ex.InnerExceptions[0]); }
         cancel.ThrowIfCancellationRequested();
         var loaded = new Dictionary<(int X, int Z), NavTile?>(keys.Count);
         var noJumps = new ulong[8];
@@ -654,6 +706,9 @@ public static class GroundTiles
         Publish(tmp, files.Jumps);
     }
 
+    internal static FileStream OpenShared(string path) =>
+        File.Open(path, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete);
+
     internal static void Publish(string temp, string path)
     {
         if (File.Exists(path)) File.Replace(temp, path, null);
@@ -665,7 +720,8 @@ public static class GroundTiles
         var flags = soup.Flags;
         var bounds = soup.TriangleBounds;
         for (var i = 0; i < soup.Count; i++)
-            if ((flags[i] & TriangleFlags.Walkable) != 0 && bounds[i].Min.X <= x1 && bounds[i].Max.X >= x0 && bounds[i].Min.Z <= z1 && bounds[i].Max.Z >= z0)
+            if ((flags[i] & TriangleFlags.Walkable) != 0 && bounds[i].Min.X <= x1 && bounds[i].Max.X >= x0 && bounds[i].Min.Z <= z1 && bounds[i].Max.Z >= z0 &&
+                soup.Limits?.MayAllow(new(Vector3.Max(bounds[i].Min, new(x0, float.MinValue, z0)), Vector3.Min(bounds[i].Max, new(x1, float.MaxValue, z1)))) != false)
                 return true;
         return false;
     }

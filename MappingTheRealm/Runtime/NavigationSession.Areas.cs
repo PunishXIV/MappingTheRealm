@@ -20,7 +20,7 @@ internal sealed partial class NavigationSession
             Territory.Blocked(p.Position,Follower.Waypoints,!Follower.Cursor.Planar))
         {
             Stop();
-            Svc.Chat.Print("[MTR] Navigation stopped because the route crosses a new exclusion.");
+            Svc.Chat.Print(L.T("[MTR] Navigation stopped because the route crosses a new exclusion."));
         }
     }
 

@@ -99,17 +99,17 @@ public class FlightMapBuilder
     }
 
     internal void BuildTiles(Action? onTileFinished, int wantedThreads, CancellationToken token,
-        HashSet<(int X, int Z)>? changed = null)
+        HashSet<(int X, int Z)>? changed = null, IReadOnlyDictionary<(int X, int Z), List<VoxelMap.ColumnCell>>? stored = null)
     {
         var priority = NavigationPreferences.Current.Ground.BuildPriority;
         var previous = Thread.CurrentThread.Priority;
         Thread.CurrentThread.Priority = priority;
-        try { BuildColumns(onTileFinished, ResolveWorkerCount(wantedThreads), priority, token, changed); }
+        try { BuildColumns(onTileFinished, ResolveWorkerCount(wantedThreads), priority, token, changed, stored); }
         finally { Thread.CurrentThread.Priority = previous; }
     }
 
     private void BuildColumns(Action? onTileFinished, int workers, ThreadPriority priority, CancellationToken token,
-        HashSet<(int X, int Z)>? changed)
+        HashSet<(int X, int Z)>? changed, IReadOnlyDictionary<(int X, int Z), List<VoxelMap.ColumnCell>>? stored)
     {
         var volume = Map.Volume;
         int total = ColumnCount;
@@ -122,8 +122,8 @@ public class FlightMapBuilder
             if (volume != null)
             {
                 var cell = (index % NumTilesX, index / NumTilesX);
-                columns![index] = changed != null && !changed.Contains(cell)
-                    ? volume.ReadColumn(cell.Item1, cell.Item2)
+                columns![index] = stored != null && stored.TryGetValue(cell, out var saved) ? saved
+                    : changed != null && !changed.Contains(cell) ? volume.ReadColumn(cell.Item1, cell.Item2)
                     : worker!.Prepare(this, volume, batch!, index);
             }
             onTileFinished?.Invoke();

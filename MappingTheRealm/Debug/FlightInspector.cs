@@ -44,30 +44,30 @@ internal sealed class FlightInspector(VoxelMap _vm, VoxelPathfind? _query, Inspe
         foreach (var label in preview.Describe(player))
             _tree.Item(label);
 
-        if (ImGui.SliderFloat("Flight slice height above player", ref _flightSliceHeight, -10, 30))
+        if (ImGui.SliderFloat(L.T("Flight slice height above player"), ref _flightSliceHeight, -10, 30))
         {
             _flightSlice?.Dispose();
             _flightSlice = null;
         }
-        if (ImGui.SliderInt("Flight slice radius", ref _flightSliceRadius, 2, 20))
+        if (ImGui.SliderInt(L.T("Flight slice radius"), ref _flightSliceRadius, 2, 20))
         {
             _flightSlice?.Dispose();
             _flightSlice = null;
         }
-        UiWidgets.SwitchLabel("Flight occupancy slice (orange free, red blocked)", ref _showFlightSlice);
-        ImGui.TextDisabled("Flight slice shows one horizontal layer of the flying collision map.");
-        if (ImGui.SliderInt("Flyable volume radius", ref _flyableVolumeRadius, 2, 8))
+        UiWidgets.SwitchLabel(L.T("Flight occupancy slice (orange free, red blocked)"), ref _showFlightSlice);
+        ImGui.TextDisabled(L.T("Flight slice shows one horizontal layer of the flying collision map."));
+        if (ImGui.SliderInt(L.T("Flyable volume radius"), ref _flyableVolumeRadius, 2, 8))
         {
             _flyableVolume?.Dispose();
             _flyableVolume = null;
         }
-        if (UiWidgets.SwitchLabel("Flyable voxels around player (3D)", ref _showFlyableVolume) && !_showFlyableVolume)
+        if (UiWidgets.SwitchLabel(L.T("Flyable voxels around player (3D)"), ref _showFlyableVolume) && !_showFlyableVolume)
         {
             nearby.Clear();
             nearby.TrimExcess();
         }
         if (_showFlyableVolume)
-            ImGui.TextDisabled($"Showing {_flyableVolumeCount} of {_flyableVolumeTotal} nearby free voxels");
+            ImGui.TextDisabled(L.F($"Showing {_flyableVolumeCount} of {_flyableVolumeTotal} nearby free voxels"));
 
         DrawTile(_vm.RootTile, "Root tile");
 
@@ -99,7 +99,7 @@ internal sealed class FlightInspector(VoxelMap _vm, VoxelPathfind? _query, Inspe
                 continue;
 
             var cell = tile.LevelDesc.IndexToVoxel((ushort)slot);
-            string label = $"{cell.x}x{cell.y}x{cell.z}";
+            string label = L.F($"{cell.x}x{cell.y}x{cell.z}");
             if (code == ushort.MaxValue)
             {
                 if (_tree.Item(label).Highlighted)

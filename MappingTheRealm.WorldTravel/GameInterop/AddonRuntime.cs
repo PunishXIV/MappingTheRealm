@@ -36,11 +36,11 @@ internal static unsafe class AddonRuntime
             if (!navigator.GetWarps().TryGetValue(warpId, out var warp))
                 return -3;
 
-            var scripted = MappingNavigator.IsScriptedQuestWarp(warpId) && warp.QuestMenuTitle is null;
+            var scripted = MappingNavigator.IsScriptedQuestWarp(warpId) && warp.MenuTitle is null;
             if (!scripted && TryGetAddon(WarpSelectString, out AddonSelectString* selectString) && IsReady(&selectString->AtkUnitBase))
             {
                 if (SelectEntry(selectString->PopupMenu.EntryNames, selectString->PopupMenu.EntryCount,
-                        warp.QuestMenuTitle ?? navigator.GetWarpMenuText(warp), &selectString->AtkUnitBase))
+                        warp.MenuTitle ?? navigator.GetWarpMenuText(warp), &selectString->AtkUnitBase))
                     return 1;
 
                 if (MappingNavigator.IsOccultCrescentWarp(warpId) &&
@@ -53,7 +53,7 @@ internal static unsafe class AddonRuntime
 
             if (!scripted && TryGetAddon(WarpSelectIconString, out AddonSelectIconString* selectIcon) && IsReady(&selectIcon->AtkUnitBase))
                 return SelectEntry(selectIcon->PopupMenu.EntryNames, selectIcon->PopupMenu.EntryCount,
-                    warp.QuestMenuTitle ?? navigator.GetWarpMenuText(warp), &selectIcon->AtkUnitBase) ? 1 : 0;
+                    warp.MenuTitle ?? navigator.GetWarpMenuText(warp), &selectIcon->AtkUnitBase) ? 1 : 0;
 
             if (!warp.DestinationInn && TryGetAddon(WarpSelectYesNo, out AddonSelectYesno* yesNo) &&
                 IsReady(&yesNo->AtkUnitBase))
@@ -72,9 +72,14 @@ internal static unsafe class AddonRuntime
         if (dialog->PromptText is null || dialog->YesButton is null || !dialog->YesButton->IsEnabled)
             return 0;
         var prompt = dialog->PromptText->OriginalTextPointer.Value;
-        if (prompt is null || !(warp is not null && IsActiveEvent(warp.Id)) &&
-            !MatchesConfirmation(expected, new ReadOnlySeStringSpan(prompt).ExtractText()))
+        if (prompt is null)
             return -4;
+        if (!(warp is not null && IsActiveEvent(warp.Id)))
+        {
+            var text = new ReadOnlySeStringSpan(prompt).ExtractText();
+            if (!MatchesConfirmation(expected, text) && warp?.Prompts.Any(pattern => pattern.IsMatch(text)) != true)
+                return -4;
+        }
         dialog->AtkUnitBase.FireCallbackInt(0);
         return success;
     }

@@ -46,17 +46,17 @@ internal sealed partial class MapTools
             travel.SetRoute(editedSteps, territory, point, Ward);
             status = "";
         }
-        catch (Exception ex) when (!request.IsCancellationRequested) { status = ex.GetBaseException().Message; }
+        catch (Exception ex) when (!request.IsCancellationRequested) { status = L.Message(ex.GetBaseException().Message); }
         finally { if (editRequest == request) editRequest = null; }
     }
 
     private void DrawEditor()
     {
-        if (!ImGui.CollapsingHeader("Edit route"))
+        if (!ImGui.CollapsingHeader(L.T("Edit route")))
         {
             gesture.End();
             editorPaths.Clear();
-            if (via.Count != 0) ImGui.TextDisabled($"Travel includes {via.Count} intermediate stops.");
+            if (via.Count != 0) ImGui.TextDisabled(L.F($"Travel includes {via.Count} intermediate stops."));
             return;
         }
         var em = ImGui.GetFontSize();
@@ -76,13 +76,13 @@ internal sealed partial class MapTools
         {
             if (!layout) return;
             ImGui.TableSetupColumn(L.T("Map"), ImGuiTableColumnFlags.WidthFixed, mapWidth);
-            ImGui.TableSetupColumn("Controls", ImGuiTableColumnFlags.WidthStretch);
+            ImGui.TableSetupColumn(L.T("Controls"), ImGuiTableColumnFlags.WidthStretch);
             ImGui.TableNextColumn();
             DrawEditorMap(local, enabled);
             ImGui.TableNextColumn();
             DrawEditorControls();
             if (!local && Ward == null)
-                ImGui.TextWrapped("After the first stop, remote legs estimate cached walks. Travel replans at each stop.");
+                ImGui.TextWrapped(L.T("After the first stop, remote legs estimate cached walks. Travel replans at each stop."));
         }
         DrawStopList(enabled);
     }
@@ -92,18 +92,18 @@ internal sealed partial class MapTools
         using var table = ImRaii.Table("##routeEditorControls", 2, ImGuiTableFlags.RowBg |
             ImGuiTableFlags.BordersInner | ImGuiTableFlags.SizingStretchSame);
         if (!table) return;
-        ImGui.TableSetupColumn("Action");
-        ImGui.TableSetupColumn("Behaviour");
+        ImGui.TableSetupColumn(L.T("Action"));
+        ImGui.TableSetupColumn(L.T("Behaviour"));
         ImGui.TableHeadersRow();
-        Row("Mouse wheel", "Zoom the map");
-        Row("Click a stop", "Select and highlight it");
-        Row("Drag a stop", "Move it");
-        Row("Right-click a stop", "Remove it");
-        Row("Drag a route segment", "Insert a stop");
-        Row("Double-click empty space", "Append a stop");
-        Row("Click a stop in the list", "Select and center it");
-        Row("Drag a list row or use the arrows", "Change the stop order");
-        Row("Drag empty space", "Pan the map");
+        Row(L.T("Mouse wheel"), L.T("Zoom the map"));
+        Row(L.T("Click a stop"), L.T("Select and highlight it"));
+        Row(L.T("Drag a stop"), L.T("Move it"));
+        Row(L.T("Right-click a stop"), L.T("Remove it"));
+        Row(L.T("Drag a route segment"), L.T("Insert a stop"));
+        Row(L.T("Double-click empty space"), L.T("Append a stop"));
+        Row(L.T("Click a stop in the list"), L.T("Select and center it"));
+        Row(L.T("Drag a list row or use the arrows"), L.T("Change the stop order"));
+        Row(L.T("Drag empty space"), L.T("Pan the map"));
 
         static void Row(string action, string behaviour)
         {
@@ -252,7 +252,7 @@ internal sealed partial class MapTools
                 source[0] = i;
                 source[1] = via.Count;
                 ImGui.SetDragDropPayload(payloadType, MemoryMarshal.AsBytes(source), ImGuiCond.Once);
-                ImGui.TextUnformatted($"Move stop {i + 1} to this position");
+                ImGui.TextUnformatted(L.F($"Move stop {i + 1} to this position"));
                 ImGui.EndDragDropSource();
             }
             if (ImGui.BeginDragDropTarget())
@@ -267,7 +267,7 @@ internal sealed partial class MapTools
             }
         }
         if (gesture.Reorder(via, from, to)) RefreshStops();
-        if (via.Count > 0 && ImGui.SmallButton("Clear stops"))
+        if (via.Count > 0 && ImGui.SmallButton(L.T("Clear stops")))
         {
             via.Clear();
             gesture.Clear();
@@ -311,7 +311,7 @@ internal sealed partial class MapTools
                     ? RemoteGround.Floors(cache.Path,cache.Header,cache.SeamTolerance,probe,token) : Array.Empty<Vector3>(), token);
             }
             token.ThrowIfCancellationRequested();
-            if (options.Length == 0) { status = "No walkable floor at this stop."; return; }
+            if (options.Length == 0) { status = L.T("No walkable floor at this stop."); return; }
             var stop = options.MinBy(p => MathF.Abs(p.Y - y));
             if (move) via[index] = stop;
             else via.Insert(index, stop);

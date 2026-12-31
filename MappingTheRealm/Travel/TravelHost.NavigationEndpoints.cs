@@ -91,7 +91,7 @@ internal sealed partial class TravelHost
         {
             var copy = ids.ToArray();
             return RunRouteAsync(nearest.GetContext()?.SourcePlugin?.InternalName, $"PathToNearest{kind}", FormatIds(copy),
-                (nav, token) => nav.PathToNearestActorAsync(copy, kind, token, MovementOptions.ResolveInteractionRange(options)), options);
+                (nav, token) => nav.PathToNearestActorAsync(copy, kind, token, MovementOptions.ResolveInteractionRange(options)), options, new(Ids: copy));
         });
     }
 
@@ -100,7 +100,7 @@ internal sealed partial class TravelHost
         if (points.Length == 0) throw new ArgumentException("Supply at least one waypoint.", nameof(points));
         var territory = Svc.ClientState.TerritoryType;
         return RunRouteAsync(owner, plan ? "MoveTo" : "MoveAlongPath", points[^1].ToString(),
-            (_, token) => localNavigation.FollowAsync(territory, points, fly, plan, token), options);
+            (_, token) => localNavigation.FollowAsync(territory, points, fly, plan, token), options, new(territory, points[^1], Fly: fly, Points: points.ToArray()));
     }
 
     private async Task<List<Vector3>> QueryPathAsync(Vector3 from, Vector3 to, bool fly, CancellationToken token, bool walkOnly = false, float maxDrop = 0)

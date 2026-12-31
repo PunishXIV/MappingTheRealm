@@ -42,7 +42,6 @@ public sealed partial class GroundMeshManager : IDisposable
 {
     private const int PublishIntervalMs = 250;
     private const float ReorderDistance = 64f;
-    private const float SceneryArea = 1000f;
 
     private sealed class Session(GroundScene state, string navmeshKey, uint optInTerritory, IReadOnlyDictionary<ColliderKey, ColliderSnapshot>? colliderBaseline, IReadOnlyDictionary<ulong, FFXIVClientStructs.FFXIV.Client.LayoutEngine.Transform> settledFilePoses, int x0, int z0, int x1, int z1, Vector3 position, string cacheFile, string tilesFile, string seedFile) : IDisposable
     {
@@ -72,7 +71,15 @@ public sealed partial class GroundMeshManager : IDisposable
         public int WaveReused;
         public string WavesFile => CacheFile + "waves";
         public string JumpsFile => CacheFile + "jumps";
-        public bool JumpsComplete, RepackGround, LocalPatch;
+        public bool JumpsComplete, RepackGround, LocalPatch, FinishLater;
+        public GroundStore? Store;
+        public Dictionary<(int X, int Z), NavTile?>? SceneMeshes;
+        public int SavedStates => Housing ? GroundVariants.HousingLimit : GroundVariants.Limit;
+        public int LayerJumps;
+        public readonly HashSet<(int X, int Z)> LayerTiles = [], StaleTiles = [], UnsavedMeshes = [];
+        public readonly List<FinishJob> FinishJobs = [];
+        public readonly HashSet<(ulong Gate, object Version)> QueuedGates = [];
+        public bool Finishing;
         public readonly object GenerationId = new();
         public bool IgnoreTransfers;
         public volatile bool CacheFinished;
@@ -85,7 +92,7 @@ public sealed partial class GroundMeshManager : IDisposable
         public readonly GroundScene State = state;
         public readonly bool Housing = TravelTerritories.IsHousing(state.Territory);
         public readonly string NavmeshKey = navmeshKey;
-        public readonly bool WithJumps = NavigationPreferences.Current.Ground.AllowJumps;
+        public bool WithJumps { get; init; }
         public readonly IReadOnlyDictionary<ColliderKey, ColliderSnapshot>? StaticBaseline = colliderBaseline;
         public IReadOnlyDictionary<ColliderKey, ColliderSnapshot>? ColliderBaseline = colliderBaseline;
         public volatile IReadOnlyList<SoupInput>? LiveInputs;
@@ -106,6 +113,7 @@ public sealed partial class GroundMeshManager : IDisposable
         public GroundTiles.LiveCache? LiveCache;
         public GroundTiles.LiveCache? PlotCache;
         public HousingPatch? Patch;
+        public readonly OpenGateState OpenGates = new();
         public int LiveRebuilds, LiveRebuiltTiles;
         public readonly IReadOnlyDictionary<ulong, FFXIVClientStructs.FFXIV.Client.LayoutEngine.Transform> SettledFilePoses = settledFilePoses;
         public readonly uint OptInTerritory = optInTerritory;
@@ -123,7 +131,7 @@ public sealed partial class GroundMeshManager : IDisposable
         public readonly Dictionary<(int X, int Z), NavTile?> Meshes = [];
         public readonly Dictionary<(int X, int Z), NavTile?> Candidates = [];
         public readonly Dictionary<(int X, int Z), TileEntry> CandidateEntries = [];
-        public readonly Dictionary<(int X, int Z), TileEntry> Entries = [];
+        public Dictionary<(int X, int Z), TileEntry> Entries = [];
         public readonly Dictionary<(int X, int Z), TileFingerprint> Fingerprints = [];
         public readonly Dictionary<(int X, int Z), ulong> MeshHashes = [];
         public readonly Dictionary<(int X, int Z), (GapFillState State, Reuse Reuse)> ExtendedStates = [];
@@ -137,8 +145,7 @@ public sealed partial class GroundMeshManager : IDisposable
         public int Built;
         public int ReusedAll, MeshOnly, Rebuilt;
         public volatile bool HasTileWork;
-        public int OriginalEntryCount, RestoredVariants;
-        public readonly Dictionary<(int X, int Z), TileReuse.WaveEntry> RestoredWaves = [];
+        public int OriginalEntryCount;
         public readonly HashSet<(int X, int Z)> Failed = [];
         public double FinishedSeconds = -1;
         public double WalkReadySeconds = -1;
@@ -157,8 +164,6 @@ public sealed partial class GroundMeshManager : IDisposable
         public bool IgnoreCache, CacheOnly;
         public volatile bool CacheMiss;
         public bool Prebuild;
-        public readonly List<(Vector2 Min, Vector2 Max)> ReuseGuards = [];
-        public readonly HashSet<ulong> GuardedKeys = [];
         public readonly (int Count, TimeSpan Pause) GcAtStart = Gc();
         public (int Count, TimeSpan Pause)? GcAtEnd;
 
@@ -379,6 +384,9 @@ public sealed partial class GroundMeshManager : IDisposable
                 : $"Walking ready after {Fmt(p.WalkReadySeconds, "F1")} s; jumps {p.Done} of {p.Total}",
     };
 
+    private uint? requestedJumps;
+    internal bool JumpsWanted(uint territory) => NavigationPreferences.Current.Ground.AllowJumps || requestedJumps == territory;
+
     internal bool JumpsReady => session is { WithJumps: true } && GenerationState == BuildState.Ready;
 
     internal BuildState GenerationState
@@ -421,7 +429,7 @@ public sealed partial class GroundMeshManager : IDisposable
         else End(s);
     }
 
-    internal void Restart(bool transfersOnly, bool restore = false)
+    internal void Restart(bool transfersOnly, bool restore = false, bool reuseJumps = false)
     {
         if (session is not { } s)
         {
@@ -429,9 +437,11 @@ public sealed partial class GroundMeshManager : IDisposable
             return;
         }
         if (restore && s.PublishedAll) return;
+        if (restore) requestedJumps = null;
+        else if (transfersOnly && !NavigationPreferences.Current.Ground.AllowJumps) requestedJumps = s.OptInTerritory;
         End(s);
         Start(s.State, s.NavmeshKey, s.OptInTerritory, s.StaticBaseline, s.SettledFilePoses,
-            ignoreCache: !restore && !transfersOnly, transfersOnly: transfersOnly);
+            ignoreCache: !restore && !transfersOnly, transfersOnly: transfersOnly && !reuseJumps && s.WithJumps);
     }
 
     public void Rebuild() => _ = Svc.Framework.Run(() =>
@@ -459,9 +469,10 @@ public sealed partial class GroundMeshManager : IDisposable
         var wanted = !disposed && NavigationPreferences.Current.GroundMeshWanted(territory) && key.Length > 0;
         if (!wanted || failedKey != key)
             failedKey = null;
+        if (NavigationPreferences.Current.Ground.AllowJumps || requestedJumps != territory) requestedJumps = null;
         var s = session;
         if (s != null && (!wanted || s.NavmeshKey != key || s.OptInTerritory != territory ||
-            s.WithJumps != NavigationPreferences.Current.Ground.AllowJumps))
+            s.WithJumps != JumpsWanted(territory)))
         {
             End(s);
             if (wanted && s.NavmeshKey == key && s.OptInTerritory == territory)
@@ -543,7 +554,7 @@ public sealed partial class GroundMeshManager : IDisposable
         var position = prebuild ? Vector3.Zero : Svc.Objects.LocalPlayer?.Position ?? Vector3.Zero;
         var cacheFiles = GroundTiles.CacheFiles(cacheFolder.FullName, state.CacheKey);
         var s = new Session(state, navmeshKey, optInTerritory, colliderBaseline, settledFilePoses, x0, z0, x1, z1, position,
-            cacheFiles.Ground, cacheFiles.Tiles, seedFile) { IgnoreCache = ignoreCache, IgnoreTransfers = transfersOnly, Prebuild = prebuild, CacheOnly = cacheOnly };
+            cacheFiles.Ground, cacheFiles.Tiles, seedFile) { IgnoreCache = ignoreCache, IgnoreTransfers = transfersOnly, Prebuild = prebuild, CacheOnly = cacheOnly, WithJumps = JumpsWanted(optInTerritory) };
         if (prebuild) this.prebuild = s;
         else
         {

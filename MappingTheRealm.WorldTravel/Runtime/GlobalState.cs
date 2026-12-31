@@ -23,6 +23,7 @@ internal class RuntimeQueryContext
     public HashSet<uint> ChocoboPorterUnlockedStandIds = new();
     public HashSet<uint> VisibleWarpOwnerIds = new();
     public HashSet<(ushort Id, ushort Phase)>? ActiveFestivals;
+    public HashSet<ushort>? RunningEventIds;
     public ulong ExcludedWarp;
     public Dictionary<uint, int> MountSpeedLevels = new();
     public ushort WksDevGrade;
@@ -68,6 +69,7 @@ internal class RuntimeQueryContext
         ChocoboPorterUnlockedStandIds = new HashSet<uint>(ChocoboPorterUnlockedStandIds),
         VisibleWarpOwnerIds = new HashSet<uint>(VisibleWarpOwnerIds),
         ActiveFestivals = ActiveFestivals is null ? null : new(ActiveFestivals),
+        RunningEventIds = RunningEventIds is null ? null : new(RunningEventIds),
         ExcludedWarp = ExcludedWarp,
         MountSpeedLevels = new Dictionary<uint, int>(MountSpeedLevels),
         WksDevGrade = WksDevGrade,

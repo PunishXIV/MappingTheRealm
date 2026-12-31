@@ -45,7 +45,7 @@ public static class SceneSoup
                 var item = new SceneInstance(instance.Id, kind,
                     kind is InstanceKind.FileMesh or InstanceKind.Terrain ? key : "",
                     Transform(instance.WorldTransform), bounds, material, instance.MaterialMask, source)
-                { LayoutTransform = instance.LayoutTransform is { } layout ? Transform(layout) : null };
+                { LayoutTransform = instance.LayoutTransform is { } layout ? Transform(layout) : null, Moving = instance.Moving };
                 inputs.Add(new(item, data,
                     instance.SetFlags & ~MaterialRules.Flags(instance.Material) & MaterialRules.PlacementFlags,
                     instance.ClearFlags & MaterialRules.PlacementFlags, triangleSet,

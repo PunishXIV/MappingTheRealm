@@ -398,6 +398,11 @@ public static partial class GroundRoutes
         return true;
     }
 
+    private static bool OnMesh(PointLocator locator, Vector3 to, float height) =>
+        locator.Locate(to, height) != PolyRef.None ||
+        locator.Locate(to, 2f) == PolyRef.None && locator.Nearest(to, new(5, 5), 5, out _, out var end) &&
+        Math.Abs(end.Y - to.Y) <= height && Vector2.DistanceSquared(new(end.X, end.Z), new(to.X, to.Z)) <= 0.05f * 0.05f;
+
     private static (Vector3[] Points, float Length, bool Crosses) Finish(ref GroundPath path, PointLocator locator, Vector3 end,
         Vector3 to, IReadOnlyList<(Vector2 Min, Vector2 Max)> blocked, JumpPlan[]? plans = null,
         Func<Aabb, BodyQueries?>? collision = null, BodyParams? body = null)
@@ -544,7 +549,7 @@ public static partial class GroundRoutes
         }
         if (jumps && !route.Found && route.Reason is "start off mesh" or "no path" &&
             LedgeStep(collision, from, to, blocked, maxDrop, cancel) is { } step) return step;
-        if (!jumps || (route.Found ? locator.Locate(to, body.StepHeight) != PolyRef.None
+        if (!jumps || (route.Found ? OnMesh(locator, to, body.StepHeight)
             : route.Reason is not ("no path" or "goal off mesh"))) return route;
         if (route.Reason == "no path" && FindWalkOffs(world, locator, collision, from, to, blocked, maxDrop, cancel)
             is { } descent) return descent;

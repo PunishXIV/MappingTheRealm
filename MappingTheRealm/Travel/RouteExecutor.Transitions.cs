@@ -417,6 +417,7 @@ internal sealed partial class RouteExecutor
         groundExitCancellation = null;
         groundExitPath = null;
         groundExitTrigger = null;
+        groundExitMeshWait = default;
     }
 
     private CoreTravelStep? GetFollowingExit(MappingCommand command)

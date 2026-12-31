@@ -14,6 +14,7 @@ internal static class WalkingPathValidation
     internal const float CloseInteractionRange = 2f;
     internal const float MapClickSnapRadius = 0.75f;
     internal const float ApproachHeight = 2f;
+    internal const float RaisedObjectHeight = 4.5f;
 
     internal static bool IsNearMapClick(Vector3 click, Vector3 floor) =>
         HorizontalSquared(floor - click) <= MapClickSnapRadius * MapClickSnapRadius;
@@ -27,8 +28,9 @@ internal static class WalkingPathValidation
         kind == ObjectKind.EventObj &&
         delta.LengthSquared() > CloseInteractionRange * CloseInteractionRange;
 
-    internal static bool IsMeasuredInteractionApproach(Vector3 delta, float requestedRange, bool insideNormalRange) =>
-        MathF.Abs(delta.Y) <= ApproachHeight && (requestedRange > 0
+    internal static bool IsMeasuredInteractionApproach(Vector3 delta, float requestedRange, bool insideNormalRange,
+        bool eventObject = false) =>
+        delta.Y >= -ApproachHeight && delta.Y <= (eventObject ? RaisedObjectHeight : ApproachHeight) && (requestedRange > 0
             ? delta.LengthSquared() <= requestedRange * requestedRange
             : insideNormalRange);
 
@@ -109,6 +111,14 @@ internal static class WalkingPathValidation
     internal const float InteractionHoverHeight = 0.25f;
     internal const float NpcLandingHoverHeight = 1.75f;
 
+    internal static bool IsGentleLandingFloor(Vector3 floor, Func<Vector3, Vector3?> under)
+    {
+        const float reach = 0.5f, steepest = 0.6f;
+        float? Rise(Vector3 side) => under(floor + side) is { } a && under(floor - side) is { } b
+            ? MathF.Max(MathF.Abs(a.Y - floor.Y), MathF.Abs(b.Y - floor.Y)) / reach : null;
+        return Rise(Vector3.UnitX * reach) is { } x && Rise(Vector3.UnitZ * reach) is { } z && x * x + z * z <= steepest * steepest;
+    }
+
     internal static bool AtSwimDismount(Vector3 player, Vector3 surface) =>
         player.Y - surface.Y <= InteractionDescentHeight &&
         (StaysOverInteractionFloor(player, surface) || IsJustBelowInteractionFloor(player, surface));
@@ -133,6 +143,10 @@ internal static class WalkingPathValidation
         var offset = collisionFloor - meshFloor;
         return MathF.Abs(offset.Y) <= 0.75f && HorizontalSquared(offset) <= 0.25f * 0.25f;
     }
+
+    internal static Vector3 NpcLandingFloor(Vector3 under, Vector3 target, Func<Vector3?> beside, Func<Vector3?> collision) =>
+        !IsNpcLandingFloor(under - target) && beside() is { } near && collision() is { } solid &&
+        IsNpcLandingFloor(solid - target) && IsMatchingLandingSurface(near, solid) ? solid : under;
 
     internal static bool IsAboveInteractionFloor(Vector3 player, Vector3 floor, Vector3 target, float range, float? groundHeight = null)
     {

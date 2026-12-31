@@ -150,7 +150,7 @@ internal sealed partial class StatusHud
         if (ImGui.IsItemHovered())
         {
             ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);
-            var detail = row.Detail.Length == 0 ? "" : $"\n{row.Detail}";
+            var detail = row.Detail.Length == 0 ? "" : $"\n{L.Message(row.Detail)}";
             ImGui.SetTooltip($"{label}{detail}\n{L.T("Zone management")} › {L.T(row == queue ? "All zones" : "Current zone")}");
             if (ImGui.IsMouseClicked(ImGuiMouseButton.Right)) openZones(row == queue);
         }

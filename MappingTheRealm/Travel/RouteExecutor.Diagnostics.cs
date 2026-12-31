@@ -37,7 +37,7 @@ internal sealed partial class RouteExecutor
         var config = movementConfiguration;
         report.RecordPlan(found, steps, config);
         var detail = new StringBuilder()
-            .AppendLine(CultureInfo.InvariantCulture, $"Mount {config.UseMount}, flight {useFlight}, jumps {config.UseJumps}, sprint {config.UseSprint}, teleport {config.UseAetherytes}, aethernet {config.UseAethernet}, warps {config.UseWarps}, porter {config.UseChocoboPorter}")
+            .AppendLine(CultureInfo.InvariantCulture, $"Mount {config.UseMount}, flight {useFlight}, jumps {config.PlansJumps}, sprint {config.UseSprint}, teleport {config.UseAetherytes}, aethernet {config.UseAethernet}, warps {config.UseWarps}, porter {config.UseChocoboPorter}")
             .AppendLine(CultureInfo.InvariantCulture, $"Mount available here {CanMountHere()}, flight available here {TravelPlayer.CanFly}, minimum mount distance {config.MinMountDistance}, minimum teleport distance {config.MinimumTeleportDistance}, minimum gil reserve {config.MinimumGilReserve}, minimum paid travel savings {config.MinimumPaidTravelSavingsSeconds}s")
             .AppendLine(CultureInfo.InvariantCulture, $"Connection checks {config.UseConnectionCheck}, prefer cheapest {config.PreferCheapest}, prefer fastest {config.PreferFastest}, excluded aetherytes [{string.Join(", ", config.ExcludedAetheryteIds.Order())}]");
         for (var i = 0; i < steps.Length; i++)

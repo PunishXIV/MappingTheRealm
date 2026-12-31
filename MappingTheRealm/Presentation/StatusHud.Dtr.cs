@@ -69,7 +69,7 @@ internal sealed partial class StatusHud
         {
             var flight = flightState == BuildState.Ready ? 1 : nav.LoadTaskProgress;
             var tiles = session.Generation is { Active: RebuildScope.All, IsFlightStage: true } ? null : ground.Progress;
-            return Percent(flight, tiles, prefs.GroundMeshWanted(Svc.ClientState.TerritoryType));
+            return Percent(flight, tiles, prefs.GroundMeshWanted(Svc.ClientState.TerritoryType), Svc.ClientState.TerritoryType);
         }
 
         if (session.Movement.TaskInProgress || nav.PathfindInProgress ||
@@ -84,7 +84,7 @@ internal sealed partial class StatusHud
             failedAt != 0 && Stopwatch.GetElapsedTime(failedAt).TotalSeconds < 10)
             return L.T("MTR: Error");
 
-        if (ground.BackgroundTerritory.HasValue)
+        if (ground.BackgroundTerritory is { } background)
         {
             var tiles = ground.BackgroundProgress;
             var flight = tiles != null ? 1 : ground.BackgroundPhase switch
@@ -93,16 +93,16 @@ internal sealed partial class StatusHud
                 "Flight" => ground.BackgroundFlightProgress,
                 _ => 1
             };
-            return Percent(flight, tiles, true, ground.BatchProcessed, ground.QueuedZones);
+            return Percent(flight, tiles, true, background, ground.BatchProcessed, ground.QueuedZones);
         }
         if (ground.QueuedZones > 0)
             return $"MTR: {MeshActivity.BuildPercent(0, ground.BatchProcessed, ground.QueuedZones - 1)}%";
         return L.T("MTR: Idle");
 
-        string Percent(float flight, MeshProgress? tiles, bool includeGround, int completed = 0, int queued = 0)
+        string Percent(float flight, MeshProgress? tiles, bool includeGround, uint territory, int completed = 0, int queued = 0)
         {
             var progress = MeshActivity.ZoneProgress(flight, tiles?.Meshed ?? 0, tiles?.TransferFraction ?? 0, tiles?.Total ?? 0,
-                includeGround, prefs.Ground.AllowJumps);
+                includeGround, ground.JumpsWanted(territory));
             return $"MTR: {MeshActivity.BuildPercent(progress, completed, queued)}%";
         }
     }

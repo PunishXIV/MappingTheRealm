@@ -26,7 +26,11 @@ internal sealed class LocalNavigation(TerritoryNavigation manager, RouteFollower
     internal bool IsSwimSurface(Vector3 point) =>
         Ground?.Collision(new Geometry.Aabb(point, point).Expand(2)) is { } body &&
         Transfers.TransferGenerator.InWater(body, point);
+    internal (Navigation.Terrain.MeshSnapshot Mesh, Scene.DiveRanges Water)? DiveScene() =>
+        manager.Dive is { Count: > 0 } water && manager.CurrentGround is { } mesh ? (mesh, water) : null;
+
     internal bool IsDivePosition(Vector3 position) => manager.Dive?.Divable(position) == true;
+    internal IReadOnlyList<ExitBox> ExitBoxes => manager.CurrentMap?.ExitRanges ?? [];
     internal bool IsSubmergedLand(Vector3 position) => manager.Dive?.IsSubmergedLand(position) == true;
 
     public bool IsReady => manager.CurrentMap != null;
@@ -42,6 +46,8 @@ internal sealed class LocalNavigation(TerritoryNavigation manager, RouteFollower
             manager.LoadState == BuildState.Busy || manager.Ground?.GenerationState == BuildState.Busy, destination,
             !NavigationPreferences.Current.AutoLoad && manager.CurrentKey.Length == 0 && !manager.LayoutDeferred);
 
+    internal Task<int> RefreshCollision(string reason, CancellationToken token) => manager.RefreshCollision(reason, token);
+
     internal bool IsSearching => movement.TaskInProgress || manager.PathfindInProgress;
 
     internal (uint TerritoryId, bool GroundReady, bool FlightReady, bool JumpsReady, bool IsBuilding, float Progress) MeshStatus()
@@ -51,7 +57,7 @@ internal sealed class LocalNavigation(TerritoryNavigation manager, RouteFollower
         var current = IsReady && manager.IsCurrentMeshReady;
         var walk = current && ground?.WalkSnapshot(manager.CurrentKey)?.Territory == territory;
         var flight = current && manager.Query?.VolumeQuery != null;
-        var jumps = walk && ground!.JumpsReady && NavigationPreferences.Current.Ground.AllowJumps;
+        var jumps = walk && ground!.JumpsReady;
         if (manager.LoadState == BuildState.Busy)
             return (territory, walk, flight, jumps, true, manager.LoadTaskProgress);
         if (ground?.GenerationState != BuildState.Busy)
@@ -108,21 +114,23 @@ internal sealed class LocalNavigation(TerritoryNavigation manager, RouteFollower
     internal void SetVistaCrossing(Navigation.Terrain.GroundRoutes.GroundCrossing? crossing) =>
         manager.ActiveVistaCrossing = crossing;
 
-    internal async Task<Navigation.Terrain.GroundRoutes.VistaLanding[]?> VistaLandings(Vector3[] targets, Vector4 area, CancellationToken token)
+    internal async Task<Navigation.Terrain.GroundRoutes.VistaLanding[]?> VistaLandings(Vector3[] targets, Vector4 area, bool jumpsRequested, CancellationToken token)
     {
         var map = manager.CurrentMap;
         var building = manager.Ground?.GenerationState == BuildState.Busy;
-        var result = await manager.VistaLandings(targets, area, token).ConfigureAwait(false);
+        var result = await manager.VistaLandings(targets, area, jumpsRequested, token).ConfigureAwait(false);
         if (!building || result is null || result is [{ Crossing: null }, ..]) return result;
         while (ReferenceEquals(map, manager.CurrentMap) && manager.Ground?.GenerationState == BuildState.Busy)
             await Task.Delay(250, token).ConfigureAwait(false);
         if (!ReferenceEquals(map, manager.CurrentMap))
             throw new InvalidOperationException("The map changed while building the vista approach.");
-        return await manager.VistaLandings(targets, area, token).ConfigureAwait(false);
+        return await manager.VistaLandings(targets, area, jumpsRequested, token).ConfigureAwait(false);
     }
 
     public bool IsPathRunning => follower.Waypoints.Count != 0;
+    internal bool StoppedByInput => follower.StoppedByInput;
     internal bool UseJumps { set => follower.UseJumps = value; }
+    internal bool JumpsRequested { set => follower.JumpsRequested = value; }
     internal bool WaitingForSprint => follower.WaitingForSprint;
     public bool IsSimplePathfindInProgress => movement.TaskInProgress;
 
@@ -139,7 +147,7 @@ internal sealed class LocalNavigation(TerritoryNavigation manager, RouteFollower
 
     public Vector3? FindMapFlagFloor(Vector3 position) => FindLandableFloor(position with { Y = 1024f }, 5f);
     internal Vector3? FindMapDestinationFloor(Vector3 position, bool allowUnreachable = false) =>
-        manager.FindMapDestinationFloor(position, allowUnreachable);
+        manager.FindMapDestinationFloor(position, allowUnreachable, follower.JumpsRequested);
 
     internal async Task<bool> WaitForLandingMeshAsync(uint territory, CancellationToken token)
     {
@@ -149,7 +157,7 @@ internal sealed class LocalNavigation(TerritoryNavigation manager, RouteFollower
     }
 
     internal Vector3? FindLandableFloor(Vector3 position, float halfExtentXZ) =>
-        manager.FindPointOnFloor(position, halfExtentXZ, allowUnreachable: false);
+        manager.FindPointOnFloor(position, halfExtentXZ, allowUnreachable: false, jumpsRequested: follower.JumpsRequested);
     internal Vector3? FindWalkableInteractionPoint(Vector3 from, Vector3 target) =>
         Ground?.WalkSnapshot(manager.CurrentKey) is { } mesh
             ? Navigation.Terrain.GroundRoutes.WalkableInteractionPoint(mesh.World, mesh.Locator, from, target, WalkingPathValidation.ApproachHeight)
@@ -247,7 +255,7 @@ internal sealed class LocalNavigation(TerritoryNavigation manager, RouteFollower
         }
 
         var start = await Svc.Framework.RunOnFrameworkThread(Origin).WaitAsync(token);
-        var path = plan ? await Pathfind(start, points[0], fly, token, walkOnly: !fly && !follower.UseJumps) : new List<Vector3>(points);
+        var path = plan ? await Pathfind(start, points[0], fly, token, walkOnly: !fly && !follower.UseJumps, jumpsRequested: follower.JumpsRequested) : new List<Vector3>(points);
         var cursor = await Svc.Framework.RunOnFrameworkThread(() =>
         {
             Origin();
@@ -267,7 +275,8 @@ internal sealed class LocalNavigation(TerritoryNavigation manager, RouteFollower
             if (territory != Svc.ClientState.TerritoryType && ReferenceEquals(cursor, follower.Cursor))
                 movement.Stop();
             if (!ReferenceEquals(cursor, follower.Cursor))
-                throw new InvalidOperationException("Local movement ended before arrival.");
+                throw new InvalidOperationException(StoppedByInput
+                    ? "Movement input stopped the path (\"Cancel on manual movement\" is on)." : "Local movement ended before arrival.");
             if (stopEarly?.Invoke() != true) return true;
             movement.Stop();
             return false;
@@ -276,7 +285,8 @@ internal sealed class LocalNavigation(TerritoryNavigation manager, RouteFollower
     }
 
     public async Task<List<Vector3>> Pathfind(Vector3 from, Vector3 to, bool fly, CancellationToken cancellationToken,
-        uint exitRangeId = 0, bool walkOnly = false, bool toInteraction = false, float maxDrop = 0)
+        uint exitRangeId = 0, bool walkOnly = false, bool toInteraction = false, float maxDrop = 0,
+        bool jumpsRequested = false, float interactionHeight = WalkingPathValidation.ApproachHeight)
     {
         var origin = new PathQueryOrigin();
         DateTime meshWait = default;
@@ -312,9 +322,9 @@ internal sealed class LocalNavigation(TerritoryNavigation manager, RouteFollower
 
         async Task<List<Vector3>> Measure(object scene)
         {
-            var pending = toInteraction ? manager.QueryInteractionPath(from, to, exitRangeId, cancellationToken) :
+            var pending = toInteraction ? manager.QueryInteractionPath(from, to, exitRangeId, cancellationToken, interactionHeight) :
                 walkOnly && maxDrop > 0 && exitRangeId == 0 ? manager.QueryWalkingPath(from, to, maxDrop, cancellationToken) :
-                exitRangeId == 0 && !walkOnly ? manager.QueryOwnGroundPath(from, to, fly, cancel: cancellationToken) :
+                exitRangeId == 0 && !walkOnly ? manager.QueryOwnGroundPath(from, to, fly, cancel: cancellationToken, jumpsRequested: jumpsRequested) :
                 manager.QueryPath(from, to, flying: exitRangeId != 0, externalCancel: cancellationToken, exitRangeId: exitRangeId);
             var route = await pending.ConfigureAwait(false);
             cancellationToken.ThrowIfCancellationRequested();

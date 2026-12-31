@@ -13,25 +13,25 @@ namespace MappingTheRealm.Navigation;
 internal sealed partial class ZonePage
 {
     private static readonly string[] Scopes = ["Current", "Overview"];
-    private static readonly string[] Headers = ["ZONE", "GROUND", "JUMPS", "FLIGHT", "CACHE"];
+    private static readonly string[] Headers = ["Zone", "Ground", "Jumps", "Flight", "Cache"];
     private const int OverviewRows = 8;
     private readonly List<Area> overviewRows = [];
     private Dictionary<string, ZoneFiles>? overviewSource;
     private uint overviewTerritory;
     private int overviewScope = 1, cachedZones;
 
-    internal static float ScopeWidth => SegmentedWidth(Scopes);
+    internal static float ScopeWidth => SegmentedWidth(Array.ConvertAll(Scopes, L.T));
 
-    internal void DrawScope() => Segmented("##zoneScope", Scopes, ref overviewScope);
+    internal void DrawScope() => Segmented("##zoneScope", Array.ConvertAll(Scopes, L.T), ref overviewScope);
 
-    internal string OverviewMeta => overviewSource == null ? string.Empty : $"{cachedZones} of {catalog!.Result.Count}";
+    internal string OverviewMeta => overviewSource == null ? string.Empty : L.F($"{cachedZones} of {catalog!.Result.Count}");
 
     internal void DrawOverview(Action manage)
     {
         EnsureInventory();
         if (catalog is not { IsCompletedSuccessfully: true } || inventory is not { IsCompletedSuccessfully: true })
         {
-            ImGui.TextColored(Text4, catalog?.Exception != null || inventory?.Exception != null ? "Zone data could not be read." : "Reading zone data...");
+            ImGui.TextColored(Text4, catalog?.Exception != null || inventory?.Exception != null ? L.T("Zone data could not be read.") : L.T("Reading zone data..."));
             if (Button(L.T("Zone management"), ButtonKind.Normal, 0, ImGui.GetFrameHeight())) manage();
             return;
         }
@@ -59,17 +59,17 @@ internal sealed partial class ZonePage
         using (var table = ImRaii.Table("##zoneSummary", 5, ImGuiTableFlags.BordersOuter | ImGuiTableFlags.BordersInnerH | ImGuiTableFlags.SizingStretchProp))
             if (table)
             {
-                ImGui.TableSetupColumn("ZONE", ImGuiTableColumnFlags.WidthStretch, 2.4f);
-                ImGui.TableSetupColumn("GROUND", ImGuiTableColumnFlags.WidthStretch, 1);
-                ImGui.TableSetupColumn("JUMPS", ImGuiTableColumnFlags.WidthStretch, 1);
-                ImGui.TableSetupColumn("FLIGHT", ImGuiTableColumnFlags.WidthStretch, 1);
-                ImGui.TableSetupColumn("CACHE", ImGuiTableColumnFlags.WidthStretch, 0.9f);
+                ImGui.TableSetupColumn("Zone", ImGuiTableColumnFlags.WidthStretch, 2.4f);
+                ImGui.TableSetupColumn("Ground", ImGuiTableColumnFlags.WidthStretch, 1);
+                ImGui.TableSetupColumn("Jumps", ImGuiTableColumnFlags.WidthStretch, 1);
+                ImGui.TableSetupColumn("Flight", ImGuiTableColumnFlags.WidthStretch, 1);
+                ImGui.TableSetupColumn("Cache", ImGuiTableColumnFlags.WidthStretch, 0.9f);
                 ImGui.TableNextRow(ImGuiTableRowFlags.Headers);
                 for (var column = 0; column < 5; column++)
                 {
                     ImGui.TableNextColumn();
                     ImGui.TableSetBgColor(ImGuiTableBgTarget.CellBg, U32(Bar));
-                    var name = Headers[column];
+                    var name = L.T(Headers[column]).ToUpper(System.Globalization.CultureInfo.CurrentCulture);
                     if (column == 4) RightAlign(ImGui.CalcTextSize(name).X);
                     ImGui.TextColored(Text4, name);
                 }
@@ -129,7 +129,7 @@ internal sealed partial class ZonePage
         if (live?.State == BuildState.Busy && progress >= 0) Chip($"{progress * 100:F0}%", Tint(1));
         else if (live == null && bytes > 0) Chip(L.T("Cached"), Text3);
         else if (live?.State == BuildState.Ready) Chip(L.T("Ready"), Success);
-        else Chip(live?.Text ?? "Missing", Text3);
+        else Chip(live?.Text ?? L.T("Missing"), Text3);
     }
 
     private static string Size(long bytes) => bytes < 1048576 ? $"{bytes / 1024d:N0} KB" : $"{bytes / 1048576d:N0} MB";

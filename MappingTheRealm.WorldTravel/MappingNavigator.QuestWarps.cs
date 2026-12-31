@@ -1,6 +1,7 @@
 using Lumina.Excel;
 using Lumina.Excel.Sheets;
 using MappingTheRealm.WorldTravel.Enums;
+using MappingTheRealm.WorldTravel.GameData;
 using MappingTheRealm.WorldTravel.Models;
 using MappingTheRealm.WorldTravel.Runtime;
 using Warp = MappingTheRealm.WorldTravel.Models.Warp;
@@ -11,9 +12,6 @@ internal partial class MappingNavigator
 {
     private const uint FestiveEndeavorsQuestId = 65984;
     private const uint ReclamationQuestId = 66056;
-
-    private const uint ResonatoriumQuestId = 68502;
-    private const uint ResonatoriumPromptRow = 58;
 
     internal static bool IsScriptedQuestWarp(uint id) => (id & 0xFFF00000u) == 0xFFE00000u;
 
@@ -50,8 +48,6 @@ internal partial class MappingNavigator
         var place = territory.PlaceName.Value.Name.ExtractText();
         if (string.IsNullOrWhiteSpace(place)) return;
         var levels = _gameData.GetExcelSheet<Level>()!;
-        var questions = _warpSheet.Where(warp => warp.TerritoryType.RowId == destinationTerritory)
-            .Select(warp => warp.Question.ExtractText()).Where(text => text.Length > 0).ToHashSet(StringComparer.Ordinal);
         var sheetNames = _gameData.Excel.SheetNames.ToHashSet(StringComparer.OrdinalIgnoreCase);
         var owner = WarpNpcs.GetValueOrDefault(actor) ?? new WarpNPC(actor, npc.Name);
         var hasActorRow = _enpcBaseSheet.TryGetRow(actor, out var actorRow);
@@ -61,7 +57,7 @@ internal partial class MappingNavigator
             var door = selected?.GetValueOrDefault(quest.RowId);
             if (selected != null && door is null) continue;
             var landing = door is null && sourceTerritory == destinationTerritory;
-            uint? promptRow = quest.RowId == ResonatoriumQuestId ? ResonatoriumPromptRow : null;
+            uint? promptRow = null;
             var sequences = Array.Empty<byte>();
             if (door != null)
             {
@@ -115,10 +111,16 @@ internal partial class MappingNavigator
             var sheetName = $"quest/{number / 100:D3}/{key}";
             if (!sheetNames.Contains(sheetName)) continue;
             if (_gameData.GetExcelSheet<RawRow>(name: sheetName) is not { } localized) continue;
-            var question = promptRow is { } row
-                ? localized.GetRowOrDefault(row)?.ReadStringColumn(1).ExtractText()
-                : localized.Select(text => text.ReadStringColumn(1).ExtractText()).FirstOrDefault(questions.Contains);
-            if (string.IsNullOrWhiteSpace(question)) continue;
+            var promptKeys = promptRow is null
+                ? QuestScript.EntrancePrompts(_gameData.GetFile($"game_script/{sheetName}.luab")?.Data,
+                    localized.Select(text => text.ReadStringColumn(0).ExtractText()).ToHashSet(StringComparer.Ordinal))
+                : [];
+            var prompts = localized
+                .Where(text => promptRow is { } row ? text.RowId == row : promptKeys.Contains(text.ReadStringColumn(0).ExtractText()))
+                .Select(text => text.ReadStringColumn(1))
+                .Where(text => !string.IsNullOrWhiteSpace(text.ExtractText()))
+                .ToArray();
+            if (prompts.Length == 0) continue;
 
             var arrival = arrivals[0];
             var questId = quest.RowId;
@@ -129,10 +131,11 @@ internal partial class MappingNavigator
             var entryPrerequisites = (questId == FestiveEndeavorsQuestId || landing) && sequences.Contains((byte)0)
                 ? quest.PreviousQuest.Select(previous => previous.RowId).Where(previous => previous != 0).ToArray()
                 : [];
-            var warp = new Warp(id, place, question, 0, entryPrerequisites, 0, 0, 0, false)
+            var warp = new Warp(id, place, prompts[0].ExtractText(), 0, entryPrerequisites, 0, 0, 0, false)
             {
                 DataId = actor,
-                QuestMenuTitle = landing ? quest.Name.ExtractText() : null,
+                MenuTitle = landing ? quest.Name.ExtractText() : null,
+                Prompts = Array.ConvertAll(prompts, PromptText.Pattern),
                 PopRange = new PopRange(arrival.RowId)
                 {
                     Location = new Location(destinationTerritory, arrival.X, arrival.Y, arrival.Z, 0),

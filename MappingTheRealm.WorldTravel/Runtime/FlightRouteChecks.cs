@@ -76,6 +76,7 @@ internal sealed class FlightRouteChecks
 
     internal List<FlightLeg> Planned { get; } = [];
     internal Dictionary<FlightLeg, uint> PlannedSameZoneExits { get; } = [];
+    internal Dictionary<FlightLeg, uint> PlannedZoneExits { get; } = [];
     private readonly Dictionary<FlightLeg, Vector3> plannedArrivalOrigins = [];
     internal bool IsDryArrival(FlightLeg leg, Func<Vector3, bool> isDiving) =>
         plannedArrivalOrigins.TryGetValue(leg, out var origin) && isDiving(origin) && !isDiving(leg.From);
@@ -92,6 +93,8 @@ internal sealed class FlightRouteChecks
     internal Dictionary<FlightLeg, float> FlightLengths { get; } = [];
     internal bool HasLocalWarp { get; private set; }
     internal HashSet<FlightLeg> Confirmed { get; } = [];
+    internal FlightLeg? WarpApproach { get; private set; }
+    internal Dictionary<FlightLeg, float?> WarpCrossings { get; } = [];
     internal List<FlightLeg> PlannedMounted { get; } = [];
     internal Dictionary<FlightLeg, TransferPaths> Transfers { get; } = [];
     internal HashSet<FlightLeg> CheckedMounted { get; } = [];
@@ -109,6 +112,8 @@ internal sealed class FlightRouteChecks
         return true;
     }
     internal Dictionary<(int NodeId, Vector3 Goal), float> GoalWalkLengths { get; } = [];
+    internal Dictionary<(int NodeId, Vector3 Start), float>? StartWalkLengths { get; set; }
+    internal int MeasuredWalks => GoalWalkLengths.Count + (StartWalkLengths?.Count ?? 0);
     internal readonly record struct ShardPrice(PathStep Step, float Prefix, float Alternative, bool CanMount);
     internal ShardPrice? ShardFinish { get; set; }
 
@@ -144,8 +149,10 @@ internal sealed class FlightRouteChecks
         Planned.Clear();
         HasLocalWarp = false;
         PlannedSameZoneExits.Clear();
+        PlannedZoneExits.Clear();
         plannedArrivalOrigins.Clear();
         PlannedMounted.Clear();
+        WarpApproach = null;
         PlannedLocalTeleport = null;
         ShardFinish = null;
     }
@@ -155,6 +162,9 @@ internal sealed class FlightRouteChecks
         if (steps.Count > 0 && steps[0] is { Mode: TravelMode.Teleport or TravelMode.Return } teleport &&
             teleport.From.TerritoryId == teleport.To.TerritoryId)
             PlannedLocalTeleport = teleport;
+        if (steps is [{ Mode: TravelMode.Walk, GroundMovement: not GroundMovementMode.Flight } approach,
+            { Mode: TravelMode.Warp } warp, ..] && warp.From.TerritoryId == warp.To.TerritoryId)
+            WarpApproach = new(approach.From.TerritoryId, approach.From.Position, approach.To.Position);
         for (var index = 0; index < steps.Count; index++)
         {
             var step = steps[index];
@@ -173,9 +183,8 @@ internal sealed class FlightRouteChecks
                         arrival.From.TerritoryId == arrival.To.TerritoryId && steps[index - 2].Mode == TravelMode.Walk)
                         plannedArrivalOrigins[leg] = steps[index - 2].From.Position;
                     if (step.To.Type == NodeType.ExitRange && index + 1 < steps.Count &&
-                        steps[index + 1] is { Mode: TravelMode.ExitRange } exit &&
-                        exit.From.TerritoryId == exit.To.TerritoryId)
-                        PlannedSameZoneExits[leg] = step.To.MetadataId;
+                        steps[index + 1] is { Mode: TravelMode.ExitRange } exit)
+                        (exit.From.TerritoryId == exit.To.TerritoryId ? PlannedSameZoneExits : PlannedZoneExits)[leg] = step.To.MetadataId;
                     continue;
                 }
                 var (cost, movement) = landing.GroundTravel(leg.TerritoryId);

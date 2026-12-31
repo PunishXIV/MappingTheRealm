@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using MappingTheRealm.WorldTravel.Enums;
 using MappingTheRealm.WorldTravel.Runtime;
 
@@ -28,7 +29,8 @@ internal class Warp(
     public bool DestinationInn { get; } = destinationInn;
 
     public List<WarpInstance> Instances { get; } = new();
-    internal string? QuestMenuTitle { get; init; }
+    internal string? MenuTitle { get; init; }
+    internal Regex[] Prompts { get; init; } = [];
     public uint DataId { get; set; }
     public PopRange? PopRange { get; set; }
     public WarpType WarpType { get; set; }
@@ -66,6 +68,7 @@ internal class Warp(
 internal record WarpInstance(Location Location, uint OwnerId, string OwnerType, ushort FestivalId = 0, ushort FestivalPhase = 0)
 {
     internal IReadOnlyList<StoryRange> Story { get; set; } = [];
+    internal bool IsEvent { get; set; }
 
     internal bool IsShown => Story.Count == 0 || GlobalState.Current is not { } runtime ||
         runtime.CurrentTerritory == Location.TerritoryId && runtime.VisibleWarpOwnerIds.Contains(OwnerId) ||
@@ -75,7 +78,11 @@ internal record WarpInstance(Location Location, uint OwnerId, string OwnerType, 
     {
         var runtime = GlobalState.Current;
         return runtime is null || (IsShown && (runtime.ExcludedWarp != ((ulong)warpId << 32 | OwnerId)) &&
-            (FestivalId == 0 || runtime.CurrentTerritory != Location.TerritoryId || runtime.ActiveFestivals is null ||
-             runtime.ActiveFestivals.Contains((FestivalId, FestivalPhase))));
+            (FestivalId == 0 || IsFestivalActive(runtime)));
     }
+
+    private bool IsFestivalActive(RuntimeQueryContext runtime) =>
+        runtime.CurrentTerritory == Location.TerritoryId
+            ? runtime.ActiveFestivals is null || runtime.ActiveFestivals.Contains((FestivalId, FestivalPhase))
+            : !IsEvent || runtime.RunningEventIds is null || runtime.RunningEventIds.Contains(FestivalId);
 }

@@ -10,7 +10,10 @@ namespace MappingTheRealm.Navigation;
 
 public readonly record struct LayoutShape(Transform Transform, Vector3 Min, Vector3 Max);
 
-public readonly record struct BackgroundPart(ulong Key, Transform Transform, uint Crc, ulong Material, ulong Mask, bool Analytic);
+public readonly record struct BackgroundPart(ulong Key, Transform Transform, uint Crc, ulong Material, ulong Mask, bool Analytic)
+{
+    public bool Moving { get; init; }
+}
 internal readonly record struct RaisedDoorLeaf(BackgroundPart Part, LayoutShape? Shape, string? Path);
 
 public readonly record struct LayoutCollider(ulong Key, Transform Transform, uint Crc, ulong Material, ulong Mask, ColliderType Type)
@@ -19,6 +22,7 @@ public readonly record struct LayoutCollider(ulong Key, Transform Transform, uin
     internal bool IsDoorBox => Type == ColliderType.Box && ConditionalBody;
     internal bool ClosedDoor { get; init; }
     internal bool AutoDoor { get; init; }
+    internal bool Moving { get; init; }
     internal bool? Active { get; init; }
     public bool Included => NavigationMaterial.HasValue;
     internal ulong? NavigationMaterial => MaterialRules.ResolveCollider(Material, Active, ClosedDoor, AutoDoor);
@@ -128,7 +132,7 @@ public class SceneDefinition
     internal List<SceneInstance> GroundRanges()
     {
         var ranges = new List<SceneInstance>();
-        if (MapRanges.Count == 0 && ExitRanges.Count == 0 || IsDuty || !IsOverworld) return ranges;
+        if (GroundLimits.Disabled || MapRanges.Count == 0 && ExitRanges.Count == 0 || IsDuty || !IsOverworld) return ranges;
         if (!MapRanges.Exists(area => AreaKind(area.Shape) == null))
             foreach (var (key, transform, shape) in MapRanges)
             {
@@ -174,6 +178,17 @@ public class SceneDefinition
         copy.BgParts = new(BgParts);
         copy.Colliders = new(Colliders);
         copy.RemoveRuntimeFurnishings(IsCosmicExploration);
+        return copy;
+    }
+
+    internal SceneDefinition OnlyParts(HashSet<ColliderKey> meshes)
+    {
+        var copy = (SceneDefinition)MemberwiseClone();
+        copy.BgParts = BgParts.FindAll(part => part.Analytic || meshes.Contains(new(true, part.Key)));
+        copy.Colliders = Colliders.FindAll(box => box.Type != ColliderType.Mesh || meshes.Contains(new(false, box.Key)));
+        copy.Terrains = [];
+        copy.MeshPaths = copy.BgParts.Where(part => !part.Analytic).Select(part => part.Crc)
+            .Concat(copy.Colliders.Where(box => box.Type == ColliderType.Mesh).Select(box => box.Crc)).Distinct().ToDictionary(crc => crc, crc => MeshPaths[crc]);
         return copy;
     }
 

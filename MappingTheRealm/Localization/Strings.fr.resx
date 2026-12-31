@@ -25,6 +25,7 @@
   <data name="Shortcuts" xml:space="preserve"><value>Raccourcis</value></data>
   <data name="Display" xml:space="preserve"><value>Affichage</value></data>
   <data name="Tools" xml:space="preserve"><value>Outils</value></data>
+  <data name="Replay Player" xml:space="preserve"><value>Lecteur de replay</value></data>
   <data name="Runtime diagnostics" xml:space="preserve"><value>Diagnostic d’exécution</value></data>
   <data name="Performance" xml:space="preserve"><value>Performances</value></data>
   <data name="Ground inspector" xml:space="preserve"><value>Inspection du sol</value></data>
@@ -103,7 +104,7 @@
   <data name="Address" xml:space="preserve"><value>Adresse</value></data>
   <data name="NPC" xml:space="preserve"><value>PNJ</value></data>
   <data name="Current" xml:space="preserve"><value>Actuel</value></data>
-  <data name="Vista" xml:space="preserve"><value>Panorama</value></data>
+  <data name="Vista" xml:space="preserve"><value>Lieu notoire</value></data>
   <data name="Quest start" xml:space="preserve"><value>Début de quête</value></data>
   <data name="Landmark" xml:space="preserve"><value>Point d’intérêt</value></data>
   <data name="Map label" xml:space="preserve"><value>Libellé</value></data>
@@ -201,7 +202,7 @@
   <data name="Travel to map flag" xml:space="preserve"><value>Aller au drapeau</value></data>
   <data name="Pick destination and go" xml:space="preserve"><value>Choisir une destination et partir</value></data>
   <data name="Add destinations in the address book to assign them shortcuts." xml:space="preserve"><value>Enregistrez des destinations dans le carnet pour leur attribuer des raccourcis.</value></data>
-  <data name="Save your current travel settings under a name. Select Current settings to use the controls below." xml:space="preserve"><value>Enregistrez vos réglages sous un nom. Choisissez « Current settings » pour utiliser les réglages ci-dessous.</value></data>
+  <data name="Save your current travel settings under a name. Selecting a profile replaces this character's travel settings with the saved values." xml:space="preserve"><value>Enregistrez vos réglages sous un nom. Choisir un profil remplace les réglages de voyage de ce personnage par les valeurs enregistrées.</value></data>
   <data name="Include instances" xml:space="preserve"><value>Inclure les instances</value></data>
   <data name="Assign" xml:space="preserve"><value>Attribuer</value></data>
   <data name="Setup.Open" xml:space="preserve"><value>Lancer le tutoriel</value></data>
@@ -214,18 +215,18 @@
   <data name="Setup.TransportModes" xml:space="preserve"><value>Le sprint accélère la marche. Monter prend du temps, donc augmente la distance minimale pour éviter de sortir une monture juste avant l’arrivée. En dessous de chaque seuil, l’action est ignorée. Coupe les montures pour marcher ou seulement le vol pour chevaucher au sol.&#10;&#10;Le vol doit être débloqué dans la zone. Connecte-toi pour choisir une monture ou garde la roulette. L’écran titre règle les valeurs par défaut et le jeu les réglages du personnage.</value></data>
   <data name="Setup.Transfers" xml:space="preserve"><value>Les éthérites permettent les longs trajets, le réseau urbain relie les éclats. Les passages utilisent des PNJ ou des portes et les porteurs suivent des lignes fixes. Retirer un service peut isoler une île.&#10;&#10;Augmente la distance minimale pour éviter les téléportations locales courtes.</value></data>
   <data name="Setup.Fares" xml:space="preserve"><value>Avec 1 200 gils et une réserve de 1 000, un trajet à 300 dépasse le budget. Zéro autorise la totalité du solde.&#10;&#10;Active le seuil pour préférer un trajet gratuit tant que payer ne fait pas gagner les secondes demandées. Sans seuil, un petit gain suffit. La réserve reste valable.</value></data>
-  <data name="Setup.Profiles" xml:space="preserve"><value>Laisse « Current settings » pour utiliser tes choix précédents lors des voyages lancés dans MTR. Aucun profil n’est requis.&#10;&#10;Enregistre par exemple tes choix économiques sous un nom avant de relever ton budget. Un profil sélectionné peut remplacer les modifications suivantes jusqu’au retour à « Current settings ».</value></data>
+  <data name="Setup.Profiles" xml:space="preserve"><value>Les profils sont facultatifs. Enregistre tes réglages de voyage sous un nom pour les utiliser avec tous tes personnages.&#10;&#10;Choisir un profil remplace les réglages de voyage de ce personnage. Les modifications suivantes ne concernent que lui et ne changent pas le profil. Enregistre par exemple tes choix économiques avant de relever ton budget.</value></data>
   <data name="Setup.Storage" xml:space="preserve"><value>Le dossier contient le terrain utilisé pour les trajets. Garde le dossier proposé pour un seul client. Plusieurs clients sur ce PC peuvent partager un dossier local accessible en écriture pour économiser de la place.&#10;&#10;Les bâtiments varient avec la progression. Plusieurs versions des dalles concernées peuvent coexister. Les anciens fichiers restent en place. Un dossier vide exige une nouvelle génération.</value></data>
   <data name="Setup.Generation" xml:space="preserve"><value>Le chargement automatique vérifie le cache à chaque changement de zone. Désactive la génération automatique pour utiliser uniquement les fichiers compatibles. Sans chargement automatique, utilise /mtr reload dans chaque zone. Sans maillage au sol, les trajets à pied sont indisponibles ici.&#10;&#10;La pêche ajoute une recherche des positions et orientations. Laisse-la désactivée pour gagner du temps. Tu peux générer ces données à la demande et régler leur affichage séparément.</value></data>
   <data name="Setup.Jumps" xml:space="preserve"><value>Sauts et chutes relient des corniches inaccessibles à pied. Encore expérimentaux, ils peuvent échouer. Une zone sans cache avec 11 tâches a pris environ 21 secondes à pied et 68 au total avec sauts. La durée varie selon le terrain et le matériel.&#10;&#10;En combat, la chute est limitée à 9 m. Hors combat, le mode automatique autorise les chutes vérifiées sans limite de hauteur, même si tes PV sont réduits. Une chute peut te laisser à 1 PV. Désactive ce mode pour fixer une hauteur maximale.</value></data>
   <data name="Setup.Resources" xml:space="preserve"><value>Discret utilise un cœur par génération avec la priorité la plus basse. C’est bien plus long, surtout dans les grandes zones, mais le PC est moins sollicité. Équilibré utilise la moitié des processeurs logiques pour le sol et le vol, et un quart pour les sauts. Rapide les utilise tous sauf un. Personnalisé applique partout le nombre choisi. Les générations du sol et du vol peuvent se chevaucher, chacune avec ses propres cœurs.&#10;&#10;Clique sur la progression pour ouvrir la gestion des zones. Dans « Toutes les zones », prépare les données avant ton voyage. Réduire le nombre de cœurs laisse plus de temps au jeu mais peut allonger l’attente.</value></data>
   <data name="Setup.Flight" xml:space="preserve"><value>Le hasard varie le score des chemins. Zéro rend le choix plus stable. Une valeur élevée ne garantit pas un chemin différent.</value></data>
-  <data name="Setup.Style" xml:space="preserve"><value>Direct suit les virages de près. Balanced et Gentle arrondissent les courbes au sol et en vol si possible et adoucissent les arrivées au sol. Passages étroits, sauts et arrivées précises peuvent rester identiques.&#10;&#10;L’alignement tourne la caméra avec toi. La hauteur règle l’angle. Désactive-le pour regarder librement.</value></data>
+  <data name="Setup.Style" xml:space="preserve"><value>« Direct » suit les virages de près. « Équilibré » et « Doux » arrondissent les courbes au sol et en vol si possible et adoucissent les arrivées au sol. Passages étroits, sauts et arrivées précises peuvent rester identiques.&#10;&#10;L’alignement tourne la caméra avec toi. La hauteur règle l’angle. Désactive-le pour regarder librement.</value></data>
   <data name="Setup.Recovery" xml:space="preserve"><value>Si « Annuler en cas de déplacement manuel » est activé, déplacer ton personnage annule le trajet. Désactive cette option pour prendre la main en cours de route tout en gardant le trajet actif. Quand tu relâches les commandes, MTR tente de rejoindre le chemin prévu. Si ce n’est pas possible et que le trajet le permet, MTR recalcule le chemin depuis ta nouvelle position.&#10;&#10;La détection arrête le mouvement sous la vitesse minimale pendant tout le délai. Allonge-le en cas de fausse alerte. Réessayer cherche un autre trajet. Sinon tu restes sur place.</value></data>
   <data name="Setup.Status" xml:space="preserve"><value>La barre d’état est une petite fenêtre déplaçable. Elle apparaît pendant un trajet ou une génération et affiche l’étape et la progression.&#10;&#10;L’entrée DTR affiche l’état en texte court dans la barre d’infos serveur, près de l’horloge du jeu. Elle remplace la barre d’état et reste visible au repos. Un clic gauche arrête le trajet et le déplacement, un clic droit ouvre MTR.</value></data>
   <data name="Setup.Map" xml:space="preserve"><value>La carte affiche le trajet en cours et l’aperçu avant le départ. Masque chaque ligne au besoin. La pêche exige des données générées. Les régions inconnues aident à explorer.&#10;&#10;Vert indique la marche, orange un transfert, rouge un sol isolé et cyan la plongée. Maintiens Maj sur un étage pour tester le trajet. Masquer un calque ne change pas le calcul.</value></data>
   <data name="Setup.World" xml:space="preserve"><value>Les points montrent les virages dans le monde. Avec les données de pêche, les positions indiquent où te placer et regarder. La carte reste indépendante.&#10;&#10;Les collisions montrent les surfaces physiques et peuvent masquer la vue. Laisse-les cachées sauf pour examiner une corniche ou un mur invisible.</value></data>
-  <data name="Setup.Overlays" xml:space="preserve"><value>Ces options durent une session. Masque les tracés derrière les murs ou désactive ce filtre pour voir au-delà.&#10;&#10;La seconde option dégage les menus et exige une résolution identique pour le jeu et l’interface. Le calcul du trajet reste inchangé.</value></data>
+  <data name="Setup.Overlays" xml:space="preserve"><value>Masque les tracés derrière les murs ou désactive ce filtre pour voir au-delà.&#10;&#10;La seconde option dégage les menus et exige une résolution identique pour le jeu et l’interface. Le calcul du trajet reste inchangé.</value></data>
   <data name="Report.Export" xml:space="preserve"><value>Enregistrer le diagnostic</value></data>
   <data name="Report.Privacy" xml:space="preserve"><value>Enregistre localement les réglages, temps de génération, événements, plugin appelant via IPC et coordonnées récentes du jeu en JSON. Sans noms de personnage, messages ni chemins de fichiers. Vérifie avant de partager.</value></data>
   <data name="Report.Saved" xml:space="preserve"><value>Rapport enregistré</value></data>
@@ -263,4 +264,1312 @@
   <data name="Warning" xml:space="preserve"><value>Avertissement</value></data>
   <data name="Danger" xml:space="preserve"><value>Danger</value></data>
   <data name="Corner rounding" xml:space="preserve"><value>Arrondi des coins</value></data>
+  <data name="Saved states" xml:space="preserve"><value>États enregistrés</value></data>
+  <data name="Tiles saved for other states of this zone, such as open or closed doors, so they load without rebuilding." xml:space="preserve"><value>Tuiles enregistrées pour d'autres états de cette zone, comme des portes ouvertes ou fermées, afin de les charger sans reconstruction.</value></data>
+  <data name="Performance.Queue" xml:space="preserve"><value>File</value></data>
+  <data name="Inspect with MTR at {0}" xml:space="preserve"><value>Inspecter avec MTR : {0}</value></data>
+  <data name="Travel with MTR to {0}" xml:space="preserve"><value>Voyager avec MTR vers {0}</value></data>
+  <data name="Copy translation to clipboard" xml:space="preserve"><value>Copier la translation dans le presse-papiers</value></data>
+  <data name="Expand a scene and hold Shift over a surface to pin the hit." xml:space="preserve"><value>Dépliez une scène et maintenez Maj sur une surface pour épingler l’impact.</value></data>
+  <data name="Forced {0}    Active {1}" xml:space="preserve"><value>Forcée {0}    Active {1}</value></data>
+  <data name="Module {0:X}    Manager {1:X}" xml:space="preserve"><value>Module {0:X}    Gestionnaire {1:X}</value></data>
+  <data name="Objects" xml:space="preserve"><value>Objets</value></data>
+  <data name="Raycast probe" xml:space="preserve"><value>Sonde de raycast</value></data>
+  <data name="Spatial index" xml:space="preserve"><value>Index spatial</value></data>
+  <data name="Streaming details" xml:space="preserve"><value>Détails du streaming</value></data>
+  <data name="T{0}    {1} scenes    {2} loads in progress" xml:space="preserve"><value>T{0}    {1} scènes    {2} chargements en cours</value></data>
+  <data name="Waiting for collision data." xml:space="preserve"><value>En attente des données de collision.</value></data>
+  <data name="Clear pinned hit" xml:space="preserve"><value>Effacer l’impact épinglé</value></data>
+  <data name="Log raycasts" xml:space="preserve"><value>Journaliser les raycasts</value></data>
+  <data name="Flag filter" xml:space="preserve"><value>Filtre de flags</value></data>
+  <data name="Flag: global visit" xml:space="preserve"><value>Flag : visite globale</value></data>
+  <data name="Flag: raycast" xml:space="preserve"><value>Flag : raycast</value></data>
+  <data name="Hide objects without global visit flag (0x2)" xml:space="preserve"><value>Masquer les objets sans flag de visite globale (0x2)</value></data>
+  <data name="Hide objects without raycast flag (0x1)" xml:space="preserve"><value>Masquer les objets sans flag de raycast (0x1)</value></data>
+  <data name="Material id" xml:space="preserve"><value>ID du matériau</value></data>
+  <data name="Material mask" xml:space="preserve"><value>Masque de matériau</value></data>
+  <data name="Only if global visit flag is set" xml:space="preserve"><value>Seulement si le flag de visite globale est actif</value></data>
+  <data name="Only if raycast flag is set" xml:space="preserve"><value>Seulement si le flag de raycast est actif</value></data>
+  <data name="Only when both flags are set" xml:space="preserve"><value>Seulement si les deux flags sont actifs</value></data>
+  <data name="Show everything" xml:space="preserve"><value>Tout afficher</value></data>
+  <data name="Show objects with zero layer" xml:space="preserve"><value>Afficher les objets de couche zéro</value></data>
+  <data name="Shown layers" xml:space="preserve"><value>Couches affichées</value></data>
+  <data name="    Tile {0}    Polygon {1}" xml:space="preserve"><value>    Tuile {0}    Polygone {1}</value></data>
+  <data name="Cancel picking" xml:space="preserve"><value>Annuler le choix</value></data>
+  <data name="Clear selection" xml:space="preserve"><value>Effacer la sélection</value></data>
+  <data name="Edge {0}   {1}" xml:space="preserve"><value>Arête {0}   {1}</value></data>
+  <data name="Edge {0} to polygon {1}" xml:space="preserve"><value>Arête {0} vers le polygone {1}</value></data>
+  <data name="No polygon within 2 m of the selected surface." xml:space="preserve"><value>Aucun polygone à moins de 2 m de la surface choisie.</value></data>
+  <data name="Outgoing transfers ({0})" xml:space="preserve"><value>Transitions sortantes ({0})</value></data>
+  <data name="Pick polygon" xml:space="preserve"><value>Choisir un polygone</value></data>
+  <data name="Tile {0}    Polygon {1}    Height {2:F3} m" xml:space="preserve"><value>Tuile {0}    Polygone {1}    Hauteur {2:F3} m</value></data>
+  <data name="Walk connections and edges" xml:space="preserve"><value>Liaisons à pied et arêtes</value></data>
+  <data name="{0}  {1:F2} to {2:F2}" xml:space="preserve"><value>{0}  {1:F2} vers {2:F2}</value></data>
+  <data name=" (20,000 overlay cap hit)" xml:space="preserve"><value> (plafond d’affichage de 20 000 atteint)</value></data>
+  <data name="Collider guard areas" xml:space="preserve"><value>Zones de protection des colliders</value></data>
+  <data name="Edges    White internal, green seam, red wall, orange ledge, yellow step, blue water" xml:space="preserve"><value>Arêtes    Blanc interne, vert jonction, rouge mur, orange rebord, jaune marche, bleu eau</value></data>
+  <data name="Following route" xml:space="preserve"><value>Trajet suivi</value></data>
+  <data name="Keep drawing when closed" xml:space="preserve"><value>Garder l’affichage après fermeture</value></data>
+  <data name="Last ground jump preview route" xml:space="preserve"><value>Dernier aperçu de trajet avec sauts</value></data>
+  <data name="Last world draw: {0:F2} ms; {1} lines/edges" xml:space="preserve"><value>Dernier tracé en jeu : {0:F2} ms ; {1} lignes/arêtes</value></data>
+  <data name="Locate (2 m): none" xml:space="preserve"><value>Localiser (2 m) : aucun</value></data>
+  <data name="Locate here: no player or ground snapshot" xml:space="preserve"><value>Localiser ici : pas de joueur ni d’instantané du sol</value></data>
+  <data name="Locate here: none; nearest within 5 m: tile {0}, polygon {1}, height {2:F2}" xml:space="preserve"><value>Localiser ici : aucun ; le plus proche à moins de 5 m : tuile {0}, polygone {1}, hauteur {2:F2}</value></data>
+  <data name="Locate here: none; no polygon within 5 m" xml:space="preserve"><value>Localiser ici : aucun ; pas de polygone à moins de 5 m</value></data>
+  <data name="Located polygon detail heights" xml:space="preserve"><value>Hauteurs détaillées du polygone localisé</value></data>
+  <data name="No fishing preview for this zone." xml:space="preserve"><value>Aucun aperçu de pêche pour cette zone.</value></data>
+  <data name="No ground data available." xml:space="preserve"><value>Aucune donnée de sol disponible.</value></data>
+  <data name="No housing collision data loaded." xml:space="preserve"><value>Aucune donnée de collision de logement chargée.</value></data>
+  <data name="Orange shows placed items. Cyan shows plot exteriors. Boxes show bounds only." xml:space="preserve"><value>Orange : objets placés. Cyan : extérieurs des parcelles. Les boîtes ne montrent que les limites.</value></data>
+  <data name="Player    Tile {0}    Polygon {1}    Height {2:F2} m    Offset {3:+0.00;-0.00;0.00} m    Detail raster" xml:space="preserve"><value>Joueur    Tuile {0}    Polygone {1}    Hauteur {2:F2} m    Écart {3:+0.00;-0.00;0.00} m    Raster détaillé</value></data>
+  <data name="Polygon fill" xml:space="preserve"><value>Remplissage des polygones</value></data>
+  <data name="Polygon outlines" xml:space="preserve"><value>Contours des polygones</value></data>
+  <data name="Preparing fishing stands..." xml:space="preserve"><value>Préparation des positions de pêche…</value></data>
+  <data name="Radius (m)" xml:space="preserve"><value>Rayon (m)</value></data>
+  <data name="Show furniture AABBs" xml:space="preserve"><value>Afficher les AABB du mobilier</value></data>
+  <data name="Tile boundaries" xml:space="preserve"><value>Limites des tuiles</value></data>
+  <data name="Transfers" xml:space="preserve"><value>Transitions</value></data>
+  <data name="Transfers    Orange drop, magenta jump, cyan walking, yellow standing, red sprint" xml:space="preserve"><value>Transitions    Orange chute, magenta saut, cyan en marchant, jaune à l’arrêt, rouge avec Sprint</value></data>
+  <data name="Waiting for the ground cache..." xml:space="preserve"><value>En attente du cache du sol…</value></data>
+  <data name="{0:N0} / {1:N0} tiles    {2:N0} polygons" xml:space="preserve"><value>{0:N0} / {1:N0} tuiles    {2:N0} polygones</value></data>
+  <data name="{0:N0} cast-checked positions. Pink: unconfirmed spot. Lines show facing." xml:space="preserve"><value>{0:N0} positions vérifiées par lancer. Rose : lieu non confirmé. Les lignes indiquent l’orientation.</value></data>
+  <data name=", needs Sprint" xml:space="preserve"><value>, nécessite Sprint</value></data>
+  <data name=", needs Sprint (ready in {0:F0} s)" xml:space="preserve"><value>, nécessite Sprint (prêt dans {0:F0} s)</value></data>
+  <data name="Click the destination in the world (again here to cancel)" xml:space="preserve"><value>Cliquez sur la destination en jeu (recliquez ici pour annuler)</value></data>
+  <data name="Destination {0:F2} {1:F2} {2:F2}" xml:space="preserve"><value>Destination {0:F2} {1:F2} {2:F2}</value></data>
+  <data name="Flag   T{0}    X {1:F2}    Z {2:F2}" xml:space="preserve"><value>Drapeau   T{0}    X {1:F2}    Z {2:F2}</value></data>
+  <data name="Flight: {0} points, {1:F1} m, search {2:F1} ms" xml:space="preserve"><value>Vol : {0} points, {1:F1} m, recherche {2:F1} ms</value></data>
+  <data name="Fly" xml:space="preserve"><value>Voler</value></data>
+  <data name="Local flight volume, including dive water and exit portals." xml:space="preserve"><value>Volume de vol local, avec eaux de plongée et portails de sortie.</value></data>
+  <data name="Local ground mesh and enabled ground transfers." xml:space="preserve"><value>Maillage du sol local et transitions activées.</value></data>
+  <data name="Move" xml:space="preserve"><value>Se déplacer</value></data>
+  <data name="No destination" xml:space="preserve"><value>Aucune destination</value></data>
+  <data name="No flight path (dalamud.log has the reason)" xml:space="preserve"><value>Aucun chemin de vol (raison dans dalamud.log)</value></data>
+  <data name="No player" xml:space="preserve"><value>Aucun joueur</value></data>
+  <data name="No route: {0}" xml:space="preserve"><value>Aucun trajet : {0}</value></data>
+  <data name="No walkable floor found under the flag." xml:space="preserve"><value>Aucun sol praticable trouvé sous le drapeau.</value></data>
+  <data name="Pick destination" xml:space="preserve"><value>Choisir la destination</value></data>
+  <data name="Place a flag on the map first." xml:space="preserve"><value>Placez d’abord un drapeau sur la carte.</value></data>
+  <data name="Player   {0:F2}" xml:space="preserve"><value>Joueur   {0:F2}</value></data>
+  <data name="Refresh route" xml:space="preserve"><value>Actualiser le trajet</value></data>
+  <data name="Route: {0} points, {1:F1} m, search {2:F1} ms, {3}" xml:space="preserve"><value>Trajet : {0} points, {1:F1} m, recherche {2:F1} ms, {3}</value></data>
+  <data name="Search cancelled" xml:space="preserve"><value>Recherche annulée</value></data>
+  <data name="Search failed: {0}" xml:space="preserve"><value>Échec de la recherche : {0}</value></data>
+  <data name="Searching..." xml:space="preserve"><value>Recherche…</value></data>
+  <data name="Target   {0:F2}" xml:space="preserve"><value>Cible   {0:F2}</value></data>
+  <data name="Use Automatic for flags in other territories." xml:space="preserve"><value>Utilisez Automatique pour les drapeaux d’autres territoires.</value></data>
+  <data name="Use map flag" xml:space="preserve"><value>Utiliser le drapeau</value></data>
+  <data name="Use my position" xml:space="preserve"><value>Utiliser ma position</value></data>
+  <data name="Use target" xml:space="preserve"><value>Utiliser la cible</value></data>
+  <data name="Uses enabled travel options, including Aethernet, teleports, mounts and flight." xml:space="preserve"><value>Utilise les options de voyage activées, dont réseau urbain, téléportations, montures et vol.</value></data>
+  <data name="Ward (1-30)" xml:space="preserve"><value>Secteur (1-30)</value></data>
+  <data name="X {0:F1}, Z {1:F1} (height on arrival)" xml:space="preserve"><value>X {0:F1}, Z {1:F1} (hauteur à l’arrivée)</value></data>
+  <data name="All expansions" xml:space="preserve"><value>Toutes les extensions</value></data>
+  <data name="All day" xml:space="preserve"><value>Toute la journée</value></data>
+  <data name="Any" xml:space="preserve"><value>Toutes</value></data>
+  <data name="ET {0:00}:{1:00}     {2} shown     {3} open now     {4}/{5} visited overall" xml:space="preserve"><value>HE {0:00}:{1:00}     {2} affichés     {3} ouverts     {4}/{5} visités au total</value></data>
+  <data name="Emote / Location" xml:space="preserve"><value>Emote / Lieu</value></data>
+  <data name="Ends {0}:{1:00}" xml:space="preserve"><value>Fin {0}:{1:00}</value></data>
+  <data name="In {0}:{1:00}" xml:space="preserve"><value>Dans {0}:{1:00}</value></data>
+  <data name="Log" xml:space="preserve"><value>Carnet</value></data>
+  <data name="No match in the current forecast" xml:space="preserve"><value>Aucune correspondance dans les prévisions actuelles</value></data>
+  <data name="No vistas match these filters." xml:space="preserve"><value>Aucun lieu notoire ne correspond à ces filtres.</value></data>
+  <data name="No." xml:space="preserve"><value>N°</value></data>
+  <data name="Now  {0}" xml:space="preserve"><value>Maintenant  {0}</value></data>
+  <data name="Open vistas first, ordered by closing time, then upcoming windows." xml:space="preserve"><value>Lieux ouverts d’abord, par heure de fermeture, puis prochains créneaux.</value></data>
+  <data name="Real time remaining (minutes and seconds)" xml:space="preserve"><value>Temps réel restant (minutes et secondes)</value></data>
+  <data name="Soonest first" xml:space="preserve"><value>Plus imminents d’abord</value></data>
+  <data name="Starting {0} vistas…" xml:space="preserve"><value>Départ pour {0} lieux notoires…</value></data>
+  <data name="Time (ET)" xml:space="preserve"><value>Heure (HE)</value></data>
+  <data name="Time and weather requirements met" xml:space="preserve"><value>Conditions d’heure et de météo remplies</value></data>
+  <data name="Unfinished" xml:space="preserve"><value>À faire</value></data>
+  <data name="Unknown" xml:space="preserve"><value>Inconnu</value></data>
+  <data name="Unlock all shown" xml:space="preserve"><value>Débloquer tous les affichés</value></data>
+  <data name="Visit unfinished vistas in these results, waiting for time and weather as needed.&#10;Changing filters later won't change the list. Use Stop to cancel." xml:space="preserve"><value>Visite les lieux restants de ces résultats, en attendant l’heure et la météo si nécessaire.&#10;Modifier les filtres ensuite ne change pas la liste. « Arrêter » pour annuler.</value></data>
+  <data name="Visited" xml:space="preserve"><value>Visité</value></data>
+  <data name="Vista / Zone" xml:space="preserve"><value>Lieu notoire / Zone</value></data>
+  <data name="Vista, zone, weather or emote" xml:space="preserve"><value>Lieu notoire, zone, météo ou emote</value></data>
+  <data name="Waiting for time or weather" xml:space="preserve"><value>En attente de l’heure ou de la météo</value></data>
+  <data name="Weather {0}" xml:space="preserve"><value>Météo {0}</value></data>
+  <data name="Arrived." xml:space="preserve"><value>Destination atteinte.</value></data>
+  <data name="Collected" xml:space="preserve"><value>Collecté</value></data>
+  <data name="Loading destinations…" xml:space="preserve"><value>Chargement des destinations…</value></data>
+  <data name="No aether currents match these filters." xml:space="preserve"><value>Aucun vent éthéré ne correspond à ces filtres.</value></data>
+  <data name="Open now" xml:space="preserve"><value>Ouverts maintenant</value></data>
+  <data name="Performed {0} at {1}. Log credit unconfirmed. Check the time and weather." xml:space="preserve"><value>Emote {0} effectuée ({1}). Ajout au carnet non confirmé. Vérifiez l’heure et la météo.</value></data>
+  <data name="Reached a nearby point. Use Map to mark the destination and continue on foot." xml:space="preserve"><value>Point proche atteint. Utilisez Carte pour marquer la destination et continuez à pied.</value></data>
+  <data name="Time or weather limited" xml:space="preserve"><value>Selon l’heure ou la météo</value></data>
+  <data name="Travel cancelled." xml:space="preserve"><value>Voyage annulé.</value></data>
+  <data name="Travel to the vista, dismount and perform {0}.&#10;Does not wait for time or weather." xml:space="preserve"><value>Rejoindre le lieu notoire, descendre de monture et effectuer {0}.&#10;N’attend pas l’heure ni la météo.</value></data>
+  <data name="T{0}   {1}/{2} collected" xml:space="preserve"><value>T{0}   {1}/{2} collectés</value></data>
+  <data name="Uncollected" xml:space="preserve"><value>Non collecté</value></data>
+  <data name="Uncollected only" xml:space="preserve"><value>Non collectés uniquement</value></data>
+  <data name="Unfinished only" xml:space="preserve"><value>À faire uniquement</value></data>
+  <data name="Zone, territory ID or coordinates" xml:space="preserve"><value>Zone, ID de territoire ou coordonnées</value></data>
+  <data name="{0} is in your sightseeing log. Performed {1}." xml:space="preserve"><value>{0} figure dans votre carnet d’exploration. Emote {1} effectuée.</value></data>
+  <data name="{0} shown     {1}/{2} collected overall" xml:space="preserve"><value>{0} affichés     {1}/{2} collectés au total</value></data>
+  <data name="    Region {0}" xml:space="preserve"><value>    Région {0}</value></data>
+  <data name="Discovery confirmed." xml:space="preserve"><value>Découverte confirmée.</value></data>
+  <data name="Exploration stopped." xml:space="preserve"><value>Exploration arrêtée.</value></data>
+  <data name="Explore" xml:space="preserve"><value>Explorer</value></data>
+  <data name="Exploring..." xml:space="preserve"><value>Exploration en cours…</value></data>
+  <data name="Fully explored" xml:space="preserve"><value>Entièrement explorée</value></data>
+  <data name="Incomplete only" xml:space="preserve"><value>Incomplètes uniquement</value></data>
+  <data name="Regions remaining" xml:space="preserve"><value>Régions restantes</value></data>
+  <data name="Undiscovered areas on game map" xml:space="preserve"><value>Régions inexplorées sur la carte du jeu</value></data>
+  <data name="Waiting for map data and character..." xml:space="preserve"><value>En attente de la carte et du personnage…</value></data>
+  <data name="Zone or territory ID" xml:space="preserve"><value>Zone ou ID de territoire</value></data>
+  <data name="{0} / {1} field regions discovered. Select a zone to see individual regions." xml:space="preserve"><value>{0} / {1} régions extérieures découvertes. Sélectionnez une zone pour voir chaque région.</value></data>
+  <data name="Dismiss" xml:space="preserve"><value>Fermer</value></data>
+  <data name="Flight is locked in the destination zone." xml:space="preserve"><value>Le vol est verrouillé dans la zone de destination.</value></data>
+  <data name="No route found." xml:space="preserve"><value>Aucun trajet trouvé.</value></data>
+  <data name="Show on map" xml:space="preserve"><value>Voir sur la carte</value></data>
+  <data name="This zone has unattuned aetherytes." xml:space="preserve"><value>Certaines éthérites de cette zone ne sont pas harmonisées.</value></data>
+  <data name="Travel as close as possible" xml:space="preserve"><value>S’approcher au maximum</value></data>
+  <data name="Travel stopped" xml:space="preserve"><value>Voyage arrêté</value></data>
+  <data name="View aether currents" xml:space="preserve"><value>Voir les vents éthérés</value></data>
+  <data name="View unlocks" xml:space="preserve"><value>Voir les déblocages</value></data>
+  <data name="Fishing map" xml:space="preserve"><value>Carte de pêche</value></data>
+  <data name="{0:N0} cast-checked positions. Grey: unconfirmed spot." xml:space="preserve"><value>{0:N0} positions vérifiées par lancer. Gris : lieu non confirmé.</value></data>
+  <data name="{0}&#10;Click to travel here and face the water." xml:space="preserve"><value>{0}&#10;Cliquez pour vous y rendre et faire face à l’eau.</value></data>
+  <data name="Arrived at fishing stand." xml:space="preserve"><value>Position de pêche atteinte.</value></data>
+  <data name="Checking fishing stands" xml:space="preserve"><value>Vérification des positions de pêche</value></data>
+  <data name="Checking fishing stands…" xml:space="preserve"><value>Vérification des positions de pêche…</value></data>
+  <data name="Loading fishing locations…" xml:space="preserve"><value>Chargement des lieux de pêche…</value></data>
+  <data name="Map marker for the water body. Travel picks a fishing stand nearby." xml:space="preserve"><value>Marqueur du plan d’eau. Le voyage choisit une position de pêche proche.</value></data>
+  <data name="No cached fishing stands for this water body. Check the mesh and fishing files in Zone management." xml:space="preserve"><value>Aucune position de pêche en cache pour ce plan d’eau. Vérifiez les fichiers de maillage et de pêche dans Gestion des zones.</value></data>
+  <data name="No water bodies match these filters." xml:space="preserve"><value>Aucun plan d’eau ne correspond à ces filtres.</value></data>
+  <data name="Other" xml:space="preserve"><value>Autre</value></data>
+  <data name="Preparing or traveling to a fishing stand…" xml:space="preserve"><value>Préparation ou voyage vers une position de pêche…</value></data>
+  <data name="Ready for travel" xml:space="preserve"><value>Prêt pour le voyage</value></data>
+  <data name="Ready only" xml:space="preserve"><value>Prêts uniquement</value></data>
+  <data name="Territory {0}" xml:space="preserve"><value>Territoire {0}</value></data>
+  <data name="Water body, zone, territory or coordinates" xml:space="preserve"><value>Plan d’eau, zone, territoire ou coordonnées</value></data>
+  <data name="{0} water bodies shown     {1} ready for travel" xml:space="preserve"><value>{0} plans d’eau affichés     {1} prêts pour le voyage</value></data>
+  <data name="Flight occupancy slice (orange free, red blocked)" xml:space="preserve"><value>Coupe d’occupation du vol (orange libre, rouge bloqué)</value></data>
+  <data name="Flight slice height above player" xml:space="preserve"><value>Hauteur de la coupe au-dessus du joueur</value></data>
+  <data name="Flight slice radius" xml:space="preserve"><value>Rayon de la coupe de vol</value></data>
+  <data name="Flight slice shows one horizontal layer of the flying collision map." xml:space="preserve"><value>La coupe montre une couche horizontale de la carte de collision en vol.</value></data>
+  <data name="Flyable volume radius" xml:space="preserve"><value>Rayon du volume de vol</value></data>
+  <data name="Flyable voxels around player (3D)" xml:space="preserve"><value>Voxels de vol autour du joueur (3D)</value></data>
+  <data name="Showing {0} of {1} nearby free voxels" xml:space="preserve"><value>Affichage de {0} voxels libres proches sur {1}</value></data>
+  <data name="{0}x{1}x{2}" xml:space="preserve"><value>{0}x{1}x{2}</value></data>
+  <data name="Ground prebuild stopped: {0} GB free on the mesh cache drive, {1} GB needed." xml:space="preserve"><value>Prégénération du sol arrêtée : {0} GB libres sur le disque du cache, {1} GB requis.</value></data>
+  <data name="   Local path unavailable" xml:space="preserve"><value>   Chemin local indisponible</value></data>
+  <data name="Aethernet to {0}" xml:space="preserve"><value>Réseau urbain vers {0}</value></data>
+  <data name="Could not plan a route" xml:space="preserve"><value>Impossible de planifier un trajet</value></data>
+  <data name="Drag to move   •   Right-click to stop guidance" xml:space="preserve"><value>Glisser pour déplacer   •   Clic droit pour arrêter le guidage</value></data>
+  <data name="Exit to {0}" xml:space="preserve"><value>Sortie vers {0}</value></data>
+  <data name="Fly along the route" xml:space="preserve"><value>Volez le long du trajet</value></data>
+  <data name="Follow the route" xml:space="preserve"><value>Suivez le trajet</value></data>
+  <data name="Local path unavailable" xml:space="preserve"><value>Chemin local indisponible</value></data>
+  <data name="No route to this objective was found." xml:space="preserve"><value>Aucun trajet trouvé vers cet objectif.</value></data>
+  <data name="Objective reached" xml:space="preserve"><value>Objectif atteint</value></data>
+  <data name="Planning directions…" xml:space="preserve"><value>Planification de l’itinéraire…</value></data>
+  <data name="Ride along the route" xml:space="preserve"><value>Chevauchez le long du trajet</value></data>
+  <data name="Sprint along the route" xml:space="preserve"><value>Sprintez le long du trajet</value></data>
+  <data name="Take the chocobo porter to {0}" xml:space="preserve"><value>Prenez le porteur chocobo vers {0}</value></data>
+  <data name="Take {0} to {1}" xml:space="preserve"><value>Prenez {0} vers {1}</value></data>
+  <data name="Teleport to {0}" xml:space="preserve"><value>Téléportez-vous vers {0}</value></data>
+  <data name="Use Return" xml:space="preserve"><value>Utilisez Rapatriement</value></data>
+  <data name="Use the connection to {0}" xml:space="preserve"><value>Empruntez la liaison vers {0}</value></data>
+  <data name="Waiting for navigation…" xml:space="preserve"><value>En attente de la navigation…</value></data>
+  <data name="Differences only" xml:space="preserve"><value>Différences uniquement</value></data>
+  <data name="Group by" xml:space="preserve"><value>Grouper par</value></data>
+  <data name="Layer" xml:space="preserve"><value>Couche</value></data>
+  <data name="Layer group" xml:space="preserve"><value>Groupe de couches</value></data>
+  <data name="Material" xml:space="preserve"><value>Matériau</value></data>
+  <data name="Reset filters" xml:space="preserve"><value>Réinitialiser les filtres</value></data>
+  <data name="Search type, ID or layer" xml:space="preserve"><value>Type, ID ou couche</value></data>
+  <data name="With collider" xml:space="preserve"><value>Avec collider</value></data>
+  <data name="{0:N0} of {1:N0} objects    {2:N0} differences" xml:space="preserve"><value>{0:N0} objets sur {1:N0}    {2:N0} différences</value></data>
+  <data name="Compare with files" xml:space="preserve"><value>Comparer aux fichiers</value></data>
+  <data name="Duty {0}    Festival state {1}    Last update {2} ms ago" xml:space="preserve"><value>Mission {0}    État du festival {1}    Mise à jour il y a {2} ms</value></data>
+  <data name="Layout files" xml:space="preserve"><value>Fichiers de disposition</value></data>
+  <data name="Live scene" xml:space="preserve"><value>Scène en direct</value></data>
+  <data name="T{0}    Layout {1}    Filter {2:X}    {3} loaded" xml:space="preserve"><value>T{0}    Disposition {1}    Filtre {2:X}    {3} chargés</value></data>
+  <data name="Waiting for the active layout." xml:space="preserve"><value>En attente de la disposition active.</value></data>
+  <data name="1 step" xml:space="preserve"><value>1 étape</value></data>
+  <data name="Available when no route is running" xml:space="preserve"><value>Disponible quand aucun trajet n’est en cours</value></data>
+  <data name="Custom theme: click again to edit the colors" xml:space="preserve"><value>Thème personnalisé : cliquez à nouveau pour modifier les couleurs</value></data>
+  <data name="Dalamud theme: your Dalamud style and font" xml:space="preserve"><value>Thème Dalamud : votre style et votre police Dalamud</value></data>
+  <data name="INSPECTOR" xml:space="preserve"><value>INSPECTEUR</value></data>
+  <data name="Knight theme" xml:space="preserve"><value>Thème Knight</value></data>
+  <data name="Pride theme" xml:space="preserve"><value>Thème Pride</value></data>
+  <data name="Punish theme" xml:space="preserve"><value>Thème Punish</value></data>
+  <data name="Show or hide the inspector" xml:space="preserve"><value>Afficher ou masquer l’inspecteur</value></data>
+  <data name="Travel data" xml:space="preserve"><value>Données de voyage</value></data>
+  <data name="{0}&#10;Step {1} of {2} · {3}" xml:space="preserve"><value>{0}&#10;Étape {1} sur {2} · {3}</value></data>
+  <data name="Cached terrain may differ from the live zone." xml:space="preserve"><value>Le terrain en cache peut différer de la zone réelle.</value></data>
+  <data name="Calculated on the current mesh." xml:space="preserve"><value>Calculé sur le maillage actuel.</value></data>
+  <data name="Dashed lines connect planned stops." xml:space="preserve"><value>Les pointillés relient les arrêts prévus.</value></data>
+  <data name="Leg {0}   {1}   {2}   ~{3:F0} s&#10;{4}" xml:space="preserve"><value>Tronçon {0}   {1}   {2}   ~{3:F0} s&#10;{4}</value></data>
+  <data name="No continuous walk in the cached mesh." xml:space="preserve"><value>Aucun chemin à pied continu dans le maillage en cache.</value></data>
+  <data name="Select ward {0}. Arrival estimated from district data." xml:space="preserve"><value>Choisir le secteur {0}. Arrivée estimée d’après les données du quartier.</value></data>
+  <data name="T{0} to T{1}" xml:space="preserve"><value>T{0} vers T{1}</value></data>
+  <data name="Waypoint {0} / {1}   {2:F0} y along route" xml:space="preserve"><value>Point {0} / {1}   {2:F0} y le long du trajet</value></data>
+  <data name="{0:F0} y along path" xml:space="preserve"><value>{0:F0} y le long du chemin</value></data>
+  <data name="{0:F0} y direct" xml:space="preserve"><value>{0:F0} y en ligne droite</value></data>
+  <data name="MTR   LEGEND" xml:space="preserve"><value>MTR   LÉGENDE</value></data>
+  <data name="&#10;Checking route..." xml:space="preserve"><value>&#10;Vérification du trajet…</value></data>
+  <data name="&#10;Elevation {0:F1}   {1}" xml:space="preserve"><value>&#10;Altitude {0:F1}   {1}</value></data>
+  <data name="&#10;Flight available" xml:space="preserve"><value>&#10;Vol disponible</value></data>
+  <data name="&#10;Flight unavailable" xml:space="preserve"><value>&#10;Vol indisponible</value></data>
+  <data name="&#10;Hold Shift to check a route to the closest floor." xml:space="preserve"><value>&#10;Maintenez Maj pour vérifier un trajet vers le niveau le plus proche.</value></data>
+  <data name="   Dive area" xml:space="preserve"><value>   Zone de plongée</value></data>
+  <data name="   Landing unknown" xml:space="preserve"><value>   Atterrissage inconnu</value></data>
+  <data name="   Landing valid" xml:space="preserve"><value>   Atterrissage possible</value></data>
+  <data name="   No landing" xml:space="preserve"><value>   Pas d’atterrissage</value></data>
+  <data name="Disconnected on ground" xml:space="preserve"><value>Isolé au sol</value></data>
+  <data name="Flight route   {0:F0} y" xml:space="preserve"><value>Trajet en vol   {0:F0} y</value></data>
+  <data name="Ground connectivity at cursor" xml:space="preserve"><value>Connexité du sol sous le curseur</value></data>
+  <data name="Ground route   {0:F0} y" xml:space="preserve"><value>Trajet au sol   {0:F0} y</value></data>
+  <data name="No complete route found." xml:space="preserve"><value>Aucun trajet complet trouvé.</value></data>
+  <data name="No ground at cursor. Colors sample the floor closest to your elevation." xml:space="preserve"><value>Aucun sol sous le curseur. Les couleurs correspondent au niveau le plus proche de votre altitude.</value></data>
+  <data name="Reachability needs a complete ground mesh." xml:space="preserve"><value>L’accessibilité nécessite un maillage du sol complet.</value></data>
+  <data name="Stand on the ground to inspect connectivity." xml:space="preserve"><value>Placez-vous au sol pour examiner la connexité.</value></data>
+  <data name="Via transfer" xml:space="preserve"><value>Via une transition</value></data>
+  <data name="Walk" xml:space="preserve"><value>À pied</value></data>
+  <data name="Already at destination." xml:space="preserve"><value>Déjà à destination.</value></data>
+  <data name="Automatic planner found no route with current unlocks and settings." xml:space="preserve"><value>Le planificateur automatique n’a trouvé aucun trajet avec les déblocages et réglages actuels.</value></data>
+  <data name="Automatic route found with {0} legs." xml:space="preserve"><value>Trajet automatique trouvé : {0} tronçons.</value></data>
+  <data name="Cached floor only. Collision materials and local connectivity require the live zone." xml:space="preserve"><value>Sol en cache uniquement. Les matériaux de collision et la connexité locale exigent d’être dans la zone.</value></data>
+  <data name="Check cancelled." xml:space="preserve"><value>Vérification annulée.</value></data>
+  <data name="Check routes" xml:space="preserve"><value>Vérifier les trajets</value></data>
+  <data name="Checking routes..." xml:space="preserve"><value>Vérification des trajets…</value></data>
+  <data name="Collision and walking connectivity reflect the loaded ward. The automatic route includes the ward change." xml:space="preserve"><value>La collision et la connexité à pied correspondent au secteur chargé. Le trajet automatique inclut le changement de secteur.</value></data>
+  <data name="Collision changed here. The ground mesh may be stale." xml:space="preserve"><value>La collision a changé ici. Le maillage du sol est peut-être obsolète.</value></data>
+  <data name="Connected by walking links." xml:space="preserve"><value>Relié par des liaisons à pied.</value></data>
+  <data name="Ground rejected. {0}" xml:space="preserve"><value>Sol refusé. {0}</value></data>
+  <data name="Ground route {0:F1} y, {1} points." xml:space="preserve"><value>Trajet au sol {0:F1} y, {1} points.</value></data>
+  <data name="Inside area with {0:F0} y penalty" xml:space="preserve"><value>Dans une zone avec une pénalité de {0:F0} y</value></data>
+  <data name="Inside blocked area" xml:space="preserve"><value>Dans une zone bloquée</value></data>
+  <data name="Mesh changed. Check again." xml:space="preserve"><value>Maillage modifié. Vérifiez à nouveau.</value></data>
+  <data name="Navigation diagnostics" xml:space="preserve"><value>Diagnostic de navigation</value></data>
+  <data name="No floor resolved. The mesh may be missing, incomplete or outside the selected position." xml:space="preserve"><value>Aucun sol identifié. Le maillage peut être absent, incomplet ou ne pas couvrir la position choisie.</value></data>
+  <data name="No supporting collision triangle resolved." xml:space="preserve"><value>Aucun triangle de collision porteur identifié.</value></data>
+  <data name="No walkable polygon at this X/Z." xml:space="preserve"><value>Aucun polygone praticable à ces X/Z.</value></data>
+  <data name="No walking link. A transfer or flight may be needed." xml:space="preserve"><value>Aucune liaison à pied. Une transition ou le vol peut être nécessaire.</value></data>
+  <data name="Polygon {0:X}    Mesh tiles {1}/{2}" xml:space="preserve"><value>Polygone {0:X}    Tuiles du maillage {1}/{2}</value></data>
+  <data name="Surface material 0x{0:X}   {1}" xml:space="preserve"><value>Matériau de surface 0x{0:X}   {1}</value></data>
+  <data name="Walking components {0} → {1}. " xml:space="preserve"><value>Composantes à pied {0} → {1}. </value></data>
+  <data name="Action" xml:space="preserve"><value>Action</value></data>
+  <data name="After the first stop, remote legs estimate cached walks. Travel replans at each stop." xml:space="preserve"><value>Après le premier arrêt, les tronçons distants sont estimés d’après les chemins à pied en cache. Le trajet est recalculé à chaque arrêt.</value></data>
+  <data name="Append a stop" xml:space="preserve"><value>Ajouter un arrêt à la fin</value></data>
+  <data name="Behaviour" xml:space="preserve"><value>Effet</value></data>
+  <data name="Change the stop order" xml:space="preserve"><value>Changer l’ordre des arrêts</value></data>
+  <data name="Clear stops" xml:space="preserve"><value>Effacer les arrêts</value></data>
+  <data name="Click a stop" xml:space="preserve"><value>Cliquer sur un arrêt</value></data>
+  <data name="Click a stop in the list" xml:space="preserve"><value>Cliquer sur un arrêt de la liste</value></data>
+  <data name="Controls" xml:space="preserve"><value>Commandes</value></data>
+  <data name="Double-click empty space" xml:space="preserve"><value>Double-cliquer dans le vide</value></data>
+  <data name="Drag a list row or use the arrows" xml:space="preserve"><value>Glisser une ligne de la liste ou utiliser les flèches</value></data>
+  <data name="Drag a route segment" xml:space="preserve"><value>Glisser un segment du trajet</value></data>
+  <data name="Drag a stop" xml:space="preserve"><value>Glisser un arrêt</value></data>
+  <data name="Drag empty space" xml:space="preserve"><value>Glisser dans le vide</value></data>
+  <data name="Edit route" xml:space="preserve"><value>Modifier le trajet</value></data>
+  <data name="Insert a stop" xml:space="preserve"><value>Insérer un arrêt</value></data>
+  <data name="Mouse wheel" xml:space="preserve"><value>Molette</value></data>
+  <data name="Move it" xml:space="preserve"><value>Le déplacer</value></data>
+  <data name="Move stop {0} to this position" xml:space="preserve"><value>Déplacer l’arrêt {0} ici</value></data>
+  <data name="No walkable floor at this stop." xml:space="preserve"><value>Aucun sol praticable à cet arrêt.</value></data>
+  <data name="Pan the map" xml:space="preserve"><value>Déplacer la carte</value></data>
+  <data name="Remove it" xml:space="preserve"><value>Le supprimer</value></data>
+  <data name="Right-click a stop" xml:space="preserve"><value>Clic droit sur un arrêt</value></data>
+  <data name="Select and center it" xml:space="preserve"><value>Le sélectionner et le centrer</value></data>
+  <data name="Select and highlight it" xml:space="preserve"><value>Le sélectionner et le mettre en évidence</value></data>
+  <data name="Travel includes {0} intermediate stops." xml:space="preserve"><value>Le voyage inclut {0} arrêts intermédiaires.</value></data>
+  <data name="Zoom the map" xml:space="preserve"><value>Zoomer sur la carte</value></data>
+  <data name="Elevation" xml:space="preserve"><value>Altitude</value></data>
+  <data name="No walkable floor near the clicked point." xml:space="preserve"><value>Aucun sol praticable près du point cliqué.</value></data>
+  <data name="Resolve elevation on arrival" xml:space="preserve"><value>Déterminer l’altitude à l’arrivée</value></data>
+  <data name="The ground mesh for this map is unavailable." xml:space="preserve"><value>Le maillage du sol de cette carte est indisponible.</value></data>
+  <data name="Ward 1–30" xml:space="preserve"><value>Secteur 1–30</value></data>
+  <data name="[MTR] Navigation is busy. Stop the current route or wait for the preview." xml:space="preserve"><value>[MTR] La navigation est occupée. Arrêtez le trajet en cours ou attendez l’aperçu.</value></data>
+  <data name="[MTR] Saved to address book." xml:space="preserve"><value>[MTR] Enregistré dans le carnet d’adresses.</value></data>
+  <data name="[MTR] Saving an address needs a ground height. Open this zone and build its ground mesh first." xml:space="preserve"><value>[MTR] Enregistrer une adresse nécessite la hauteur du sol. Rendez-vous d’abord dans cette zone et générez son maillage du sol.</value></data>
+  <data name="Add circle at X/Z" xml:space="preserve"><value>Ajouter un cercle en X/Z</value></data>
+  <data name="Alt + left-click to save an address" xml:space="preserve"><value>Alt + clic gauche pour enregistrer une adresse</value></data>
+  <data name="Area added." xml:space="preserve"><value>Zone à éviter ajoutée.</value></data>
+  <data name="Area removed." xml:space="preserve"><value>Zone à éviter supprimée.</value></data>
+  <data name="Avoidance areas" xml:space="preserve"><value>Zones à éviter</value></data>
+  <data name="Block crossing" xml:space="preserve"><value>Interdire la traversée</value></data>
+  <data name="Blocked" xml:space="preserve"><value>Bloqué</value></data>
+  <data name="Cancel drawing" xml:space="preserve"><value>Annuler le tracé</value></data>
+  <data name="Cancel placement" xml:space="preserve"><value>Annuler le placement</value></data>
+  <data name="Center X" xml:space="preserve"><value>Centre X</value></data>
+  <data name="Center Z" xml:space="preserve"><value>Centre Z</value></data>
+  <data name="Choose at least three corners." xml:space="preserve"><value>Choisissez au moins trois sommets.</value></data>
+  <data name="Circle r={0:F1}" xml:space="preserve"><value>Cercle r={0:F1}</value></data>
+  <data name="Click corners in order around a convex shape. {0} selected." xml:space="preserve"><value>Cliquez sur les sommets dans l’ordre autour d’une forme convexe. {0} sélectionnés.</value></data>
+  <data name="Click the center or corners on the game map. Your destination stays selected." xml:space="preserve"><value>Cliquez sur le centre ou les sommets sur la carte du jeu. Votre destination reste sélectionnée.</value></data>
+  <data name="Click the first corner to close the polygon. Press Esc to cancel." xml:space="preserve"><value>Cliquez sur le premier sommet pour fermer le polygone. Esc pour annuler.</value></data>
+  <data name="Click to close the polygon" xml:space="preserve"><value>Cliquer pour fermer le polygone</value></data>
+  <data name="Copy IPC destination" xml:space="preserve"><value>Copier la destination IPC</value></data>
+  <data name="Copy coordinates" xml:space="preserve"><value>Copier les coordonnées</value></data>
+  <data name="Ctrl + Shift + left-click to inspect" xml:space="preserve"><value>Ctrl + Maj + clic gauche pour inspecter</value></data>
+  <data name="Ctrl + left-click to travel" xml:space="preserve"><value>Ctrl + clic gauche pour voyager</value></data>
+  <data name="Draw polygon" xml:space="preserve"><value>Tracer un polygone</value></data>
+  <data name="Drawing cancelled." xml:space="preserve"><value>Tracé annulé.</value></data>
+  <data name="Elevations from cached ground mesh" xml:space="preserve"><value>Altitudes issues du maillage du sol en cache</value></data>
+  <data name="Enter exact world coordinates" xml:space="preserve"><value>Saisir des coordonnées exactes</value></data>
+  <data name="Finish polygon" xml:space="preserve"><value>Terminer le polygone</value></data>
+  <data name="Ground elevation" xml:space="preserve"><value>Altitude du sol</value></data>
+  <data name="Guide to selected quest with MTR" xml:space="preserve"><value>Guider vers la quête choisie avec MTR</value></data>
+  <data name="Horizontal distance {0:F0} y" xml:space="preserve"><value>Distance horizontale {0:F0} y</value></data>
+  <data name="Inspect a point or draw avoidance areas." xml:space="preserve"><value>Inspectez un point ou tracez des zones à éviter.</value></data>
+  <data name="Landing restricted" xml:space="preserve"><value>Atterrissage restreint</value></data>
+  <data name="Landing supported" xml:space="preserve"><value>Atterrissage possible</value></data>
+  <data name="Landing unknown" xml:space="preserve"><value>Atterrissage inconnu</value></data>
+  <data name="Left-click the center on the game map to place the circle." xml:space="preserve"><value>Faites un clic gauche au centre voulu sur la carte du jeu pour placer le cercle.</value></data>
+  <data name="Left-click to place circle   X {0:F1} Z {1:F1}   Radius {2:F1}" xml:space="preserve"><value>Clic gauche pour placer le cercle   X {0:F1} Z {1:F1}   Rayon {2:F1}</value></data>
+  <data name="MTR   {0}   {1}&#10;Left-click to select this position" xml:space="preserve"><value>MTR   {0}   {1}&#10;Clic gauche pour choisir cette position</value></data>
+  <data name="MTR to current flag ({0})" xml:space="preserve"><value>MTR vers le drapeau actuel ({0})</value></data>
+  <data name="MTR to ward {0}, plot {1}" xml:space="preserve"><value>MTR vers le secteur {0}, parcelle {1}</value></data>
+  <data name="Map inspector" xml:space="preserve"><value>Inspecteur de carte</value></data>
+  <data name="Map shortcuts" xml:space="preserve"><value>Raccourcis de la carte</value></data>
+  <data name="Menus" xml:space="preserve"><value>Menus</value></data>
+  <data name="Nearest aetheryte   {0}" xml:space="preserve"><value>Éthérite la plus proche   {0}</value></data>
+  <data name="No avoidance areas." xml:space="preserve"><value>Aucune zone à éviter.</value></data>
+  <data name="Open the map inspector with Ctrl + Shift + left-click. Choose Place circle, then click its center on the map." xml:space="preserve"><value>Ouvrez l’inspecteur de carte avec Ctrl + Maj + clic gauche. Choisissez « Placer un cercle », puis cliquez sur son centre sur la carte.</value></data>
+  <data name="Penalty (yalms)" xml:space="preserve"><value>Pénalité (yalms)</value></data>
+  <data name="Persistent" xml:space="preserve"><value>Persistante</value></data>
+  <data name="Place circle" xml:space="preserve"><value>Placer un cercle</value></data>
+  <data name="Plugin" xml:space="preserve"><value>Plugin</value></data>
+  <data name="Polygon" xml:space="preserve"><value>Polygone</value></data>
+  <data name="Radius" xml:space="preserve"><value>Rayon</value></data>
+  <data name="Reading cached ground elevations..." xml:space="preserve"><value>Lecture des altitudes du sol en cache…</value></data>
+  <data name="Right-click a map link, then Integrations, then Travel with MTR or Inspect with MTR. This uses the linked position directly." xml:space="preserve"><value>Faites un clic droit sur un lien de carte, puis Intégrations, puis « Voyager avec MTR » ou « Inspecter avec MTR ». La position du lien est utilisée directement.</value></data>
+  <data name="Right-click a nearby target, an aetheryte in Teleport or a selected journal quest. Native chat and map menus use the current flag when available." xml:space="preserve"><value>Faites un clic droit sur une cible proche, une éthérite dans Téléportation ou une quête sélectionnée du journal. Les menus natifs de la discussion et de la carte utilisent le drapeau actuel s’il existe.</value></data>
+  <data name="Save address" xml:space="preserve"><value>Enregistrer l’adresse</value></data>
+  <data name="Saved to address book." xml:space="preserve"><value>Enregistré dans le carnet d’adresses.</value></data>
+  <data name="Select a ward from 1 to 30." xml:space="preserve"><value>Choisissez un secteur de 1 à 30.</value></data>
+  <data name="Shift + left-click to preview" xml:space="preserve"><value>Maj + clic gauche pour l’aperçu</value></data>
+  <data name="Travel and preview ask for an elevation when there are multiple floors. Ctrl + Shift opens the inspector. Ctrl + right-click places a game flag." xml:space="preserve"><value>Le voyage et l’aperçu demandent une altitude s’il y a plusieurs niveaux. Ctrl + Maj ouvre l’inspecteur. Ctrl + clic droit place un drapeau du jeu.</value></data>
+  <data name="Travel to aetheryte with MTR" xml:space="preserve"><value>Aller à l’éthérite avec MTR</value></data>
+  <data name="Travel with MTR" xml:space="preserve"><value>Voyager avec MTR</value></data>
+  <data name="Travel with MTR in ChatTwo" xml:space="preserve"><value>Voyager avec MTR dans ChatTwo</value></data>
+  <data name="Travel with MTR in game menus" xml:space="preserve"><value>Voyager avec MTR dans les menus du jeu</value></data>
+  <data name="Undo corner" xml:space="preserve"><value>Annuler le dernier sommet</value></data>
+  <data name="Ward" xml:space="preserve"><value>Secteur</value></data>
+  <data name="World {0:F2}, {1:F2}, {2:F2}" xml:space="preserve"><value>Coordonnées {0:F2}, {1:F2}, {2:F2}</value></data>
+  <data name="X {0:F2}, Z {1:F2}   Ground height unresolved. Travel checks the floor on arrival." xml:space="preserve"><value>X {0:F2}, Z {1:F2}   Hauteur du sol non déterminée. Le voyage vérifie le sol à l’arrivée.</value></data>
+  <data name="on the game map" xml:space="preserve"><value>sur la carte du jeu</value></data>
+  <data name="{0}   T{1}   Map {2}&#10;{3}   X {4:F2}, Z {5:F2}{6}&#10;Left-click for elevations and travel options" xml:space="preserve"><value>{0}   T{1}   Carte {2}&#10;{3}   X {4:F2}, Z {5:F2}{6}&#10;Clic gauche pour les altitudes et les options de voyage</value></data>
+  <data name="{0}   T{1}   Map {2}   {3}" xml:space="preserve"><value>{0}   T{1}   Carte {2}   {3}</value></data>
+  <data name="Address name" xml:space="preserve"><value>Nom de l’adresse</value></data>
+  <data name="Copied {0} address(es)." xml:space="preserve"><value>{0} adresse(s) copiée(s).</value></data>
+  <data name="Copy an MTR address export before importing." xml:space="preserve"><value>Copiez un export d’adresses MTR avant d’importer.</value></data>
+  <data name="Export to clipboard" xml:space="preserve"><value>Exporter vers le presse-papiers</value></data>
+  <data name="Go" xml:space="preserve"><value>Aller</value></data>
+  <data name="Import from clipboard" xml:space="preserve"><value>Importer du presse-papiers</value></data>
+  <data name="Imported {0} address(es)." xml:space="preserve"><value>{0} adresse(s) importée(s).</value></data>
+  <data name="No address IDs are available for this import." xml:space="preserve"><value>Aucun ID d’adresse disponible pour cet import.</value></data>
+  <data name="No new addresses to import." xml:space="preserve"><value>Aucune nouvelle adresse à importer.</value></data>
+  <data name="Save an address" xml:space="preserve"><value>Enregistrer une adresse</value></data>
+  <data name="Save current position" xml:space="preserve"><value>Enregistrer la position actuelle</value></data>
+  <data name="The clipboard does not contain a valid MTR address export." xml:space="preserve"><value>Le presse-papiers ne contient pas d’export d’adresses MTR valide.</value></data>
+  <data name="The current housing ward is unavailable." xml:space="preserve"><value>Le secteur résidentiel actuel est indisponible.</value></data>
+  <data name="Use /mtr address &lt;number&gt; to travel to a saved address." xml:space="preserve"><value>Utilisez /mtr address &lt;numéro&gt; pour rejoindre une adresse enregistrée.</value></data>
+  <data name="{0}, ward {1}" xml:space="preserve"><value>{0}, secteur {1}</value></data>
+  <data name="[{0}] Failed to find path" xml:space="preserve"><value>[{0}] Aucun chemin n’a pu être trouvé</value></data>
+  <data name=" / blocked ray" xml:space="preserve"><value> / rayon bloqué</value></data>
+  <data name=" / clear ray" xml:space="preserve"><value> / rayon dégagé</value></data>
+  <data name=" / player outside free space" xml:space="preserve"><value> / joueur hors de l’espace libre</value></data>
+  <data name="Clear probe" xml:space="preserve"><value>Effacer la sonde</value></data>
+  <data name="Flight probe" xml:space="preserve"><value>Sonde de vol</value></data>
+  <data name="Free voxel" xml:space="preserve"><value>Voxel libre</value></data>
+  <data name="Ground below probe    {0:F2}" xml:space="preserve"><value>Sol sous la sonde    {0:F2}</value></data>
+  <data name="Height above surface" xml:space="preserve"><value>Hauteur au-dessus de la surface</value></data>
+  <data name="No flight volume loaded for this territory." xml:space="preserve"><value>Aucun volume de vol chargé pour ce territoire.</value></data>
+  <data name="No landing floor found." xml:space="preserve"><value>Aucun sol d’atterrissage trouvé.</value></data>
+  <data name="Occupied voxel" xml:space="preserve"><value>Voxel occupé</value></data>
+  <data name="Outside flight volume" xml:space="preserve"><value>Hors du volume de vol</value></data>
+  <data name="Pick surface" xml:space="preserve"><value>Choisir une surface</value></data>
+  <data name="Retest from player" xml:space="preserve"><value>Retester depuis le joueur</value></data>
+  <data name="Use player position" xml:space="preserve"><value>Utiliser la position du joueur</value></data>
+  <data name="Use raycasts for flight routing" xml:space="preserve"><value>Utiliser des raycasts pour les trajets en vol</value></data>
+  <data name="{0}    Voxel {1:X}    {2:F2}" xml:space="preserve"><value>{0}    Voxel {1:X}    {2:F2}</value></data>
+  <data name="[MTR] Navigation stopped because the route crosses a new exclusion." xml:space="preserve"><value>[MTR] Navigation arrêtée, car le trajet traverse une nouvelle zone interdite.</value></data>
+  <data name="[MappingTheRealm] Stop the current route before choosing a fishing stand." xml:space="preserve"><value>[MappingTheRealm] Arrêtez le trajet en cours avant de choisir une position de pêche.</value></data>
+  <data name="[MappingTheRealm] The ground mesh is still loading." xml:space="preserve"><value>[MappingTheRealm] Le maillage du sol est encore en cours de chargement.</value></data>
+  <data name="Always draw the game's collision." xml:space="preserve"><value>Toujours afficher les collisions du jeu.</value></data>
+  <data name="Balanced and Gentle round ground and flight turns where there is room, ease ground arrivals and slow camera turns when alignment is on. Jump approaches and precise arrivals stay unchanged." xml:space="preserve"><value>Équilibré et Doux arrondissent les virages au sol et en vol s’il y a de la place, adoucissent les arrivées au sol et ralentissent la caméra si l’alignement est actif. L’approche des sauts et les arrivées précises ne changent pas.</value></data>
+  <data name="Build missing or outdated data on zone entry. When off, use /mtr reload to build it manually." xml:space="preserve"><value>Génère les données absentes ou obsolètes à l’entrée d’une zone. Sinon, utilisez /mtr reload pour les générer manuellement.</value></data>
+  <data name="Camera height" xml:space="preserve"><value>Hauteur de la caméra</value></data>
+  <data name="Cancel the current path when you move the character yourself." xml:space="preserve"><value>Annule le chemin en cours quand vous déplacez vous-même le personnage.</value></data>
+  <data name="Dev" xml:space="preserve"><value>Dév.</value></data>
+  <data name="Experimental" xml:space="preserve"><value>Expérimental</value></data>
+  <data name="Find a new path after being stuck." xml:space="preserve"><value>Recherche un nouveau chemin après un blocage.</value></data>
+  <data name="For development. A blocking, compacting full GC of the Dalamud heap after each zone build and prebuild; the game pauses briefly. Without it .NET keeps the freed memory committed." xml:space="preserve"><value>Pour le développement. GC complet, bloquant et compactant du tas Dalamud après chaque génération ou prégénération de zone ; le jeu se fige brièvement. Sans cela, .NET garde allouée la mémoire libérée.</value></data>
+  <data name="Green = walking, orange = transfer, red = disconnected on ground, cyan = dive area. Hold Shift over a floor to check a route." xml:space="preserve"><value>Vert = à pied, orange = transition, rouge = isolé au sol, cyan = zone de plongée. Maintenez Maj sur un niveau pour vérifier un trajet.</value></data>
+  <data name="How long you can stay under the stuck tolerance before pathing stops." xml:space="preserve"><value>Durée pendant laquelle vous pouvez rester sous la tolérance de blocage avant l’arrêt du déplacement.</value></data>
+  <data name="Load saved navigation data when changing zones. Turn off to load manually with /mtr reload." xml:space="preserve"><value>Charge les données de navigation enregistrées au changement de zone. Désactivez pour les charger manuellement avec /mtr reload.</value></data>
+  <data name="Movement style. Balanced and Gentle round turns where there is room and ease arrivals." xml:space="preserve"><value>Style de déplacement. Équilibré et Doux arrondissent les virages s’il y a de la place et adoucissent les arrivées.</value></data>
+  <data name="No depth cap outside combat. Combat limits drops to 9 m. Off sets a manual cap." xml:space="preserve"><value>Aucune limite de hauteur hors combat. En combat, 9 m maximum. Désactivez pour fixer une limite manuelle.</value></data>
+  <data name="Off builds walking geometry only." xml:space="preserve"><value>Désactivé, seule la géométrie à pied est générée.</value></data>
+  <data name="Off builds walking geometry only. Jump routes, drops, jump recovery and /mtr jumpto are then unavailable." xml:space="preserve"><value>Désactivé, seule la géométrie à pied est générée. Trajets avec sauts, chutes, reprise par saut et /mtr jumpto sont alors indisponibles.</value></data>
+  <data name="Quiet uses one core per build at the lowest priority. Builds take much longer, especially in large zones. Balanced uses half the logical processors, and a quarter for jumps. Fast uses all but one. Custom uses your number for everything. Ground and flight builds can overlap, each with its own cores. Applies to the next build." xml:space="preserve"><value>Discret utilise un cœur par génération avec la priorité la plus basse. C’est bien plus long, surtout dans les grandes zones. Équilibré utilise la moitié des processeurs logiques, et un quart pour les sauts. Rapide les utilise tous sauf un. Personnalisé applique partout votre nombre. Les générations du sol et du vol peuvent se chevaucher, chacune avec ses propres cœurs. S’applique à la prochaine génération.</value></data>
+  <data name="Randomness" xml:space="preserve"><value>Hasard</value></data>
+  <data name="Run ground and flight builds at the lowest thread priority." xml:space="preserve"><value>Exécute les générations du sol et du vol avec la priorité de thread la plus basse.</value></data>
+  <data name="Stuck timeout" xml:space="preserve"><value>Délai de blocage</value></data>
+  <data name="Stuck tolerance" xml:space="preserve"><value>Tolérance de blocage</value></data>
+  <data name="The distance per second below which you count as stuck." xml:space="preserve"><value>Distance par seconde en dessous de laquelle vous êtes considéré comme bloqué.</value></data>
+  <data name="Verified drops have no depth cap outside combat and may leave you at 1 HP. Combat limits drops to 9 m. Off sets a manual cap." xml:space="preserve"><value>Les chutes vérifiées n’ont pas de limite de hauteur hors combat et peuvent vous laisser à 1 PV. En combat, 9 m maximum. Désactivez pour fixer une limite manuelle.</value></data>
+  <data name="Walking routes use the ground mesh. Off, this zone has none." xml:space="preserve"><value>Les trajets à pied utilisent le maillage du sol. Désactivé, cette zone n’en a aucun.</value></data>
+  <data name="Without it, this zone has no walking routes." xml:space="preserve"><value>Sans lui, cette zone n’a aucun trajet à pied.</value></data>
+  <data name="&#10;Click to select" xml:space="preserve"><value>&#10;Cliquer pour sélectionner</value></data>
+  <data name="&#10;Level {0}" xml:space="preserve"><value>&#10;Niveau {0}</value></data>
+  <data name="&#10;{0} / {1}   Click to cycle destinations" xml:space="preserve"><value>&#10;{0} / {1}   Cliquer pour changer de destination</value></data>
+  <data name=" and " xml:space="preserve"><value> et </value></data>
+  <data name=" or " xml:space="preserve"><value> ou </value></data>
+  <data name="Aethernet access" xml:space="preserve"><value>Accès au réseau urbain</value></data>
+  <data name="Available" xml:space="preserve"><value>Disponible</value></data>
+  <data name="Available only" xml:space="preserve"><value>Disponibles uniquement</value></data>
+  <data name="Browse destination" xml:space="preserve"><value>Voir la destination</value></data>
+  <data name="Chocobo porter" xml:space="preserve"><value>Porteur chocobo</value></data>
+  <data name="Drag to pan" xml:space="preserve"><value>Glisser pour déplacer</value></data>
+  <data name="Event passage" xml:space="preserve"><value>Passage d’événement</value></data>
+  <data name="Filter connections by name, destination or travel method" xml:space="preserve"><value>Filtrer les liaisons par nom, destination ou moyen de transport</value></data>
+  <data name="Floor" xml:space="preserve"><value>Étage</value></data>
+  <data name="From" xml:space="preserve"><value>Depuis</value></data>
+  <data name="Map {0}" xml:space="preserve"><value>Carte {0}</value></data>
+  <data name="Moon travel" xml:space="preserve"><value>Voyage lunaire</value></data>
+  <data name="No indexed connections for this selection." xml:space="preserve"><value>Aucune liaison indexée pour cette sélection.</value></data>
+  <data name="Porter access" xml:space="preserve"><value>Accès au porteur</value></data>
+  <data name="Quest {0}" xml:space="preserve"><value>Quête {0}</value></data>
+  <data name="Reading transport network..." xml:space="preserve"><value>Lecture du réseau de transport…</value></data>
+  <data name="Requirements met" xml:space="preserve"><value>Conditions remplies</value></data>
+  <data name="Scroll to zoom" xml:space="preserve"><value>Molette pour zoomer</value></data>
+  <data name="Thin rings mark stops with an unknown floor." xml:space="preserve"><value>Les anneaux fins marquent les arrêts dont l’étage est inconnu.</value></data>
+  <data name="Travel to departure" xml:space="preserve"><value>Aller au départ</value></data>
+  <data name="Unavailable" xml:space="preserve"><value>Indisponible</value></data>
+  <data name="You" xml:space="preserve"><value>Vous</value></data>
+  <data name="Zone exit" xml:space="preserve"><value>Sortie de zone</value></data>
+  <data name="  Previous quest   {0} ({1})" xml:space="preserve"><value>  Quête précédente   {0} ({1})</value></data>
+  <data name="Active · sequence {0}" xml:space="preserve"><value>Active · séquence {0}</value></data>
+  <data name="Approach NPC" xml:space="preserve"><value>Approcher le PNJ</value></data>
+  <data name="Completed" xml:space="preserve"><value>Terminée</value></data>
+  <data name="Copy ID" xml:space="preserve"><value>Copier l’ID</value></data>
+  <data name="Loaded but untargetable" xml:space="preserve"><value>Chargé mais non ciblable</value></data>
+  <data name="NPC name" xml:space="preserve"><value>Nom du PNJ</value></data>
+  <data name="NPC name, ID or quest" xml:space="preserve"><value>Nom de PNJ, ID ou quête</value></data>
+  <data name="No NPC placements indexed for this zone." xml:space="preserve"><value>Aucun emplacement de PNJ indexé pour cette zone.</value></data>
+  <data name="No indexed quest links." xml:space="preserve"><value>Aucun lien de quête indexé.</value></data>
+  <data name="No loaded match within 10 yalms of this placement" xml:space="preserve"><value>Aucune correspondance chargée à moins de 10 yalms de cet emplacement</value></data>
+  <data name="No matching NPCs." xml:space="preserve"><value>Aucun PNJ correspondant.</value></data>
+  <data name="Not active" xml:space="preserve"><value>Non active</value></data>
+  <data name="Quest links describe possible appearances. Only the live game confirms targetability." xml:space="preserve"><value>Les liens de quête décrivent des apparitions possibles. Seul le jeu en direct confirme si un PNJ est ciblable.</value></data>
+  <data name="Reading NPC placements and quest links..." xml:space="preserve"><value>Lecture des emplacements de PNJ et des liens de quête…</value></data>
+  <data name="Targetable · In interaction range" xml:space="preserve"><value>Ciblable · À portée d’interaction</value></data>
+  <data name="Targetable · Out of interaction range" xml:space="preserve"><value>Ciblable · Hors de portée d’interaction</value></data>
+  <data name="Targetable · Range unknown" xml:space="preserve"><value>Ciblable · Portée inconnue</value></data>
+  <data name="Visible actor sequences   {0}" xml:space="preserve"><value>Séquences d’acteur visibles   {0}</value></data>
+  <data name="Zone name or territory ID" xml:space="preserve"><value>Nom de zone ou ID de territoire</value></data>
+  <data name="{0} placements   Page {1} of {2}" xml:space="preserve"><value>{0} emplacements   Page {1} sur {2}</value></data>
+  <data name="+ Planner " xml:space="preserve"><value>+ Planificateur </value></data>
+  <data name="Adds a destination 15 yalms below the ground in every zone, as a caller with a wrong position would send. Such routes can take several seconds each." xml:space="preserve"><value>Ajoute une destination 15 yalms sous le sol dans chaque zone, comme l’enverrait un appelant avec une position erronée. Chaque trajet de ce type peut prendre plusieurs secondes.</value></data>
+  <data name="Bad positions" xml:space="preserve"><value>Positions erronées</value></data>
+  <data name="Baseline   {0}/{1} passed   {2:F2} ms median" xml:space="preserve"><value>Référence   {0}/{1} réussis   médiane {2:F2} ms</value></data>
+  <data name="Baseline {0:g}   T{1}   {2:F1}   {3} workers" xml:space="preserve"><value>Référence {0:g}   T{1}   {2:F1}   {3} threads</value></data>
+  <data name="Benchmark cancelled." xml:space="preserve"><value>Benchmark annulé.</value></data>
+  <data name="Checking walking destinations on the current mesh..." xml:space="preserve"><value>Vérification des destinations à pied sur le maillage actuel…</value></data>
+  <data name="Could not save the latest benchmark. {0}" xml:space="preserve"><value>Impossible d’enregistrer le dernier benchmark. {0}</value></data>
+  <data name="Generate suite" xml:space="preserve"><value>Générer la série</value></data>
+  <data name="Generated from available connections, vistas, loaded fishing stands and visible NPCs. Automatic routes choose their own travel modes." xml:space="preserve"><value>Série générée à partir des liaisons disponibles, lieux notoires, positions de pêche chargées et PNJ visibles. Les trajets automatiques choisissent leurs propres moyens de transport.</value></data>
+  <data name="Ground checks omitted. Generate again when the ground mesh is ready." xml:space="preserve"><value>Tests au sol omis. Générez à nouveau quand le maillage du sol sera prêt.</value></data>
+  <data name="Idle {0:F1} ms    measured {1:F1} ms ({2:F0} FPS)    P95 {3:F1} ms" xml:space="preserve"><value>Repos {0:F1} ms    mesuré {1:F1} ms ({2:F0} FPS)    P95 {3:F1} ms</value></data>
+  <data name="Last run {0:g}   {1} workers   {2:F1}" xml:space="preserve"><value>Dernière série {0:g}   {1} threads   {2:F1}</value></data>
+  <data name="Load baseline cases" xml:space="preserve"><value>Charger les cas de référence</value></data>
+  <data name="Local walk omitted because no reachable departure was found." xml:space="preserve"><value>Marche locale omise : aucun départ accessible n’a été trouvé.</value></data>
+  <data name="Milliseconds. Hover a case for routes and errors. CPU and allocations include the entire game process. Queue counts sampled framework waits." xml:space="preserve"><value>Millisecondes. Survolez un cas pour voir les trajets et les erreurs. CPU et allocations couvrent tout le processus du jeu. La file compte les attentes échantillonnées du framework.</value></data>
+  <data name="No other zone is built yet." xml:space="preserve"><value>Aucune autre zone n’est encore générée.</value></data>
+  <data name="No route" xml:space="preserve"><value>Aucun trajet</value></data>
+  <data name="Pick a Route planner destination to add it. Ground includes enabled transfers. Blocked expects no ground path." xml:space="preserve"><value>Choisissez une destination dans Itinéraire pour l’ajouter. Sol inclut les transitions activées. Bloqué suppose qu’aucun chemin au sol n’existe.</value></data>
+  <data name="Preview only. Stay still for one second of idle frames, then one warm-up and the measured runs per case. Each query has a 30 s cancellation budget." xml:space="preserve"><value>Aperçu uniquement. Restez immobile pendant une seconde d’images au repos, puis un échauffement et les exécutions mesurées pour chaque cas. Chaque requête dispose de 30 s avant annulation.</value></data>
+  <data name="Query cancelled." xml:space="preserve"><value>Requête annulée.</value></data>
+  <data name="Reading destinations of all built zones..." xml:space="preserve"><value>Lecture des destinations de toutes les zones générées…</value></data>
+  <data name="Reading destinations was cancelled." xml:space="preserve"><value>La lecture des destinations a été annulée.</value></data>
+  <data name="Reading destinations..." xml:space="preserve"><value>Lecture des destinations…</value></data>
+  <data name="Return to the baseline map to load its cases." xml:space="preserve"><value>Retournez sur la carte de référence pour charger ses cas.</value></data>
+  <data name="Routes from here to every built zone, each measured without a warm-up." xml:space="preserve"><value>Trajets d’ici vers chaque zone générée, mesurés sans échauffement.</value></data>
+  <data name="Runs per case" xml:space="preserve"><value>Exécutions par cas</value></data>
+  <data name="Save last run as baseline" xml:space="preserve"><value>Définir la dernière série comme référence</value></data>
+  <data name="Stopped because navigation, mesh readiness, origin, zone or worker count changed." xml:space="preserve"><value>Arrêté, car la navigation, l’état du maillage, l’origine, la zone ou le nombre de threads a changé.</value></data>
+  <data name="Waiting for the required navigation meshes." xml:space="preserve"><value>En attente des maillages de navigation requis.</value></data>
+  <data name="Walking check cancelled." xml:space="preserve"><value>Vérification à pied annulée.</value></data>
+  <data name="Whole game" xml:space="preserve"><value>Jeu entier</value></data>
+  <data name="You are {0:F1} yalms from the baseline start. You can run these cases here. Start within 0.5 yalms to compare timings." xml:space="preserve"><value>Vous êtes à {0:F1} yalms du départ de référence. Vous pouvez exécuter ces cas ici. Partez à moins de 0,5 yalm pour comparer les temps.</value></data>
+  <data name="warm-up" xml:space="preserve"><value>échauffement</value></data>
+  <data name="{0:F2}   {1:F1} searches, {2:F1} rejected per run" xml:space="preserve"><value>{0:F2}   {1:F1} recherches, {2:F1} rejetées par exécution</value></data>
+  <data name="{0} routes    median {1:F0} ms    P95 {2:F0} ms    slowest {3:F0} ms    {4} over 1 s" xml:space="preserve"><value>{0} trajets    médiane {1:F0} ms    P95 {2:F0} ms    max {3:F0} ms    {4} au-delà de 1 s</value></data>
+  <data name="{0} routes to {1} zones" xml:space="preserve"><value>{0} trajets vers {1} zones</value></data>
+  <data name="{0} workers    T{1}    {2:F1}, {3:F1}, {4:F1}" xml:space="preserve"><value>{0} threads    T{1}    {2:F1}, {3:F1}, {4:F1}</value></data>
+  <data name="Choose automatic travel or manual guidance for this quest." xml:space="preserve"><value>Choisissez le voyage automatique ou le guidage manuel pour cette quête.</value></data>
+  <data name="Go to" xml:space="preserve"><value>Y aller</value></data>
+  <data name="Guide" xml:space="preserve"><value>Guider</value></data>
+  <data name="MappingTheRealm could not find a current objective marker for this quest." xml:space="preserve"><value>MappingTheRealm n’a trouvé aucun marqueur d’objectif actuel pour cette quête.</value></data>
+  <data name="   Radius {0}" xml:space="preserve"><value>   Rayon {0}</value></data>
+  <data name="   Ward {0}  Plot {1}  Room {2}" xml:space="preserve"><value>   Secteur {0}  Parcelle {1}  Chambre {2}</value></data>
+  <data name="&lt; Frame" xml:space="preserve"><value>&lt; Image</value></data>
+  <data name="Aethernet {0}   Porter {1}   Stay in zone {2}" xml:space="preserve"><value>Réseau urbain {0}   Porteur {1}   Rester dans la zone {2}</value></data>
+  <data name="Confirm travel" xml:space="preserve"><value>Confirmer le voyage</value></data>
+  <data name="Failures" xml:space="preserve"><value>Échecs</value></data>
+  <data name="First plan   Recorded {0}   /   Live {1}" xml:space="preserve"><value>Plan initial   Enregistré {0}   /   En direct {1}</value></data>
+  <data name="Frame &gt;" xml:space="preserve"><value>Image &gt;</value></data>
+  <data name="Ghost" xml:space="preserve"><value>Fantôme</value></data>
+  <data name="Ghost only. No supported route request was recorded." xml:space="preserve"><value>Fantôme uniquement. Aucune demande de trajet prise en charge n’a été enregistrée.</value></data>
+  <data name="Goal   T{0} {1}" xml:space="preserve"><value>But   T{0} {1}</value></data>
+  <data name="Include height" xml:space="preserve"><value>Inclure la hauteur</value></data>
+  <data name="Interaction range   {0} y" xml:space="preserve"><value>Portée d’interaction   {0} y</value></data>
+  <data name="Jump" xml:space="preserve"><value>Saut</value></data>
+  <data name="Land and dismount" xml:space="preserve"><value>Atterrir et descendre de monture</value></data>
+  <data name="Legacy replay. Request details are inferred. Missing movement settings use your defaults. Check height, landing and snap options before travel." xml:space="preserve"><value>Ancien replay. Les détails de la demande sont déduits. Les réglages de déplacement manquants utilisent vos valeurs par défaut. Vérifiez la hauteur, l’atterrissage et l’accrochage au sol avant de partir.</value></data>
+  <data name="Live comparison" xml:space="preserve"><value>Comparaison en direct</value></data>
+  <data name="Live request completed" xml:space="preserve"><value>Demande en direct terminée</value></data>
+  <data name="Load cancelled." xml:space="preserve"><value>Chargement annulé.</value></data>
+  <data name="Load replay ZIP" xml:space="preserve"><value>Charger un ZIP de replay</value></data>
+  <data name="Loading replay..." xml:space="preserve"><value>Chargement du replay…</value></data>
+  <data name="Loop" xml:space="preserve"><value>Boucle</value></data>
+  <data name="Max ground snap (y)" xml:space="preserve"><value>Accrochage au sol max. (y)</value></data>
+  <data name="Minimum gil reserve   {0}   Minimum teleport distance   {1}" xml:space="preserve"><value>Réserve minimale de gils   {0}   Distance minimale de téléportation   {1}</value></data>
+  <data name="Missing vista radius (y)" xml:space="preserve"><value>Rayon manquant du lieu notoire (y)</value></data>
+  <data name="Move your character to the recorded start with current settings? This may spend gil." xml:space="preserve"><value>Déplacer votre personnage au départ enregistré avec les réglages actuels ? Cela peut coûter des gils.</value></data>
+  <data name="Movement mode missing. Choose a mode to reproduce." xml:space="preserve"><value>Mode de déplacement manquant. Choisissez un mode à reproduire.</value></data>
+  <data name="Movement overrides" xml:space="preserve"><value>Réglages de déplacement forcés</value></data>
+  <data name="Next issue" xml:space="preserve"><value>Problème suivant</value></data>
+  <data name="No movement samples. Only events and request details are available." xml:space="preserve"><value>Aucun échantillon de déplacement. Seuls les événements et les détails de la demande sont disponibles.</value></data>
+  <data name="Open MTR replay" xml:space="preserve"><value>Ouvrir un replay MTR</value></data>
+  <data name="Open a route ZIP to see the recorded movement in its original zone. Playback never moves your character." xml:space="preserve"><value>Ouvrez un ZIP de trajet pour voir le déplacement enregistré dans sa zone d’origine. La lecture ne déplace jamais votre personnage.</value></data>
+  <data name="Pause" xml:space="preserve"><value>Pause</value></data>
+  <data name="Plan" xml:space="preserve"><value>Plan</value></data>
+  <data name="Play" xml:space="preserve"><value>Lecture</value></data>
+  <data name="Player to ghost   {0:F2} y    Height difference   {1:+0.00;-0.00;0} y" xml:space="preserve"><value>Joueur au fantôme   {0:F2} y    Différence de hauteur   {1:+0.00;-0.00;0} y</value></data>
+  <data name="Reached start" xml:space="preserve"><value>Départ atteint</value></data>
+  <data name="Recorded before the route finished." xml:space="preserve"><value>Enregistré avant la fin du trajet.</value></data>
+  <data name="Recorded settings" xml:space="preserve"><value>Réglages enregistrés</value></data>
+  <data name="Reproduce from here" xml:space="preserve"><value>Reproduire d’ici</value></data>
+  <data name="Reset overrides" xml:space="preserve"><value>Annuler les réglages forcés</value></data>
+  <data name="Restart" xml:space="preserve"><value>Recommencer</value></data>
+  <data name="Route events" xml:space="preserve"><value>Événements du trajet</value></data>
+  <data name="Run this route from your current position? This moves your character and may spend gil. Only run trusted replays." xml:space="preserve"><value>Lancer ce trajet depuis votre position actuelle ? Votre personnage se déplacera et cela peut coûter des gils. N’exécutez que des replays de confiance.</value></data>
+  <data name="Session" xml:space="preserve"><value>Session</value></data>
+  <data name="Sprint" xml:space="preserve"><value>Sprint</value></data>
+  <data name="Start   T{0} {1}" xml:space="preserve"><value>Départ   T{0} {1}</value></data>
+  <data name="Stop live travel" xml:space="preserve"><value>Arrêter le voyage en direct</value></data>
+  <data name="This request follows the waypoints supplied by the recording." xml:space="preserve"><value>Cette demande suit les points de passage fournis par l’enregistrement.</value></data>
+  <data name="This request includes entering a residence." xml:space="preserve"><value>Cette demande inclut l’entrée dans une résidence.</value></data>
+  <data name="Trail" xml:space="preserve"><value>Trace</value></data>
+  <data name="Travel only. No emote will be performed." xml:space="preserve"><value>Voyage uniquement. Aucune emote ne sera effectuée.</value></data>
+  <data name="Travel to start" xml:space="preserve"><value>Aller au départ</value></data>
+  <data name="Travelling to start" xml:space="preserve"><value>Voyage vers le départ</value></data>
+  <data name="T{0}  {1:F2}, {2:F2}, {3:F2}   {4}   {5:F1} y/s   Frame {6}/{7}" xml:space="preserve"><value>T{0}  {1:F2}, {2:F2}, {3:F2}   {4}   {5:F1} y/s   Image {6}/{7}</value></data>
+  <data name="Unknown caller" xml:space="preserve"><value>Appelant inconnu</value></data>
+  <data name="Using per-frame movement from frames.csv." xml:space="preserve"><value>Déplacement image par image issu de frames.csv.</value></data>
+  <data name="Visit T{0} to see this part of the replay." xml:space="preserve"><value>Rendez-vous dans T{0} pour voir cette partie du replay.</value></data>
+  <data name="Warps" xml:space="preserve"><value>Passages</value></data>
+  <data name="{0} supplied points   /   {1}" xml:space="preserve"><value>{0} points fournis   /   {1}</value></data>
+  <data name="[MTR] Path blocked by an avoidance area." xml:space="preserve"><value>[MTR] Chemin bloqué par une zone à éviter.</value></data>
+  <data name="Allow movement" xml:space="preserve"><value>Autoriser le déplacement</value></data>
+  <data name="Caller    {0}" xml:space="preserve"><value>Appelant    {0}</value></data>
+  <data name="Cancelling" xml:space="preserve"><value>Annulation</value></data>
+  <data name="Copy ZIP path" xml:space="preserve"><value>Copier le chemin du ZIP</value></data>
+  <data name="Diving" xml:space="preserve"><value>En plongée</value></data>
+  <data name="Idle" xml:space="preserve"><value>Inactif</value></data>
+  <data name="Jump or drop    {0}" xml:space="preserve"><value>Saut ou chute    {0}</value></data>
+  <data name="Last movement event    {0}" xml:space="preserve"><value>Dernier événement de déplacement    {0}</value></data>
+  <data name="Last movement failure    {0}" xml:space="preserve"><value>Dernier échec de déplacement    {0}</value></data>
+  <data name="Last search    {0}    Last point jump    {1}" xml:space="preserve"><value>Dernière recherche    {0}    Dernier saut vers un point    {1}</value></data>
+  <data name="Last travel failure    {0}" xml:space="preserve"><value>Dernier échec de voyage    {0}</value></data>
+  <data name="Navigation recorder" xml:space="preserve"><value>Enregistreur de navigation</value></data>
+  <data name="Next point    {0:F2}" xml:space="preserve"><value>Prochain point    {0:F2}</value></data>
+  <data name="No active travel request" xml:space="preserve"><value>Aucune demande de voyage active</value></data>
+  <data name="No sample" xml:space="preserve"><value>Aucune mesure</value></data>
+  <data name="Pathfinding" xml:space="preserve"><value>Calcul du chemin</value></data>
+  <data name="Planning movement" xml:space="preserve"><value>Planification du déplacement</value></data>
+  <data name="Records movement, routes, IPC requests and collision changes across zones. Review the ZIP before sharing." xml:space="preserve"><value>Enregistre les déplacements, trajets, requêtes IPC et changements de collision d’une zone à l’autre. Vérifiez le ZIP avant de le partager.</value></data>
+  <data name="Remaining along waypoints    {0:F1} m" xml:space="preserve"><value>Restant sur le trajet    {0:F1} m</value></data>
+  <data name="Running {0}    Queued {1}    Movement request pending" xml:space="preserve"><value>En cours {0}    En file {1}    Demande de déplacement en attente</value></data>
+  <data name="Search time includes planning and previews, excluding queue wait." xml:space="preserve"><value>Le temps de recherche inclut la planification et les aperçus, hors attente en file.</value></data>
+  <data name="Searching" xml:space="preserve"><value>Recherche</value></data>
+  <data name="Start recording" xml:space="preserve"><value>Démarrer l’enregistrement</value></data>
+  <data name="Step {0} / {1}    {2}" xml:space="preserve"><value>Étape {0} / {1}    {2}</value></data>
+  <data name="Stop and save ZIP" xml:space="preserve"><value>Arrêter et enregistrer le ZIP</value></data>
+  <data name="Travel page" xml:space="preserve"><value>Page Voyage</value></data>
+  <data name="Waiting for updated tiles" xml:space="preserve"><value>En attente des tuiles mises à jour</value></data>
+  <data name="World travel" xml:space="preserve"><value>Voyage</value></data>
+  <data name="{0}    Waypoint {1} / {2}    {3}" xml:space="preserve"><value>{0}    Point {1} / {2}    {3}</value></data>
+  <data name="Open" xml:space="preserve"><value>Ouvrir</value></data>
+  <data name="Shrink to a square" xml:space="preserve"><value>Réduire en carré</value></data>
+  <data name="Stop travel, local movement, guidance and route previews.  /mtr stop" xml:space="preserve"><value>Arrêter le voyage, le déplacement local, le guidage et les aperçus de trajet.  /mtr stop</value></data>
+  <data name="{0}&#10;Click to expand. Right-click opens MappingTheRealm." xml:space="preserve"><value>{0}&#10;Cliquer pour agrandir. Clic droit pour ouvrir MappingTheRealm.</value></data>
+  <data name="{0}&#10;Right-click opens MappingTheRealm." xml:space="preserve"><value>{0}&#10;Clic droit pour ouvrir MappingTheRealm.</value></data>
+  <data name="{0}&#10;{1}&#10;Right-click opens MappingTheRealm." xml:space="preserve"><value>{0}&#10;{1}&#10;Clic droit pour ouvrir MappingTheRealm.</value></data>
+  <data name="Pride" xml:space="preserve"><value>Pride</value></data>
+  <data name="[MTR] Stopped at a reachable position {0}." xml:space="preserve"><value>[MTR] Arrêt à une position accessible {0}.</value></data>
+  <data name="[MappingTheRealm] The game is still handling the World Visit transfer." xml:space="preserve"><value>[MappingTheRealm] Le jeu traite encore le transfert du voyage inter-Monde.</value></data>
+  <data name="[MappingTheRealm] You are already on {0}." xml:space="preserve"><value>[MappingTheRealm] Vous êtes déjà sur {0}.</value></data>
+  <data name="All quests" xml:space="preserve"><value>Toutes les quêtes</value></data>
+  <data name="Any quest" xml:space="preserve"><value>N’importe quelle quête</value></data>
+  <data name="Attune" xml:space="preserve"><value>S’harmoniser</value></data>
+  <data name="Level {0}" xml:space="preserve"><value>Niveau {0}</value></data>
+  <data name="Loading transport..." xml:space="preserve"><value>Chargement des transports…</value></data>
+  <data name="Locked" xml:space="preserve"><value>Verrouillé</value></data>
+  <data name="Locked only" xml:space="preserve"><value>Verrouillés uniquement</value></data>
+  <data name="Passages show quest and level requirements. Travel stops at the destination for you to interact." xml:space="preserve"><value>Les passages indiquent les quêtes et niveaux requis. Le voyage s’arrête à destination pour vous laisser interagir.</value></data>
+  <data name="Requirement" xml:space="preserve"><value>Condition</value></data>
+  <data name="Requirements unmet" xml:space="preserve"><value>Conditions non remplies</value></data>
+  <data name="Speak to porter" xml:space="preserve"><value>Parler au porteur</value></data>
+  <data name="Special destination" xml:space="preserve"><value>Destination spéciale</value></data>
+  <data name="To zone" xml:space="preserve"><value>Vers la zone</value></data>
+  <data name="Transport, territory or zone" xml:space="preserve"><value>Transport, territoire ou zone</value></data>
+  <data name="Unlocked" xml:space="preserve"><value>Débloqué</value></data>
+  <data name="Calls MappingTheRealm.GetWalkableGrid like another plugin would. Sampling runs in the background." xml:space="preserve"><value>Appelle MappingTheRealm.GetWalkableGrid comme le ferait un autre plugin. L’échantillonnage s’exécute en arrière-plan.</value></data>
+  <data name="Cancelled" xml:space="preserve"><value>Annulé</value></data>
+  <data name="Cell size (m)" xml:space="preserve"><value>Taille de cellule (m)</value></data>
+  <data name="Draw in the world" xml:space="preserve"><value>Dessiner en jeu</value></data>
+  <data name="Green is level with the sample center, blue is {0:F0} m or more below, red is {1:F0} m or more above." xml:space="preserve"><value>Vert : au niveau du centre de l’échantillon. Bleu : {0:F0} m ou plus en dessous. Rouge : {1:F0} m ou plus au-dessus.</value></data>
+  <data name="GroundChanged    {0} received    {1}" xml:space="preserve"><value>GroundChanged    {0} reçus    {1}</value></data>
+  <data name="Milliseconds over {0} runs after one warm-up. Game thread is the part that blocks the caller." xml:space="preserve"><value>Millisecondes sur {0} exécutions après un échauffement. Le thread du jeu est la partie qui bloque l’appelant.</value></data>
+  <data name="No walkable cells" xml:space="preserve"><value>Aucune cellule praticable</value></data>
+  <data name="No walking mesh is ready for this zone. GroundChanged reports when it is." xml:space="preserve"><value>Aucun maillage à pied n’est prêt pour cette zone. GroundChanged signale quand il l’est.</value></data>
+  <data name="None since the plugin loaded" xml:space="preserve"><value>Aucun depuis le chargement du plugin</value></data>
+  <data name="North is up." xml:space="preserve"><value>Le nord est en haut.</value></data>
+  <data name="Refresh" xml:space="preserve"><value>Actualiser</value></data>
+  <data name="Refresh while moving and after ground changes" xml:space="preserve"><value>Actualiser en mouvement et après un changement du sol</value></data>
+  <data name="Rotation" xml:space="preserve"><value>Rotation</value></data>
+  <data name="Run benchmark" xml:space="preserve"><value>Lancer le benchmark</value></data>
+  <data name="Up is the grid's own north." xml:space="preserve"><value>Le haut correspond au nord de la grille.</value></data>
+  <data name="{0:F0}% walkable    Height {1:F1} to {2:F1}" xml:space="preserve"><value>{0:F0} % praticable    Hauteur {1:F1} à {2:F1}</value></data>
+  <data name="{0} x {1} cells    {2:N0} KiB    {3:F2} ms total    {4:F3} ms on the game thread" xml:space="preserve"><value>{0} x {1} cellules    {2:N0} KiB    {3:F2} ms au total    {4:F3} ms sur le thread du jeu</value></data>
+  <data name="Hide behind scene geometry" xml:space="preserve"><value>Masquer derrière le décor</value></data>
+  <data name="Hide behind the game UI" xml:space="preserve"><value>Masquer derrière l’interface du jeu</value></data>
+  <data name="UI masking requires the game and UI to render at the same resolution." xml:space="preserve"><value>Le masquage par l’interface exige que le jeu et l’interface aient la même résolution de rendu.</value></data>
+  <data name="All areas" xml:space="preserve"><value>Tous les secteurs</value></data>
+  <data name="Category" xml:space="preserve"><value>Catégorie</value></data>
+  <data name="Data type" xml:space="preserve"><value>Type de données</value></data>
+  <data name="ENPC ID" xml:space="preserve"><value>ID ENPC</value></data>
+  <data name="EOBJ ID" xml:space="preserve"><value>ID EOBJ</value></data>
+  <data name="Filter..." xml:space="preserve"><value>Filtrer…</value></data>
+  <data name="Housing ward (for residential locations)" xml:space="preserve"><value>Secteur résidentiel (pour les logements)</value></data>
+  <data name="Inspect the travel graph sources used by route planning." xml:space="preserve"><value>Examinez les sources du graphe de voyage utilisées pour planifier les trajets.</value></data>
+  <data name="Loading places..." xml:space="preserve"><value>Chargement des lieux…</value></data>
+  <data name="Preparing places." xml:space="preserve"><value>Préparation des lieux.</value></data>
+  <data name="Retry loading places" xml:space="preserve"><value>Recharger les lieux</value></data>
+  <data name="Search all columns" xml:space="preserve"><value>Rechercher dans toutes les colonnes</value></data>
+  <data name="Search name or area" xml:space="preserve"><value>Rechercher un nom ou un secteur</value></data>
+  <data name="Shop type" xml:space="preserve"><value>Type de boutique</value></data>
+  <data name="Yalms" xml:space="preserve"><value>Yalms</value></data>
+  <data name="{0:N0} of {1:N0} entries" xml:space="preserve"><value>{0:N0} entrées sur {1:N0}</value></data>
+  <data name="{0} locations · page {1} of {2}" xml:space="preserve"><value>{0} lieux · page {1} sur {2}</value></data>
+  <data name="{0} nodes, {1} connections" xml:space="preserve"><value>{0} nœuds, {1} liaisons</value></data>
+  <data name="Choose a ward from 1 to 30." xml:space="preserve"><value>Choisissez un secteur de 1 à 30.</value></data>
+  <data name="Choose a zone" xml:space="preserve"><value>Choisir une zone</value></data>
+  <data name="District" xml:space="preserve"><value>Quartier</value></data>
+  <data name="No map flag is set." xml:space="preserve"><value>Aucun drapeau n’est placé.</value></data>
+  <data name="No map flag set. Place one on the map." xml:space="preserve"><value>Aucun drapeau placé. Placez-en un sur la carte.</value></data>
+  <data name="Plot" xml:space="preserve"><value>Parcelle</value></data>
+  <data name="Plot 1-60, or 0 for the ward entrance" xml:space="preserve"><value>Parcelle 1-60, ou 0 pour l’entrée du secteur</value></data>
+  <data name="Target" xml:space="preserve"><value>Cible</value></data>
+  <data name="Use current position" xml:space="preserve"><value>Utiliser la position actuelle</value></data>
+  <data name="Ward 1-30" xml:space="preserve"><value>Secteur 1-30</value></data>
+  <data name="{0} · ward {1}" xml:space="preserve"><value>{0} · secteur {1}</value></data>
+  <data name="Changed since this profile was loaded. Select it again to restore the saved values." xml:space="preserve"><value>Modifié depuis le chargement de ce profil. Sélectionnez-le à nouveau pour rétablir les valeurs enregistrées.</value></data>
+  <data name="Compare routes" xml:space="preserve"><value>Comparer les trajets</value></data>
+  <data name="Comparing routes... {0}" xml:space="preserve"><value>Comparaison des trajets… {0}</value></data>
+  <data name="Current settings" xml:space="preserve"><value>Réglages actuels</value></data>
+  <data name="New profile name" xml:space="preserve"><value>Nom du nouveau profil</value></data>
+  <data name="Save current settings" xml:space="preserve"><value>Enregistrer les réglages actuels</value></data>
+  <data name="Select a route to preview it and use it for this trip." xml:space="preserve"><value>Sélectionnez un trajet pour l’afficher et l’utiliser pour ce voyage.</value></data>
+  <data name="{0} selected for this trip." xml:space="preserve"><value>{0} choisi pour ce voyage.</value></data>
+  <data name="Assumed reachable. No measurements collected." xml:space="preserve"><value>Supposé accessible. Aucune mesure collectée.</value></data>
+  <data name="Blocked. Click to allow." xml:space="preserve"><value>Bloqué. Cliquer pour autoriser.</value></data>
+  <data name="Cancel collection" xml:space="preserve"><value>Annuler la collecte</value></data>
+  <data name="Collect current territory" xml:space="preserve"><value>Collecter le territoire actuel</value></data>
+  <data name="Collecting {0}/{1} pairs..." xml:space="preserve"><value>Collecte de {0}/{1} paires…</value></data>
+  <data name="Collection stopped; existing data was kept." xml:space="preserve"><value>Collecte arrêtée ; les données existantes sont conservées.</value></data>
+  <data name="Current territory" xml:space="preserve"><value>Territoire actuel</value></data>
+  <data name="Distances" xml:space="preserve"><value>Distances</value></data>
+  <data name="Filter IDs" xml:space="preserve"><value>Filtrer les ID</value></data>
+  <data name="Measured" xml:space="preserve"><value>Mesuré</value></data>
+  <data name="Not collected" xml:space="preserve"><value>Non collecté</value></data>
+  <data name="Only blocked pairs" xml:space="preserve"><value>Paires bloquées uniquement</value></data>
+  <data name="Re-collect current territory" xml:space="preserve"><value>Recollecter le territoire actuel</value></data>
+  <data name="Reachable. Click to block." xml:space="preserve"><value>Accessible. Cliquer pour bloquer.</value></data>
+  <data name="Retry loading travel data" xml:space="preserve"><value>Recharger les données de voyage</value></data>
+  <data name="Showing 500 of {0} matching pairs. Filter IDs to narrow the list." xml:space="preserve"><value>Affichage de 500 paires correspondantes sur {0}. Filtrez les ID pour réduire la liste.</value></data>
+  <data name="Straight" xml:space="preserve"><value>Direct</value></data>
+  <data name="To" xml:space="preserve"><value>Vers</value></data>
+  <data name="T{0}: {1} blocked pairs, " xml:space="preserve"><value>T{0} : {1} paires bloquées, </value></data>
+  <data name="{0} graph walk edges marked unreachable; " xml:space="preserve"><value>{0} arêtes à pied du graphe marquées inaccessibles ; </value></data>
+  <data name="{0} measured distances" xml:space="preserve"><value>{0} distances mesurées</value></data>
+  <data name="{0} stored pairs have no matching anchors" xml:space="preserve"><value>{0} paires enregistrées n’ont aucune ancre correspondante</value></data>
+  <data name="{0} stored pairs without matching anchors" xml:space="preserve"><value>{0} paires enregistrées sans ancre correspondante</value></data>
+  <data name="{0} territories collected" xml:space="preserve"><value>{0} territoires collectés</value></data>
+  <data name="   Planned in {0:F0} ms" xml:space="preserve"><value>   Planifié en {0:F0} ms</value></data>
+  <data name="   Ward {0} arrival estimated. Travel recalculates inside the ward." xml:space="preserve"><value>   Arrivée au secteur {0} estimée. Le voyage est recalculé une fois dans le secteur.</value></data>
+  <data name="Add aetheryte" xml:space="preserve"><value>Ajouter une éthérite</value></data>
+  <data name="Aethernet crystal" xml:space="preserve"><value>Cristal du réseau urbain</value></data>
+  <data name="Aetheryte" xml:space="preserve"><value>Éthérite</value></data>
+  <data name="Aetheryte teleport" xml:space="preserve"><value>Téléportation par éthérite</value></data>
+  <data name="Aetheryte {0}" xml:space="preserve"><value>Éthérite {0}</value></data>
+  <data name="Already in ward {0}." xml:space="preserve"><value>Déjà dans le secteur {0}.</value></data>
+  <data name="Cancelling route" xml:space="preserve"><value>Annulation du trajet</value></data>
+  <data name="Check reachability" xml:space="preserve"><value>Vérifier l’accessibilité</value></data>
+  <data name="Choose a destination, then Start travel or Preview." xml:space="preserve"><value>Choisissez une destination, puis « Partir » ou « Aperçu ».</value></data>
+  <data name="Choose an outdoor housing district, ward 1-30 and optional plot 1-60." xml:space="preserve"><value>Choisissez un quartier résidentiel en extérieur, un secteur de 1 à 30 et, au besoin, une parcelle de 1 à 60.</value></data>
+  <data name="Clear preview" xml:space="preserve"><value>Effacer l’aperçu</value></data>
+  <data name="Copy replay path" xml:space="preserve"><value>Copier le chemin du replay</value></data>
+  <data name="Copy route report" xml:space="preserve"><value>Copier le rapport de trajet</value></data>
+  <data name="Departure aetheryte" xml:space="preserve"><value>Éthérite de départ</value></data>
+  <data name="Destination list unavailable." xml:space="preserve"><value>Liste des destinations indisponible.</value></data>
+  <data name="EXCLUDED AETHERYTES" xml:space="preserve"><value>ÉTHÉRITES EXCLUES</value></data>
+  <data name="Export replay ZIP" xml:space="preserve"><value>Exporter le ZIP du replay</value></data>
+  <data name="Includes caller, destinations, zone maps, activity and movement from the start of this route. Review before sharing." xml:space="preserve"><value>Contient l’appelant, les destinations, les cartes de zone, l’activité et les déplacements depuis le début de ce trajet. Vérifiez avant de partager.</value></data>
+  <data name="Keep at least" xml:space="preserve"><value>Garder au moins</value></data>
+  <data name="Loading aetherytes..." xml:space="preserve"><value>Chargement des éthérites…</value></data>
+  <data name="Loading travel data..." xml:space="preserve"><value>Chargement des données de voyage…</value></data>
+  <data name="Minimum time saved" xml:space="preserve"><value>Gain de temps minimal</value></data>
+  <data name="Mount Roulette" xml:space="preserve"><value>Monture aléatoire</value></data>
+  <data name="Movement is already in progress. Use /mtr stop first." xml:space="preserve"><value>Un déplacement est déjà en cours. Utilisez d’abord /mtr stop.</value></data>
+  <data name="NPC / object" xml:space="preserve"><value>PNJ / objet</value></data>
+  <data name="NPCs and objects that move you elsewhere." xml:space="preserve"><value>PNJ et objets qui vous transportent ailleurs.</value></data>
+  <data name="No route found, or already at the destination." xml:space="preserve"><value>Aucun trajet trouvé, ou déjà à destination.</value></data>
+  <data name="Paid travel must save time" xml:space="preserve"><value>Payer seulement pour gagner du temps</value></data>
+  <data name="Planning route..." xml:space="preserve"><value>Planification du trajet…</value></data>
+  <data name="Portal" xml:space="preserve"><value>Portail</value></data>
+  <data name="Reachable." xml:space="preserve"><value>Accessible.</value></data>
+  <data name="Refresh route to preview this destination." xml:space="preserve"><value>Actualisez le trajet pour voir l’aperçu de cette destination.</value></data>
+  <data name="Region" xml:space="preserve"><value>Région</value></data>
+  <data name="Requested by {0}" xml:space="preserve"><value>Demandé par {0}</value></data>
+  <data name="Retry loading aetherytes" xml:space="preserve"><value>Recharger les éthérites</value></data>
+  <data name="Return" xml:space="preserve"><value>Rapatriement</value></data>
+  <data name="Route complete." xml:space="preserve"><value>Trajet terminé.</value></data>
+  <data name="Scripted Ride" xml:space="preserve"><value>Transport scripté</value></data>
+  <data name="Search world or data center" xml:space="preserve"><value>Rechercher un Monde ou un centre de données</value></data>
+  <data name="Select an aetheryte..." xml:space="preserve"><value>Choisir une éthérite…</value></data>
+  <data name="Select area" xml:space="preserve"><value>Choisir un secteur</value></data>
+  <data name="Select expansion" xml:space="preserve"><value>Choisir une extension</value></data>
+  <data name="Select region" xml:space="preserve"><value>Choisir une région</value></data>
+  <data name="Select the destination ward (1-30). Map flags do not store a ward." xml:space="preserve"><value>Choisissez le secteur de destination (1-30). Les drapeaux n’enregistrent pas de secteur.</value></data>
+  <data name="Select ward {0}" xml:space="preserve"><value>Choisir le secteur {0}</value></data>
+  <data name="Show preview on map" xml:space="preserve"><value>Afficher l’aperçu sur la carte</value></data>
+  <data name="Skip a same-zone teleport when a complete walking or flying route to the aetheryte is shorter than this distance." xml:space="preserve"><value>Évite une téléportation dans la même zone si un trajet complet à pied ou en vol vers l’éthérite est plus court que cette distance.</value></data>
+  <data name="Stopped." xml:space="preserve"><value>Arrêté.</value></data>
+  <data name="TRAVEL DEBUG (SESSION ONLY)" xml:space="preserve"><value>DÉBOGAGE DU VOYAGE (SESSION UNIQUEMENT)</value></data>
+  <data name="Travel data unavailable. Retry from Developer tools &gt; Travel diagnostics." xml:space="preserve"><value>Données de voyage indisponibles. Réessayez depuis Développement &gt; Diagnostic de voyage.</value></data>
+  <data name="Travel does not spend gil below this amount." xml:space="preserve"><value>Le voyage ne dépense pas de gils en dessous de ce montant.</value></data>
+  <data name="Travel to aetheryte" xml:space="preserve"><value>Aller à l’éthérite</value></data>
+  <data name="Unattuned in this zone: {0}. Attuning enables future teleports." xml:space="preserve"><value>Non harmonisées dans cette zone : {0}. S’y harmoniser permet de s’y téléporter ensuite.</value></data>
+  <data name="Unavailable mount" xml:space="preserve"><value>Monture indisponible</value></data>
+  <data name="Unreachable." xml:space="preserve"><value>Inaccessible.</value></data>
+  <data name="World Travel: {0}" xml:space="preserve"><value>Voyage : {0}</value></data>
+  <data name="Zone gate" xml:space="preserve"><value>Porte de zone</value></data>
+  <data name="defaults" xml:space="preserve"><value>valeurs par défaut</value></data>
+  <data name="now" xml:space="preserve"><value>en cours</value></data>
+  <data name="this character" xml:space="preserve"><value>ce personnage</value></data>
+  <data name="{0} earlier entries omitted" xml:space="preserve"><value>{0} entrées antérieures omises</value></data>
+  <data name="{0} route steps" xml:space="preserve"><value>{0} étapes de trajet</value></data>
+  <data name="{0} to {1}" xml:space="preserve"><value>{0} vers {1}</value></data>
+  <data name="{0} yalms" xml:space="preserve"><value>{0} yalms</value></data>
+  <data name="{0} {1} to {2}&#10;Movement" xml:space="preserve"><value>{0} {1} vers {2}&#10;Déplacement</value></data>
+  <data name="{0} {1} to {2}&#10;{3} {4}" xml:space="preserve"><value>{0} {1} vers {2}&#10;{3} {4}</value></data>
+  <data name="~{0:F0} s   ~{1:N0} gil   Dashed lines connect planned stops." xml:space="preserve"><value>~{0:F0} s   ~{1:N0} gils   Les pointillés relient les arrêts prévus.</value></data>
+  <data name="Loading map texture..." xml:space="preserve"><value>Chargement de la carte…</value></data>
+  <data name="No map available." xml:space="preserve"><value>Aucune carte disponible.</value></data>
+  <data name="All categories" xml:space="preserve"><value>Toutes les catégories</value></data>
+  <data name="Expansion {0}" xml:space="preserve"><value>Extension {0}</value></data>
+  <data name="Includes zones with arrival seeds and ground mesh enabled." xml:space="preserve"><value>Inclut les zones avec des points d’arrivée et le maillage du sol activé.</value></data>
+  <data name="Live visit required" xml:space="preserve"><value>Visite sur place requise</value></data>
+  <data name="No cached file" xml:space="preserve"><value>Aucun fichier en cache</value></data>
+  <data name="Selected layouts will queue once the new mesh folder is active." xml:space="preserve"><value>Les dispositions choisies seront ajoutées à la file dès que le nouveau dossier des maillages sera actif.</value></data>
+  <data name="{0}    T{1}&#10;{2}&#10;{3} territory files" xml:space="preserve"><value>{0}    T{1}&#10;{2}&#10;{3} fichiers de territoire</value></data>
+  <data name="1 layout" xml:space="preserve"><value>1 disposition</value></data>
+  <data name="Cache reuse is estimated from existing files." xml:space="preserve"><value>La réutilisation du cache est estimée d’après les fichiers existants.</value></data>
+  <data name="Ground includes layout setup, cache checks and queue pacing. Jump work can overlap walking mesh generation, so the split is approximate." xml:space="preserve"><value>Le sol comprend la préparation de la disposition, les vérifications du cache et la cadence de la file. Le calcul des sauts peut chevaucher la génération du maillage à pied, la répartition est donc approximative.</value></data>
+  <data name="The estimate learns from completed cold ground builds in this session. Pauses for free memory or the current zone are excluded." xml:space="preserve"><value>L’estimation s’affine avec les générations du sol sans cache terminées pendant cette session. Les pauses dues au manque de mémoire libre ou à la zone actuelle sont exclues.</value></data>
+  <data name="Uses empty-cache timings." xml:space="preserve"><value>Utilise des temps mesurés sans cache.</value></data>
+  <data name="{0} h" xml:space="preserve"><value>{0} h</value></data>
+  <data name="{0} h {1} min" xml:space="preserve"><value>{0} h {1} min</value></data>
+  <data name="{0} layouts" xml:space="preserve"><value>{0} dispositions</value></data>
+  <data name="{0} min" xml:space="preserve"><value>{0} min</value></data>
+  <data name="{0} min {1} s" xml:space="preserve"><value>{0} min {1} s</value></data>
+  <data name="{0} s" xml:space="preserve"><value>{0} s</value></data>
+  <data name="{0} · {1} · about {2} of build time" xml:space="preserve"><value>{0} · {1} · environ {2} de génération</value></data>
+  <data name="Reading zone data..." xml:space="preserve"><value>Lecture des données de zone…</value></data>
+  <data name="Zone data could not be read." xml:space="preserve"><value>Les données de zone n’ont pas pu être lues.</value></data>
+  <data name="{0} of {1}" xml:space="preserve"><value>{0} sur {1}</value></data>
+  <data name="Builds flight, ground and enabled jumps or fishing. Housing wards require a live visit." xml:space="preserve"><value>Génère vol et sol, sauts et pêche si activés. Les secteurs résidentiels exigent une visite sur place.</value></data>
+  <data name="Ground mesh disabled" xml:space="preserve"><value>Maillage du sol désactivé</value></data>
+  <data name="No matching zones" xml:space="preserve"><value>Aucune zone correspondante</value></data>
+  <data name="{0} layouts selected" xml:space="preserve"><value>{0} dispositions sélectionnées</value></data>
+  <data name="   {0:N0} / {1:N0} tiles" xml:space="preserve"><value>   {0:N0} / {1:N0} tuiles</value></data>
+  <data name=" Jump dependencies verified." xml:space="preserve"><value> Dépendances des sauts vérifiées.</value></data>
+  <data name=" Jumps disabled." xml:space="preserve"><value> Sauts désactivés.</value></data>
+  <data name=" polygons" xml:space="preserve"><value> polygones</value></data>
+  <data name="Automatic loading is off. Select “{0}” or use /mtr reload." xml:space="preserve"><value>Le chargement automatique est désactivé. Choisissez « {0} » ou utilisez /mtr reload.</value></data>
+  <data name="Cache" xml:space="preserve"><value>Cache</value></data>
+  <data name="Cache validation failed. {0}" xml:space="preserve"><value>Échec de la validation du cache. {0}</value></data>
+  <data name="Cancel rebuild" xml:space="preserve"><value>Annuler la régénération</value></data>
+  <data name="Component" xml:space="preserve"><value>Composant</value></data>
+  <data name="Disabled" xml:space="preserve"><value>Désactivé</value></data>
+  <data name="Finalizing" xml:space="preserve"><value>Finalisation</value></data>
+  <data name="Fishing build stopped." xml:space="preserve"><value>Génération de la pêche arrêtée.</value></data>
+  <data name="Flight data differs from the loaded map." xml:space="preserve"><value>Les données de vol diffèrent de la carte chargée.</value></data>
+  <data name="Generation activity" xml:space="preserve"><value>Activité de génération</value></data>
+  <data name="Ground   {0:N0} / {1:N0}" xml:space="preserve"><value>Sol   {0:N0} / {1:N0}</value></data>
+  <data name="Ground builder {0}    Flight format {1}" xml:space="preserve"><value>Générateur du sol {0}    Format de vol {1}</value></data>
+  <data name="Ground fishing" xml:space="preserve"><value>Pêche au sol</value></data>
+  <data name="Hide map" xml:space="preserve"><value>Masquer la carte</value></data>
+  <data name="Inspect" xml:space="preserve"><value>Inspecter</value></data>
+  <data name="Layout and cache keys" xml:space="preserve"><value>Clés de disposition et de cache</value></data>
+  <data name="Missing" xml:space="preserve"><value>Manquant</value></data>
+  <data name="No ground archive" xml:space="preserve"><value>Aucune archive du sol</value></data>
+  <data name="No preview" xml:space="preserve"><value>Aucun aperçu</value></data>
+  <data name="No territory archive" xml:space="preserve"><value>Aucune archive de territoire</value></data>
+  <data name="Rebuild" xml:space="preserve"><value>Régénérer</value></data>
+  <data name="Rescan ground geometry and reuse matching tiles and jump jobs. Flight data stays unchanged." xml:space="preserve"><value>Réanalyse la géométrie du sol et réutilise les tuiles et calculs de sauts correspondants. Les données de vol ne changent pas.</value></data>
+  <data name="Running {0:N0}    Walking {1:N0}    Standing {2:N0}    Sprint {3:N0}" xml:space="preserve"><value>Course {0:N0}    Marche {1:N0}    À l’arrêt {2:N0}    Sprint {3:N0}</value></data>
+  <data name="Show map" xml:space="preserve"><value>Afficher la carte</value></data>
+  <data name="Territory and flight" xml:space="preserve"><value>Territoire et vol</value></data>
+  <data name="Territory and {0:N0} ground tiles verified." xml:space="preserve"><value>Territoire et {0:N0} tuiles de sol vérifiés.</value></data>
+  <data name="Territory cache verified. No active ground archive." xml:space="preserve"><value>Cache du territoire vérifié. Aucune archive du sol active.</value></data>
+  <data name="Transfers   {0:N0} / {1:N0}" xml:space="preserve"><value>Transitions   {0:N0} / {1:N0}</value></data>
+  <data name="Use matching cached data and build what is missing or outdated, even when automatic building is off." xml:space="preserve"><value>Utilise les données en cache correspondantes et génère ce qui manque ou est obsolète, même si la génération automatique est désactivée.</value></data>
+  <data name="Validate cache" xml:space="preserve"><value>Valider le cache</value></data>
+  <data name="Validation stopped." xml:space="preserve"><value>Validation arrêtée.</value></data>
+  <data name="Verifying files..." xml:space="preserve"><value>Vérification des fichiers…</value></data>
+  <data name="Walkable" xml:space="preserve"><value>Praticable</value></data>
+  <data name="Zone data is missing or outdated. Select “{0}” or use /mtr reload." xml:space="preserve"><value>Les données de zone sont absentes ou obsolètes. Choisissez « {0} » ou utilisez /mtr reload.</value></data>
+  <data name="{0:N0} jumps    {1:N0} drops    {2:N0} links" xml:space="preserve"><value>{0:N0} sauts    {1:N0} chutes    {2:N0} liaisons</value></data>
+  <data name="{0:N0} tiles    {1:N0} polygons    {2:N0} reused    {3:N0} rebuilt" xml:space="preserve"><value>{0:N0} tuiles    {1:N0} polygones    {2:N0} réutilisées    {3:N0} régénérées</value></data>
+  <data name="{0:N0} tiles with new transfers    {1:N0} failed    Territory load {2:F2} s" xml:space="preserve"><value>{0:N0} tuiles avec nouvelles transitions    {1:N0} en échec    Chargement du territoire {2:F2} s</value></data>
+  <data name="{0} workers    {1:F1} s elapsed    {2:F1} tiles/s" xml:space="preserve"><value>{0} threads    {1:F1} s écoulées    {2:F1} tuiles/s</value></data>
+  <data name="Shard" xml:space="preserve"><value>Éthérite urbaine</value></data>
+  <data name="Porter" xml:space="preserve"><value>Porteur</value></data>
+  <data name="Passage" xml:space="preserve"><value>Passage</value></data>
+  <data name="All types" xml:space="preserve"><value>Tous les types</value></data>
+  <data name="Walk / sprint" xml:space="preserve"><value>À pied / sprint</value></data>
+  <data name="Mounted" xml:space="preserve"><value>À monture</value></data>
+  <data name="Swim / dive" xml:space="preserve"><value>Nage / plongée</value></data>
+  <data name="Aethernet / transfer" xml:space="preserve"><value>Réseau urbain / transition</value></data>
+  <data name="Planned leg" xml:space="preserve"><value>Tronçon prévu</value></data>
+  <data name="Ground or live path" xml:space="preserve"><value>Chemin au sol ou en direct</value></data>
+  <data name="Requires transfer" xml:space="preserve"><value>Nécessite une transition</value></data>
+  <data name="Ground disconnected" xml:space="preserve"><value>Sol isolé</value></data>
+  <data name="Dive area" xml:space="preserve"><value>Zone de plongée</value></data>
+  <data name="Undiscovered" xml:space="preserve"><value>Inexploré</value></data>
+  <data name="Exclusion" xml:space="preserve"><value>Zone interdite</value></data>
+  <data name="Avoid if possible" xml:space="preserve"><value>À éviter si possible</value></data>
+  <data name="Fishing stand" xml:space="preserve"><value>Position de pêche</value></data>
+  <data name="Unconfirmed stand" xml:space="preserve"><value>Position non confirmée</value></data>
+  <data name="Direct" xml:space="preserve"><value>Direct</value></data>
+  <data name="Gentle" xml:space="preserve"><value>Doux</value></data>
+  <data name="No HP limit" xml:space="preserve"><value>Aucune limite de PV</value></data>
+  <data name="Discovered" xml:space="preserve"><value>Découvertes</value></data>
+  <data name="Remaining" xml:space="preserve"><value>Restantes</value></data>
+  <data name="Departure" xml:space="preserve"><value>Départ</value></data>
+  <data name="Method" xml:space="preserve"><value>Méthode</value></data>
+  <data name="Requirements" xml:space="preserve"><value>Conditions</value></data>
+  <data name="Aethernet" xml:space="preserve"><value>Réseau urbain</value></data>
+  <data name="Warp" xml:space="preserve"><value>Passage</value></data>
+  <data name="Case" xml:space="preserve"><value>Cas</value></data>
+  <data name="Pass" xml:space="preserve"><value>Réussi</value></data>
+  <data name="Mean" xml:space="preserve"><value>Moyenne</value></data>
+  <data name="Median" xml:space="preserve"><value>Médiane</value></data>
+  <data name="P95" xml:space="preserve"><value>P95</value></data>
+  <data name="Worst" xml:space="preserve"><value>Pire</value></data>
+  <data name="Δ median" xml:space="preserve"><value>Δ médiane</value></data>
+  <data name="CPU" xml:space="preserve"><value>CPU</value></data>
+  <data name="KiB" xml:space="preserve"><value>KiB</value></data>
+  <data name="Cancelled or timed out" xml:space="preserve"><value>Annulé ou délai dépassé</value></data>
+  <data name="Query cancelled" xml:space="preserve"><value>Requête annulée</value></data>
+  <data name="Menders" xml:space="preserve"><value>Réparateurs</value></data>
+  <data name="Shop NPCs" xml:space="preserve"><value>PNJ marchands</value></data>
+  <data name="Summoning Bells" xml:space="preserve"><value>Sonnettes</value></data>
+  <data name="All shops" xml:space="preserve"><value>Toutes les boutiques</value></data>
+  <data name="Gil shops" xml:space="preserve"><value>Boutiques en gils</value></data>
+  <data name="Special shops" xml:space="preserve"><value>Boutiques spéciales</value></data>
+  <data name="Inclusion shops" xml:space="preserve"><value>Boutiques d’inclusion</value></data>
+  <data name="Grand Company shops" xml:space="preserve"><value>Boutiques de grande compagnie</value></data>
+  <data name="Free Company shops" xml:space="preserve"><value>Boutiques de compagnie libre</value></data>
+  <data name="FATE shops" xml:space="preserve"><value>Boutiques d’ALÉA</value></data>
+  <data name="Collectables shops" xml:space="preserve"><value>Boutiques d’objets collectionnables</value></data>
+  <data name="Disposal shops" xml:space="preserve"><value>Boutiques de reprise</value></data>
+  <data name="Fitting shops" xml:space="preserve"><value>Boutiques d’essayage</value></data>
+  <data name="Lottery exchange shops" xml:space="preserve"><value>Boutiques d’échange de loterie</value></data>
+  <data name="Territories" xml:space="preserve"><value>Territoires</value></data>
+  <data name="Aetherytes" xml:space="preserve"><value>Éthérites</value></data>
+  <data name="WKS Aethernet" xml:space="preserve"><value>Réseau urbain WKS</value></data>
+  <data name="Area Exits" xml:space="preserve"><value>Sorties de zone</value></data>
+  <data name="Pop Ranges" xml:space="preserve"><value>Points d’apparition</value></data>
+  <data name="Warp NPCs" xml:space="preserve"><value>PNJ de passage</value></data>
+  <data name="Warp Objects" xml:space="preserve"><value>Objets de passage</value></data>
+  <data name="ENPCs" xml:space="preserve"><value>ENPC</value></data>
+  <data name="Portals" xml:space="preserve"><value>Portails</value></data>
+  <data name="Chocobo Porters" xml:space="preserve"><value>Porteurs chocobos</value></data>
+  <data name="Mutex Warps" xml:space="preserve"><value>Passages mutex</value></data>
+  <data name="World Anchors" xml:space="preserve"><value>Ancres du monde</value></data>
+  <data name="Warp Instances" xml:space="preserve"><value>Instances de passage</value></data>
+  <data name="Scripted Rides" xml:space="preserve"><value>Transports scriptés</value></data>
+  <data name="Internal name" xml:space="preserve"><value>Nom interne</value></data>
+  <data name="Mountable" xml:space="preserve"><value>Monture autorisée</value></data>
+  <data name="Group" xml:space="preserve"><value>Groupe</value></data>
+  <data name="Index" xml:space="preserve"><value>Index</value></data>
+  <data name="Entrances" xml:space="preserve"><value>Entrées</value></data>
+  <data name="Scale X" xml:space="preserve"><value>Échelle X</value></data>
+  <data name="Scale Y" xml:space="preserve"><value>Échelle Y</value></data>
+  <data name="Scale Z" xml:space="preserve"><value>Échelle Z</value></data>
+  <data name="Locations" xml:space="preserve"><value>Lieux</value></data>
+  <data name="NPC type" xml:space="preserve"><value>Type de PNJ</value></data>
+  <data name="Destinations" xml:space="preserve"><value>Destinations</value></data>
+  <data name="Stand ID" xml:space="preserve"><value>ID du relais</value></data>
+  <data name="Routes" xml:space="preserve"><value>Trajets</value></data>
+  <data name="Source" xml:space="preserve"><value>Source</value></data>
+  <data name="Stages" xml:space="preserve"><value>Étapes</value></data>
+  <data name="Owner type" xml:space="preserve"><value>Type de propriétaire</value></data>
+  <data name="Owner ID" xml:space="preserve"><value>ID du propriétaire</value></data>
+  <data name="Map flag" xml:space="preserve"><value>Drapeau de la carte</value></data>
+  <data name="Coordinates" xml:space="preserve"><value>Coordonnées</value></data>
+  <data name="Housing" xml:space="preserve"><value>Logement</value></data>
+  <data name="Fastest" xml:space="preserve"><value>Le plus rapide</value></data>
+  <data name="Cheapest" xml:space="preserve"><value>Le moins cher</value></data>
+  <data name="Without teleport" xml:space="preserve"><value>Sans téléportation</value></data>
+  <data name="Strategy" xml:space="preserve"><value>Stratégie</value></data>
+  <data name="Estimated time" xml:space="preserve"><value>Temps estimé</value></data>
+  <data name="Estimated gil" xml:space="preserve"><value>Gils estimés</value></data>
+  <data name="Legs" xml:space="preserve"><value>Tronçons</value></data>
+  <data name="Cell" xml:space="preserve"><value>Cellule</value></data>
+  <data name="Game thread (worst)" xml:space="preserve"><value>Thread du jeu (pire)</value></data>
+  <data name="Busy" xml:space="preserve"><value>Occupé</value></data>
+  <data name="Failed" xml:space="preserve"><value>Échec</value></data>
+  <data name="Complete" xml:space="preserve"><value>Terminé</value></data>
+  <data name="Walk window" xml:space="preserve"><value>Fenêtre de marche</value></data>
+  <data name="Preparing fishing stands" xml:space="preserve"><value>Préparation des positions de pêche</value></data>
+  <data name="Saving fishing areas" xml:space="preserve"><value>Enregistrement des zones de pêche</value></data>
+  <data name="Finding fishing areas" xml:space="preserve"><value>Recherche des zones de pêche</value></data>
+  <data name="Heavy drop" xml:space="preserve"><value>Grande chute</value></data>
+  <data name="Refitting takeoff" xml:space="preserve"><value>Réajustement du départ du saut</value></data>
+  <data name="Expired" xml:space="preserve"><value>Expiré</value></data>
+  <data name="Waiting for Sprint" xml:space="preserve"><value>En attente de Sprint</value></data>
+  <data name="Waiting queue" xml:space="preserve"><value>File d’attente</value></data>
+  <data name="New builds" xml:space="preserve"><value>Nouvelles générations</value></data>
+  <data name="Ground and setup" xml:space="preserve"><value>Sol et préparation</value></data>
+  <data name="Overworld" xml:space="preserve"><value>Monde ouvert</value></data>
+  <data name="Instances and duties" xml:space="preserve"><value>Instances et missions</value></data>
+  <data name="Unused layouts" xml:space="preserve"><value>Dispositions inutilisées</value></data>
+  <data name="Other zones" xml:space="preserve"><value>Autres zones</value></data>
+  <data name="Cities" xml:space="preserve"><value>Cités</value></data>
+  <data name="Field zones" xml:space="preserve"><value>Zones extérieures</value></data>
+  <data name="Inns" xml:space="preserve"><value>Auberges</value></data>
+  <data name="Starting city instances" xml:space="preserve"><value>Instances des cités de départ</value></data>
+  <data name="Quest battles" xml:space="preserve"><value>Batailles de quête</value></data>
+  <data name="Housing wards" xml:space="preserve"><value>Secteurs résidentiels</value></data>
+  <data name="Housing interiors" xml:space="preserve"><value>Intérieurs de logement</value></data>
+  <data name="Gold Saucer" xml:space="preserve"><value>Gold Saucer</value></data>
+  <data name="PvP" xml:space="preserve"><value>JcJ</value></data>
+  <data name="Deep dungeons" xml:space="preserve"><value>Donjons sans fond</value></data>
+  <data name="Island Sanctuary" xml:space="preserve"><value>Félicité insulaire</value></data>
+  <data name="Cosmic Exploration" xml:space="preserve"><value>Exploration cosmique</value></data>
+  <data name="Build as I travel" xml:space="preserve"><value>Générer au fil du voyage</value></data>
+  <data name="Each zone builds on your first visit. Nothing is built in advance." xml:space="preserve"><value>Chaque zone est générée à votre première visite. Rien n’est généré à l’avance.</value></data>
+  <data name="Overworld (recommended)" xml:space="preserve"><value>Monde ouvert (recommandé)</value></data>
+  <data name="Cities and field zones. Everything else builds on your first visit." xml:space="preserve"><value>Cités et zones extérieures. Le reste est généré à votre première visite.</value></data>
+  <data name="Overworld and duties" xml:space="preserve"><value>Monde ouvert et missions</value></data>
+  <data name="Leaves out quest battles and other duties set in copies of field zones. They take longest and are rarely visited twice." xml:space="preserve"><value>Exclut les batailles de quête et autres missions situées dans des copies de zones extérieures. Ce sont les plus longues à générer et on y retourne rarement.</value></data>
+  <data name="The destination is inside a ground exclusion. Check Settings → Tools." xml:space="preserve"><value>La destination se trouve dans une zone interdite au sol. Vérifiez Réglages → Outils.</value></data>
+  <data name="No walkable surface near this elevation. Check the floor in the map inspector." xml:space="preserve"><value>Aucune surface praticable près de cette altitude. Vérifiez le niveau dans l’inspecteur de carte.</value></data>
+  <data name="The current position is off the ground mesh." xml:space="preserve"><value>La position actuelle est hors du maillage du sol.</value></data>
+  <data name="These floors require a transfer on the ground. Check jump and transfer availability." xml:space="preserve"><value>Passer d’un niveau à l’autre exige une transition au sol. Vérifiez la disponibilité des sauts et des transitions.</value></data>
+  <data name="No connection on the local ground mesh. Check flight or transport access." xml:space="preserve"><value>Aucune liaison sur le maillage du sol local. Vérifiez l’accès au vol ou aux transports.</value></data>
+  <data name="Yes" xml:space="preserve"><value>Oui</value></data>
+  <data name="No" xml:space="preserve"><value>Non</value></data>
+  <data name="Walking" xml:space="preserve"><value>Marche</value></data>
+  <data name="Riding" xml:space="preserve"><value>Déplacement à monture</value></data>
+  <data name="Flying" xml:space="preserve"><value>En vol</value></data>
+  <data name="Sprinting" xml:space="preserve"><value>Sprint en cours</value></data>
+  <data name="Moving" xml:space="preserve"><value>En déplacement</value></data>
+  <data name="Teleporting" xml:space="preserve"><value>Téléportation en cours</value></data>
+  <data name="Changing area" xml:space="preserve"><value>Changement de zone</value></data>
+  <data name="Using aethernet" xml:space="preserve"><value>Trajet par le réseau urbain</value></data>
+  <data name="Using warp" xml:space="preserve"><value>Trajet par un passage</value></data>
+  <data name="Using chocobo porter" xml:space="preserve"><value>Trajet en porteur chocobo</value></data>
+  <data name="Using portal" xml:space="preserve"><value>Trajet par un portail</value></data>
+  <data name="Travelling to the moon" xml:space="preserve"><value>Voyage vers la lune</value></data>
+  <data name="Taking scripted ride" xml:space="preserve"><value>Transport scripté en cours</value></data>
+  <data name="Returning to base" xml:space="preserve"><value>Retour à la base</value></data>
+  <data name="Switching to walking" xml:space="preserve"><value>Passage à la marche</value></data>
+  <data name="Switching to riding" xml:space="preserve"><value>Passage à la monture</value></data>
+  <data name="Switching to flying" xml:space="preserve"><value>Passage au vol</value></data>
+  <data name="Switching to sprinting" xml:space="preserve"><value>Passage au sprint</value></data>
+  <data name="Starting travel" xml:space="preserve"><value>Début du voyage</value></data>
+  <data name="Arrived" xml:space="preserve"><value>Destination atteinte</value></data>
+  <data name="No route found" xml:space="preserve"><value>Aucun trajet trouvé</value></data>
+  <data name="Already at destination" xml:space="preserve"><value>Déjà à destination</value></data>
+  <data name="Route complete" xml:space="preserve"><value>Trajet terminé</value></data>
+  <data name="Route failed" xml:space="preserve"><value>Échec du trajet</value></data>
+  <data name="Route cancelled" xml:space="preserve"><value>Trajet annulé</value></data>
+  <data name="Planning route" xml:space="preserve"><value>Planification du trajet</value></data>
+  <data name="Waiting for the local mesh" xml:space="preserve"><value>En attente du maillage local</value></data>
+  <data name="Below landing surface" xml:space="preserve"><value>Sous la surface d’atterrissage</value></data>
+  <data name="Collider change" xml:space="preserve"><value>Changement de collider</value></data>
+  <data name="Continuing on foot" xml:space="preserve"><value>Poursuite à pied</value></data>
+  <data name="Continuing to the jump" xml:space="preserve"><value>Poursuite vers le saut</value></data>
+  <data name="Continuing underwater without a mount" xml:space="preserve"><value>Poursuite sous l’eau sans monture</value></data>
+  <data name="Descent rejected" xml:space="preserve"><value>Descente refusée</value></data>
+  <data name="Destination teleport" xml:space="preserve"><value>Téléportation à destination</value></data>
+  <data name="Direct flight rejected" xml:space="preserve"><value>Vol direct refusé</value></data>
+  <data name="Direct flight skipped" xml:space="preserve"><value>Vol direct ignoré</value></data>
+  <data name="Dismounting to swim beside the NPC" xml:space="preserve"><value>Descente de monture pour nager près du PNJ</value></data>
+  <data name="Diving to the vista" xml:space="preserve"><value>Plongée vers le lieu notoire</value></data>
+  <data name="Entering residence" xml:space="preserve"><value>Entrée dans la résidence</value></data>
+  <data name="Exploring region" xml:space="preserve"><value>Exploration de la région</value></data>
+  <data name="Follower route" xml:space="preserve"><value>Suivi du trajet</value></data>
+  <data name="Follower stopped" xml:space="preserve"><value>Suivi du trajet arrêté</value></data>
+  <data name="Game error" xml:space="preserve"><value>Erreur du jeu</value></data>
+  <data name="Ground rebuild" xml:space="preserve"><value>Régénération du sol</value></data>
+  <data name="Ground rebuild failed" xml:space="preserve"><value>Échec de la régénération du sol</value></data>
+  <data name="Ground snap" xml:space="preserve"><value>Accrochage au sol</value></data>
+  <data name="IPC route" xml:space="preserve"><value>Trajet IPC</value></data>
+  <data name="Landed near interaction target" xml:space="preserve"><value>Atterrissage effectué près de la cible d’interaction</value></data>
+  <data name="Landing" xml:space="preserve"><value>Atterrissage</value></data>
+  <data name="Landing inside the vista" xml:space="preserve"><value>Atterrissage dans le lieu notoire</value></data>
+  <data name="Landing outside the vista" xml:space="preserve"><value>Atterrissage hors du lieu notoire</value></data>
+  <data name="Loading fishing stands" xml:space="preserve"><value>Chargement des positions de pêche</value></data>
+  <data name="Local detour" xml:space="preserve"><value>Détour local</value></data>
+  <data name="Looking for a partial approach to the vista" xml:space="preserve"><value>Recherche d’une approche partielle du lieu notoire</value></data>
+  <data name="Looking for an interaction approach" xml:space="preserve"><value>Recherche d’une approche pour interagir</value></data>
+  <data name="Movement request" xml:space="preserve"><value>Demande de déplacement</value></data>
+  <data name="Nearby teleport skipped" xml:space="preserve"><value>Téléportation proche ignorée</value></data>
+  <data name="No approach inside discovery trigger" xml:space="preserve"><value>Aucune approche dans la zone de découverte</value></data>
+  <data name="No final walking route reached the selected position." xml:space="preserve"><value>Aucun trajet final à pied n’a atteint la position choisie.</value></data>
+  <data name="Performed sightseeing emote" xml:space="preserve"><value>Emote du carnet d’exploration effectuée</value></data>
+  <data name="Planned flight rejected" xml:space="preserve"><value>Vol planifié refusé</value></data>
+  <data name="Planned mounted leg crosses a restricted subarea" xml:space="preserve"><value>Le tronçon à monture prévu traverse une sous-zone restreinte</value></data>
+  <data name="Planning again after a collision change" xml:space="preserve"><value>Recalcul du trajet après un changement de collision</value></data>
+  <data name="Planning failed" xml:space="preserve"><value>Échec de la planification</value></data>
+  <data name="Preparing Vesper Bay ticket" xml:space="preserve"><value>Préparation du billet pour la baie des Vêpres</value></data>
+  <data name="Preparing sightseeing emote" xml:space="preserve"><value>Préparation de l’emote du carnet d’exploration</value></data>
+  <data name="Preparing to walk to fishing stand" xml:space="preserve"><value>Préparation de la marche vers la position de pêche</value></data>
+  <data name="Preserving planned movement speed" xml:space="preserve"><value>Maintien de la vitesse de déplacement prévue</value></data>
+  <data name="Recording started" xml:space="preserve"><value>Enregistrement démarré</value></data>
+  <data name="Recording stopped" xml:space="preserve"><value>Enregistrement arrêté</value></data>
+  <data name="Replanning after leaving a restricted subarea" xml:space="preserve"><value>Recalcul du trajet après la sortie d’une sous-zone restreinte</value></data>
+  <data name="Replanning after underwater exit" xml:space="preserve"><value>Recalcul du trajet après la sortie de l’eau</value></data>
+  <data name="Replanning around a failed transition" xml:space="preserve"><value>Recalcul du trajet pour contourner un changement de zone échoué</value></data>
+  <data name="Replanning around an incomplete flight" xml:space="preserve"><value>Recalcul du trajet pour contourner un vol incomplet</value></data>
+  <data name="Replanning from the live arrival position" xml:space="preserve"><value>Recalcul du trajet depuis la position d’arrivée réelle</value></data>
+  <data name="Retrying after ground update" xml:space="preserve"><value>Nouvel essai après la mise à jour du sol</value></data>
+  <data name="Selected direct local route" xml:space="preserve"><value>Trajet local direct choisi</value></data>
+  <data name="Selected fishing stand" xml:space="preserve"><value>Position de pêche choisie</value></data>
+  <data name="Swimming beside the NPC" xml:space="preserve"><value>Nage près du PNJ</value></data>
+  <data name="Transfer" xml:space="preserve"><value>Transition</value></data>
+  <data name="Trying ground snap" xml:space="preserve"><value>Essai d’accrochage au sol</value></data>
+  <data name="Using the active warp NPC" xml:space="preserve"><value>Utilisation du PNJ de passage actif</value></data>
+  <data name="Visiting vista" xml:space="preserve"><value>Visite du lieu notoire</value></data>
+  <data name="Waiting for Vesper Bay arrival" xml:space="preserve"><value>En attente de l’arrivée à la baie des Vêpres</value></data>
+  <data name="Waiting for interaction target" xml:space="preserve"><value>En attente de la cible d’interaction</value></data>
+  <data name="Walking to fishing stand and applying saved facing" xml:space="preserve"><value>Marche vers la position de pêche et application de l’orientation enregistrée</value></data>
+  <data name="Zone and cache" xml:space="preserve"><value>Zone et cache</value></data>
+  <data name="Local stop requested" xml:space="preserve"><value>Arrêt local demandé</value></data>
+  <data name="Stuck" xml:space="preserve"><value>Bloqué</value></data>
+  <data name="Replan requested" xml:space="preserve"><value>Recalcul demandé</value></data>
+  <data name="Empty route" xml:space="preserve"><value>Trajet vide</value></data>
+  <data name="Route accepted" xml:space="preserve"><value>Trajet accepté</value></data>
+  <data name="Replay saved" xml:space="preserve"><value>Replay enregistré</value></data>
+  <data name="Saving replay..." xml:space="preserve"><value>Enregistrement du replay…</value></data>
+  <data name="No matching ground cache. Use /mtr reload to build it." xml:space="preserve"><value>Aucun cache du sol correspondant. Utilisez /mtr reload pour le générer.</value></data>
+  <data name="waiting for the mesh cache drive's free space" xml:space="preserve"><value>en attente d’espace libre sur le disque du cache des maillages</value></data>
+  <data name="Wait for the territory and stop active movement first." xml:space="preserve"><value>Attendez d’abord le territoire et arrêtez le déplacement en cours.</value></data>
+  <data name="Zone load requested. Missing or outdated data will be built." xml:space="preserve"><value>Chargement de la zone demandé. Les données absentes ou obsolètes seront générées.</value></data>
+  <data name="Ground generation is disabled here." xml:space="preserve"><value>La génération du sol est désactivée ici.</value></data>
+  <data name="Wait for the ground session to finish loading." xml:space="preserve"><value>Attendez la fin du chargement de la session du sol.</value></data>
+  <data name="Ground refresh requested. Checking the current layout for changes." xml:space="preserve"><value>Actualisation du sol demandée. Recherche de changements dans la disposition actuelle.</value></data>
+  <data name="A rebuild is already running." xml:space="preserve"><value>Une régénération est déjà en cours.</value></data>
+  <data name="Wait for the territory to load and stop active movement first." xml:space="preserve"><value>Attendez d’abord la fin du chargement du territoire et arrêtez le déplacement en cours.</value></data>
+  <data name="Select “Load or build zone data” or use /mtr reload before rebuilding." xml:space="preserve"><value>Choisissez « Charger ou générer les données de zone » ou utilisez /mtr reload avant de régénérer.</value></data>
+  <data name="Enable jumps before rebuilding transfers." xml:space="preserve"><value>Activez les sauts avant de régénérer les transitions.</value></data>
+  <data name="Building territory and flight, then ground" xml:space="preserve"><value>Génération du territoire et du vol, puis du sol</value></data>
+  <data name="Building territory and flight" xml:space="preserve"><value>Génération du territoire et du vol</value></data>
+  <data name="Regenerating transfers" xml:space="preserve"><value>Régénération des transitions</value></data>
+  <data name="Building ground and transfers" xml:space="preserve"><value>Génération du sol et des transitions</value></data>
+  <data name="Building ground" xml:space="preserve"><value>Génération du sol</value></data>
+  <data name="Rebuild interrupted by a zone or session change." xml:space="preserve"><value>Régénération interrompue par un changement de zone ou de session.</value></data>
+  <data name="Territory build failed." xml:space="preserve"><value>Échec de la génération du territoire.</value></data>
+  <data name="Territory and flight ready." xml:space="preserve"><value>Territoire et vol prêts.</value></data>
+  <data name="Ground rebuild skipped because the zone is busy." xml:space="preserve"><value>Régénération du sol ignorée, car la zone est occupée.</value></data>
+  <data name="Rebuild complete." xml:space="preserve"><value>Régénération terminée.</value></data>
+  <data name="Ground generation or cache write failed. See log." xml:space="preserve"><value>Échec de la génération du sol ou de l’écriture du cache. Consultez le journal.</value></data>
+  <data name="Rebuild stopped. Completed stages are retained." xml:space="preserve"><value>Régénération arrêtée. Les étapes terminées sont conservées.</value></data>
+  <data name="MappingTheRealm is already executing a route." xml:space="preserve"><value>MappingTheRealm exécute déjà un trajet.</value></data>
+  <data name="Discovery status unavailable." xml:space="preserve"><value>État de découverte indisponible.</value></data>
+  <data name="Character changed during exploration." xml:space="preserve"><value>Le personnage a changé pendant l’exploration.</value></data>
+  <data name="No matching zone cache. Use /mtr reload to build it or enable automatic building." xml:space="preserve"><value>Aucun cache de zone correspondant. Utilisez /mtr reload pour le générer ou activez la génération automatique.</value></data>
+  <data name="No local path reaches the target." xml:space="preserve"><value>Aucun chemin local n’atteint la cible.</value></data>
+  <data name="Local movement ended before arrival." xml:space="preserve"><value>Le déplacement local s’est terminé avant l’arrivée.</value></data>
+  <data name="Local movement is active. Stop it before starting travel." xml:space="preserve"><value>Un déplacement local est en cours. Arrêtez-le avant de commencer le voyage.</value></data>
+  <data name="Navigation unavailable." xml:space="preserve"><value>Navigation indisponible.</value></data>
+  <data name="Navigation was interrupted while the route was still active." xml:space="preserve"><value>La navigation a été interrompue alors que le trajet était encore actif.</value></data>
+  <data name="The local mesh failed to load." xml:space="preserve"><value>Le chargement du maillage local a échoué.</value></data>
+  <data name="Automatic zone loading is off. Use /mtr reload or enable &quot;Automatically load cached zone data&quot;." xml:space="preserve"><value>Le chargement automatique des zones est désactivé. Utilisez /mtr reload ou activez « Charger automatiquement les données de zone en cache ».</value></data>
+  <data name="Timed out waiting for the local mesh." xml:space="preserve"><value>Délai dépassé en attendant le maillage local.</value></data>
+  <data name="The teleport started zoning, but the destination did not become ready in time." xml:space="preserve"><value>La téléportation a commencé, mais la destination n’était pas prête à temps.</value></data>
+  <data name="The territory changed during local pathfinding." xml:space="preserve"><value>Le territoire a changé pendant la recherche de chemin locale.</value></data>
+  <data name="The shard menu did not offer the planned unlocked destination." xml:space="preserve"><value>Le menu de l’éthérite urbaine ne proposait pas la destination débloquée prévue.</value></data>
+  <data name="No sightseeing emote is defined for this destination." xml:space="preserve"><value>Aucune emote du carnet d’exploration n’est définie pour cette destination.</value></data>
+  <data name="The character did not land before the ground-only move." xml:space="preserve"><value>Le personnage n’a pas atterri avant le déplacement au sol.</value></data>
+  <data name="The dive did not enter underwater movement." xml:space="preserve"><value>La plongée n’a pas activé le déplacement sous l’eau.</value></data>
+  <data name="The next step would leave the current territory." xml:space="preserve"><value>L’étape suivante quitterait le territoire actuel.</value></data>
+  <data name="Housing wards are numbered 1 through 30." xml:space="preserve"><value>Les secteurs résidentiels sont numérotés de 1 à 30.</value></data>
+  <data name="Housing plots are numbered 1 through 60." xml:space="preserve"><value>Les parcelles résidentielles sont numérotées de 1 à 60.</value></data>
+  <data name="No route to the housing entrance." xml:space="preserve"><value>Aucun trajet vers l’entrée du quartier résidentiel.</value></data>
+  <data name="Origin changed. Refresh the route." xml:space="preserve"><value>L’origine a changé. Actualisez le trajet.</value></data>
+  <data name="Player unavailable." xml:space="preserve"><value>Joueur indisponible.</value></data>
+  <data name="The local player is not available." xml:space="preserve"><value>Le joueur local n’est pas disponible.</value></data>
+  <data name="The housing ward-selection window did not open." xml:space="preserve"><value>La fenêtre de choix du secteur résidentiel ne s’est pas ouverte.</value></data>
+  <data name="The residential-district transition did not finish." xml:space="preserve"><value>Le transfert vers le quartier résidentiel ne s’est pas terminé.</value></data>
+  <data name="The residential district gate did not start a transition." xml:space="preserve"><value>La porte du quartier résidentiel n’a pas lancé de transfert.</value></data>
+  <data name="Player did not become ready for movement." xml:space="preserve"><value>Le joueur n’était pas prêt à se déplacer.</value></data>
+  <data name="The character did not dismount for this unmounted route." xml:space="preserve"><value>Le personnage n’est pas descendu de monture pour ce trajet sans monture.</value></data>
+  <data name="The character did not land at the interaction approach within 10 seconds." xml:space="preserve"><value>Le personnage n’a pas atterri au point d’interaction en moins de 10 secondes.</value></data>
+  <data name="The interaction descent stalled and no reachable alternate landing spot was found." xml:space="preserve"><value>La descente vers la cible d’interaction s’est bloquée et aucun autre point d’atterrissage accessible n’a été trouvé.</value></data>
+  <data name="The final approach needs the destination's live navigation data." xml:space="preserve"><value>L’approche finale nécessite les données de navigation en direct de la destination.</value></data>
+  <data name="The player left a movement-restricted subarea." xml:space="preserve"><value>Le joueur a quitté une sous-zone à déplacement restreint.</value></data>
+  <data name="mounting is unavailable" xml:space="preserve"><value>impossible d’utiliser une monture</value></data>
+  <data name="the mount did not arrive within 10 seconds" xml:space="preserve"><value>la monture n’est pas arrivée en moins de 10 secondes</value></data>
+  <data name="Walking is faster than teleporting." xml:space="preserve"><value>Marcher est plus rapide que se téléporter.</value></data>
+  <data name="The approach is shorter than the minimum teleport distance." xml:space="preserve"><value>L’approche est plus courte que la distance minimale de téléportation.</value></data>
+  <data name="The requested residence is unavailable on this world." xml:space="preserve"><value>La résidence demandée est indisponible sur ce Monde.</value></data>
+  <data name="The requested entrance is not loaded." xml:space="preserve"><value>L’entrée demandée n’est pas chargée.</value></data>
+  <data name="A dialog was already open before entry." xml:space="preserve"><value>Un dialogue était déjà ouvert avant l’entrée.</value></data>
+  <data name="Could not interact with the residential entrance." xml:space="preserve"><value>Impossible d’interagir avec l’entrée de la résidence.</value></data>
+  <data name="No owned apartment in the requested building." xml:space="preserve"><value>Vous ne possédez aucun appartement dans l’immeuble demandé.</value></data>
+  <data name="No estate hall exists on this plot." xml:space="preserve"><value>Aucune maison n’est construite sur cette parcelle.</value></data>
+  <data name="This estate is closed to visitors." xml:space="preserve"><value>Cette maison est fermée aux visiteurs.</value></data>
+  <data name="This apartment is closed to visitors." xml:space="preserve"><value>Cet appartement est fermé aux visiteurs.</value></data>
+  <data name="No such apartment page." xml:space="preserve"><value>Cette page d’appartements n’existe pas.</value></data>
+  <data name="The confirmation does not match the requested residence." xml:space="preserve"><value>La confirmation ne correspond pas à la résidence demandée.</value></data>
+  <data name="The character or screen did not become ready to start teleporting." xml:space="preserve"><value>Le personnage ou l’écran n’était pas prêt à lancer la téléportation.</value></data>
+  <data name="The client does not allow a teleport from the current area or state." xml:space="preserve"><value>Le client n’autorise pas la téléportation depuis la zone ou l’état actuel.</value></data>
+  <data name="The character entered combat before the teleport completed." xml:space="preserve"><value>Le personnage est entré en combat avant la fin de la téléportation.</value></data>
+  <data name="The game rejected the teleport because the character was occupied." xml:space="preserve"><value>Le jeu a refusé la téléportation, car le personnage était occupé.</value></data>
+  <data name="The teleport cast was interrupted before completion." xml:space="preserve"><value>L’incantation de la téléportation a été interrompue avant la fin.</value></data>
+  <data name="Travel to your Island Sanctuary requires being on your home world." xml:space="preserve"><value>Pour rejoindre votre Félicité insulaire, vous devez être sur votre Monde d’origine.</value></data>
+  <data name="The Occult Crescent entrance menu did not open." xml:space="preserve"><value>Le menu d’entrée de l’île de Lunule ne s’est pas ouvert.</value></data>
+  <data name="The Foundation aetheryte menu did not offer travel to the Firmament." xml:space="preserve"><value>Le menu de l’éthérite de L’Assise ne proposait pas le voyage vers Azurée.</value></data>
+  <data name="Return could not be used." xml:space="preserve"><value>Impossible d’utiliser Rapatriement.</value></data>
+  <data name="Return did not complete." xml:space="preserve"><value>Rapatriement n’a pas abouti.</value></data>
+  <data name="The cosmic exploration transport did not start or finish in time." xml:space="preserve"><value>Le transport de l’exploration cosmique n’a pas démarré ou ne s’est pas terminé à temps.</value></data>
+  <data name="The Vesper Bay ticket could not be used." xml:space="preserve"><value>Impossible d’utiliser le billet pour la baie des Vêpres.</value></data>
+  <data name="No Vesper Bay aetheryte ticket is available." xml:space="preserve"><value>Aucun billet de transport éthéré pour la baie des Vêpres n’est disponible.</value></data>
+  <data name="No nearby landing connects to the vista on the ground mesh." xml:space="preserve"><value>Aucun point d’atterrissage proche n’est relié au lieu notoire sur le maillage du sol.</value></data>
+  <data name="MTR could not verify both the flight to a nearby landing and the ground route from there." xml:space="preserve"><value>MTR n’a pas pu vérifier à la fois le vol vers un point d’atterrissage proche et le trajet au sol à partir de celui-ci.</value></data>
+  <data name="The dive ended outside the vista." xml:space="preserve"><value>La plongée s’est terminée hors du lieu notoire.</value></data>
+  <data name="No reachable mender was found by MappingTheRealm." xml:space="preserve"><value>MappingTheRealm n’a trouvé aucun réparateur accessible.</value></data>
+  <data name="No reachable innkeeper was found." xml:space="preserve"><value>Aucun aubergiste accessible n’a été trouvé.</value></data>
+  <data name="You must join a Grand Company first." xml:space="preserve"><value>Vous devez d’abord rejoindre une grande compagnie.</value></data>
+  <data name="Use the Travel tab to choose a ward for this map flag." xml:space="preserve"><value>Utilisez l’onglet Voyage pour choisir un secteur pour ce drapeau.</value></data>
+  <data name="Log in before using World Visit." xml:space="preserve"><value>Connectez-vous avant d’utiliser le voyage inter-Monde.</value></data>
+  <data name="World Visit stopped." xml:space="preserve"><value>Voyage inter-Monde arrêté.</value></data>
+  <data name="Close the open dialog before starting World Visit." xml:space="preserve"><value>Fermez le dialogue ouvert avant de lancer le voyage inter-Monde.</value></data>
+  <data name="The character left the World Visit aetheryte." xml:space="preserve"><value>Le personnage s’est éloigné de l’éthérite du voyage inter-Monde.</value></data>
+  <data name="Load the current territory navmesh before collecting walk reachability." xml:space="preserve"><value>Chargez le maillage du territoire actuel avant de collecter l’accessibilité à pied.</value></data>
+  <data name="This territory has no walk connections to collect." xml:space="preserve"><value>Ce territoire n’a aucune liaison à pied à collecter.</value></data>
+  <data name="The territory changed during walk reachability collection." xml:space="preserve"><value>Le territoire a changé pendant la collecte de l’accessibilité à pied.</value></data>
+  <data name="This recording has no reproducible destination." xml:space="preserve"><value>Cet enregistrement n’a pas de destination reproductible.</value></data>
+  <data name="Choose an MTR replay ZIP containing route.json." xml:space="preserve"><value>Choisissez un ZIP de replay MTR contenant route.json.</value></data>
+  <data name="Unsupported or incomplete route.json." xml:space="preserve"><value>route.json incomplet ou non pris en charge.</value></data>
+  <data name="Replay ZIP exceeds 128 MiB." xml:space="preserve"><value>Le ZIP de replay dépasse 128 MiB.</value></data>
+  <data name="Choose a circle or convex polygon and at least one movement mode." xml:space="preserve"><value>Choisissez un cercle ou un polygone convexe et au moins un mode de déplacement.</value></data>
+  <data name="Select distinct corners in order around a convex polygon." xml:space="preserve"><value>Sélectionnez des sommets distincts dans l’ordre autour d’un polygone convexe.</value></data>
+  <data name="Choose a local mesh directory." xml:space="preserve"><value>Choisissez un dossier local pour les maillages.</value></data>
+  <data name="Build or enable the ground mesh in this territory first." xml:space="preserve"><value>Générez ou activez d’abord le maillage du sol dans ce territoire.</value></data>
+  <data name="Could not reach the selected fishing stand." xml:space="preserve"><value>Impossible d’atteindre la position de pêche choisie.</value></data>
+  <data name="Movement stopped before reaching the fishing stand." xml:space="preserve"><value>Le déplacement s’est arrêté avant d’atteindre la position de pêche.</value></data>
+  <data name="Local movement is busy or disabled." xml:space="preserve"><value>Le déplacement local est occupé ou désactivé.</value></data>
+  <data name="No ground fishing cache for this zone." xml:space="preserve"><value>Aucun cache de pêche au sol pour cette zone.</value></data>
+  <data name="Fishing requires a completed ground cache for the current zone." xml:space="preserve"><value>La pêche nécessite un cache du sol complet pour la zone actuelle.</value></data>
+  <data name="Fishing areas changed while preparing stands." xml:space="preserve"><value>Les zones de pêche ont changé pendant la préparation des positions.</value></data>
+  <data name="Territory data is unavailable." xml:space="preserve"><value>Les données du territoire sont indisponibles.</value></data>
+  <data name="Territory data unavailable." xml:space="preserve"><value>Données du territoire indisponibles.</value></data>
+  <data name="Fishing Log data is unavailable." xml:space="preserve"><value>Les données du carnet de pêche sont indisponibles.</value></data>
+  <data name="No indexed approach for this aetheryte." xml:space="preserve"><value>Aucune approche indexée pour cette éthérite.</value></data>
+  <data name="The flight map is not loaded." xml:space="preserve"><value>La carte de vol n’est pas chargée.</value></data>
+  <data name="Cannot load MappingTheRealm settings. The existing file was left intact." xml:space="preserve"><value>Impossible de charger les réglages de MappingTheRealm. Le fichier existant n’a pas été modifié.</value></data>
+  <data name="Dalamud" xml:space="preserve"><value>Dalamud</value></data>
+  <data name="Knight" xml:space="preserve"><value>Knight</value></data>
+  <data name="Punish" xml:space="preserve"><value>Punish</value></data>
+  <data name="Walkable grid" xml:space="preserve"><value>Grille praticable</value></data>
+  <data name="Moving to {0}" xml:space="preserve"><value>Déplacement vers {0}</value></data>
+  <data name="Teleporting to {0}" xml:space="preserve"><value>Téléportation vers {0}</value></data>
+  <data name="Changing area to {0}" xml:space="preserve"><value>Changement de zone vers {0}</value></data>
+  <data name="Using aethernet to {0}" xml:space="preserve"><value>Réseau urbain vers {0}</value></data>
+  <data name="Using warp to {0}" xml:space="preserve"><value>Passage vers {0}</value></data>
+  <data name="Using chocobo porter to {0}" xml:space="preserve"><value>Porteur chocobo vers {0}</value></data>
+  <data name="Using portal to {0}" xml:space="preserve"><value>Portail vers {0}</value></data>
+  <data name="Travelling to the moon to {0}" xml:space="preserve"><value>Voyage vers la lune : {0}</value></data>
+  <data name="Taking scripted ride to {0}" xml:space="preserve"><value>Transport scripté vers {0}</value></data>
+  <data name="Returning to base to {0}" xml:space="preserve"><value>Retour à la base : {0}</value></data>
+  <data name="Planned route ({0} legs)" xml:space="preserve"><value>Trajet planifié ({0} tronçons)</value></data>
+  <data name="Leg {0} complete" xml:space="preserve"><value>Tronçon {0} terminé</value></data>
+  <data name="Leg {0} interrupted" xml:space="preserve"><value>Tronçon {0} interrompu</value></data>
+  <data name="Dismounting at {0}" xml:space="preserve"><value>Descente de monture à {0}</value></data>
+  <data name="Could not visit {0}" xml:space="preserve"><value>Impossible de visiter {0}</value></data>
+  <data name="Stop {0} of {1}" xml:space="preserve"><value>Arrêt {0} sur {1}</value></data>
+  <data name="Opening World Visit for {0}" xml:space="preserve"><value>Ouverture du voyage inter-Monde pour {0}</value></data>
+  <data name="Waiting for World Visit to {0}" xml:space="preserve"><value>En attente du voyage inter-Monde vers {0}</value></data>
+  <data name="Step {0}/{1} ({2}, {3} -&gt; {4}): {5}" xml:space="preserve"><value>Étape {0}/{1} ({2}, {3} -&gt; {4}) : {5}</value></data>
+  <data name="No MappingTheRealm route was found to {0}." xml:space="preserve"><value>Aucun trajet MappingTheRealm n’a été trouvé vers {0}.</value></data>
+  <data name="No complete walking path reaches exit {0} from the current position." xml:space="preserve"><value>Aucun chemin à pied complet n’atteint la sortie {0} depuis la position actuelle.</value></data>
+  <data name="No complete flight path reaches {0} from {1}." xml:space="preserve"><value>Aucun chemin de vol complet n’atteint {0} depuis {1}.</value></data>
+  <data name="No verified landing spot with a short walk to NPC {0} was reachable." xml:space="preserve"><value>Aucun point d’atterrissage vérifié à courte distance de marche du PNJ {0} n’était accessible.</value></data>
+  <data name="Reached the approach, but target {0} was missing or untargetable after 5 seconds." xml:space="preserve"><value>Point d’approche atteint, mais la cible {0} était absente ou non ciblable après 5 secondes.</value></data>
+  <data name="The player changed territory to {0} before reaching the waypoint in {1}." xml:space="preserve"><value>Le joueur est passé dans le territoire {0} avant d’atteindre le point de passage dans {1}.</value></data>
+  <data name="The player arrived in {0} during the teleport step." xml:space="preserve"><value>Le joueur est arrivé dans {0} pendant l’étape de téléportation.</value></data>
+  <data name="local navigation did not accept a move to {0} within 30 seconds." xml:space="preserve"><value>La navigation locale n’a pas accepté de déplacement vers {0} en moins de 30 secondes.</value></data>
+  <data name="Warp {0} is unavailable. Object {1} was missing or untargetable at the approach." xml:space="preserve"><value>Le passage {0} est indisponible. L’objet {1} était absent ou non ciblable au point d’approche.</value></data>
+  <data name="Warp {0} showed an unexpected confirmation prompt." xml:space="preserve"><value>Le passage {0} a affiché une demande de confirmation inattendue.</value></data>
+  <data name="The game rejected warp {0} because the player was too far away." xml:space="preserve"><value>Le jeu a refusé le passage {0}, car le joueur était trop loin.</value></data>
+  <data name="Aethernet {0} -&gt; {1} did not transition." xml:space="preserve"><value>Le réseau urbain {0} -&gt; {1} n’a pas déclenché de transfert.</value></data>
+  <data name="The Aethernet menu did not open for crystal {0}.{1}" xml:space="preserve"><value>Le menu du réseau urbain ne s’est pas ouvert pour le cristal {0}.{1}</value></data>
+  <data name="Could not select destination {0} in the Aethernet menu for crystal {1}." xml:space="preserve"><value>Impossible de choisir la destination {0} dans le menu du réseau urbain pour le cristal {1}.</value></data>
+  <data name="The shard {0} is still out of interaction range after approaching." xml:space="preserve"><value>L’éthérite urbaine {0} est encore hors de portée d’interaction après l’approche.</value></data>
+  <data name="Could not reach ground within {0} yalms of {1} after {2} route attempt(s) from {3} ground candidate(s)." xml:space="preserve"><value>Impossible d’atteindre un sol à moins de {0} yalms de {1} après {2} tentative(s) de trajet parmi {3} sol(s) candidat(s).</value></data>
+  <data name="No reachable {0} was found by MappingTheRealm." xml:space="preserve"><value>MappingTheRealm n’a trouvé aucune destination accessible de ce type : {0}.</value></data>
+  <data name="No navigable ground was found near the map flag in {0} at X {1}, Z {2}." xml:space="preserve"><value>Aucun sol praticable n’a été trouvé près du drapeau dans {0} en X {1}, Z {2}.</value></data>
+  <data name="No partial walking route makes progress toward {0}." xml:space="preserve"><value>Aucun trajet partiel à pied ne permet de se rapprocher de {0}.</value></data>
+  <data name="The live position in {0} is unavailable." xml:space="preserve"><value>La position en direct dans {0} est indisponible.</value></data>
+  <data name="Could not leave {0} to start the route." xml:space="preserve"><value>Impossible de quitter {0} pour commencer le trajet.</value></data>
+  <data name="No exit is unlocked in {0}." xml:space="preserve"><value>Aucune sortie n’est débloquée dans {0}.</value></data>
+  <data name="No housing entrance is unlocked for {0}." xml:space="preserve"><value>Aucune entrée de quartier résidentiel n’est débloquée pour {0}.</value></data>
+  <data name="The game did not enter {0}, ward {1}." xml:space="preserve"><value>Le jeu n’a pas effectué l’entrée dans {0}, secteur {1}.</value></data>
+  <data name="No route from the estimated ward {0} arrival to this point." xml:space="preserve"><value>Aucun trajet entre l’arrivée estimée au secteur {0} et ce point.</value></data>
+  <data name="No route to stop {0}." xml:space="preserve"><value>Aucun trajet vers l’arrêt {0}.</value></data>
+  <data name="No cached walk to stop {0}. Recheck after entering this zone." xml:space="preserve"><value>Aucun chemin à pied en cache vers l’arrêt {0}. Vérifiez à nouveau une fois dans cette zone.</value></data>
+  <data name="No cast-checked positions were found for {0}." xml:space="preserve"><value>Aucune position vérifiée par lancer n’a été trouvée pour {0}.</value></data>
+  <data name="None of the attempted fishing stands for {0} could be reached." xml:space="preserve"><value>Aucune des positions de pêche essayées pour {0} n’a pu être atteinte.</value></data>
+  <data name="The approach ended outside the walkable area at {0}." xml:space="preserve"><value>L’approche s’est terminée hors de la zone praticable à {0}.</value></data>
+  <data name="The character did not land and dismount at {0}." xml:space="preserve"><value>Le personnage n’a pas atterri ni quitté sa monture à {0}.</value></data>
+  <data name="Arrived, but {0} was unavailable." xml:space="preserve"><value>Arrivée effectuée, mais {0} était indisponible.</value></data>
+  <data name="The game rejected {0} at {1}." xml:space="preserve"><value>Le jeu a refusé l’emote {0} ({1}).</value></data>
+  <data name="Could not reach a verified position inside {0}." xml:space="preserve"><value>Impossible d’atteindre une position vérifiée à l’intérieur de {0}.</value></data>
+  <data name="{0} regions still undiscovered. No more candidate positions." xml:space="preserve"><value>{0} régions encore inexplorées. Plus aucune position candidate.</value></data>
+  <data name="{0} is outside the region reachable through in-game World Visit." xml:space="preserve"><value>{0} est hors de la région accessible par le voyage inter-Monde en jeu.</value></data>
+  <data name="{0} is disabled in the World Visit menu." xml:space="preserve"><value>{0} est désactivé dans le menu du voyage inter-Monde.</value></data>
+  <data name="{0} No alternative route was found to {1}." xml:space="preserve"><value>{0} Aucun autre trajet n’a été trouvé vers {1}.</value></data>
+  <data name="{0}/{1} confirmed. No log credit after two attempts for {2}." xml:space="preserve"><value>{0}/{1} confirmés. Aucun ajout au carnet après deux tentatives pour {2}.</value></data>
+  <data name="{0}/{1} confirmed" xml:space="preserve"><value>{0}/{1} confirmés</value></data>
+  <data name="No jump to {0} found" xml:space="preserve"><value>Aucun saut vers {0} trouvé</value></data>
+  <data name="Recording {0}" xml:space="preserve"><value>Enregistrement {0}</value></data>
+  <data name="Building meshes {0} of {1}" xml:space="preserve"><value>Génération des maillages {0} sur {1}</value></data>
+  <data name="Ready, {0} of {1} tiles non-empty, {2} s; walking ready after {3} s; jumps off" xml:space="preserve"><value>Prêt, {0} tuiles non vides sur {1}, {2} s ; marche prête après {3} s ; sauts désactivés</value></data>
+  <data name="Ready, {0} of {1} tiles non-empty, {2} s; walking ready after {3} s" xml:space="preserve"><value>Prêt, {0} tuiles non vides sur {1}, {2} s ; marche prête après {3} s</value></data>
+  <data name="Walking ready after {0} s; jumps off" xml:space="preserve"><value>Marche prête après {0} s ; sauts désactivés</value></data>
+  <data name="Walking ready after {0} s; jumps wave {1}, {2} polygons" xml:space="preserve"><value>Marche prête après {0} s ; vague de sauts {1}, {2} polygones</value></data>
+  <data name="Walking ready after {0} s; jumps {1} of {2}" xml:space="preserve"><value>Marche prête après {0} s ; sauts {1} sur {2}</value></data>
+  <data name="meshes {0} of {1}" xml:space="preserve"><value>maillages {0} sur {1}</value></data>
+  <data name="jumps wave {0}" xml:space="preserve"><value>vague de sauts {0}</value></data>
+  <data name="jumps {0} of {1}" xml:space="preserve"><value>sauts {0} sur {1}</value></data>
+  <data name="Stopped by movement input" xml:space="preserve"><value>Arrêté par une commande de déplacement</value></data>
+  <data name="Movement input stopped the path (&quot;Cancel on manual movement&quot; is on)." xml:space="preserve"><value>Une commande de déplacement a arrêté le trajet (« Annuler en cas de déplacement manuel » est activé).</value></data>
 </root>

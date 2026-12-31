@@ -98,6 +98,7 @@ internal sealed partial class RouteExecutor : IDisposable
         MappingTheRealmCore.Configure(configuration);
         movementConfiguration = configuration;
         localNavigation.UseJumps = configuration.UseJumps;
+        localNavigation.JumpsRequested = configuration.JumpsRequested;
         mountId = configuration.MountId;
         useMountRoulette = configuration.UseMountRoulette;
         useFlight = configuration.UseMount && configuration.UseFlight;
@@ -212,7 +213,7 @@ internal sealed partial class RouteExecutor : IDisposable
 
     internal async Task PathToAreaAsync(uint territoryId, Vector3 center, float radius, bool includeHeight, CancellationToken token,
         bool vista = false, bool landForEmote = false, bool landAndDismount = false, ExploreBox? discovery = null,
-        bool interactionApproach = false, bool groundSnap = false)
+        bool interactionApproach = false, bool groundSnap = false, bool retried = false)
     {
         if (!float.IsFinite(radius) || radius <= 0)
             throw new ArgumentOutOfRangeException(nameof(radius), radius, "Radius must be finite and positive.");
@@ -250,6 +251,8 @@ internal sealed partial class RouteExecutor : IDisposable
             return InRange(current);
         }
 
+        var stopVersion = Volatile.Read(ref routeStopVersion);
+        var updates = await localNavigation.RefreshCollision("route start", token).ConfigureAwait(false);
         DateTime meshWait = default;
         Vector3? diveGoal = null;
         Vector3[]? candidates;
@@ -320,7 +323,7 @@ internal sealed partial class RouteExecutor : IDisposable
         if (vista) localNavigation.SetVistaTargets(candidates);
         if (vista && useFlight && candidates.Length > 0 &&
             await Svc.Framework.RunOnFrameworkThread(() => TravelPlayer.CanFly).WaitAsync(token) &&
-            await localNavigation.VistaLandings(candidates, new(center, radius), token).ConfigureAwait(false) is { } landings)
+            await localNavigation.VistaLandings(candidates, new(center, radius), PlanningOptions.JumpsRequested, token).ConfigureAwait(false) is { } landings)
         {
             var crossingRoute = landings.FirstOrDefault().Crossing;
             localNavigation.SetVistaCrossing(crossingRoute);
@@ -398,12 +401,11 @@ internal sealed partial class RouteExecutor : IDisposable
                     goal = alternate;
                 else if (!landed)
                 {
-                    var settings = Navigation.NavigationPreferences.Current.Ground;
                     const string reason = "Mounts cannot land at this vista. ";
                     throw new InvalidOperationException(reason + (landings.Length == 0
                         ? "No nearby landing connects to the vista on the ground mesh."
                         : "MTR could not verify both the flight to a nearby landing and the ground route from there.") +
-                        (settings.AllowJumps ? "" : " Jumps are disabled."));
+                        (PlanningOptions.PlansJumps ? "" : " Jumps are disabled."));
                 }
             }
 
@@ -515,6 +517,14 @@ internal sealed partial class RouteExecutor : IDisposable
             if (await TryCandidateAsync(point).ConfigureAwait(false)) return;
         }
 
+        if (!retried && await localNavigation.RefreshCollision("no route", token).ConfigureAwait(false) != updates &&
+            stopVersion == Volatile.Read(ref routeStopVersion))
+        {
+            RecordRouteActivity("Planning again after a collision change", $"Area at {center}");
+            await PathToAreaAsync(territoryId, center, radius, includeHeight, token, vista, landForEmote, landAndDismount, discovery,
+                interactionApproach, groundSnap, retried: true).ConfigureAwait(false);
+            return;
+        }
         throw new AreaRouteNotFoundException($"Could not reach ground within {radius} yalms of {center} after {attempts} route attempt(s) from {candidates.Length} ground candidate(s).");
     }
 
@@ -813,10 +823,11 @@ internal sealed partial class RouteExecutor : IDisposable
         uint diveArrival = 0;
         var stopVersion = Volatile.Read(ref routeStopVersion);
         TaskCompletionSource<uint>? completion = null;
-        routeFlightChecks = new FlightRouteChecks(rejectedFlights)
+        FlightRouteChecks NewChecks() => new(rejectedFlights)
         {
             InteractionRadius = terminalInteractableBaseId == 0 ? null : WalkingPathValidation.UnloadedApproachRadius(terminalInteractableRange)
         };
+        routeFlightChecks = NewChecks();
         sprintReservations = new SprintReservations();
         routeFlightToken = token;
         try
@@ -833,13 +844,26 @@ internal sealed partial class RouteExecutor : IDisposable
                     var excluded = unavailable?.UnavailableWarp ?? ((ulong)diveArrival << 32);
                     var planning = System.Diagnostics.Stopwatch.StartNew();
                     RecordRouteActivity("Planning route", $"From {TerritoryLabels.ForLog(from)} {start} to {destination}");
-                    initialFlight = null;
-                    plannedWalk = null;
-                    routeFlightChecks.FailedDirect = null;
-                    routeFlightChecks.TeleportArrival = teleportArrival;
                     var (source, origin) = (from, start);
-                    var planned = await SprintWaitFilter.PlanAsync(routeFlightChecks, () => begin(source, origin, excluded))
-                        .ConfigureAwait(false);
+                    Task<bool> PlanAsync()
+                    {
+                        measuredConnections.Clear();
+                        routeFlightChecks.WarpCrossings.Clear();
+                        initialFlight = null;
+                        plannedWalk = null;
+                        routeFlightChecks.FailedDirect = null;
+                        routeFlightChecks.TeleportArrival = teleportArrival;
+                        return SprintWaitFilter.PlanAsync(routeFlightChecks, () => begin(source, origin, excluded));
+                    }
+                    var collision = await localNavigation.RefreshCollision("route start", token).ConfigureAwait(false);
+                    var planned = await PlanAsync().ConfigureAwait(false);
+                    if (!planned && await localNavigation.RefreshCollision("no route", token).ConfigureAwait(false) != collision &&
+                        stopVersion == Volatile.Read(ref routeStopVersion))
+                    {
+                        RecordRouteActivity("Planning again after a collision change", destination);
+                        routeFlightChecks = NewChecks();
+                        planned = await PlanAsync().ConfigureAwait(false);
+                    }
                     Svc.Log.Information("MappingTheRealm {Planning:l} took {PlanningMs:F1} ms from {From:l} to {Destination:l}: {Outcome:l}",
                         excluded == 0 && failedArrival is null ? "planning" : "replanning", planning.Elapsed.TotalMilliseconds,
                         TerritoryLabels.ForLog(from), destination, planned ? "route found" : "no route");
@@ -893,6 +917,7 @@ internal sealed partial class RouteExecutor : IDisposable
         finally
         {
             if (ReferenceEquals(routeCompletion, completion)) routeCompletion = null;
+            measuredConnections.Clear();
             routeFlightChecks = null;
             initialFlight = null;
             plannedWalk = null;

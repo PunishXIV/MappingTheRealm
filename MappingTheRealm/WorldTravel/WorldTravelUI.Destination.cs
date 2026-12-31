@@ -13,7 +13,7 @@ internal enum DestinationKind { MapFlag, Zone, Coordinates, Housing }
 internal sealed partial class WorldTravelUI
 {
     private static readonly string[] AllKindLabels = ["Map flag", "Zone", "Coordinates", "Housing"];
-    private ReadOnlySpan<string> KindLabels => service.Shared.ShowWorldAndHousingUI ? AllKindLabels : AllKindLabels.AsSpan(0, (int)DestinationKind.Housing);
+    private ReadOnlySpan<string> KindLabels => Array.ConvertAll(AllKindLabels, L.T).AsSpan(0, service.Shared.ShowWorldAndHousingUI ? AllKindLabels.Length : (int)DestinationKind.Housing);
     private DestinationKind destinationKind;
 
     internal DestinationKind Destination => destinationKind;
@@ -35,7 +35,7 @@ internal sealed partial class WorldTravelUI
         {
             case DestinationKind.MapFlag:
                 if (UseMapFlag()) RequestSelectedDestination(execute);
-                else _message = "No map flag is set.";
+                else _message = L.T("No map flag is set.");
                 break;
             case DestinationKind.Housing:
                 var district = HousingTerritories[_housingDistrict];
@@ -80,7 +80,7 @@ internal sealed partial class WorldTravelUI
         switch (destinationKind)
         {
             case DestinationKind.MapFlag:
-                Label("Target");
+                Label(L.T("Target"));
                 var start = ImGui.GetCursorScreenPos();
                 var size = new Vector2(ImGui.GetContentRegionAvail().X, ImGui.GetFrameHeight());
                 var draw = ImGui.GetWindowDrawList();
@@ -94,39 +94,39 @@ internal sealed partial class WorldTravelUI
                     draw.AddText(new Vector2(start.X + Px(26) + ImGui.CalcTextSize(name).X + Px(8), textY), U32(Text4),
                         $"{flag.Position.X:F1}, {flag.Position.Z:F1}");
                 }
-                else draw.AddText(new Vector2(start.X + Px(26), textY), U32(Text4), "No map flag set. Place one on the map.");
+                else draw.AddText(new Vector2(start.X + Px(26), textY), U32(Text4), L.T("No map flag set. Place one on the map."));
                 ImGui.Dummy(size);
                 break;
             case DestinationKind.Zone:
-                Label("Target");
+                Label(L.T("Target"));
                 ZoneButton(ImGui.GetContentRegionAvail().X);
                 break;
             case DestinationKind.Coordinates:
-                Label("Target");
+                Label(L.T("Target"));
                 ZoneButton(ImGui.GetContentRegionAvail().X);
-                Label("Position");
+                Label(L.T("Position"));
                 var icon = ImGui.GetFrameHeight();
                 var field = (ImGui.GetContentRegionAvail().X - 2 * icon - 4 * Px(3)) / 3;
                 Coordinate("##x", ref _position.X, "X", field);
                 Coordinate("##y", ref _position.Y, "Y (height)", field);
                 Coordinate("##z", ref _position.Z, "Z", field);
-                if (IconButton("##here", FontAwesomeIcon.Crosshairs, "Use current position", size: icon / ImGuiHelpersScale)) UseCurrentPosition();
+                if (IconButton("##here", FontAwesomeIcon.Crosshairs, L.T("Use current position"), size: icon / ImGuiHelpersScale)) UseCurrentPosition();
                 ImGui.SameLine();
-                if (IconButton("##flag", FontAwesomeIcon.Flag, "Use map flag", size: icon / ImGuiHelpersScale) && !UseMapFlag()) _message = "No map flag is set.";
+                if (IconButton("##flag", FontAwesomeIcon.Flag, L.T("Use map flag"), size: icon / ImGuiHelpersScale) && !UseMapFlag()) _message = L.T("No map flag is set.");
                 break;
             case DestinationKind.Housing:
-                Label("District");
+                Label(L.T("District"));
                 ImGui.SetNextItemWidth(ImGui.GetContentRegionAvail().X);
                 using (var combo = ImRaii.Combo("##district", TravelTerritories.TerritoryName(HousingTerritories[_housingDistrict])))
                     if (combo)
                         for (var i = 0; i < HousingTerritories.Length; ++i)
                             if (ImGui.Selectable(TravelTerritories.TerritoryName(HousingTerritories[i]), i == _housingDistrict))
                                 _housingDistrict = i;
-                Label("Ward");
-                Small("##ward", ref _housingWard, "Ward 1-30");
-                ImGui.TextColored(Text3, "Plot");
+                Label(L.T("Ward"));
+                Small("##ward", ref _housingWard, L.T("Ward 1-30"));
+                ImGui.TextColored(Text3, L.T("Plot"));
                 ImGui.SameLine(0, Px(6));
-                Small("##plot", ref _housingPlot, "Plot 1-60, or 0 for the ward entrance");
+                Small("##plot", ref _housingPlot, L.T("Plot 1-60, or 0 for the ward entrance"));
                 ImGui.NewLine();
                 break;
         }
@@ -136,9 +136,9 @@ internal sealed partial class WorldTravelUI
 
     private void ZoneButton(float width)
     {
-        var label = _territory == 0 ? "Choose a zone"
+        var label = _territory == 0 ? L.T("Choose a zone")
             : TravelTerritories.IsHousing(_territory) && _destinationWard is >= 1 and <= 30
-                ? $"{TravelTerritories.TerritoryName(_territory)} · ward {_destinationWard}"
+                ? L.F($"{TravelTerritories.TerritoryName(_territory)} · ward {_destinationWard}")
                 : TravelTerritories.TerritoryName(_territory);
         if (UiWidgets.Button($"{label}##zone", ButtonKind.Normal, width, ImGui.GetFrameHeight())) ImGui.OpenPopup("##zones");
         using var popup = ImRaii.Popup("##zones");
@@ -148,8 +148,8 @@ internal sealed partial class WorldTravelUI
         if (TravelTerritories.IsHousing(_territory))
         {
             ImGui.SetNextItemWidth(Px(80));
-            ImGui.InputInt("Ward##Destination", ref _destinationWard);
-            if (_destinationWard is < 1 or > 30) ImGui.TextColored(Text4, "Choose a ward from 1 to 30.");
+            ImGui.InputInt(L.T("Ward") + "##Destination", ref _destinationWard);
+            if (_destinationWard is < 1 or > 30) ImGui.TextColored(Text4, L.T("Choose a ward from 1 to 30."));
         }
     }
 

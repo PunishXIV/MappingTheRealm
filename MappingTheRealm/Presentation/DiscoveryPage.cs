@@ -29,7 +29,7 @@ internal sealed partial class DiscoveryPage(TravelHost travel, DiscoveryKind kin
         var data = catalog ??= Task.Run(() => DiscoveryCatalog.Read(Svc.Data.GameData, kind));
         if (!data.IsCompletedSuccessfully)
         {
-            ImGui.TextWrapped(data.Exception?.GetBaseException().Message ?? "Loading destinations…");
+            ImGui.TextWrapped(L.Message(data.Exception?.GetBaseException().Message) ?? L.T("Loading destinations…"));
             return;
         }
         var player = Svc.Objects.LocalPlayer;
@@ -42,25 +42,25 @@ internal sealed partial class DiscoveryPage(TravelHost travel, DiscoveryKind kin
         };
 
         if (trip is { IsFaulted: true })
-            ImGui.TextWrapped(trip.Exception!.GetBaseException().Message);
-        else if (batchStatus is { } status && trip is { IsCanceled: false }) ImGui.TextWrapped(status);
+            ImGui.TextWrapped(L.Message(trip.Exception!.GetBaseException().Message));
+        else if (batchStatus is { } status && trip is { IsCanceled: false }) ImGui.TextWrapped(L.Message(status));
         else if (trip is { IsCompletedSuccessfully: true, Result: true } && visiting is { } vista)
             ImGui.TextWrapped(Completed(vista) == true
-                ? $"{vista.Name} is in your sightseeing log. Performed {vista.Emote}."
-                : $"Performed {vista.Emote} at {vista.Name}. Log credit unconfirmed. Check the time and weather.");
+                ? L.F($"{vista.Name} is in your sightseeing log. Performed {vista.Emote}.")
+                : L.F($"Performed {vista.Emote} at {vista.Name}. Log credit unconfirmed. Check the time and weather."));
         else if (trip is { IsCompletedSuccessfully: true })
-            ImGui.TextWrapped(trip.Result ? "Arrived." : "Reached a nearby point. Use Map to mark the destination and continue on foot.");
-        else if (trip is { IsCanceled: true }) ImGui.TextDisabled("Travel cancelled.");
+            ImGui.TextWrapped(trip.Result ? L.T("Arrived.") : L.T("Reached a nearby point. Use Map to mark the destination and continue on foot."));
+        else if (trip is { IsCanceled: true }) ImGui.TextDisabled(L.T("Travel cancelled."));
 
-        UiWidgets.SwitchLabel(kind == DiscoveryKind.AetherCurrent ? "Uncollected only" : "Unfinished only", ref incompleteOnly);
+        UiWidgets.SwitchLabel(kind == DiscoveryKind.AetherCurrent ? L.T("Uncollected only") : L.T("Unfinished only"), ref incompleteOnly);
         ImGui.SameLine();
         UiWidgets.SwitchLabel(L.T("Current zone"), ref currentZoneOnly);
         if (kind == DiscoveryKind.Sightseeing)
         {
             ImGui.SameLine();
-            UiWidgets.SwitchLabel("Open now", ref openOnly);
+            UiWidgets.SwitchLabel(L.T("Open now"), ref openOnly);
             ImGui.SameLine();
-            UiWidgets.SwitchLabel("Time or weather limited", ref restrictedOnly);
+            UiWidgets.SwitchLabel(L.T("Time or weather limited"), ref restrictedOnly);
         }
 
         var busy = travel.IsPathing || trip is { IsCompleted: false } || player == null;
@@ -90,15 +90,15 @@ internal sealed partial class DiscoveryPage(TravelHost travel, DiscoveryKind kin
         DestinationTable.ExpansionFilter(zones.Select(z => (z.Expansion, z.ExpansionName)), ref expansionFilter);
         ImGui.SameLine();
         ImGui.SetNextItemWidth(-1);
-        ImGui.InputTextWithHint("##currentSearch", "Zone, territory ID or coordinates", ref currentSearch, 128);
+        ImGui.InputTextWithHint("##currentSearch", L.T("Zone, territory ID or coordinates"), ref currentSearch, 128);
         bool Matches(CurrentRow row) => (!currentZoneOnly || row.Zone.Territory == territory) &&
             (expansionFilter == null || expansionFilter == row.Zone.Expansion) &&
             (!incompleteOnly || row.Collected != true) && row.Search.Contains(currentSearch, StringComparison.CurrentCultureIgnoreCase);
         int shown = currents.Count(Matches);
-        ImGui.TextUnformatted($"{shown} shown     {currents.Count(row => row.Collected == true)}/{currents.Length} collected overall");
+        ImGui.TextUnformatted(L.F($"{shown} shown     {currents.Count(row => row.Collected == true)}/{currents.Length} collected overall"));
         if (shown == 0)
         {
-            ImGui.TextDisabled("No aether currents match these filters.");
+            ImGui.TextDisabled(L.T("No aether currents match these filters."));
             return;
         }
         var unit = ImGui.GetFontSize();
@@ -125,7 +125,7 @@ internal sealed partial class DiscoveryPage(TravelHost travel, DiscoveryKind kin
                 if (ImGui.TableNextColumn())
                 {
                     ImGui.TextWrapped(row.Zone.Name);
-                    ImGui.TextDisabled($"T{row.Zone.Territory}   {collected}/{row.Zone.Destinations.Length} collected");
+                    ImGui.TextDisabled(L.F($"T{row.Zone.Territory}   {collected}/{row.Zone.Destinations.Length} collected"));
                 }
                 if (ImGui.TableNextColumn()) ImGui.TextWrapped(row.Zone.ExpansionName);
                 if (ImGui.TableNextColumn()) ImGui.TextUnformatted(row.Location);
@@ -137,7 +137,7 @@ internal sealed partial class DiscoveryPage(TravelHost travel, DiscoveryKind kin
                 }
                 if (ImGui.TableNextColumn())
                 {
-                    DestinationTable.StatusIcon(row.Collected, "Collected", "Uncollected");
+                    DestinationTable.StatusIcon(row.Collected, L.T("Collected"), L.T("Uncollected"));
                 }
                 if (ImGui.TableNextColumn()) DrawActions(row.Entry, busy, position.HasValue, inline: true);
             }
@@ -148,9 +148,9 @@ internal sealed partial class DiscoveryPage(TravelHost travel, DiscoveryKind kin
     {
         var visit = kind == DiscoveryKind.Sightseeing;
         using (ImRaii.Disabled(busy))
-            if (ImGui.SmallButton(visit ? "Visit" : "Travel")) StartTrip(entry);
+            if (ImGui.SmallButton(visit ? L.T("Visit") : L.T("Travel"))) StartTrip(entry);
         if (visit && ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled))
-            ImGui.SetTooltip($"Travel to the vista, dismount and perform {entry.Emote}.\nDoes not wait for time or weather.");
+            ImGui.SetTooltip(L.F($"Travel to the vista, dismount and perform {entry.Emote}.\nDoes not wait for time or weather."));
         if (inline) ImGui.SameLine();
         using (ImRaii.Disabled(!loggedIn || entry.Map == 0))
             if (ImGui.SmallButton(L.T("Map"))) DestinationTable.ShowOnMap(entry.Territory, entry.Map, new(entry.Position.X, entry.Position.Z));

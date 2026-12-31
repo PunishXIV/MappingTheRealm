@@ -82,7 +82,9 @@ internal sealed partial class RouteExecutor
             foreach (var floor in floors.Where(f => !f.inRange).Select(f => f.floor).Distinct().OrderBy(Estimate))
             {
                 if (Estimate(floor) >= bestSeconds) break;
-                var walk = await localNavigation.Pathfind(floor, endPoint, fly: false, timeout.Token, walkOnly: !PlanningOptions.UseJumps).ConfigureAwait(false);
+                if (best != null && !IsGentle(floor)) continue;
+                var walk = await localNavigation.Pathfind(floor, endPoint, fly: false, timeout.Token, walkOnly: !PlanningOptions.UseJumps,
+                    jumpsRequested: PlanningOptions.JumpsRequested).ConfigureAwait(false);
                 float walkLength = RouteLength.Measure(walk, floor, endPoint);
                 if (!WalkingPathValidation.ReachesDestination(walk, floor, endPoint, snapTolerance: 0.35f) ||
                     walkLength > 13f)
@@ -131,11 +133,15 @@ internal sealed partial class RouteExecutor
         ? target.ObjectKind == ObjectKind.EventNpc
         : baseId != 0 && Svc.Data.GetExcelSheet<ENpcBase>().GetRowOrDefault(baseId).HasValue;
 
+    private bool IsGentle(Vector3 floor) => WalkingPathValidation.IsGentleLandingFloor(floor,
+        point => localNavigation.FindLandableFloor(point + Vector3.UnitY, .1f));
+
     private async Task<MeasuredPath?> FindLandingFlightAsync(Vector3 start, Vector3[] targets, float hover, CancellationToken token)
     {
         bool HasRoom(Vector3 target)
         {
             var floor = target - Vector3.UnitY * hover;
+            if (!IsGentle(floor)) return false;
             var direction = (floor - start) with { Y = 0 };
             if (direction.LengthSquared() < .25f) return true;
             var ahead = floor + Vector3.Normalize(direction) * .5f;
@@ -203,7 +209,8 @@ internal sealed partial class RouteExecutor
 
     private async Task<bool> TryBeginDryInteractionApproachAsync(uint territory, Vector3 start, Vector3 goal, CancellationToken token)
     {
-        var path = await localNavigation.Pathfind(start, goal, fly: false, token, walkOnly: !PlanningOptions.UseJumps).ConfigureAwait(false);
+        var path = await localNavigation.Pathfind(start, goal, fly: false, token, walkOnly: !PlanningOptions.UseJumps,
+            jumpsRequested: PlanningOptions.JumpsRequested).ConfigureAwait(false);
         var last = WalkingPathValidation.LastMeasuredIndex(path, goal);
         if (last < 0 || Vector3.DistanceSquared(path[last], goal) > 49f ||
             Vector3.DistanceSquared(path[last], start) < 0.25f)
@@ -372,7 +379,8 @@ internal sealed partial class RouteExecutor
                     continue;
 
                 var destination = flying ? point with { Y = point.Y + WalkingPathValidation.InteractionHoverHeight } : point;
-                var path = await localNavigation.Pathfind(start, destination, flying, token, walkOnly: walkToDoor || !flying && !PlanningOptions.UseJumps).ConfigureAwait(false);
+                var path = await localNavigation.Pathfind(start, destination, flying, token, walkOnly: walkToDoor || !flying && !PlanningOptions.UseJumps,
+                    jumpsRequested: PlanningOptions.JumpsRequested).ConfigureAwait(false);
                 var last = WalkingPathValidation.LastMeasuredIndex(path, destination);
                 var reachable = flying
                     ? last >= 0 && Vector3.DistanceSquared(path[last], destination) <= 1f
@@ -410,8 +418,7 @@ internal sealed partial class RouteExecutor
                     .WaitAsync(token).ConfigureAwait(false);
                 if (target is { } position)
                 {
-                    var path = await localNavigation.Pathfind(start, position, fly: false, token, toInteraction: true)
-                        .ConfigureAwait(false);
+                    var path = await FindInteractionWalkAsync(start, position, token).ConfigureAwait(false);
                     if (path.Count != 0 && Vector3.DistanceSquared(start, path[^1]) >= 0.25f * 0.25f &&
                         await Svc.Framework.RunOnFrameworkThread(() => IsWalkableInteractionApproach(path[^1]))
                             .WaitAsync(token).ConfigureAwait(false))
@@ -465,6 +472,13 @@ internal sealed partial class RouteExecutor
                 targetRadius + playerRadius);
     }
 
+    private async Task<List<Vector3>> FindInteractionWalkAsync(Vector3 start, Vector3 target, CancellationToken token)
+    {
+        var level = await localNavigation.Pathfind(start, target, fly: false, token, toInteraction: true).ConfigureAwait(false);
+        return level.Count > 0 ? level : await localNavigation.Pathfind(start, target, fly: false, token, toInteraction: true,
+            interactionHeight: WalkingPathValidation.RaisedObjectHeight).ConfigureAwait(false);
+    }
+
     private bool IsWalkableInteractionApproach(Vector3 floor, float? crystalHeight = null)
     {
         if (GetTerminalInteractionTarget() is not { ObjectKind: ObjectKind.EventNpc or ObjectKind.EventObj } target)
@@ -472,6 +486,7 @@ internal sealed partial class RouteExecutor
 
         var delta = target.Position - floor;
         return WalkingPathValidation.IsMeasuredInteractionApproach(delta, terminalInteractableRange,
-            terminalInteractableRange == 0 && IsInsideInteractionRange(target, delta, diving: false));
+            terminalInteractableRange == 0 && IsInsideInteractionRange(target, delta, diving: false),
+            target.ObjectKind == ObjectKind.EventObj);
     }
 }

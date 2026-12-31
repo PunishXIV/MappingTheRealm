@@ -4,7 +4,7 @@ using MappingTheRealm.Ground;
 
 namespace MappingTheRealm.IO;
 
-public enum TileLayerKind : uint { Jumps = 1, GroundVariants = 2 }
+public enum TileLayerKind : uint { Jumps = 1, GroundVariants = 2, FlightVariants = 3 }
 
 public static class TileLayerFile
 {
@@ -14,7 +14,12 @@ public static class TileLayerFile
     internal const int IndexLength = 32;
 
     public static void Write(Stream stream, TileLayerKind kind, ZoneFileHeader header,
-        IReadOnlyList<(int X, int Z, ulong Mesh, byte[] Raw)> tiles)
+        IReadOnlyList<(int X, int Z, ulong Mesh, byte[] Raw)> tiles) =>
+        Write(stream, kind, header, tiles, []);
+
+    internal static void Write(Stream stream, TileLayerKind kind, ZoneFileHeader header,
+        IReadOnlyList<(int X, int Z, ulong Mesh, byte[] Raw)> tiles,
+        IReadOnlyList<(int X, int Z, ulong Mesh, byte[] Packed, int RawLength)> kept)
     {
         ArgumentNullException.ThrowIfNull(stream);
         ArgumentNullException.ThrowIfNull(header);
@@ -36,6 +41,8 @@ public static class TileLayerFile
             }
             finally { ArrayPool<byte>.Shared.Return(compressed); }
         }
+        foreach (var tile in kept)
+            if (!seen.Add((tile.X, tile.Z))) throw new ArgumentException("Duplicate tile coordinates", nameof(kept));
         using var writer = new BinaryWriter(stream, System.Text.Encoding.UTF8, leaveOpen: true);
         writer.Write(Magic);
         writer.Write(Version);
@@ -44,19 +51,23 @@ public static class TileLayerFile
         writer.Write(header.SceneHash);
         writer.Write(header.BuilderHash);
         writer.Write(header.TileSize);
-        writer.Write(tiles.Count);
-        long offset = HeaderLength + (long)tiles.Count * IndexLength;
-        for (var i = 0; i < tiles.Count; i++)
+        var count = tiles.Count + kept.Count;
+        writer.Write(count);
+        long offset = HeaderLength + (long)count * IndexLength;
+        void Index(int x, int z, ulong mesh, byte[] packed, int rawLength)
         {
-            writer.Write(tiles[i].X);
-            writer.Write(tiles[i].Z);
-            writer.Write(tiles[i].Mesh);
+            writer.Write(x);
+            writer.Write(z);
+            writer.Write(mesh);
             writer.Write(offset);
-            writer.Write(blobs[i].Length);
-            writer.Write(tiles[i].Raw.Length);
-            offset += blobs[i].Length;
+            writer.Write(packed.Length);
+            writer.Write(rawLength);
+            offset += packed.Length;
         }
+        for (var i = 0; i < tiles.Count; i++) Index(tiles[i].X, tiles[i].Z, tiles[i].Mesh, blobs[i], tiles[i].Raw.Length);
+        foreach (var (x, z, mesh, packed, rawLength) in kept) Index(x, z, mesh, packed, rawLength);
         foreach (var blob in blobs) writer.Write(blob);
+        foreach (var tile in kept) writer.Write(tile.Packed);
     }
 
     public static TileLayerReader Open(Stream stream) => new(stream);
@@ -140,6 +151,19 @@ public sealed class TileLayerReader : IDisposable
                 return true;
             }
             catch (EndOfStreamException ex) { throw new InvalidDataException("Truncated layer tile", ex); }
+        }
+    }
+
+    internal (int X, int Z, ulong Mesh, byte[] Packed, int RawLength) ReadPacked(int x, int z)
+    {
+        lock (gate)
+        {
+            ObjectDisposedException.ThrowIf(disposed, this);
+            var entry = index[(x, z)];
+            var packed = new byte[entry.CompressedLength];
+            stream.Position = entry.Offset;
+            stream.ReadExactly(packed);
+            return (x, z, entry.Mesh, packed, entry.RawLength);
         }
     }
 

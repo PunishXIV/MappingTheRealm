@@ -18,11 +18,12 @@ public sealed partial class TerritoryNavigation
         internal readonly MeshSnapshot? Snapshot;
         private readonly object? version;
 
-        internal PlanningScene(TerritoryNavigation manager, Vector3? from = null, Vector3 to = default, CancellationToken cancel = default)
+        internal PlanningScene(TerritoryNavigation manager, Vector3? from = null, Vector3 to = default, CancellationToken cancel = default,
+            bool openGates = false)
         {
             Ground = manager.Ground;
             version = Ground?.CollisionVersion();
-            Snapshot = from.HasValue ? Ground?.RouteSnapshot(manager.CurrentKey, from.Value, to, true, cancel)
+            Snapshot = from.HasValue ? Ground?.RouteSnapshot(manager.CurrentKey, from.Value, to, true, cancel, openGates)
                 : Ground?.WalkSnapshot(manager.CurrentKey);
         }
 
@@ -53,14 +54,13 @@ public sealed partial class TerritoryNavigation
             return null;
         }, token);
 
-    internal Task<GroundRoutes.VistaLanding[]?> VistaLandings(Vector3[] targets, Vector4 area, CancellationToken token) =>
+    internal Task<GroundRoutes.VistaLanding[]?> VistaLandings(Vector3[] targets, Vector4 area, bool jumpsRequested, CancellationToken token) =>
         RunExclusive<GroundRoutes.VistaLanding[]?>(_active, cancel =>
         {
             var scene = new PlanningScene(this);
-            var settings = NavigationPreferences.Current.Ground;
             if (scene.Snapshot is not { } mesh || CurrentMap?.Volume == null) return null;
             return GroundRoutes.VistaLandings(mesh.World, mesh.Locator, scene.Ground!.Collision, targets,
-                settings.AllowJumps, GroundMovement.Live.DropLimit, cancel, area, includeJumpCandidates: true);
+                jumpsRequested || NavigationPreferences.Current.Ground.AllowJumps, GroundMovement.Live.DropLimit, cancel, area, includeJumpCandidates: true);
         }, token);
 
     internal Task<List<Waypoint>> QueryGroundRoutePreview(Vector3 from, Vector3 to, CancellationToken cancel,
@@ -120,11 +120,11 @@ public sealed partial class TerritoryNavigation
     internal async Task<List<Waypoint>> QueryOwnGroundPath(Vector3 from, Vector3 to, bool flying, float range = 0,
         MeshSnapshot? excludedSnapshot = null, FailedTransfer[]? excluded = null,
         bool retryFailedTransfer = false, FailedTransfer[]? exhausted = null, CancellationToken cancel = default, bool rideAround = false,
-        bool approachGate = false, bool useJumps = true)
+        bool approachGate = false, bool useJumps = true, bool jumpsRequested = false, bool openGates = false)
     {
         var load = _active;
         if (useJumps && !flying && range <= 0 && !MountAccess.RidingBorrowedMount() &&
-            (NavigationPreferences.Current.Ground.AllowJumps || ActiveVistaCrossing?.Goal == to) &&
+            (jumpsRequested || NavigationPreferences.Current.Ground.AllowJumps || ActiveVistaCrossing?.Goal == to) &&
             !(Dive is { Count: > 0 } dive && (dive.Divable(from) || dive.Divable(to))))
         {
             var sprintReady = GroundMovement.SprintReady();
@@ -134,19 +134,20 @@ public sealed partial class TerritoryNavigation
             rideAround |= TravelPlayer.Mounted;
             if (ActiveVistaCrossing?.Goal != to && TravelPlayer.RideSpeed is { } mountSpeed)
             {
-                var ride = await RunExclusive(load, new GroundRouteQuery(this, from, to, false, null, excludedSnapshot, excluded, excluded, mountSpeed).Execute,
+                var ride = await RunExclusive(load, new GroundRouteQuery(this, from, to, false, null, excludedSnapshot, excluded, excluded, mountSpeed)
+                    { OpenGates = openGates }.Execute,
                     cancel).ConfigureAwait(false);
                 load!.Token.ThrowIfCancellationRequested();
                 if (ride.Count > 0) return ride;
             }
             if (rideAround && ActiveVistaCrossing?.Goal != to)
             {
-                var walk = await QueuePath(load, new(from, to, false, range, null, 0, 0, false), cancel).ConfigureAwait(false);
+                var walk = await QueuePath(load, new(from, to, false, range, null, 0, 0, false) { OpenGates = openGates }, cancel).ConfigureAwait(false);
                 load!.Token.ThrowIfCancellationRequested();
                 if (walk.Count > 0) return walk;
                 LogInfo("Mounted detour unavailable, checking ground transfers");
             }
-            var attempt = new GroundRouteQuery(this, from, to, sprintReady, null, excludedSnapshot, excluded, excluded);
+            var attempt = new GroundRouteQuery(this, from, to, sprintReady, null, excludedSnapshot, excluded, excluded) { JumpsRequested = jumpsRequested, OpenGates = openGates };
             var route = await RunExclusive(load, attempt.Execute, cancel).ConfigureAwait(false);
             load!.Token.ThrowIfCancellationRequested();
             if (route.Count > 0)
@@ -156,7 +157,7 @@ public sealed partial class TerritoryNavigation
             }
             if (canWait)
             {
-                attempt = new GroundRouteQuery(this, from, to, true, null, excludedSnapshot, excluded, excluded);
+                attempt = new GroundRouteQuery(this, from, to, true, null, excludedSnapshot, excluded, excluded) { JumpsRequested = jumpsRequested, OpenGates = openGates };
                 route = await RunExclusive(load, attempt.Execute, cancel).ConfigureAwait(false);
                 load.Token.ThrowIfCancellationRequested();
                 if (route.Count > 0)
@@ -168,7 +169,7 @@ public sealed partial class TerritoryNavigation
             }
             if (retryFailedTransfer && excluded is { Length: > 0 })
             {
-                attempt = new GroundRouteQuery(this, from, to, sprintReady || canWait, null, excludedSnapshot, exhausted, excluded);
+                attempt = new GroundRouteQuery(this, from, to, sprintReady || canWait, null, excludedSnapshot, exhausted, excluded) { JumpsRequested = jumpsRequested, OpenGates = openGates };
                 route = await RunExclusive(load, attempt.Execute, cancel).ConfigureAwait(false);
                 load.Token.ThrowIfCancellationRequested();
                 if (route.Count > 0)
@@ -185,7 +186,7 @@ public sealed partial class TerritoryNavigation
             }
         }
         cancel.ThrowIfCancellationRequested();
-        var path = await QueuePath(load, new(from, to, flying, range, null, 0, 0, false) { ApproachGate = approachGate }, cancel).ConfigureAwait(false);
+        var path = await QueuePath(load, new(from, to, flying, range, null, 0, 0, false) { ApproachGate = approachGate, OpenGates = openGates }, cancel).ConfigureAwait(false);
         load!.Token.ThrowIfCancellationRequested();
         return path;
     }
@@ -210,11 +211,14 @@ public sealed partial class TerritoryNavigation
         MeshSnapshot? excludedSnapshot, FailedTransfer[]? excluded, FailedTransfer[]? failedForRest, float? rideSpeed = null)
     {
         internal MeshSnapshot? MissingGoal { get; private set; }
+        internal bool JumpsRequested { get; init; }
+        internal bool OpenGates { get; init; }
+        private bool Jumps => JumpsRequested || NavigationPreferences.Current.Ground.AllowJumps;
         internal float? DropsOnly { get; init; } // if set, never jump, and don't drop further than this
 
         public List<Waypoint> Execute(CancellationToken cancel)
         {
-            var scene = new PlanningScene(manager, from, to, cancel);
+            var scene = new PlanningScene(manager, from, to, cancel, OpenGates);
             var snapshot = scene.Snapshot;
             var (rejected, fromRest) = TransferRetry.ForSnapshot(snapshot, excludedSnapshot, excluded, failedForRest, LogInfo);
             LogInfo($"Excluded transfers for query: {rejected?.Count ?? 0}");
@@ -302,8 +306,8 @@ public sealed partial class TerritoryNavigation
                         GroundTiles.Body, physics, rates!, cancel, rejected, MathF.Min(maxDrop, dropLimit), dropsOnly: true);
                 var crossing = manager.ActiveVistaCrossing;
                 var vistaWalk = crossing?.Goal == to;
-                var jumps = !vistaWalk && NavigationPreferences.Current.Ground.AllowJumps;
-                if (vistaWalk && crossing?.SlideLanding != null && NavigationPreferences.Current.Ground.AllowJumps &&
+                var jumps = !vistaWalk && Jumps;
+                if (vistaWalk && crossing?.SlideLanding != null && Jumps &&
                     GroundRoutes.LedgeStep(scene.Ground!.Collision, from, to, blocked, maxDrop, cancel) is { } step)
                     return step;
                 var search = manager.TakeSearch();
@@ -315,7 +319,7 @@ public sealed partial class TerritoryNavigation
                     return new(false, "unsupported descent to the walking path", [], 0, found.Stats, [], [], 0);
                 if (found.Found) return found;
                 if (vistaWalk && crossing != null && ReferenceEquals(crossing.Source, world) &&
-                    (!crossing.SlideLanding.HasValue || NavigationPreferences.Current.Ground.AllowJumps && crossing.DropDepth <= maxDrop))
+                    (!crossing.SlideLanding.HasValue || Jumps && crossing.DropDepth <= maxDrop))
                     return crossing.Walk(world, locator, scene.Ground.Collision, from, blocked, cancel) ?? found;
                 if (!jumps) return found;
                 if (found.Reason == "goal off mesh")

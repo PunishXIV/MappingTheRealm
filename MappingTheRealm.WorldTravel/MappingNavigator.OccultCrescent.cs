@@ -120,6 +120,7 @@ internal partial class MappingNavigator
             var warp = new Warp(warpId, GetTerritoryPlaceName(territory), string.Empty, 1, [duty.UnlockCriteria.RowId], 0, 0, 0, false)
             {
                 DataId = npc.Id,
+                MenuTitle = duty.Name.ExtractText(),
                 PopRange = new PopRange(warpId) { Location = new Location(territory, arrival.X, arrival.Y, arrival.Z, 0) },
                 WarpType = WarpType.ENpc,
             };

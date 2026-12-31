@@ -10,6 +10,7 @@ internal sealed class MeasuredPath : List<Vector3>, IWalkingEndpoint
     internal List<Waypoint> Route { get; }
     internal object Scene { get; }
     private readonly bool endsOnGround;
+    internal bool IncludesDive { get; }
 
     public bool HasMeasuredGroundEnd => endsOnGround && Count > 0 && Count == Route.Count &&
         this[^1] == Route[^1].Position;
@@ -29,7 +30,12 @@ internal sealed class MeasuredPath : List<Vector3>, IWalkingEndpoint
         {
             target[i] = source[i].Position;
             if (source[i].Type == Navigation.WaypointKind.Dive)
+            {
+                IncludesDive = true;
                 endsOnGround = false;
+            }
+            else if (source[i].Type == Navigation.WaypointKind.Surface)
+                endsOnGround = route is GroundRoute;
         }
     }
 

@@ -31,11 +31,11 @@ internal sealed partial class RouteExecutor
                 if (taxi.Location.RowId != destinationStand) break;
 
                 Span<SeStringParameter> parameters = [destinationStand, (uint)taxi.Fare, (uint)taxi.TimeRequired];
-                porterDestinationEntry = Svc.SeStringEvaluator.EvaluateFromAddon(0x18FEF, parameters)
+                porterDestinationEntry = Svc.SeStringEvaluator.EvaluateFromAddon(0x18FEF, parameters, Svc.ClientState.ClientLanguage)
                     .ExtractText().NormalizeWhitespaces();
                 var dialogue = Svc.Data.GetExcelSheet<RawRow>(name: PorterDialogueSheet);
                 porterConfirmation = NormalizePorterPrompt(
-                    Svc.SeStringEvaluator.Evaluate(dialogue.GetRow(69).ReadStringColumn(1), parameters).ExtractText());
+                    Svc.SeStringEvaluator.Evaluate(dialogue.GetRow(69).ReadStringColumn(1), parameters, Svc.ClientState.ClientLanguage).ExtractText());
                 return porterDestinationEntry.Length != 0 && porterConfirmation.Length != 0;
             }
         }

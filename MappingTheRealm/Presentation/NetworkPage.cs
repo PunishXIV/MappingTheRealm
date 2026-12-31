@@ -51,7 +51,7 @@ internal sealed class NetworkPage(NavigationSession session)
     private static string Label(Map map)
     {
         var name = map.PlaceNameSub.ValueNullable?.Name.ExtractText();
-        return string.IsNullOrWhiteSpace(name) ? $"Map {map.RowId}" : $"{name} ({map.RowId})";
+        return string.IsNullOrWhiteSpace(name) ? L.F($"Map {map.RowId}") : $"{name} ({map.RowId})";
     }
 
     internal void Draw()
@@ -65,10 +65,10 @@ internal sealed class NetworkPage(NavigationSession session)
             Browse(current);
             task = session.Travel.NetworkAsync(current);
         }
-        if (ImGui.SmallButton("Refresh")) { task = null; return; }
+        if (ImGui.SmallButton(L.T("Refresh"))) { task = null; return; }
         if (!task.IsCompletedSuccessfully)
         {
-            ImGui.TextWrapped(task.Exception?.GetBaseException().Message ?? "Reading transport network...");
+            ImGui.TextWrapped(L.Message(task.Exception?.GetBaseException().Message) ?? L.T("Reading transport network..."));
             return;
         }
         var rows = task.Result;
@@ -80,7 +80,7 @@ internal sealed class NetworkPage(NavigationSession session)
             foreach (var row in rows) fromWidth = MathF.Max(fromWidth, ImGui.CalcTextSize($"{TravelTerritories.TerritoryName(row.From)} (T{row.From})").X);
         }
         UiWidgets.FitComboWidth(fromWidth);
-        using (var combo = ImRaii.Combo("From", TravelTerritories.TerritoryName(source)))
+        using (var combo = ImRaii.Combo(L.T("From"), TravelTerritories.TerritoryName(source)))
             if (combo)
                 foreach (var t in rows.Select(r=>r.From).Distinct().OrderBy(TravelTerritories.TerritoryName))
                     if (ImGui.Selectable($"{TravelTerritories.TerritoryName(t)} (T{t})",source==t))
@@ -88,35 +88,35 @@ internal sealed class NetworkPage(NavigationSession session)
         ImGui.SameLine();
         if (ImGui.SmallButton(L.T("Current zone"))) Browse(current);
         ImGui.SameLine();
-        UiWidgets.SwitchLabel("Available only",ref available);
+        UiWidgets.SwitchLabel(L.T("Available only"),ref available);
         if (maps.Length > 1)
         {
             var widest = 0f;
             foreach (var map in maps) widest = MathF.Max(widest, ImGui.CalcTextSize(Label(map)).X);
             UiWidgets.FitComboWidth(widest);
-            using var floors = ImRaii.Combo("Floor", Label(maps.First(m => m.RowId == floor)));
+            using var floors = ImRaii.Combo(L.T("Floor"), Label(maps.First(m => m.RowId == floor)));
             if (floors)
                 foreach (var map in maps)
                     if (ImGui.Selectable(Label(map), floor == map.RowId)) ShowFloor(map.RowId);
         }
         ImGui.SetNextItemWidth(-1);
-        ImGui.InputTextWithHint("##network","Filter connections by name, destination or travel method",ref search,120);
+        ImGui.InputTextWithHint("##network",L.T("Filter connections by name, destination or travel method"),ref search,120);
         var links = rows.Where(r=>r.From==source && (!available || r.Available) &&
-            $"{r.Name} {r.Destination} {r.Mode}".Contains(search,StringComparison.OrdinalIgnoreCase)).Distinct()
+            $"{r.Name} {r.Destination} {r.Mode} {ModeLabel(r.Mode)}".Contains(search,StringComparison.OrdinalIgnoreCase)).Distinct()
             .OrderBy(r=>r.Destination).ThenBy(r=>r.Name).ToArray();
         if (selected == null || !links.Contains(selected)) selected = links.FirstOrDefault();
         DrawMap(links);
-        if (selected == null) { ImGui.TextDisabled("No indexed connections for this selection."); return; }
+        if (selected == null) { ImGui.TextDisabled(L.T("No indexed connections for this selection.")); return; }
         ImGui.TextWrapped($"{selected.Name} → {selected.Destination}     {selected.Mode}     {selected.Gil} gil");
         using (ImRaii.Disabled(session.Travel.IsPathing || trip is {IsCompleted:false}))
-            if (ImGui.Button("Travel to departure")) trip=session.Travel.ApproachAsync(selected.From,selected.Departure,3);
+            if (ImGui.Button(L.T("Travel to departure"))) trip=session.Travel.ApproachAsync(selected.From,selected.Departure,3);
         ImGui.SameLine();
-        if (ImGui.Button("Browse destination")) { Browse(selected.To); return; }
-        if (trip?.Exception is {} ex) ImGui.TextWrapped(ex.GetBaseException().Message);
+        if (ImGui.Button(L.T("Browse destination"))) { Browse(selected.To); return; }
+        if (trip?.Exception is {} ex) ImGui.TextWrapped(L.Message(ex.GetBaseException().Message));
         using var table = ImRaii.Table("##edges",4,DestinationTable.Flags,new Vector2(0,-1));
         if (!table) return;
         ImGui.TableSetupScrollFreeze(0,1);
-        foreach (var name in new[]{"Departure","Destination","Method","Requirements"}) ImGui.TableSetupColumn(name);
+        foreach (var name in new[]{"Departure","Destination","Method","Requirements"}) ImGui.TableSetupColumn(L.T(name));
         ImGui.TableHeadersRow();
         for (int i=0;i<links.Length;i++)
         {
@@ -132,8 +132,8 @@ internal sealed class NetworkPage(NavigationSession session)
             }
             if (scroll && selected == r) { ImGui.SetScrollHereY(); scroll = false; }
             ImGui.TableNextColumn(); ImGui.TextWrapped(r.Destination);
-            ImGui.TableNextColumn(); ImGui.TextUnformatted(r.Mode.ToString());
-            ImGui.TableNextColumn(); DestinationTable.StatusIcon(r.Available, "Requirements met", "Unavailable");
+            ImGui.TableNextColumn(); ImGui.TextUnformatted(ModeLabel(r.Mode));
+            ImGui.TableNextColumn(); DestinationTable.StatusIcon(r.Available, L.T("Requirements met"), L.T("Unavailable"));
         }
     }
 
@@ -186,17 +186,17 @@ internal sealed class NetworkPage(NavigationSession session)
                 scroll = true;
             }
             var row = routes[Math.Max(0,index)];
-            ImGui.SetTooltip($"{row.Name} → {row.Destination}\n{row.Mode}   {row.Gil:N0} gil   {(row.Available ? "Available" : "Unavailable")}" +
-                Requirements(row) + (routes.Length > 1 ? $"\n{Math.Max(0,index)+1} / {routes.Length}   Click to cycle destinations" : "\nClick to select"));
+            ImGui.SetTooltip($"{row.Name} → {row.Destination}\n{ModeLabel(row.Mode)}   {row.Gil:N0} gil   {(row.Available ? L.T("Available") : L.T("Unavailable"))}" +
+                Requirements(row) + (routes.Length > 1 ? L.F($"\n{Math.Max(0,index)+1} / {routes.Length}   Click to cycle destinations") : L.T("\nClick to select")));
         }
         if (area.X > size.X + 145)
         {
             ImGui.SameLine();
             ImGui.BeginGroup();
-            ImGui.TextColored(DestinationTable.StatusColor(true), "Available");
-            ImGui.TextColored(DestinationTable.StatusColor(false), "Unavailable");
+            ImGui.TextColored(DestinationTable.StatusColor(true), L.T("Available"));
+            ImGui.TextColored(DestinationTable.StatusColor(false), L.T("Unavailable"));
             if (source == captured && floor == Svc.ClientState.MapId)
-                ImGui.TextColored(new Vector4(0.26f,0.85f,1,1), "You");
+                ImGui.TextColored(new Vector4(0.26f,0.85f,1,1), L.T("You"));
             ImGui.Spacing();
             foreach (var mode in links.Select(l => l.Mode).Distinct().Order())
             {
@@ -204,22 +204,24 @@ internal sealed class NetworkPage(NavigationSession session)
                 ImGui.TextUnformatted(Icon(mode).ToIconString());
                 ImGui.PopFont();
                 ImGui.SameLine();
-                ImGui.TextUnformatted(mode switch
-                {
-                    TravelMode.ExitRange => "Zone exit",
-                    TravelMode.ChocoboPorter => "Chocobo porter",
-                    TravelMode.EventPathMove => "Event passage",
-                    TravelMode.MoonTravel => "Moon travel",
-                    _ => mode.ToString()
-                });
+                ImGui.TextUnformatted(ModeLabel(mode));
             }
             ImGui.Spacing();
-            ImGui.TextDisabled("Scroll to zoom");
-            ImGui.TextDisabled("Drag to pan");
-            if (unknown) ImGui.TextWrapped("Thin rings mark stops with an unknown floor.");
+            ImGui.TextDisabled(L.T("Scroll to zoom"));
+            ImGui.TextDisabled(L.T("Drag to pan"));
+            if (unknown) ImGui.TextWrapped(L.T("Thin rings mark stops with an unknown floor."));
             ImGui.EndGroup();
         }
     }
+
+    private static string ModeLabel(TravelMode mode) => L.T(mode switch
+    {
+        TravelMode.ExitRange => "Zone exit",
+        TravelMode.ChocoboPorter => "Chocobo porter",
+        TravelMode.EventPathMove => "Event passage",
+        TravelMode.MoonTravel => "Moon travel",
+        _ => mode.ToString()
+    });
 
     private static FontAwesomeIcon Icon(TravelMode mode) => mode switch
     {
@@ -236,14 +238,14 @@ internal sealed class NetworkPage(NavigationSession session)
     {
         if (row.Passage is not { } passage) return row.Mode switch
         {
-            TravelMode.Aethernet => "\nAethernet access",
-            TravelMode.ChocoboPorter => "\nPorter access",
+            TravelMode.Aethernet => "\n" + L.T("Aethernet access"),
+            TravelMode.ChocoboPorter => "\n" + L.T("Porter access"),
             _ => ""
         };
         var level = passage.MinLevelRequirement;
-        var text = level > 0 ? $"\nLevel {level}" : "";
+        var text = level > 0 ? L.F($"\nLevel {level}") : "";
         var quests = passage.RequiredQuests.Where(q => q != 0).Select(q =>
-            Svc.Data.GetExcelSheet<Quest>().GetRowOrDefault(q)?.Name.ExtractText() ?? $"Quest {q}");
-        return text + string.Concat(quests.Select((name,i) => (i == 0 ? "\n" : passage.CompleteParam == 1 ? " and " : " or ") + name));
+            Svc.Data.GetExcelSheet<Quest>().GetRowOrDefault(q)?.Name.ExtractText() ?? L.F($"Quest {q}"));
+        return text + string.Concat(quests.Select((name,i) => (i == 0 ? "\n" : L.T(passage.CompleteParam == 1 ? " and " : " or ")) + name));
     }
 }

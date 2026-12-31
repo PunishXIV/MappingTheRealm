@@ -41,6 +41,21 @@ internal partial class MappingNavigator
         _storyQuests = [.. quests];
     }
 
+    private void RemoveNamelessWarpNpcs()
+    {
+        foreach (var warp in Warps.Values)
+            warp.Instances.RemoveAll(instance => instance.OwnerType == "npc" &&
+                _enpcResidentSheet.TryGetRow(instance.OwnerId, out var npc) && npc.Singular.IsEmpty);
+    }
+
+    private void MarkEventWarps()
+    {
+        if (_questSheet is null) return;
+        var events = _questSheet.Select(quest => quest.Festival.RowId).Where(id => id != 0).ToHashSet();
+        foreach (var instance in Warps.Values.SelectMany(warp => warp.Instances))
+            instance.IsEvent = events.Contains(instance.FestivalId);
+    }
+
     private static StoryLine ReadStoryLine(Story row) => new(
     [
         .. row.StoryDefine

@@ -77,39 +77,39 @@ internal sealed partial class DebugRoutePlanner : IDisposable
 				else StartPreview(selected);
 			}
 		}
-		ImGui.TextDisabled(Automatic ? "Uses enabled travel options, including Aethernet, teleports, mounts and flight."
-			: _fly ? "Local flight volume, including dive water and exit portals." : "Local ground mesh and enabled ground transfers.");
+		ImGui.TextDisabled(Automatic ? L.T("Uses enabled travel options, including Aethernet, teleports, mounts and flight.")
+			: _fly ? L.T("Local flight volume, including dive water and exit portals.") : L.T("Local ground mesh and enabled ground transfers."));
 		var local = Svc.Objects.LocalPlayer;
 		var currentTarget = Svc.Targets.Target;
-		if (local != null) ImGui.TextDisabled($"Player   {local.Position:F2}");
-		if (currentTarget != null) ImGui.TextDisabled($"Target   {currentTarget.Position:F2}");
+		if (local != null) ImGui.TextDisabled(L.F($"Player   {local.Position:F2}"));
+		if (currentTarget != null) ImGui.TextDisabled(L.F($"Target   {currentTarget.Position:F2}"));
 		var flag = MapUtils.ReadMapFlag();
-		if (flag is { } marker) ImGui.TextDisabled($"Flag   T{marker.Territory}    X {marker.Position.X:F2}    Z {marker.Position.Z:F2}");
-		if (ImGui.Button(_picking ? "Click the destination in the world (again here to cancel)" : "Pick destination"))
+		if (flag is { } marker) ImGui.TextDisabled(L.F($"Flag   T{marker.Territory}    X {marker.Position.X:F2}    Z {marker.Position.Z:F2}"));
+		if (ImGui.Button(_picking ? L.T("Click the destination in the world (again here to cancel)") : L.T("Pick destination")))
 			_picking = !_picking;
 		ImGui.SameLine();
-		if (ImGui.Button("Use target") && Svc.Targets.Target is { } target)
+		if (ImGui.Button(L.T("Use target")) && Svc.Targets.Target is { } target)
 			SetDestination(target.Position);
 		ImGui.SameLine();
-		if (ImGui.Button("Use my position") && Svc.Objects.LocalPlayer is { } player)
+		if (ImGui.Button(L.T("Use my position")) && Svc.Objects.LocalPlayer is { } player)
 			SetDestination(player.Position);
 		ImGui.SameLine();
-		if (ImGui.Button("Use map flag"))
+		if (ImGui.Button(L.T("Use map flag")))
 		{
-			if (flag == null) flagError = "Place a flag on the map first.";
+			if (flag == null) flagError = L.T("Place a flag on the map first.");
 			else if (flag.Value.Territory != _territory)
 			{
 				if (Automatic) SetDestination(flag.Value.Position, territory: flag.Value.Territory, flag: true);
-				else flagError = "Use Automatic for flags in other territories.";
+				else flagError = L.T("Use Automatic for flags in other territories.");
 			}
 			else if (MapUtils.FlagToPoint(_manager) is { } floor) SetDestination(floor, flag: true);
-			else flagError = "No walkable floor found under the flag.";
+			else flagError = L.T("No walkable floor found under the flag.");
 		}
 		if (flagError != null) ImGui.TextWrapped(flagError);
 		if (_destination is not { } d)
 		{
 			if (Automatic && travelActive) _travel.DrawPlannerRoute(0, default);
-			else ImGui.TextUnformatted("No destination");
+			else ImGui.TextUnformatted(L.T("No destination"));
 			return;
 		}
 		if (Automatic)
@@ -117,45 +117,45 @@ internal sealed partial class DebugRoutePlanner : IDisposable
 			DrawAutomatic(d, travelActive);
 			return;
 		}
-		ImGui.TextUnformatted($"Destination {d.X:F2} {d.Y:F2} {d.Z:F2}");
+		ImGui.TextUnformatted(L.F($"Destination {d.X:F2} {d.Y:F2} {d.Z:F2}"));
 		ImGui.TextUnformatted(Describe());
 		ImGui.BeginDisabled(travelActive);
-		if (ImGui.Button(_fly ? "Fly" : "Move"))
+		if (ImGui.Button(_fly ? L.T("Fly") : L.T("Move")))
 			Go(d);
 		ImGui.EndDisabled();
 		ImGui.SameLine();
-		if (ImGui.Button("Refresh route"))
+		if (ImGui.Button(L.T("Refresh route")))
 			StartPreview(d);
 		ImGui.SameLine();
-		if (ImGui.Button("Clear"))
+		if (ImGui.Button(L.T("Clear")))
 			Clear();
 	}
 
 	private void DrawAutomatic(Vector3 point, bool active)
 	{
 		var remoteFlag = _flag && _goalTerritory != _territory;
-		var location = remoteFlag ? $"X {point.X:F1}, Z {point.Z:F1} (height on arrival)" : $"{point.X:F2}, {point.Y:F2}, {point.Z:F2}";
+		var location = remoteFlag ? L.F($"X {point.X:F1}, Z {point.Z:F1} (height on arrival)") : $"{point.X:F2}, {point.Y:F2}, {point.Z:F2}";
 		ImGui.TextWrapped($"{TravelTerritories.TerritoryName(_goalTerritory)}    {location}");
 		var housing = TravelTerritories.IsHousing(_goalTerritory);
 		if (housing)
 		{
 			ImGui.SetNextItemWidth(140);
 			var previous = _ward;
-			if (ImGui.InputInt("Ward (1-30)", ref _ward))
+			if (ImGui.InputInt(L.T("Ward (1-30)"), ref _ward))
 				_travel.ClearPlannerPreview(_goalTerritory, point, previous);
 		}
 		using (ImRaii.Disabled(active || _travel.PreviewPending || _move.TaskInProgress || _follow.Waypoints.Count != 0 ||
 			Svc.Objects.LocalPlayer == null || housing && _ward is < 1 or > 30))
-			if (ImGui.Button("Start travel"))
+			if (ImGui.Button(L.T("Start travel")))
 				Go(point);
 		if (Ward is not (< 1 or > 30))
 		{
 			ImGui.SameLine();
 			using (ImRaii.Disabled(active || _travel.PreviewPending))
-				if (ImGui.Button("Refresh route")) StartPreview(point);
+				if (ImGui.Button(L.T("Refresh route"))) StartPreview(point);
 		}
 		ImGui.SameLine();
-		if (ImGui.Button("Clear")) { Clear(); return; }
+		if (ImGui.Button(L.T("Clear"))) { Clear(); return; }
 		_travel.DrawPlannerRoute(_goalTerritory, point, ward: Ward,
 			followPlayer: !active && !_move.TaskInProgress && _follow.Waypoints.Count == 0);
 	}
@@ -203,35 +203,35 @@ internal sealed partial class DebugRoutePlanner : IDisposable
 	private string Describe()
 	{
 		if (_preview is null)
-			return "No player";
+			return L.T("No player");
 		if (_preview.IsFaulted)
-			return $"Search failed: {_preview.Exception?.GetBaseException().Message}";
+			return L.F($"Search failed: {L.Message(_preview.Exception?.GetBaseException().Message)}");
 		if (_preview.IsCanceled)
-			return "Search cancelled";
+			return L.T("Search cancelled");
 		if (!_preview.IsCompleted)
-			return "Searching...";
+			return L.T("Searching...");
 		var preview = _preview.Result;
 		if (preview.Report is null)
 			return preview.Found
-				? $"Flight: {preview.Waypoints.Count} points, {Length(preview.Waypoints):F1} m, search {preview.FlightMs:F1} ms"
-				: "No flight path (dalamud.log has the reason)";
+				? L.F($"Flight: {preview.Waypoints.Count} points, {Length(preview.Waypoints):F1} m, search {preview.FlightMs:F1} ms")
+				: L.T("No flight path (dalamud.log has the reason)");
 		var route = preview.Report.Route;
 		return route.Found
-			? $"Route: {route.Points.Length} points, {route.Length:F1} m, search {route.Stats.Milliseconds:F1} ms, {route.Reason}" +
+			? L.F($"Route: {route.Points.Length} points, {route.Length:F1} m, search {route.Stats.Milliseconds:F1} ms, {L.Message(route.Reason)}") +
 				(preview.NeedsSprint ? SprintRequirement() : "")
-			: $"No route: {route.Reason}";
+			: L.F($"No route: {L.Message(route.Reason)}");
 	}
 
 	private static unsafe string SprintRequirement()
 	{
 		var actions = ActionManager.Instance();
 		if (actions == null)
-			return ", needs Sprint";
+			return L.T(", needs Sprint");
 		var remaining = actions->GetRecastTime(ActionType.GeneralAction, 4) -
 			actions->GetRecastTimeElapsed(ActionType.GeneralAction, 4);
 		return float.IsFinite(remaining) && remaining > 0
-			? $", needs Sprint (ready in {MathF.Ceiling(remaining):F0} s)"
-			: ", needs Sprint";
+			? L.F($", needs Sprint (ready in {MathF.Ceiling(remaining):F0} s)")
+			: L.T(", needs Sprint");
 	}
 
 	internal void PickAndGo()

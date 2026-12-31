@@ -25,7 +25,7 @@ public sealed partial class GroundMeshManager
     internal object? GenerationId => session?.GenerationId;
     internal bool HasArchive => session is { CacheFinished: true, Total: > 0 };
     internal GroundArchive? Archive => session is { CacheFinished: true, Total: > 0 } s
-        ? new(s.CacheFile, s.Territory, s.State.Hash, s.SceneHash, s.WithJumps, s.Reachable, s.Total)
+        ? new(s.CacheFile, s.Territory, s.State.Hash, s.SceneHash, s.WithJumps, s.Reachable, s.Store?.Count ?? s.Total)
         : null;
 
     internal GroundStatistics Statistics

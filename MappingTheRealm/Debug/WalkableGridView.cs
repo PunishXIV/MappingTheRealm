@@ -40,7 +40,7 @@ internal sealed class WalkableGridView : IDisposable
     private bool follow = true, drawWorld = true, stale = true, benchmarking;
     private string? error;
     private int changes;
-    private string lastChange = "None since the plugin loaded";
+    private string lastChange = L.T("None since the plugin loaded");
 
     internal WalkableGridView(WorldOverlay overlay)
     {
@@ -71,21 +71,21 @@ internal sealed class WalkableGridView : IDisposable
         var position = player.Position;
         Collect();
 
-        ImGui.TextWrapped("Calls MappingTheRealm.GetWalkableGrid like another plugin would. Sampling runs in the background.");
+        ImGui.TextWrapped(L.T("Calls MappingTheRealm.GetWalkableGrid like another plugin would. Sampling runs in the background."));
         using (ImRaii.Disabled(benchmarking))
         {
             ImGui.SetNextItemWidth(220);
-            stale |= ImGui.SliderFloat("Radius (m)", ref radius, 5, 1024, "%.0f", ImGuiSliderFlags.AlwaysClamp | ImGuiSliderFlags.Logarithmic);
+            stale |= ImGui.SliderFloat(L.T("Radius (m)"), ref radius, 5, 1024, "%.0f", ImGuiSliderFlags.AlwaysClamp | ImGuiSliderFlags.Logarithmic);
             ImGui.SetNextItemWidth(220);
-            stale |= ImGui.SliderFloat("Cell size (m)", ref cell, 0.25f, 2, "%.2f", ImGuiSliderFlags.AlwaysClamp);
+            stale |= ImGui.SliderFloat(L.T("Cell size (m)"), ref cell, 0.25f, 2, "%.2f", ImGuiSliderFlags.AlwaysClamp);
             cell = MathF.Max(cell, 2 * radius / MaxCells);
             ImGui.SetNextItemWidth(220);
-            stale |= ImGui.SliderAngle("Rotation", ref rotation, -180, 180);
-            UiWidgets.SwitchLabel("Refresh while moving and after ground changes", ref follow);
-            UiWidgets.SwitchLabel("Draw in the world", ref drawWorld);
-            var refresh = ImGui.Button("Refresh");
+            stale |= ImGui.SliderAngle(L.T("Rotation"), ref rotation, -180, 180);
+            UiWidgets.SwitchLabel(L.T("Refresh while moving and after ground changes"), ref follow);
+            UiWidgets.SwitchLabel(L.T("Draw in the world"), ref drawWorld);
+            var refresh = ImGui.Button(L.T("Refresh"));
             ImGui.SameLine();
-            if (ImGui.Button("Run benchmark"))
+            if (ImGui.Button(L.T("Run benchmark")))
             {
                 measured.Clear();
                 benchmarking = true;
@@ -109,7 +109,7 @@ internal sealed class WalkableGridView : IDisposable
             }
         }
 
-        ImGui.TextDisabled($"GroundChanged    {changes} received    {lastChange}");
+        ImGui.TextDisabled(L.F($"GroundChanged    {changes} received    {lastChange}"));
         if (error != null) ImGui.TextWrapped(error);
         DrawBenchmark();
         if (shown is { Grid: { } grid } sample) DrawSample(sample, grid, position);
@@ -121,12 +121,12 @@ internal sealed class WalkableGridView : IDisposable
         pending = null;
         if (!done.IsCompletedSuccessfully)
         {
-            error = done.Exception?.GetBaseException().Message ?? "Cancelled";
+            error = L.Message(done.Exception?.GetBaseException().Message) ?? L.T("Cancelled");
             benchmarking = false;
             return;
         }
         var sample = done.Result;
-        error = sample.Grid == null ? "No walking mesh is ready for this zone. GroundChanged reports when it is." : null;
+        error = sample.Grid == null ? L.T("No walking mesh is ready for this zone. GroundChanged reports when it is.") : null;
         if (sample.Pixels.Length == 0)
         {
             if (sample.Grid == null) { shown = null; benchmarking = false; }
@@ -174,10 +174,10 @@ internal sealed class WalkableGridView : IDisposable
 
     private void DrawSample(Sample sample, WalkableGrid grid, Vector3 position)
     {
-        ImGui.TextUnformatted($"{grid.Size} x {grid.Size} cells    {grid.Heights.Length * sizeof(float) / 1024:N0} KiB    {sample.TotalMs:F2} ms total    {sample.CallMs:F3} ms on the game thread");
-        ImGui.TextUnformatted(sample.Filled == 0 ? "No walkable cells" :
-            $"{100f * sample.Filled / grid.Heights.Length:F0}% walkable    Height {sample.Lowest:F1} to {sample.Highest:F1}");
-        ImGui.TextDisabled($"{(sample.Rotation == 0 ? "North is up" : "Up is the grid's own north")}. Green is level with the sample center, blue is {HeightRange:F0} m or more below, red is {HeightRange:F0} m or more above.");
+        ImGui.TextUnformatted(L.F($"{grid.Size} x {grid.Size} cells    {grid.Heights.Length * sizeof(float) / 1024:N0} KiB    {sample.TotalMs:F2} ms total    {sample.CallMs:F3} ms on the game thread"));
+        ImGui.TextUnformatted(sample.Filled == 0 ? L.T("No walkable cells") :
+            L.F($"{100f * sample.Filled / grid.Heights.Length:F0}% walkable    Height {sample.Lowest:F1} to {sample.Highest:F1}"));
+        ImGui.TextDisabled((sample.Rotation == 0 ? L.T("North is up.") : L.T("Up is the grid's own north.")) + " " + L.F($"Green is level with the sample center, blue is {HeightRange:F0} m or more below, red is {HeightRange:F0} m or more above."));
         var frame = new PointLocator.SampleFrame(grid.Origin, sample.Rotation);
         if (texture != null)
         {
@@ -215,11 +215,11 @@ internal sealed class WalkableGridView : IDisposable
     private void DrawBenchmark()
     {
         if (benchmarking || measured.Count == 0) return;
-        ImGui.TextDisabled($"Milliseconds over {Runs} runs after one warm-up. Game thread is the part that blocks the caller.");
+        ImGui.TextDisabled(L.F($"Milliseconds over {Runs} runs after one warm-up. Game thread is the part that blocks the caller."));
         using var table = ImRaii.Table("gridBenchmark", 6, ImGuiTableFlags.RowBg | ImGuiTableFlags.NoSavedSettings | ImGuiTableFlags.SizingFixedFit);
         if (!table) return;
         foreach (var label in new[] { "Radius", "Cell", "KiB", "Median", "Worst", "Game thread (worst)" })
-            ImGui.TableSetupColumn(label);
+            ImGui.TableSetupColumn(L.T(label));
         ImGui.TableHeadersRow();
         for (var first = 0; first + Runs < measured.Count; first += Runs + 1)
         {

@@ -204,10 +204,17 @@ internal partial class PathfindGraph
             if (!canFly || distance < MappingConfig.MinMountDistance && state?.IsMounted != true) return null;
             return edge.WithGroundTravel(MappingNavigator.TravelCostModel.FlightTravelCost(distance, initial), GroundMovementMode.Flight);
         }
+        if (initial && !syntheticGoal && state?.FlightChecks?.WarpCrossings.TryGetValue(
+                new(from.TerritoryId, from.Position, to.Position), out var crossing) == true && crossing.HasValue)
+            directWalkLength = crossing;
         if (directWalkLength is >= 0 and < float.PositiveInfinity)
             distance = directWalkLength.Value;
         if (distance == 0f) return edge;
         var travel = MappingNavigator.TravelCostModel.GroundTravelCost(distance, to.TerritoryId, canMount, canFly, initial, sprintAge);
+        if (initial && !syntheticGoal && travel.Mode != GroundMovementMode.Flight &&
+            state?.FlightChecks?.StartWalkLengths?.TryGetValue((edge.ToNodeId, from.Position), out var walked) == true &&
+            float.IsFinite(walked) && walked > distance)
+            travel = MappingNavigator.TravelCostModel.GroundTravelCost(walked, to.TerritoryId, canMount, canFly: false, initial, sprintAge);
         return edge.WithGroundTravel(travel.Cost, travel.Mode);
     }
 

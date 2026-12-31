@@ -33,7 +33,8 @@ internal sealed partial class NavigationSession : IDisposable
         public string Key => session.Territory.CurrentKey;
         public uint Territory => Svc.ClientState.TerritoryType;
         public bool GroundEnabled => NavigationPreferences.Current.GroundMeshWanted(Territory);
-        public bool JumpsEnabled => NavigationPreferences.Current.Ground.AllowJumps;
+        public bool JumpsEnabled => session.Ground.JumpsWanted(Territory);
+        public bool JumpsReady => session.Ground.JumpsReady && session.Ground.WalkSnapshot(Key)?.Territory == Territory;
         public bool CanStart => !session.Territory.LayoutDeferred && !TerritoryNavigation.InCutscene && !session.Travel.IsPathing &&
             !session.Movement.TaskInProgress && session.Follower.Waypoints.Count == 0 &&
             !session.Territory.PathfindInProgress && Svc.Objects.LocalPlayer != null;
@@ -43,7 +44,7 @@ internal sealed partial class NavigationSession : IDisposable
         public object? GroundOwner => session.Ground.GenerationId;
         public void BuildFlight() => session.Territory.Reload(false);
         public void RefreshGround() => session.Ground.RefreshChangedTiles(manual: true);
-        public void BuildGround(bool transfersOnly) => session.Ground.Restart(transfersOnly);
+        public void BuildGround(bool transfersOnly, bool reuseJumps) => session.Ground.Restart(transfersOnly, reuseJumps: reuseJumps);
         public bool RestoreFlight() => session.Territory.Reload(true);
         public void RestoreGround() => session.Ground.Restart(false, restore: true);
     }
@@ -62,6 +63,7 @@ internal sealed partial class NavigationSession : IDisposable
             shutdown.Prepend(Movement.Stop);
             shutdown.Prepend(Recording.Dispose);
             Travel = shutdown.Own(new TravelHost(plugin, new LocalNavigation(Territory, Follower, Movement), storage.Shared));
+            Follower.OnInputStop += Travel.RecordInputStop;
             Guide = shutdown.Own(new GuidedTravel(this));
             BindMeshEndpoints(plugin);
             BindFishingEndpoints(plugin);
@@ -109,6 +111,7 @@ internal sealed partial class NavigationSession : IDisposable
     {
         NavigationStorage.UpdateCharacterSettings();
         RefreshTeleportList();
+        Territory.RouteRunning = Travel.IsPathing || Movement.TaskInProgress || Follower.Waypoints.Count != 0;
         Territory.Update();
         if (!Territory.LayoutDeferred)
         {
@@ -199,9 +202,9 @@ internal sealed partial class NavigationSession : IDisposable
             if (territory != Svc.ClientState.TerritoryType || Svc.Objects.LocalPlayer == null || TerritoryNavigation.InCutscene)
                 return;
             if (Travel.IsPathing || Movement.TaskInProgress || Follower.Waypoints.Count != 0)
-                Svc.Chat.Print("[MappingTheRealm] Stop the current route before choosing a fishing stand.");
+                Svc.Chat.Print(L.T("[MappingTheRealm] Stop the current route before choosing a fishing stand."));
             else if (Territory.Query == null || Ground.Current == null)
-                Svc.Chat.Print("[MappingTheRealm] The ground mesh is still loading.");
+                Svc.Chat.Print(L.T("[MappingTheRealm] The ground mesh is still loading."));
             else
             {
                 Svc.Log.Information("Fishing marker selected in territory {Territory}: {Position}, facing {Yaw}", territory, stand.Position, stand.Yaw);
@@ -213,7 +216,7 @@ internal sealed partial class NavigationSession : IDisposable
                 catch (OperationCanceledException) { }
                 catch (Exception ex)
                 {
-                    await Svc.Framework.RunOnFrameworkThread(() => Svc.Chat.Print($"[MappingTheRealm] {ex.Message}"));
+                    await Svc.Framework.RunOnFrameworkThread(() => Svc.Chat.Print($"[MappingTheRealm] {L.Message(ex.Message)}"));
                 }
             }
         });

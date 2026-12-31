@@ -16,6 +16,8 @@ using static MappingTheRealm.IO.FishingFile;
 
 namespace MappingTheRealm.Navigation.Terrain;
 
+internal sealed record FishingScene(IReadOnlyDictionary<(int X, int Z), NavTile?> Meshes, byte[] State);
+
 internal static class FishingAreas
 {
     internal const float FloorTolerance = 0.3f;
@@ -85,8 +87,8 @@ internal static class FishingAreas
     internal static Spot[] ReadMissionSpots(GameData data, TerritoryType territory)
     {
         if (territory.Map.ValueNullable is not { SizeFactor: > 0 } map ||
-            data.GetExcelSheet<WKSTerritoryInfo>(Language.English) is not { } territories ||
-            data.GetExcelSheet<WKSMissionUnit>(Language.English) is not { } missions)
+            data.GetExcelSheet<WKSTerritoryInfo>(EnglishData.LanguageFor(data)) is not { } territories ||
+            data.GetExcelSheet<WKSMissionUnit>(EnglishData.LanguageFor(data)) is not { } missions)
             return [];
 
         var planet = territories.FirstOrDefault(row => row.TerritoryType.RowId == territory.RowId);
@@ -132,20 +134,22 @@ internal static class FishingAreas
         input.Instance.Source == InstanceSource.Collider && MaterialRules.IsMissionFishingWater(input.Instance.Material);
 
     internal static int? Update(string groundPath, uint territory, ulong sceneHash, Spot[] spots,
-        IReadOnlyList<SoupInput> inputs, CancellationToken cancel, bool force = false, FishingBuildActivity? activity = null)
+        IReadOnlyList<SoupInput> inputs, CancellationToken cancel, bool force = false, FishingBuildActivity? activity = null,
+        FishingScene? scene = null)
     {
         var path = groundPath + "fishing";
-        using var stream = File.Open(groundPath, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete);
+        using var stream = GroundTiles.OpenShared(groundPath);
         var hash = SHA256.HashData(stream);
         using var ground = ZoneFile.Open(stream);
         if (ground.Header.Territory != territory || ground.Header.SceneHash != sceneHash)
             throw new InvalidDataException($"Ground cache does not match territory {territory} and its layout: {groundPath}");
-        if (!force && IsCurrent(path, territory, hash, spots))
+        var state = scene?.State ?? [];
+        if (!force && IsCurrent(path, territory, hash, spots, state))
             return null;
 
         var coverage = new Spot(CoverageId, Unconfirmed, [], null);
         if (spots.Length > 0 || HasMissionWater(inputs))
-            Build(ground, coverage, inputs, activity, cancel);
+            Build(ground, scene, coverage, inputs, activity, cancel);
         activity?.Stage("Saving fishing areas");
 
         var temporary = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
@@ -153,12 +157,12 @@ internal static class FishingAreas
         {
             cancel.ThrowIfCancellationRequested();
             using (var output = File.Create(temporary))
-                FishingFile.Write(output, territory, hash, [.. spots, coverage]);
-            using var current = File.OpenRead(groundPath);
+                FishingFile.Write(output, territory, hash, [.. spots, coverage], state);
+            using var current = GroundTiles.OpenShared(groundPath);
             if (!SHA256.HashData(current).AsSpan().SequenceEqual(hash))
                 throw new IOException($"Ground cache changed while building {Path.GetFileName(path)}.");
-            cancel.ThrowIfCancellationRequested();
-            File.Move(temporary, path, overwrite: true);
+            using var guard = new MeshFileLock(groundPath, cancel);
+            GroundTiles.Publish(temporary, path);
         }
         finally
         {
@@ -167,14 +171,14 @@ internal static class FishingAreas
         return coverage.Areas.Sum(t => t.Polygons.Length);
     }
 
-    private static bool IsCurrent(string path, uint territory, byte[] hash, Spot[] spots)
+    private static bool IsCurrent(string path, uint territory, byte[] hash, Spot[] spots, byte[] state)
     {
         if (!File.Exists(path)) return false;
         try
         {
-            using var stream = File.OpenRead(path);
-            var saved = FishingFile.Read(stream, territory, hash);
-            return saved.Length == spots.Length + 1 && saved[^1].Id == CoverageId && !spots.Where((spot, i) =>
+            using var stream = GroundTiles.OpenShared(path);
+            var saved = FishingFile.Read(stream, territory, hash, out var savedState);
+            return savedState.AsSpan().SequenceEqual(state) && saved.Length == spots.Length + 1 && saved[^1].Id == CoverageId && !spots.Where((spot, i) =>
                 spot.Id != saved[i].Id || spot.Name != saved[i].Name || spot.Circle != saved[i].Circle ||
                 !spot.FishItemIds.AsSpan().SequenceEqual(saved[i].FishItemIds)).Any();
         }
@@ -184,20 +188,28 @@ internal static class FishingAreas
         }
     }
 
-    private static void Build(ZoneFileReader ground, Spot coverage, IReadOnlyList<SoupInput> inputs,
+    internal static IReadOnlyList<(int X, int Z)> Tiles(ZoneFileReader ground, FishingScene? scene) =>
+        scene == null ? ground.Tiles : [.. scene.Meshes.Keys.OrderBy(tile => tile.Z).ThenBy(tile => tile.X)];
+
+    internal static NavTile? Read(ZoneFileReader ground, FishingScene? scene, int x, int z)
+    {
+        if (scene != null) return scene.Meshes.GetValueOrDefault((x, z));
+        return ground.TryRead(x, z, out var tile) ? tile : throw new InvalidDataException($"Cannot read fishing ground tile ({x}, {z}).");
+    }
+
+    private static void Build(ZoneFileReader ground, FishingScene? scene, Spot coverage, IReadOnlyList<SoupInput> inputs,
         FishingBuildActivity? activity, CancellationToken cancel)
     {
         var water = GroundSoupAdapter.Water(inputs, new(new(-1e9f), new(1e9f)), GroundTiles.Body, cancel);
         if (water.Count == 0) return;
         var waterBvh = new CollisionBvh(water);
         var waterBounds = new Aabb(water.Bounds.Min - Below, water.Bounds.Max + Above);
-        activity?.Stage("Finding fishing areas", ground.Tiles.Count);
-        foreach (var (x, z) in ground.Tiles)
+        var tiles = Tiles(ground, scene);
+        activity?.Stage("Finding fishing areas", tiles.Count);
+        foreach (var (x, z) in tiles)
         {
             cancel.ThrowIfCancellationRequested();
-            if (!ground.TryRead(x, z, out var tile))
-                throw new InvalidDataException($"Cannot read fishing ground tile ({x}, {z}).");
-            if (tile is { PolyCount: > 0 })
+            if (Read(ground, scene, x, z) is { PolyCount: > 0 } tile)
                 BuildTile(x, z, tile, coverage, waterBounds, water, waterBvh, inputs);
             activity?.Advance();
         }

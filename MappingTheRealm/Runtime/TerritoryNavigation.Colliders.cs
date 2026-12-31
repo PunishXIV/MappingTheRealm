@@ -6,8 +6,10 @@ using System.IO;
 using System.Linq;
 using System.Numerics;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using FFXIVClientStructs.FFXIV.Client.LayoutEngine;
+using MappingTheRealm.Navigation.Movement;
 using MappingTheRealm.Navigation.Terrain;
 
 namespace MappingTheRealm.Navigation;
@@ -27,6 +29,11 @@ public sealed partial class TerritoryNavigation
 	private DateTime _nextColliderCheck;
 	private DateTime _nextColliderRebuild;
 	private DateTime _gateCheckUntil;
+	private readonly ColliderChecks _checks = new();
+	private readonly ColliderSwitches _switches = new();
+	private int _collisionUpdates;
+	private int _waitingRoutes;
+	internal bool RouteRunning { get; set; }
 	internal bool HasDutyGates { get; private set; }
 
 	internal void ExpediteGateCheck()
@@ -53,8 +60,55 @@ public sealed partial class TerritoryNavigation
 	private long _colliderCheckCount;
 	private long _colliderCheckBytes;
 
+	private bool TracksColliders => _colliderBaseline != null && _appliedColliders != null && _colliderCache != null && Map != null &&
+		_active is { Progress: < 0 };
+
+	private bool GroundOutdated => Ground is { } ground && ground.ColliderBaseline(CurrentKey) is { } baseline &&
+		(!ReferenceEquals(_guardColliderBaseline, baseline) || _groundRetry && _groundFailures < 3 && ground.AcceptsChanges);
+
+	internal Task<int> RefreshCollision(string reason, CancellationToken token)
+	{
+		if (!TracksColliders || LayoutDeferred) return Task.FromResult(_collisionUpdates);
+		if (!Svc.Framework.IsInFrameworkUpdateThread) return Svc.Framework.Run(() => RefreshCollision(reason, token), token);
+		_checks.Request(reason, DateTime.Now, _switches.Pending);
+		CheckColliderChanges();
+		return Updating() ? Updated() : Task.FromResult(_collisionUpdates);
+
+		bool Updating() => TracksColliders && !LayoutDeferred && (_colliderRebuildRunning || _checks.Pending(DateTime.Now));
+
+		async Task<int> Updated()
+		{
+			var start = Stopwatch.GetTimestamp();
+			while (Updating() && Stopwatch.GetElapsedTime(start).TotalSeconds < 3)
+				await Svc.Framework.DelayTicks(1, token);
+			return _collisionUpdates;
+		}
+	}
+
+	internal Task<List<Waypoint>> PlanOnFreshCollision(Func<Task<List<Waypoint>>> plan, CancellationToken token)
+	{
+		var update = RefreshCollision("route start", token);
+		if (update.IsCompletedSuccessfully) return plan();
+		Interlocked.Increment(ref _waitingRoutes);
+		return Svc.Framework.Run(async () =>
+		{
+			try
+			{
+				await update;
+				token.ThrowIfCancellationRequested();
+				return await plan();
+			}
+			finally
+			{
+				Interlocked.Decrement(ref _waitingRoutes);
+			}
+		});
+	}
+
 	private void ResetColliderTracking()
 	{
+		_checks.Reset();
+		_switches.Clear();
 		Plots = null;
 		_furnitureStates = null;
 		_furniturePending = false;
@@ -100,24 +154,29 @@ public sealed partial class TerritoryNavigation
 	internal static void WriteColliderBaseline(FileInfo cache, Dictionary<ColliderKey, ColliderSnapshot> colliders)
 	{
 		cache.Refresh();
-		using var writer = new BinaryWriter(ColliderFile(cache).Open(FileMode.Create, FileAccess.Write, FileShare.None));
-		writer.Write(ColliderMagic);
-		writer.Write(cache.Length);
-		writer.Write(cache.LastWriteTimeUtc.Ticks);
-		writer.Write(colliders.Count);
-		foreach (var (key, snapshot) in colliders)
-			WriteSnapshot(writer, key, snapshot);
+		var file = ColliderFile(cache).FullName;
+		var temp = file + ".tmp";
+		using (var writer = new BinaryWriter(File.Create(temp)))
+		{
+			writer.Write(ColliderMagic);
+			writer.Write(cache.Length);
+			writer.Write(cache.LastWriteTimeUtc.Ticks);
+			writer.Write(colliders.Count);
+			foreach (var (key, snapshot) in colliders)
+				snapshot.Write(writer, key);
+		}
+		GroundTiles.Publish(temp, file);
 	}
 
 	internal static void ValidateColliderFile(string path) => ReadColliderBaseline(new FileInfo(path));
 
-	private static Dictionary<ColliderKey, ColliderSnapshot> ReadColliderBaseline(FileInfo cache)
+	internal static Dictionary<ColliderKey, ColliderSnapshot> ReadColliderBaseline(FileInfo cache)
 	{
 		var file = ColliderFile(cache);
 		if (!file.Exists)
 			throw new InvalidDataException("Collider baseline missing");
 		var colliders = new Dictionary<ColliderKey, ColliderSnapshot>();
-		using (var reader = new BinaryReader(file.OpenRead()))
+		using (var reader = new BinaryReader(GroundTiles.OpenShared(file.FullName)))
 		{
 			if (reader.ReadUInt32() != ColliderMagic)
 				throw new InvalidDataException("Collider baseline format changed");
@@ -129,7 +188,7 @@ public sealed partial class TerritoryNavigation
 				throw new InvalidDataException("Invalid collider baseline count");
 			for (var i = 0; i < count; ++i)
 			{
-				var (key, snapshot) = ReadSnapshot(reader);
+				var (key, snapshot) = ColliderSnapshot.Read(reader);
 				colliders.Add(key, snapshot);
 			}
 		}
@@ -153,69 +212,8 @@ public sealed partial class TerritoryNavigation
 		return colliders;
 	}
 
-	private static void WriteVector(BinaryWriter writer, Vector3 value)
-	{
-		writer.Write(value.X);
-		writer.Write(value.Y);
-		writer.Write(value.Z);
-	}
-
-	private static Vector3 ReadVector(BinaryReader reader) => new(reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle());
-
-	private static void WriteSnapshot(BinaryWriter writer, ColliderKey key, ColliderSnapshot snapshot)
-	{
-		writer.Write(key.BgPart);
-		writer.Write(key.Id);
-		WriteVector(writer, snapshot.State.Position);
-		writer.Write(snapshot.State.Rotation.X);
-		writer.Write(snapshot.State.Rotation.Y);
-		writer.Write(snapshot.State.Rotation.Z);
-		writer.Write(snapshot.State.Rotation.W);
-		WriteVector(writer, snapshot.State.Scale);
-		writer.Write(snapshot.State.Crc);
-		writer.Write(snapshot.State.MaterialId);
-		writer.Write(snapshot.State.MaterialMask);
-		writer.Write(snapshot.State.Type);
-		WriteVector(writer, snapshot.Min);
-		WriteVector(writer, snapshot.Max);
-	}
-
-	private static (ColliderKey, ColliderSnapshot) ReadSnapshot(BinaryReader reader)
-	{
-		var key = new ColliderKey(reader.ReadBoolean(), reader.ReadUInt64());
-		var position = ReadVector(reader);
-		var rotation = new Quaternion(reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle());
-		var scale = ReadVector(reader);
-		var state = new ColliderState(position, rotation, scale, reader.ReadUInt32(), reader.ReadUInt64(), reader.ReadUInt64(), reader.ReadInt32());
-		return (key, new(state, ReadVector(reader), ReadVector(reader)));
-	}
-
-	private static HashSet<(int X, int Z)> ChangedTiles(Dictionary<ColliderKey, ColliderSnapshot> old, Dictionary<ColliderKey, ColliderSnapshot> current, Vector3 origin, float tileWidth, float tileHeight, int numTiles, float border)
-	{
-		var tiles = new HashSet<(int X, int Z)>();
-		void add(ColliderSnapshot snapshot)
-		{
-			var x0 = Math.Max(0, (int)MathF.Floor((snapshot.Min.X - border - origin.X) / tileWidth));
-			var x1 = Math.Min(numTiles - 1, (int)MathF.Floor((snapshot.Max.X + border - origin.X) / tileWidth));
-			var z0 = Math.Max(0, (int)MathF.Floor((snapshot.Min.Z - border - origin.Z) / tileHeight));
-			var z1 = Math.Min(numTiles - 1, (int)MathF.Floor((snapshot.Max.Z + border - origin.Z) / tileHeight));
-			for (var x = x0; x <= x1; ++x)
-				for (var z = z0; z <= z1; ++z)
-					tiles.Add((x, z));
-		}
-		foreach (var key in old.Keys.Concat(current.Keys).Distinct())
-		{
-			var had = old.TryGetValue(key, out var before);
-			var has = current.TryGetValue(key, out var after);
-			if (had && has && ColliderState.SameStatic(before.State, after.State))
-				continue;
-			if (had)
-				add(before);
-			if (has)
-				add(after);
-		}
-		return tiles;
-	}
+	private static HashSet<(int X, int Z)> ChangedTiles(Dictionary<ColliderKey, ColliderSnapshot> old, Dictionary<ColliderKey, ColliderSnapshot> current, Vector3 origin, float tileSize, int numTiles, float border) =>
+		[.. NavVolume.FlightVariants.Changes(old, current, origin, tileSize, numTiles, border).Keys];
 
 	private static (List<(Vector2 Min, Vector2 Max)> Areas, int Significant, int Bobbing) SignificantColliderAreas(
 		IReadOnlyDictionary<ColliderKey, ColliderSnapshot> applied, Dictionary<ColliderKey, ColliderSnapshot> current,
@@ -339,19 +337,27 @@ public sealed partial class TerritoryNavigation
 
 	private void CheckColliderChanges()
 	{
-		if (_colliderBaseline == null || _appliedColliders == null || _colliderCache == null || Map == null || _active is not { } active || active.Progress >= 0 ||
-			(_colliderRebuildRunning && !TravelTerritories.IsHousing(_colliderTerritory)) ||
-			DateTime.Now < _nextColliderCheck)
+		if (!TracksColliders || _active is not { } active || _appliedColliders is not { } applied || _colliderBaseline is not { } flightBaseline ||
+			_colliderRebuildRunning && !TravelTerritories.IsHousing(_colliderTerritory))
 			return;
-		var waiting = DateTime.Now < _gateCheckUntil;
+		var now = DateTime.Now;
 		var duty = InDuty;
-		_nextColliderCheck = DateTime.Now.AddSeconds(waiting || duty ? 0.5 : 2);
+		var timer = RouteRunning || TravelTerritories.IsHousing(_colliderTerritory) ? _nextColliderCheck : DateTime.MaxValue;
+		if (_checks.Due(now, (RouteRunning || duty) && _switches.Pending, GroundOutdated, timer) is not { } trigger ||
+			_colliderRebuildRunning && trigger != ColliderChecks.Timer)
+			return;
+		var waiting = now < _gateCheckUntil;
+		_nextColliderCheck = now.AddSeconds(waiting || duty ? 0.5 : 2);
 
+		var started = Stopwatch.GetTimestamp();
 		var checkAllocated = GC.GetAllocatedBytesForCurrentThread();
+		_switches.Attach();
+		_switches.Read();
 		var scene = _survey.TakeScene();
 		scene.FillFromActiveLayout();
-		if (InCutscene || scene.TerritoryID != _colliderTerritory || scene.BgParts.Count + scene.Colliders.Count == 0 && _colliderBaseline.Count > 0)
+		if (InCutscene || scene.TerritoryID != _colliderTerritory || scene.BgParts.Count + scene.Colliders.Count == 0 && flightBaseline.Count > 0)
 		{
+			_checks.Hold(_nextColliderCheck, trigger);
 			_survey.Recycle(scene);
 			++_colliderCheckCount;
 			_colliderCheckBytes += GC.GetAllocatedBytesForCurrentThread() - checkAllocated;
@@ -366,10 +372,19 @@ public sealed partial class TerritoryNavigation
 				return;
 			}
 		}
+		var gap = _checks.Begin(now, trigger);
 		ApplyLayoutStates(scene);
-		_survey.StabilizePolledScene(scene, animations, _appliedColliders);
-		var applied = _appliedColliders;
-		var (live, previous, changed) = _survey.Poll(scene, applied);
+		_survey.StabilizePolledScene(scene, animations, applied);
+		var (live, previous, changed, unsettled) = _survey.Poll(scene, applied, gap);
+		var spawning = false;
+		bool Spawned(ColliderKey key, ColliderState state)
+		{
+			if (MarkKnownFurnishing(state)) return false;
+			var rests = gap is null or >= 0.4 and <= 3 && previous != null && previous.TryGetValue(key, out var prior) &&
+				ColliderSurvey.SameFurnishing(prior, state);
+			spawning |= !rests;
+			return rests;
+		}
 		var baseline = Ground?.ColliderBaseline(CurrentKey);
 		if (NavigationRecording.Active is { } recording)
 		{
@@ -391,7 +406,7 @@ public sealed partial class TerritoryNavigation
 				continue;
 			var key = new ColliderKey(true, part.Key);
 			var state = live[key];
-			if (MarkKnownFurnishing(state) || previous == null || !previous.TryGetValue(key, out var prior) || !ColliderSurvey.SameFurnishing(prior, state))
+			if (!Spawned(key, state))
 				continue;
 			LayoutShape? shape = null;
 			string? path = null;
@@ -410,7 +425,7 @@ public sealed partial class TerritoryNavigation
 				continue;
 			var key = new ColliderKey(false, coll.Key);
 			var state = live[key];
-			if (MarkKnownFurnishing(state) || previous == null || !previous.TryGetValue(key, out var prior) || !ColliderSurvey.SameFurnishing(prior, state))
+			if (!Spawned(key, state))
 				continue;
 			scene.MeshPaths.TryGetValue(coll.Crc, out var path);
 			newFurnishings.Add(new(state, null, coll, null, path));
@@ -418,6 +433,9 @@ public sealed partial class TerritoryNavigation
 		var despawned = duty && FindDespawned(applied);
 		++_colliderCheckCount;
 		_colliderCheckBytes += GC.GetAllocatedBytesForCurrentThread() - checkAllocated;
+		var forced = _checks.Requested && changed.Exists(key => live.ContainsKey(key) != applied.ContainsKey(key));
+		_checks.Finish(now, trigger, previous == null || unsettled.Count > 0 || spawning ||
+			duty && _missingFurnishings.Count > _goneFurnishings.Count);
 		var changedScene = changed.Count != 0 || newFurnishings.Count != 0 || despawned;
 		var newBaseline = baseline != null && !ReferenceEquals(_guardColliderBaseline, baseline);
 		if (changedScene || newBaseline)
@@ -427,8 +445,10 @@ public sealed partial class TerritoryNavigation
 		var gateChanged = (waiting || HasDutyGates) && changed.Exists(key => !key.BgPart &&
 			MappingTheRealm.Scene.MaterialRules.Conditional(live.TryGetValue(key, out var state)
 				? state.MaterialId : applied[key].State.MaterialId));
-		if (DateTime.Now < _nextColliderRebuild && !gateChanged && !duty || !changedScene && !reconcile)
+		var limited = now < _nextColliderRebuild && !gateChanged && !duty && !forced;
+		if (limited || !changedScene && !reconcile)
 		{
+			if (limited && (changedScene || reconcile)) _checks.Hold(_nextColliderRebuild, trigger);
 			_survey.Recycle(scene);
 			return;
 		}
@@ -444,8 +464,14 @@ public sealed partial class TerritoryNavigation
 			_survey.Recycle(scene);
 			return;
 		}
-		if (previous != null && baseline != null)
-			ColliderSurvey.KeepMovingPartsAtBaseline(scene, baseline, previous, live);
+		if (baseline != null)
+			ColliderSurvey.KeepMovingPartsAtBaseline(scene, baseline, unsettled);
+		if (changedScene)
+		{
+			var switched = changed.FindAll(key => live.ContainsKey(key) != applied.ContainsKey(key));
+			var signals = _switches.Signals;
+			LogInfo(string.Create(CultureInfo.InvariantCulture, $"Collision change found by {trigger}: {switched.Count} switched ({_switches.Unsignalled(switched)} without a signal), {changed.Count - switched.Count} moved, {newFurnishings.Count} spawned, route {(RouteRunning ? "running" : "idle")}, {signals} signals, read in {Stopwatch.GetElapsedTime(started).TotalMilliseconds:F1} ms"));
+		}
 		_gateChanged = gateChanged;
 		QueueColliderRebuild(active, scene, live, applied, changed);
 	}
@@ -558,9 +584,11 @@ public sealed partial class TerritoryNavigation
 		_colliderCheckCount = 0;
 		_colliderCheckBytes = 0;
 		_colliderRebuildRunning = true;
+		_collisionUpdates++;
 		var mesh = Map;
 		var changeCount = changed.Count;
-		var flightKey = mesh?.Volume != null && changeCount > 0 ? Path.GetFileNameWithoutExtension(_colliderCache!.Name) : null;
+		var volume = changeCount > 0 ? mesh?.Volume : null;
+		var flightBaseline = _colliderBaseline!;
 		var processAllocated = GC.GetTotalAllocatedBytes(false);
 		_work.Post(async cancel =>
 		{
@@ -577,21 +605,17 @@ public sealed partial class TerritoryNavigation
 					var (guardAreas, significant, bobbing) = guardBaseline != null
 						? SignificantColliderAreas(guardBaseline, current, Ground?.SettledFilePoses(CurrentKey, guardBaseline))
 						: (new List<(Vector2 Min, Vector2 Max)>(), 0, 0);
-					var tiles = ChangedTiles(applied, current, origin, tileSize, tileSize, numTiles, border);
-					var flight = flightKey != null && tiles.Count > 0 ? PrepareMap(scene.WithoutFurnishings(), flightKey, true, active) : null;
+					var tiles = ChangedTiles(applied, current, origin, tileSize, numTiles, border);
+					var flight = volume != null && tiles.Count > 0
+						? RefreshFlight(scene.WithoutFurnishings(), volume, flightBaseline, active.Token)
+						: ((TerritoryMap Map, FlightQuery Query, MappingTheRealm.Scene.DiveRanges Dive, Dictionary<ColliderKey, ColliderSnapshot> Baseline)?)null;
 					return (current, tiles, guardBaseline, guardAreas, significant, bobbing, flight,
 						GC.GetAllocatedBytesForCurrentThread() - workerAllocated, Stopwatch.GetElapsedTime(workerStart).TotalMilliseconds);
 				}, cancel);
 				if (Map != mesh || _active != active)
 					return;
-				if (flight != null)
-				{
-					Map = flight.Map;
-					Query = flight.Query;
-					Dive = flight.Dive;
-					FlightHash = flight.Hash;
-					_colliderBaseline = flight.Baseline;
-				}
+				if (flight is { } updated)
+					(Map, Query, Dive, _colliderBaseline) = updated;
 				_appliedColliders = current;
 				_groundRetry = guardAreas.Count > 0;
 				var rectangles = tiles.Select(t => (new Vector2(origin.X + t.X * tileSize, origin.Z + t.Z * tileSize),
@@ -618,6 +642,7 @@ public sealed partial class TerritoryNavigation
 				if (_active == active)
 				{
 					_nextColliderCheck = DateTime.Now.AddSeconds(10);
+					_checks.Hold(_nextColliderCheck, "failed update");
 					if (_groundRetry) _groundFailures++;
 				}
 				throw;

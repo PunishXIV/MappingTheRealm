@@ -23,11 +23,13 @@ internal sealed class TravelReport(string request, string owner, string origin, 
     private const int RecentEntries = 250;
     private readonly object gate = new();
     internal volatile ReplaySettings.Snapshot? Settings;
+    internal volatile ReplayRequest? Request;
+    internal MappingConfiguration? PlaybackSettings { get; init; }
     private readonly List<Frame> frames = [];
     private readonly List<Plan> plans = [];
     internal sealed record ReplayMap(float X, float Z, float Span, string Jpeg);
-    private sealed record Frame(long Ms, uint Zone, uint Map, Vector3 Position, float Yaw, string Mode, int Path, int Next, int Event);
-    private sealed record Plan(int Id, long Ms, uint Zone, Vector3[] Points);
+    internal sealed record Frame(long Ms, uint Zone, uint Map, Vector3 Position, float Yaw, string Mode, int Path, int Next, int Event);
+    internal sealed record Plan(int Id, long Ms, uint Zone, Vector3[] Points);
     private long nextSample;
     internal long ElapsedMs => (long)Stopwatch.GetElapsedTime(started).TotalMilliseconds;
 
@@ -54,6 +56,7 @@ internal sealed class TravelReport(string request, string owner, string origin, 
         Plan[] paths;
         Snapshot state;
         var settings = Settings;
+        var recorded = Request;
         lock (gate)
         {
             samples = frames.ToArray();
@@ -78,6 +81,7 @@ internal sealed class TravelReport(string request, string owner, string origin, 
             var json = JsonSerializer.Serialize(new { Version = 1, IpcCaller, Frames = samples, Paths = paths, Activity = state },
                 new JsonSerializerOptions { IncludeFields = true });
             Write("route.json", json);
+            if (recorded != null) Write("request.json", JsonSerializer.Serialize(recorded, RouteReplay.Json));
             Write("settings.json", JsonSerializer.Serialize(settings));
             Write("report.txt", Format(state));
             Write("replay.html", Replay.Replace("__MTR_MAPS__", JsonSerializer.Serialize(maps)).Replace("__MTR_DATA__", json));
@@ -221,7 +225,7 @@ internal sealed class TravelReport(string request, string owner, string origin, 
         lock (gate)
             lastPlan = new
             {
-                Found = found, config.UseMount, config.UseFlight, config.UseJumps, config.UseSprint, config.UseConnectionCheck,
+                Found = found, config.UseMount, config.UseFlight, UseJumps = config.PlansJumps, config.UseSprint, config.UseConnectionCheck,
                 config.UseAetherytes, config.UseAethernet, config.UseWarps, config.UseChocoboPorter,
                 config.RequireGroundTravel, config.RequireUnmountedTravel,
                 Count = steps.Length,

@@ -30,26 +30,26 @@ internal sealed class RuntimeDiagnostics(NavigationSession session)
         return tail + Vector3.Distance(position, route[0].Position);
     }
 
-    private static string Time(double ms) => ms < 0 ? "No sample" : $"{ms:F2} ms";
+    private static string Time(double ms) => ms < 0 ? L.T("No sample") : $"{ms:F2} ms";
 
     internal void Draw()
     {
         var recorder = session.Recording;
-        using (UiWidgets.BeginCard("Navigation recorder"))
+        using (UiWidgets.BeginCard(L.T("Navigation recorder")))
         {
             var recording = NavigationRecording.Active != null;
             using (ImRaii.Disabled(recording || recorder.Saving))
-                if (ImGui.Button("Start recording")) recorder.Start(session.Travel);
+                if (ImGui.Button(L.T("Start recording"))) recorder.Start(session.Travel);
             ImGui.SameLine();
             using (ImRaii.Disabled(!recording))
-                if (ImGui.Button("Stop and save ZIP")) recorder.Stop();
+                if (ImGui.Button(L.T("Stop and save ZIP"))) recorder.Stop();
             ImGui.SameLine();
-            ImGui.TextUnformatted(recorder.Status);
-            ImGui.TextWrapped("Records movement, routes, IPC requests and collision changes across zones. Review the ZIP before sharing.");
+            ImGui.TextUnformatted(L.Message(recorder.Status));
+            ImGui.TextWrapped(L.T("Records movement, routes, IPC requests and collision changes across zones. Review the ZIP before sharing."));
             if (recorder.SavedPath is { } path)
             {
                 ImGui.TextWrapped(path);
-                if (ImGui.SmallButton("Copy ZIP path")) ImGui.SetClipboardText(path);
+                if (ImGui.SmallButton(L.T("Copy ZIP path"))) ImGui.SetClipboardText(path);
             }
         }
 
@@ -59,46 +59,46 @@ internal sealed class RuntimeDiagnostics(NavigationSession session)
         var movement = session.Movement;
         var follower = session.Follower;
         var route = follower.Cursor;
-        var state = travel.Stopping ? "Cancelling" : route.Count > 0 ? "Following route" :
-            movement.TaskInProgress ? "Planning movement" : travel.IsPathing ? "World travel" :
-            work.Running > 0 ? "Searching" : "Idle";
+        var state = travel.Stopping ? L.T("Cancelling") : route.Count > 0 ? L.T("Following route") :
+            movement.TaskInProgress ? L.T("Planning movement") : travel.IsPathing ? L.T("World travel") :
+            work.Running > 0 ? L.T("Searching") : L.T("Idle");
         ImGui.TextUnformatted($"{state}    T{Svc.ClientState.TerritoryType}");
-        UiWidgets.SwitchLabel("Allow movement", ref follower.MovementAllowed);
+        UiWidgets.SwitchLabel(L.T("Allow movement"), ref follower.MovementAllowed);
         if (route.Count > 0)
         {
-            var mode = route.Diving ? "Diving" : route.Flat ? "Ground" : "Flight";
-            ImGui.TextUnformatted($"{mode}    Waypoint {route.Index + 1} / {route.Source.Count}    {route[0].Type}");
+            var mode = route.Diving ? L.T("Diving") : route.Flat ? L.T("Ground") : L.T("Flight");
+            ImGui.TextUnformatted(L.F($"{mode}    Waypoint {route.Index + 1} / {route.Source.Count}    {route[0].Type}"));
             if (Svc.Objects.LocalPlayer is { } player)
-                ImGui.TextUnformatted($"Remaining along waypoints    {Remaining(route, player.Position):F1} m");
-            ImGui.TextDisabled($"Next point    {route[0].Position:F2}");
-            if (route.RebuildPending) ImGui.TextUnformatted("Waiting for updated tiles");
+                ImGui.TextUnformatted(L.F($"Remaining along waypoints    {Remaining(route, player.Position):F1} m"));
+            ImGui.TextDisabled(L.F($"Next point    {route[0].Position:F2}"));
+            if (route.RebuildPending) ImGui.TextUnformatted(L.T("Waiting for updated tiles"));
         }
-        ImGui.TextUnformatted($"Jump or drop    {follower.TransferStatus}");
+        ImGui.TextUnformatted(L.F($"Jump or drop    {L.T(follower.TransferStatus)}"));
         ImGui.TextWrapped(follower.RecoveryStatus);
         ImGui.Spacing();
         ImGui.Separator();
-        ImGui.TextUnformatted("Pathfinding");
-        ImGui.TextUnformatted($"Running {work.Running}    Queued {work.Waiting}    Movement request pending");
+        ImGui.TextUnformatted(L.T("Pathfinding"));
+        ImGui.TextUnformatted(L.F($"Running {work.Running}    Queued {work.Waiting}    Movement request pending"));
         ImGui.SameLine();
         DestinationTable.StatusIcon(movement.TaskInProgress, inline: true);
-        ImGui.TextUnformatted($"Last search    {Time(work.LastMilliseconds)}    Last point jump    {Time(nav.LastJumpMilliseconds)}");
-        ImGui.TextDisabled("Search time includes planning and previews, excluding queue wait.");
-        if (movement.LastEvent != null) ImGui.TextWrapped($"Last movement event    {movement.LastEvent}");
-        if (movement.LastFailure != null) ImGui.TextWrapped($"Last movement failure    {movement.LastFailure}");
+        ImGui.TextUnformatted(L.F($"Last search    {Time(work.LastMilliseconds)}    Last point jump    {Time(nav.LastJumpMilliseconds)}"));
+        ImGui.TextDisabled(L.T("Search time includes planning and previews, excluding queue wait."));
+        if (movement.LastEvent != null) ImGui.TextWrapped(L.F($"Last movement event    {L.Message(movement.LastEvent)}"));
+        if (movement.LastFailure != null) ImGui.TextWrapped(L.F($"Last movement failure    {L.Message(movement.LastFailure)}"));
         ImGui.Spacing();
         ImGui.Separator();
-        ImGui.TextUnformatted("World travel");
+        ImGui.TextUnformatted(L.T("World travel"));
         if (travel.IsPathing)
         {
             var steps = travel.UiRouteSteps;
             int current = travel.UiRouteStepIndex;
-            ImGui.TextUnformatted($"Caller    {travel.RouteOwner ?? "Travel page"}");
+            ImGui.TextUnformatted(L.F($"Caller    {travel.RouteOwner ?? L.T("Travel page")}"));
             if (current >= 0 && current < steps.Length)
-                ImGui.TextUnformatted($"Step {current + 1} / {steps.Length}    {steps[current].Mode}");
+                ImGui.TextUnformatted(L.F($"Step {current + 1} / {steps.Length}    {WorldTravelUI.StepViaLabel(steps[current])}"));
             if (travel.UiCurrentCommand is { } command)
-                ImGui.TextWrapped($"{command.ActionLabel}    T{command.TargetTerritoryId}");
+                ImGui.TextWrapped($"{L.T(command.ActionLabel)}    T{command.TargetTerritoryId}");
         }
-        else ImGui.TextDisabled("No active travel request");
-        if (travel.LastRouteFailure != null) ImGui.TextWrapped($"Last travel failure    {travel.LastRouteFailure}");
+        else ImGui.TextDisabled(L.T("No active travel request"));
+        if (travel.LastRouteFailure != null) ImGui.TextWrapped(L.F($"Last travel failure    {L.Message(travel.LastRouteFailure)}"));
     }
 }

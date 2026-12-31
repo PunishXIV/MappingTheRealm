@@ -45,8 +45,9 @@ internal static partial class SceneFiles
         }
 
         private void FillScene(byte[] data, int scene, ulong parentKey, int childShift, Transform parent, DoorState? door = null,
-            HashSet<uint>? leaves = null, float lift = 0)
+            HashSet<uint>? leaves = null, float lift = 0, Motion motion = Motion.None)
         {
+            var timelines = parentKey == 0 || result == null ? null : TimelineMotion(data, scene);
             if (parentKey == 0)
             {
                 var general = Relative(data, scene, 8);
@@ -61,7 +62,7 @@ internal static partial class SceneFiles
             var embeddedCount = I32(data, scene + 4);
             CheckCount(data, embedded, embeddedCount, 16);
             for (var i = 0; i < embeddedCount; ++i)
-                FillGroup(data, embedded + i * 16, parentKey, childShift, parent, door, leaves, lift);
+                FillGroup(data, embedded + i * 16, parentKey, childShift, parent, door, leaves, lift, motion, timelines);
             var resources = Relative(data, scene, 0x14);
             var resourceCount = I32(data, scene + 0x18);
             CheckCount(data, resources, resourceCount, 4);
@@ -70,7 +71,7 @@ internal static partial class SceneFiles
                 var path = CString(data, checked(resources + I32(data, resources + i * 4)));
                 var groupFile = readFile(path);
                 if (groupFile == null) continue;
-                FillGroup(groupFile, Section(groupFile, 0x3150474C), parentKey, childShift, parent, door, leaves, lift);
+                FillGroup(groupFile, Section(groupFile, 0x3150474C), parentKey, childShift, parent, door, leaves, lift, motion, timelines);
             }
         }
 
@@ -114,7 +115,7 @@ internal static partial class SceneFiles
         }
 
         private void FillGroup(byte[] data, int group, ulong parentKey, int childShift, Transform parent, DoorState? door,
-            HashSet<uint>? leaves, float lift)
+            HashSet<uint>? leaves, float lift, Motion inherited, Dictionary<uint, Motion>? timelines)
         {
             var offsets = Relative(data, group, 8);
             var count = I32(data, group + 12);
@@ -138,6 +139,7 @@ internal static partial class SceneFiles
                     var key = parentKey == 0 ? (ulong)id << 32 : parentKey | (ulong)id << childShift;
                     var local = FileTransform(data, instance + 12, out var euler);
                     var type = (InstanceType)U32(data, instance);
+                    var motion = inherited | (timelines?.GetValueOrDefault(id) ?? Motion.None);
                     var leaf = type == InstanceType.BgPart && leaves?.Contains(id) == true;
                     if (leaf && lift > 0) local.Translation.Y += lift;
                     if (result is FileScene comparison)
@@ -165,8 +167,9 @@ internal static partial class SceneFiles
                             DoorState? state = type == InstanceType.SharedGroup ? (DoorState)I32(data, instance + 0x34) : null;
                             if (state == DoorState.Auto && !HasDoorRange(sgb, content)) state = null;
                             float doorLift = 0;
-                            var doorLeaves = state == DoorState.Auto ? DoorLeaves(sgb, content, out doorLift) : null;
-                            FillScene(sgb, content, key, childShift - 8, transform, state, doorLeaves, doorLift);
+                            var doorLeaves = state is DoorState.Auto or DoorState.Open ? DoorLeaves(sgb, content, out doorLift) : null;
+                            if (result != null) motion |= ControllerMotion(sgb, content, data, instance);
+                            FillScene(sgb, content, key, childShift - 8, transform, state, doorLeaves, doorLift, motion);
                             break;
                         }
                         case InstanceType.BgPart:
@@ -193,7 +196,7 @@ internal static partial class SceneFiles
                                 crc = RegisterMesh(path, background: true);
                             var part = new BackgroundPart(key, transform, crc,
                                 ((ulong)U32(data, instance + 0x48) << 32) | U32(data, instance + 0x40),
-                                ((ulong)U32(data, instance + 0x44) << 32) | U32(data, instance + 0x3C), analytic);
+                                ((ulong)U32(data, instance + 0x44) << 32) | U32(data, instance + 0x3C), analytic) { Moving = motion == Motion.Endless };
                             if (result == null) poses!.Add(part);
                             else if (leaf && lift == 0) result.AutoDoorLeaves.Add(key);
                             else
@@ -212,7 +215,7 @@ internal static partial class SceneFiles
                             var collider = new LayoutCollider(key, transform, crc,
                                 ((ulong)U32(data, instance + 0x48) << 32) | U32(data, instance + 0x40),
                                 ((ulong)U32(data, instance + 0x44) << 32) | U32(data, instance + 0x3C),
-                                (ColliderType)I32(data, instance + 0x30));
+                                (ColliderType)I32(data, instance + 0x30)) { Moving = motion == Motion.Endless };
                             if (collider.ConditionalBody)
                                 collider = collider with { ClosedDoor = collider.IsDoorBox && door == DoorState.Closed, AutoDoor = door == DoorState.Auto };
                             result?.Colliders.Add(collider);

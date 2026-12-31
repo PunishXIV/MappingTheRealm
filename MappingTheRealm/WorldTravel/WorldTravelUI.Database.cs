@@ -65,13 +65,13 @@ internal sealed partial class WorldTravelUI
 
     internal void DrawData()
     {
-        ImGui.TextWrapped("Inspect the travel graph sources used by route planning.");
-        ImGui.TextUnformatted("Data type");
-        ComboSize(DataKinds);
-        if (ImGui.BeginCombo("##travelDataKind", DataKinds[dataKind], ImGuiComboFlags.HeightRegular))
+        ImGui.TextWrapped(L.T("Inspect the travel graph sources used by route planning."));
+        ImGui.TextUnformatted(L.T("Data type"));
+        ComboSize(DataKinds.Select(L.T));
+        if (ImGui.BeginCombo("##travelDataKind", L.T(DataKinds[dataKind]), ImGuiComboFlags.HeightRegular))
         {
             for (var index = 0; index < DataKinds.Length; index++)
-                if (ImGui.Selectable(DataKinds[index], dataKind == index)) dataKind = index;
+                if (ImGui.Selectable(L.T(DataKinds[index]), dataKind == index)) dataKind = index;
             ImGui.EndCombo();
         }
         if (loadedDataKind != dataKind)
@@ -106,21 +106,21 @@ internal sealed partial class WorldTravelUI
         }
         if (dataTable is null)
         {
-            ImGui.TextWrapped(dataError.Length > 0 ? dataError : "Loading travel data...");
-            if (dataError.Length > 0 && Button("Retry")) loadedDataKind = -1;
+            ImGui.TextWrapped(dataError.Length > 0 ? dataError : L.T("Loading travel data..."));
+            if (dataError.Length > 0 && Button(L.T("Retry"))) loadedDataKind = -1;
             return;
         }
-        ImGui.TextWrapped($"{dataNodes} nodes, {dataEdges} connections");
+        ImGui.TextWrapped(L.F($"{dataNodes} nodes, {dataEdges} connections"));
         ImGui.SetNextItemWidth(MathF.Min(ImGui.GetContentRegionAvail().X, ImGuiHelpers.GlobalScale * 420));
-        if (ImGui.InputTextWithHint("##travelDataSearch", "Search all columns", ref dataSearch, 128))
+        if (ImGui.InputTextWithHint("##travelDataSearch", L.T("Search all columns"), ref dataSearch, 128))
             filteredData = null;
         var rows = filteredData ??= dataTable.SelectRows(dataSearch, dataColumnFilters, dataSortColumn, dataSortDescending);
         ImGui.SameLine();
-        ImGui.TextDisabled($"{rows.Length:N0} of {dataTable.Rows.Length:N0} entries");
+        ImGui.TextDisabled(L.F($"{rows.Length:N0} of {dataTable.Rows.Length:N0} entries"));
 
         var columns = dataTable.Columns;
         var em = ImGui.GetFontSize();
-        float Width(string label) => MathF.Max(ImGui.CalcTextSize(label).X + em * 2, em * (label switch
+        float Width(string label) => MathF.Max(ImGui.CalcTextSize(L.T(label)).X + em * 2, em * (label switch
         {
             "Name" or "NPC name" or "Internal name" => 16,
             "NPC type" or "Owner type" or "Type" => 10,
@@ -135,13 +135,13 @@ internal sealed partial class WorldTravelUI
         if (!tableView) return;
         ImGui.TableSetupScrollFreeze(1, 2);
         foreach (var label in columns)
-            ImGui.TableSetupColumn(label, ImGuiTableColumnFlags.WidthStretch, Width(label));
+            ImGui.TableSetupColumn(L.T(label), ImGuiTableColumnFlags.WidthStretch, Width(label));
         ImGui.TableNextRow(ImGuiTableRowFlags.Headers);
         for (int i = 0; i < columns.Length; i++)
         {
             ImGui.TableNextColumn();
             var sort = i != dataSortColumn ? "" : dataSortDescending ? " ▼" : " ▲";
-            if (ImGui.Selectable($"{columns[i]}{sort}##dataSort{i}", dataSortColumn == i))
+            if (ImGui.Selectable($"{L.T(columns[i])}{sort}##dataSort{i}", dataSortColumn == i))
             {
                 dataSortDescending = dataSortColumn == i && !dataSortDescending;
                 dataSortColumn = i;
@@ -153,7 +153,7 @@ internal sealed partial class WorldTravelUI
         {
             ImGui.TableNextColumn();
             ImGui.SetNextItemWidth(-1);
-            if (ImGui.InputTextWithHint($"##dataFilter{i}", "Filter...", ref dataColumnFilters[i], 80))
+            if (ImGui.InputTextWithHint($"##dataFilter{i}", L.T("Filter..."), ref dataColumnFilters[i], 80))
                 filteredData = null;
         }
 
@@ -205,18 +205,18 @@ internal sealed partial class WorldTravelUI
         {
             if (placesTask is null && placeError.Length == 0)
                 placesTask = service.GetTravelPlacesFromUiAsync(databaseLifetime.Token);
-            ImGui.TextWrapped(placesTask is null ? "Preparing places." : "Loading places...");
+            ImGui.TextWrapped(placesTask is null ? L.T("Preparing places.") : L.T("Loading places..."));
             if (placeError.Length > 0) ImGui.TextWrapped(placeError);
-            if (placeError.Length > 0 && Button("Retry loading places")) placeError = string.Empty;
+            if (placeError.Length > 0 && Button(L.T("Retry loading places"))) placeError = string.Empty;
             return;
         }
 
-        ImGui.TextUnformatted("Category");
-        ComboSize(PlaceCategories);
-        if (ImGui.BeginCombo("##placeCategory", PlaceCategories[placeCategory], ImGuiComboFlags.HeightRegular))
+        ImGui.TextUnformatted(L.T("Category"));
+        ComboSize(PlaceCategories.Select(L.T));
+        if (ImGui.BeginCombo("##placeCategory", L.T(PlaceCategories[placeCategory]), ImGuiComboFlags.HeightRegular))
         {
             for (var index = 0; index < PlaceCategories.Length; index++)
-                if (ImGui.Selectable(PlaceCategories[index], index == placeCategory))
+                if (ImGui.Selectable(L.T(PlaceCategories[index]), index == placeCategory))
                 {
                     placeCategory = index;
                     placeArea = 0;
@@ -226,12 +226,12 @@ internal sealed partial class WorldTravelUI
         }
         if (placeCategory == 1)
         {
-            ImGui.TextUnformatted("Shop type");
-            ComboSize(ShopCategories);
-            if (ImGui.BeginCombo("##shopCategory", ShopCategories[shopCategory], ImGuiComboFlags.HeightRegular))
+            ImGui.TextUnformatted(L.T("Shop type"));
+            ComboSize(ShopCategories.Select(L.T));
+            if (ImGui.BeginCombo("##shopCategory", L.T(ShopCategories[shopCategory]), ImGuiComboFlags.HeightRegular))
             {
                 for (var index = 0; index < ShopCategories.Length; index++)
-                    if (ImGui.Selectable(ShopCategories[index], index == shopCategory))
+                    if (ImGui.Selectable(L.T(ShopCategories[index]), index == shopCategory))
                     {
                         shopCategory = index;
                         placeArea = 0;
@@ -245,12 +245,12 @@ internal sealed partial class WorldTravelUI
                 ? place.ShopMask != 0 : (place.ShopMask & (1 << shopCategory)) != 0)));
         var areaIds = categoryPlaces.Select(place => place.TerritoryId)
             .Distinct().OrderBy(TravelTerritories.TerritoryName).ToArray();
-        ImGui.TextUnformatted("Area");
-        ComboSize(areaIds.Select(TravelTerritories.TerritoryName).Prepend("All areas"));
-        if (ImGui.BeginCombo("##placeArea", placeArea == 0 ? "All areas" : TravelTerritories.TerritoryName(placeArea),
+        ImGui.TextUnformatted(L.T("Area"));
+        ComboSize(areaIds.Select(TravelTerritories.TerritoryName).Prepend(L.T("All areas")));
+        if (ImGui.BeginCombo("##placeArea", placeArea == 0 ? L.T("All areas") : TravelTerritories.TerritoryName(placeArea),
                 ImGuiComboFlags.HeightRegular))
         {
-            if (ImGui.Selectable("All areas", placeArea == 0)) { placeArea = 0; placePage = 0; }
+            if (ImGui.Selectable(L.T("All areas"), placeArea == 0)) { placeArea = 0; placePage = 0; }
             foreach (var id in areaIds)
                 if (ImGui.Selectable($"{TravelTerritories.TerritoryName(id)}##placeArea{id}", placeArea == id))
                 {
@@ -259,10 +259,10 @@ internal sealed partial class WorldTravelUI
                 }
             ImGui.EndCombo();
         }
-        ImGui.TextUnformatted("Search name or area");
+        ImGui.TextUnformatted(L.T("Search name or area"));
         ImGui.SetNextItemWidth(MathF.Min(ImGui.GetContentRegionAvail().X, ImGuiHelpers.GlobalScale * 420));
         if (ImGui.InputText("##placeSearch", ref placeSearch, 128)) placePage = 0;
-        ImGui.TextUnformatted("Housing ward (for residential locations)");
+        ImGui.TextUnformatted(L.T("Housing ward (for residential locations)"));
         ImGui.SetNextItemWidth(MathF.Min(ImGui.GetContentRegionAvail().X, ImGuiHelpers.GlobalScale * 110));
         ImGui.InputInt("##placeWard", ref databaseWard);
 
@@ -297,10 +297,10 @@ internal sealed partial class WorldTravelUI
         var rows = ordered.ThenBy(place => place.Id).ToArray();
         var pageCount = Math.Max(1, (rows.Length + 199) / 200);
         placePage = Math.Clamp(placePage, 0, pageCount - 1);
-        ImGui.TextWrapped($"{rows.Length} locations · page {placePage + 1} of {pageCount}");
-        if (Button("Previous", enabled: placePage > 0)) placePage--;
+        ImGui.TextWrapped(L.F($"{rows.Length} locations · page {placePage + 1} of {pageCount}"));
+        if (Button(L.T("Previous"), enabled: placePage > 0)) placePage--;
         ImGui.SameLine();
-        if (Button("Next", enabled: placePage + 1 < pageCount)) placePage++;
+        if (Button(L.T("Next"), enabled: placePage + 1 < pageCount)) placePage++;
         ImGui.BeginChild("##places-scroll", new Vector2(0, -1), true, ImGuiWindowFlags.AlwaysVerticalScrollbar);
         if (!ImGui.BeginTable("##places", 5,
                 ImGuiTableFlags.RowBg | ImGuiTableFlags.BordersInnerH))
@@ -308,22 +308,22 @@ internal sealed partial class WorldTravelUI
             ImGui.EndChild();
             return;
         }
-        ImGui.TableSetupColumn("Name", ImGuiTableColumnFlags.WidthStretch, 3);
-        ImGui.TableSetupColumn(placeCategory == 2 ? "EOBJ ID" : "ENPC ID", ImGuiTableColumnFlags.WidthFixed, ImGuiHelpers.GlobalScale * 96);
-        ImGui.TableSetupColumn("Area", ImGuiTableColumnFlags.WidthStretch, 2);
-        ImGui.TableSetupColumn("Distance", ImGuiTableColumnFlags.WidthFixed, ImGuiHelpers.GlobalScale * 78);
+        ImGui.TableSetupColumn(L.T("Name"), ImGuiTableColumnFlags.WidthStretch, 3);
+        ImGui.TableSetupColumn(placeCategory == 2 ? L.T("EOBJ ID") : L.T("ENPC ID"), ImGuiTableColumnFlags.WidthFixed, ImGuiHelpers.GlobalScale * 96);
+        ImGui.TableSetupColumn(L.T("Area"), ImGuiTableColumnFlags.WidthStretch, 2);
+        ImGui.TableSetupColumn(L.T("Distance"), ImGuiTableColumnFlags.WidthFixed, ImGuiHelpers.GlobalScale * 78);
         ImGui.TableSetupColumn("", ImGuiTableColumnFlags.WidthFixed, ImGuiHelpers.GlobalScale * 70);
         ImGui.TableNextRow(ImGuiTableRowFlags.Headers);
-        PlaceSortHeader("Name", 0);
-        PlaceSortHeader(placeCategory == 2 ? "EOBJ ID" : "ENPC ID", 3);
-        PlaceSortHeader("Area", 1);
-        PlaceSortHeader("Distance", 2);
+        PlaceSortHeader(L.T("Name"), 0);
+        PlaceSortHeader(placeCategory == 2 ? L.T("EOBJ ID") : L.T("ENPC ID"), 3);
+        PlaceSortHeader(L.T("Area"), 1);
+        PlaceSortHeader(L.T("Distance"), 2);
         ImGui.TableNextColumn();
         ImGui.TableNextRow();
-        PlaceColumnFilter("Name", 0);
+        PlaceColumnFilter(L.T("Name"), 0);
         PlaceColumnFilter("ID", 3);
-        PlaceColumnFilter("Area", 1);
-        PlaceColumnFilter("Yalms", 2);
+        PlaceColumnFilter(L.T("Area"), 1);
+        PlaceColumnFilter(L.T("Yalms"), 2);
         ImGui.TableNextColumn();
         foreach (var place in rows.Skip(placePage * 200).Take(200))
         {
@@ -342,7 +342,7 @@ internal sealed partial class WorldTravelUI
             ImGui.TableNextColumn();
             var selected = place;
             var selectedWard = TravelTerritories.IsHousing(selected.TerritoryId) ? databaseWard : (int?)null;
-            if (Button($"Travel##{place.Category}:{place.Id}:{place.TerritoryId}:{place.Position}",
+            if (Button(L.T("Travel") + $"##{place.Category}:{place.Id}:{place.TerritoryId}:{place.Position}",
                     enabled: !busy && (!TravelTerritories.IsHousing(place.TerritoryId) || databaseWard is >= 1 and <= 30)))
             {
                 startedTravel = true;

@@ -31,7 +31,7 @@ internal readonly struct NavigationSettingsPanel(NavigationPreferences prefs)
                     ImGui.SetCursorScreenPos(back);
                     panel.Movement();
                     panel.Recovery();
-                    TravelUI.UiWidgets.Note("Balanced and Gentle round ground and flight turns where there is room, ease ground arrivals and slow camera turns when alignment is on. Jump approaches and precise arrivals stay unchanged.");
+                    TravelUI.UiWidgets.Note(L.T("Balanced and Gentle round ground and flight turns where there is room, ease ground arrivals and slow camera turns when alignment is on. Jump approaches and precise arrivals stay unchanged."));
                 }
                 using (TravelUI.UiWidgets.BeginCard(L.T("Flight")))
                     panel.Flight();
@@ -48,15 +48,15 @@ internal readonly struct NavigationSettingsPanel(NavigationPreferences prefs)
     internal static void DrawStyleCombo(NavigationPreferences prefs)
     {
         ImGui.SetNextItemWidth(StyleComboWidth());
-        using (var style = ImRaii.Combo("##style", Styles[prefs.Movement.Style]))
+        using (var style = ImRaii.Combo("##style", L.T(Styles[prefs.Movement.Style])))
             if (style)
                 for (int i = 0; i < Styles.Length; i++)
-                    if (ImGui.Selectable(Styles[i], prefs.Movement.Style == i))
+                    if (ImGui.Selectable(L.T(Styles[i]), prefs.Movement.Style == i))
                     {
                         prefs.Movement.Style = i;
                         prefs.NotifyModified();
                     }
-        if (ImGui.IsItemHovered()) ImGui.SetTooltip("Movement style. Balanced and Gentle round turns where there is room and ease arrivals.");
+        if (ImGui.IsItemHovered()) ImGui.SetTooltip(L.T("Movement style. Balanced and Gentle round turns where there is room and ease arrivals."));
     }
 
     internal static void DrawQuick(NavigationPreferences prefs, uint territory)
@@ -64,13 +64,13 @@ internal readonly struct NavigationSettingsPanel(NavigationPreferences prefs)
         var panel = new NavigationSettingsPanel(prefs);
         panel.ZoneLoading();
         var enabled = prefs.GroundMeshWanted(territory);
-        if (TravelUI.UiWidgets.SwitchRow(L.T("Ground mesh in this zone"), ref enabled, "Without it, this zone has no walking routes."))
+        if (TravelUI.UiWidgets.SwitchRow(L.T("Ground mesh in this zone"), ref enabled, L.T("Without it, this zone has no walking routes.")))
             prefs.SetGroundMesh(territory, enabled);
         panel.Row(L.T("Align camera to movement"), ref prefs.Movement.AlignCamera);
-        panel.Row(L.T("Cancel on manual movement"), ref prefs.Movement.CancelOnInput, "Cancel the current path when you move the character yourself.");
+        panel.Row(L.T("Cancel on manual movement"), ref prefs.Movement.CancelOnInput, L.T("Cancel the current path when you move the character yourself."));
         panel.Row(L.T("Stop when stuck"), ref prefs.Movement.StopOnStall);
-        panel.Row(L.T("Jumps and drops"), ref prefs.Ground.AllowJumps, "Off builds walking geometry only.", "Experimental");
-        panel.Row(L.T("Automatic drop limit"), ref prefs.Ground.AutomaticDropLimit, "No depth cap outside combat. Combat limits drops to 9 m. Off sets a manual cap.");
+        panel.Row(L.T("Jumps and drops"), ref prefs.Ground.AllowJumps, L.T("Off builds walking geometry only."), L.T("Experimental"));
+        panel.Row(L.T("Automatic drop limit"), ref prefs.Ground.AutomaticDropLimit, L.T("No depth cap outside combat. Combat limits drops to 9 m. Off sets a manual cap."));
         var scale = Dalamud.Interface.Utility.ImGuiHelpers.GlobalScale;
         if (!prefs.Ground.AutomaticDropLimit)
         {
@@ -93,9 +93,9 @@ internal readonly struct NavigationSettingsPanel(NavigationPreferences prefs)
 
     private void ZoneLoading()
     {
-        Row(L.T("Automatically load cached zone data"), ref prefs.AutoLoad, "Load saved navigation data when changing zones. Turn off to load manually with /mtr reload.");
+        Row(L.T("Automatically load cached zone data"), ref prefs.AutoLoad, L.T("Load saved navigation data when changing zones. Turn off to load manually with /mtr reload."));
         using (ImRaii.Disabled(!prefs.AutoLoad))
-            Row(L.T("Automatically build missing zone data"), ref prefs.AutoBuild, "Build missing or outdated data on zone entry. When off, use /mtr reload to build it manually.");
+            Row(L.T("Automatically build missing zone data"), ref prefs.AutoBuild, L.T("Build missing or outdated data on zone entry. When off, use /mtr reload to build it manually."));
     }
 
     internal void Generation(uint territory)
@@ -109,29 +109,29 @@ internal readonly struct NavigationSettingsPanel(NavigationPreferences prefs)
         }
         var enabled = prefs.GroundMeshWanted(territory);
         if (TravelUI.UiWidgets.SwitchRow(L.T("Ground mesh in this zone"), ref enabled,
-                "Walking routes use the ground mesh. Off, this zone has none."))
+                L.T("Walking routes use the ground mesh. Off, this zone has none.")))
             prefs.SetGroundMesh(territory, enabled);
     }
 
     internal void Jumps()
     {
         Row(L.T("Jumps and drops"), ref prefs.Ground.AllowJumps,
-            "Off builds walking geometry only. Jump routes, drops, jump recovery and /mtr jumpto are then unavailable.", "Experimental");
+            L.T("Off builds walking geometry only. Jump routes, drops, jump recovery and /mtr jumpto are then unavailable."), L.T("Experimental"));
         Row(L.T("Automatic drop limit"), ref prefs.Ground.AutomaticDropLimit,
-            "Verified drops have no depth cap outside combat and may leave you at 1 HP. Combat limits drops to 9 m. Off sets a manual cap.");
+            L.T("Verified drops have no depth cap outside combat and may leave you at 1 HP. Combat limits drops to 9 m. Off sets a manual cap."));
         if (!prefs.Ground.AutomaticDropLimit)
-            Slider("Max drop depth", ref prefs.Ground.MaxDrop, 1f, 30f, "%.1f m");
+            Slider(L.T("Max drop depth"), ref prefs.Ground.MaxDrop, 1f, 30f, "%.1f m");
         if (Svc.ClientState.IsLoggedIn)
-            TravelUI.UiWidgets.ValueRow("Current drop limit", Terrain.GroundMovement.Live.DropLimitText);
+            TravelUI.UiWidgets.ValueRow(L.T("Current drop limit"), L.T(Terrain.GroundMovement.Live.DropLimitText));
     }
 
     private void Speed()
     {
         var ground = prefs.Ground;
         var start = TravelUI.UiWidgets.ControlRow(L.T("Build speed"),
-            "Quiet uses one core per build at the lowest priority. Builds take much longer, especially in large zones. " +
+            L.T("Quiet uses one core per build at the lowest priority. Builds take much longer, especially in large zones. " +
             "Balanced uses half the logical processors, and a quarter for jumps. Fast uses all but one. Custom uses your number for everything. " +
-            "Ground and flight builds can overlap, each with its own cores. Applies to the next build.");
+            "Ground and flight builds can overlap, each with its own cores. Applies to the next build."));
         using (var combo = ImRaii.Combo("##buildSpeed", L.T(ground.Speed.ToString())))
             if (combo)
                 foreach (var speed in Enum.GetValues<BuildSpeed>())
@@ -149,11 +149,11 @@ internal readonly struct NavigationSettingsPanel(NavigationPreferences prefs)
     {
         Speed();
         if (prefs.Ground.Speed != BuildSpeed.Quiet)
-            Row(L.T("Lowest thread priority"), ref prefs.Ground.LowestPriority, "Run ground and flight builds at the lowest thread priority.");
+            Row(L.T("Lowest thread priority"), ref prefs.Ground.LowestPriority, L.T("Run ground and flight builds at the lowest thread priority."));
         if (Svc.PluginInterface.IsDev)
             Row(L.T("Release memory after builds"), ref prefs.Ground.ReleaseMemoryAfterBuild,
-                "For development. A blocking, compacting full GC of the Dalamud heap after each zone build and prebuild; the game pauses briefly. " +
-                "Without it .NET keeps the freed memory committed.", "Dev");
+                L.T("For development. A blocking, compacting full GC of the Dalamud heap after each zone build and prebuild; the game pauses briefly. " +
+                "Without it .NET keeps the freed memory committed."), L.T("Dev"));
     }
 
     internal void Display(System.Action overlays)
@@ -169,7 +169,7 @@ internal readonly struct NavigationSettingsPanel(NavigationPreferences prefs)
         using (var column = TravelUI.UiWidgets.Column("##displayRight", 1, 2))
             if (column)
             {
-                using (TravelUI.UiWidgets.BeginCard(L.T("Diagnostic overlays"), "this session"))
+                using (TravelUI.UiWidgets.BeginCard(L.T("Diagnostic overlays")))
                     overlays();
             }
     }
@@ -181,40 +181,40 @@ internal readonly struct NavigationSettingsPanel(NavigationPreferences prefs)
         Row(L.T("Fishing spots"), ref prefs.Display.ShowFishingOnGameMap);
         Row(L.T("Undiscovered regions"), ref prefs.Display.ShowExploration);
         Row(L.T("Ground reachability"), ref prefs.Display.ShowReachable,
-            "Green = walking, orange = transfer, red = disconnected on ground, cyan = dive area. Hold Shift over a floor to check a route.");
+            L.T("Green = walking, orange = transfer, red = disconnected on ground, cyan = dive area. Hold Shift over a floor to check a route."));
     }
 
     internal void InWorld()
     {
         Row(L.T("Active waypoints"), ref prefs.Display.ShowWaypoints);
         Row(L.T("Fishing stands"), ref prefs.Display.ShowFishingInWorld);
-        Row(L.T("Game collision"), ref prefs.Display.ShowCollision, "Always draw the game's collision.");
+        Row(L.T("Game collision"), ref prefs.Display.ShowCollision, L.T("Always draw the game's collision."));
     }
 
     internal void Movement()
     {
         Row(L.T("Align camera to movement"), ref prefs.Movement.AlignCamera);
         using (ImRaii.Disabled(!prefs.Movement.AlignCamera))
-            Slider("Camera height", ref prefs.Movement.CameraPitch, -75, 75, "%.0f°");
+            Slider(L.T("Camera height"), ref prefs.Movement.CameraPitch, -75, 75, "%.0f°");
     }
 
     internal void Recovery()
     {
-        Row(L.T("Cancel on manual movement"), ref prefs.Movement.CancelOnInput, "Cancel the current path when you move the character yourself.");
+        Row(L.T("Cancel on manual movement"), ref prefs.Movement.CancelOnInput, L.T("Cancel the current path when you move the character yourself."));
         Row(L.T("Stop when stuck"), ref prefs.Movement.StopOnStall);
         if (prefs.Movement.StopOnStall)
         {
-            Slider("Stuck tolerance", ref prefs.Movement.MinimumSpeed, 0.05f, 3f, "%.2f y/s",
-                "The distance per second below which you count as stuck.");
-            IntSlider("Stuck timeout", ref prefs.Movement.StallTimeoutMs, 100, 10_000, "%d ms",
-                "How long you can stay under the stuck tolerance before pathing stops.");
-            Row(L.T("Reroute when stuck"), ref prefs.Movement.RetryOnStall, "Find a new path after being stuck.");
+            Slider(L.T("Stuck tolerance"), ref prefs.Movement.MinimumSpeed, 0.05f, 3f, "%.2f y/s",
+                L.T("The distance per second below which you count as stuck."));
+            IntSlider(L.T("Stuck timeout"), ref prefs.Movement.StallTimeoutMs, 100, 10_000, "%d ms",
+                L.T("How long you can stay under the stuck tolerance before pathing stops."));
+            Row(L.T("Reroute when stuck"), ref prefs.Movement.RetryOnStall, L.T("Find a new path after being stuck."));
         }
     }
 
     internal void Flight()
     {
-        Slider("Randomness", ref prefs.Flight.Randomness, 0f, 1.0f, "%.2f");
+        Slider(L.T("Randomness"), ref prefs.Flight.Randomness, 0f, 1.0f, "%.2f");
     }
 
     private void Slider(string label, ref float value, float min, float max, string format, string? hint = null)

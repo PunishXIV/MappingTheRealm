@@ -53,9 +53,9 @@ internal sealed partial class DebugGroundMesh
             picking = false;
             selectionKey = manager.CurrentKey;
         }
-        if (ImGui.Button(picking ? "Cancel picking" : "Pick polygon")) picking = !picking;
+        if (ImGui.Button(picking ? L.T("Cancel picking") : L.T("Pick polygon"))) picking = !picking;
         ImGui.SameLine();
-        if (ImGui.Button("Clear selection")) { picking = false; selected = null; }
+        if (ImGui.Button(L.T("Clear selection"))) { picking = false; selected = null; }
         if (picking && WorldPicker.TryPoint(ref mouseDown, out var hit, out var clicked))
         {
             drawer.DrawWorldPointFilled(hit, 5, 0xff00ffff);
@@ -63,31 +63,31 @@ internal sealed partial class DebugGroundMesh
         }
         if (selected is not { } point) return;
         var id = snapshot.Locator.Locate(point, 2);
-        if (id == PolyRef.None) { ImGui.TextDisabled("No polygon within 2 m of the selected surface."); return; }
+        if (id == PolyRef.None) { ImGui.TextDisabled(L.T("No polygon within 2 m of the selected surface.")); return; }
         int index = PolyRef.Tile(id), poly = PolyRef.Poly(id);
         var tile = snapshot.World.Tiles[index];
         var seams = snapshot.World.Seams[index];
-        ImGui.TextUnformatted($"Tile {tile.Id}    Polygon {poly}    Height {snapshot.Locator.HeightAt(id, point.X, point.Z):F3} m");
-        if (ImGui.CollapsingHeader("Walk connections and edges"))
+        ImGui.TextUnformatted(L.F($"Tile {tile.Id}    Polygon {poly}    Height {snapshot.Locator.HeightAt(id, point.X, point.Z):F3} m"));
+        if (ImGui.CollapsingHeader(L.T("Walk connections and edges")))
         {
             for (int e = tile.PolyStart[poly]; e < tile.PolyStart[poly + 1]; e++)
             {
                 ImGui.TextUnformatted(tile.EdgeKinds[e] == EdgeKind.Internal ?
-                    $"Edge {e} to polygon {tile.EdgeData[e]}" : $"Edge {e}   {tile.EdgeKinds[e]}");
+                    L.F($"Edge {e} to polygon {tile.EdgeData[e]}") : L.F($"Edge {e}   {tile.EdgeKinds[e]}"));
                 for (int j = seams.Start[e]; j < seams.Start[e + 1]; j++)
                 {
                     long next = seams.Neighbour[j];
                     if (next != PolyRef.None)
-                        ImGui.TextDisabled($"    Tile {snapshot.World.Tiles[PolyRef.Tile(next)].Id}    Polygon {PolyRef.Poly(next)}");
+                        ImGui.TextDisabled(L.F($"    Tile {snapshot.World.Tiles[PolyRef.Tile(next)].Id}    Polygon {PolyRef.Poly(next)}"));
                 }
             }
         }
         var links = tile.Transfers;
         int first = links.PolyStart[poly], end = links.PolyStart[poly + 1];
-        if (!ImGui.CollapsingHeader($"Outgoing transfers ({end - first})###outgoing")) return;
+        if (!ImGui.CollapsingHeader(L.F($"Outgoing transfers ({end - first})") + "###outgoing")) return;
         for (int i = first; i < end; i++)
         {
-            ImGui.TextUnformatted($"{links.Kind[i]}  {links.Takeoff[i]:F2} to {links.Landing[i]:F2}");
+            ImGui.TextUnformatted(L.F($"{links.Kind[i]}  {links.Takeoff[i]:F2} to {links.Landing[i]:F2}"));
             if (!ImGui.IsItemHovered()) continue;
             drawer.DrawWorldPointFilled(links.Takeoff[i], 6, 0xff00ffff);
             drawer.DrawWorldPointFilled(links.Landing[i], 6, 0xff00ff00);

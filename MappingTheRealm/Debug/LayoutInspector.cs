@@ -25,22 +25,22 @@ internal unsafe sealed class LayoutInspector
         var world = LayoutWorld.Instance();
         if (world == null || world->ActiveLayout == null || world->ActiveLayout->InitState != 7)
         {
-            ImGui.TextDisabled("Waiting for the active layout.");
+            ImGui.TextDisabled(L.T("Waiting for the active layout."));
             return;
         }
         var map = world->ActiveLayout;
         var id = Svc.ClientState.TerritoryType;
-        ImGui.TextUnformatted($"T{id}    Layout {map->TerritoryTypeId}    Filter {map->LayerFilterKey:X}    {world->LoadedLayouts.Count} loaded");
-        ImGui.TextDisabled($"Duty {map->CfcId}    Festival state {map->FestivalStatus}    Last update {world->MillisecondsSinceLastUpdate} ms ago");
+        ImGui.TextUnformatted(L.F($"T{id}    Layout {map->TerritoryTypeId}    Filter {map->LayerFilterKey:X}    {world->LoadedLayouts.Count} loaded"));
+        ImGui.TextDisabled(L.F($"Duty {map->CfcId}    Festival state {map->FestivalStatus}    Last update {world->MillisecondsSinceLastUpdate} ms ago"));
         using var tabs = ImRaii.TabBar("##layoutViews");
         if (!tabs) return;
-        using (var tab = ImRaii.TabItem("Live scene"))
+        using (var tab = ImRaii.TabItem(L.T("Live scene")))
             if (tab) World(world);
-        using (var tab = ImRaii.TabItem("Layout files"))
+        using (var tab = ImRaii.TabItem(L.T("Layout files")))
             if (tab)
                 if (EnglishData.Row<Lumina.Excel.Sheets.TerritoryType>(id) is { } zone)
                     files.Draw($"Territory {id}", $"bg/{zone.Bg}.lvb");
-        using (var tab = ImRaii.TabItem("Compare with files"))
+        using (var tab = ImRaii.TabItem(L.T("Compare with files")))
             if (tab) comparison.Draw(map, objects);
     }
 

@@ -21,8 +21,8 @@ internal sealed partial class TravelHost
 
     private MappingConfiguration Resolve(string? owner, MovementOptions? options, TravelReport? report = null)
     {
-        var profile = options?.Profile ?? (owner == UiOwner ? configuration.ActiveProfile : null);
-        var config = CurrentConfiguration();
+        var profile = options?.Profile;
+        var config = report?.PlaybackSettings ?? CurrentConfiguration();
         MovementOptions? policy = null;
         if (profile != null && profile != "Current settings")
         {
@@ -30,7 +30,9 @@ internal sealed partial class TravelHost
                 throw new ArgumentException($"Unknown travel profile '{profile}'.");
             config = config.WithMovementOptions(policy);
         }
-        var effective = config.WithMovementOptions(options);
+        var effective = config.ForRequest(options, fromPlugin: owner != UiOwner);
+        if (report?.Request is { } request)
+            report.Request = request with { Effective = effective };
         if (report != null)
             report.Settings = Navigation.Settings.WorldTravelConfig.Replay.Capture(effective, policy, options, owner == UiOwner);
         return effective;

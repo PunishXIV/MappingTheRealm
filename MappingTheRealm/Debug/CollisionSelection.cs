@@ -36,7 +36,13 @@ internal unsafe sealed class CollisionSelection
     internal void Refresh(InspectorTree tree, ref RaycastHit? saved)
     {
         using var settings = tree.Node("Layer, material and visibility filters");
-        ulong needed = settings.Opened ? ulong.MaxValue : Mask;
+        Scan(settings.Opened ? ulong.MaxValue : Mask, ref saved);
+        if (settings.Opened)
+            Controls();
+    }
+
+    internal void Scan(ulong needed, ref RaycastHit? saved)
+    {
         knownLayers = knownMaterials = 0;
         streamed.Clear();
         materials.BeginFrame();
@@ -83,8 +89,6 @@ internal unsafe sealed class CollisionSelection
         }
         if (!present)
             saved = null;
-        if (settings.Opened)
-            Controls();
     }
 
     private void Collect(MeshPCB.FileNode* node, ulong relevant)
@@ -101,31 +105,31 @@ internal unsafe sealed class CollisionSelection
 
     private void Controls()
     {
-        UiWidgets.SwitchLabel("Show objects with zero layer", ref zeroLayer);
-        FilterCombo("Shown layers", knownLayers, ref Layers, true);
-        FilterCombo("Material mask", knownMaterials, ref Mask, false);
-        FilterCombo("Material id", knownMaterials, ref Material, false);
+        UiWidgets.SwitchLabel(L.T("Show objects with zero layer"), ref zeroLayer);
+        FilterCombo(L.T("Shown layers"), knownLayers, ref Layers, true);
+        FilterCombo(L.T("Material mask"), knownMaterials, ref Mask, false);
+        FilterCombo(L.T("Material id"), knownMaterials, ref Material, false);
 
         var caption = (requireRaycast, requireVisit) switch
         {
-            (true, true) => "Only when both flags are set",
-            (true, false) => "Only if raycast flag is set",
-            (false, true) => "Only if global visit flag is set",
-            _ => "Show everything"
+            (true, true) => L.T("Only when both flags are set"),
+            (true, false) => L.T("Only if raycast flag is set"),
+            (false, true) => L.T("Only if global visit flag is set"),
+            _ => L.T("Show everything")
         };
-        UiWidgets.FitCombo("Only when both flags are set", "Only if raycast flag is set", "Only if global visit flag is set", "Show everything");
-        using var combo = ImRaii.Combo("Flag filter", caption);
+        UiWidgets.FitCombo(L.T("Only when both flags are set"), L.T("Only if raycast flag is set"), L.T("Only if global visit flag is set"), L.T("Show everything"));
+        using var combo = ImRaii.Combo(L.T("Flag filter"), caption);
         if (combo)
         {
-            UiWidgets.SwitchLabel("Hide objects without raycast flag (0x1)", ref requireRaycast);
-            UiWidgets.SwitchLabel("Hide objects without global visit flag (0x2)", ref requireVisit);
+            UiWidgets.SwitchLabel(L.T("Hide objects without raycast flag (0x1)"), ref requireRaycast);
+            UiWidgets.SwitchLabel(L.T("Hide objects without global visit flag (0x2)"), ref requireVisit);
         }
     }
 
     private static void FilterCombo(string label, ulong available, ref ulong selected, bool layers)
     {
         ulong visible = selected & available;
-        string preview = layers && visible == available ? "All" : visible == 0 ? "None"
+        string preview = layers && visible == available ? L.T("All") : visible == 0 ? L.T("None")
             : layers ? LayerNames(visible) : visible.ToString("X");
         UiWidgets.FitCombo("FFFFFFFFFFFFFFFF");
         using var combo = ImRaii.Combo(label, preview);
@@ -168,8 +172,8 @@ internal unsafe sealed class CollisionSelection
         if (EditBits(knownLayers, ref activeLayers, true))
             coll->LayerMask = activeLayers;
 
-        EditVisibility(coll, 1, "Flag: raycast");
-        EditVisibility(coll, 2, "Flag: global visit");
+        EditVisibility(coll, 1, L.T("Flag: raycast"));
+        EditVisibility(coll, 2, L.T("Flag: global visit"));
     }
 
     private static void EditVisibility(Collider* collider, byte bit, string label)

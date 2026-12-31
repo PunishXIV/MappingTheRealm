@@ -29,6 +29,8 @@ internal sealed class PerformancePage(NavigationSession session, WorldDiagnostic
     private CancellationTokenSource? run;
     private Task<RouteSample>? pending;
     private Task<Vector3?>? walkGoal;
+    private Task<BenchmarkCase[]>? world;
+    private bool worldSuite, badPositions = true;
     private Vector3 suiteOrigin;
     private bool warmup;
     private long idleStart;
@@ -41,16 +43,16 @@ internal sealed class PerformancePage(NavigationSession session, WorldDiagnostic
         var origin = player.Position;
         uint territory = Svc.ClientState.TerritoryType;
         var key = session.Territory.CurrentKey;
-        ImGui.TextWrapped("Preview only. Stay still for one second of idle frames, then one warm-up and the measured runs per case. Each query has a 30 s cancellation budget.");
+        ImGui.TextWrapped(L.T("Preview only. Stay still for one second of idle frames, then one warm-up and the measured runs per case. Each query has a 30 s cancellation budget."));
         if (walkGoal != null)
         {
-            ImGui.TextDisabled("Checking walking destinations on the current mesh...");
+            ImGui.TextDisabled(L.T("Checking walking destinations on the current mesh..."));
             if (ImGui.Button(L.T("Cancel"))) Cancel();
             return;
         }
         if (run != null)
         {
-            UiWidgets.Progress((results.Count + samples.Count / (float)repeats) / cases.Count, $"{cases[results.Count].Name}   {(warmup ? "warm-up" : $"{samples.Count + 1}/{repeats}")}");
+            UiWidgets.Progress((results.Count + samples.Count / (float)repeats) / cases.Count, $"{cases[results.Count].Name}   {(warmup ? L.T("warm-up") : $"{samples.Count + 1}/{repeats}")}");
             if (ImGui.Button(L.T("Cancel"))) Cancel();
             DrawResults(results);
             return;
@@ -65,44 +67,72 @@ internal sealed class PerformancePage(NavigationSession session, WorldDiagnostic
             baseline = Load(baseline: true);
             if (Load(baseline: false) is { } latest && latest.Territory == zone) current = latest;
         }
+        if (world is { IsCompleted: false })
+        {
+            ImGui.TextDisabled(L.T("Reading destinations of all built zones..."));
+            return;
+        }
+        if (world != null)
+        {
+            if (world.IsCompletedSuccessfully)
+            {
+                cases.Clear();
+                cases.AddRange(world.Result.Where(c => c.Territory != zone));
+                worldSuite = true;
+                repeats = 1;
+                status = cases.Count == 0 ? L.T("No other zone is built yet.") : L.T("Routes from here to every built zone, each measured without a warm-up.");
+            }
+            else status = L.Message(world.Exception?.GetBaseException().Message) ?? L.T("Reading destinations was cancelled.");
+            world = null;
+        }
         ImGui.SetNextItemWidth(160);
-        ImGui.SliderInt("Runs per case", ref repeats, 1, 30, "%d", ImGuiSliderFlags.AlwaysClamp);
+        ImGui.SliderInt(L.T("Runs per case"), ref repeats, 1, 30, "%d", ImGuiSliderFlags.AlwaysClamp);
         ImGui.SameLine();
-        ImGui.TextDisabled($"{Workers} workers    T{zone}    {origin.X:F1}, {origin.Y:F1}, {origin.Z:F1}");
-        if (!network.IsCompleted || !vistas!.IsCompleted) { ImGui.TextDisabled("Reading destinations..."); return; }
-        if ((network.Exception ?? vistas.Exception) is { } error) ImGui.TextWrapped(error.GetBaseException().Message);
+        ImGui.TextDisabled(L.F($"{Workers} workers    T{zone}    {origin.X:F1}, {origin.Y:F1}, {origin.Z:F1}"));
+        if (!network.IsCompleted || !vistas!.IsCompleted) { ImGui.TextDisabled(L.T("Reading destinations...")); return; }
+        if ((network.Exception ?? vistas.Exception) is { } error) ImGui.TextWrapped(L.Message(error.GetBaseException().Message));
         using (ImRaii.Disabled(Busy || !session.Territory.IsCurrentMeshReady))
-            if (ImGui.Button("Generate suite")) { Generate(origin); return; }
+        {
+            if (ImGui.Button(L.T("Generate suite"))) { Generate(origin); return; }
+            ImGui.SameLine();
+            if (ImGui.Button(L.T("Whole game"))) { world = ReadWorldAsync(); return; }
+        }
         ImGui.SameLine();
-        if (ImGui.Button(L.T("Clear"))) cases.Clear();
+        ImGui.Checkbox(L.T("Bad positions"), ref badPositions);
+        if (ImGui.IsItemHovered())
+            ImGui.SetTooltip(L.T("Adds a destination 15 yalms below the ground in every zone, as a caller with a wrong position would send. Such routes can take several seconds each."));
+        ImGui.SameLine();
+        if (ImGui.Button(L.T("Clear"))) { cases.Clear(); worldSuite = false; }
         if (diagnostics.BenchmarkGoal is { } goal)
         {
             foreach (var mode in new[] { "Route", "Ground", "Blocked" })
             {
                 if (mode != "Route" && goal.Territory != zone) continue;
                 ImGui.SameLine();
-                if (ImGui.Button("+ Planner " + mode))
+                if (ImGui.Button(L.T("+ Planner ") + L.T(mode)))
                     Add(new($"{mode} T{goal.Territory} ({goal.Point.X:F0}, {goal.Point.Y:F0}, {goal.Point.Z:F0})", goal.Territory, goal.Point, mode));
             }
         }
-        ImGui.TextDisabled("Pick a Route planner destination to add it. Ground includes enabled transfers. Blocked expects no ground path.");
+        ImGui.TextDisabled(L.T("Pick a Route planner destination to add it. Ground includes enabled transfers. Blocked expects no ground path."));
         if (baseline != null)
         {
-            ImGui.TextUnformatted($"Baseline {baseline.Started:g}   T{baseline.Territory}   {baseline.Origin:F1}   {baseline.Workers} workers");
+            ImGui.TextUnformatted(L.F($"Baseline {baseline.Started:g}   T{baseline.Territory}   {baseline.Origin:F1}   {baseline.Workers} workers"));
             var sameMap = baseline.MatchesMap(key, zone);
             using (ImRaii.Disabled(!sameMap))
-                if (ImGui.Button("Load baseline cases"))
+                if (ImGui.Button(L.T("Load baseline cases")))
                 {
                     cases.Clear();
                     cases.AddRange(baseline.Results.Select(r => r.Case));
+                    worldSuite = cases.Count > LongList;
                     repeats = baseline.Results[0].Samples.Length;
                 }
             if (!sameMap)
-                ImGui.TextDisabled("Return to the baseline map to load its cases.");
+                ImGui.TextDisabled(L.T("Return to the baseline map to load its cases."));
             else if (!baseline.Matches(key, zone, origin))
-                ImGui.TextWrapped($"You are {Vector3.Distance(origin, baseline.Origin):F1} yalms from the baseline start. You can run these cases here. Start within 0.5 yalms to compare timings.");
+                ImGui.TextWrapped(L.F($"You are {Vector3.Distance(origin, baseline.Origin):F1} yalms from the baseline start. You can run these cases here. Start within 0.5 yalms to compare timings."));
         }
-        for (int i = 0; i < cases.Count; i++)
+        if (cases.Count > LongList) ImGui.TextUnformatted(L.F($"{cases.Count} routes to {cases.Select(c => c.Territory).Distinct().Count()} zones"));
+        else for (int i = 0; i < cases.Count; i++)
         {
             if (ImGui.SmallButton($"x##case{i}")) { cases.RemoveAt(i); break; }
             ImGui.SameLine();
@@ -110,14 +140,14 @@ internal sealed class PerformancePage(NavigationSession session, WorldDiagnostic
         }
         bool needsGround = cases.Any(c => c.Mode is "Ground" or "Blocked" or "NPC");
         bool ready = session.Territory.IsCurrentMeshReady && (!needsGround || session.Ground.GenerationState == BuildState.Ready);
-        if (!ready) ImGui.TextDisabled("Waiting for the required navigation meshes.");
+        if (!ready) ImGui.TextDisabled(L.T("Waiting for the required navigation meshes."));
         using (ImRaii.Disabled(cases.Count == 0 || Busy || !ready || pending is { IsCompleted: false }))
-            if (ImGui.Button("Run benchmark"))
+            if (ImGui.Button(L.T("Run benchmark")))
             {
                 current = new(key, zone, origin, Workers, DateTime.Now, [], 0, 0, 0);
                 run = new();
                 pending = null;
-                warmup = true;
+                warmup = !worldSuite;
                 frames.Clear();
                 results.Clear();
                 samples.Clear();
@@ -127,7 +157,7 @@ internal sealed class PerformancePage(NavigationSession session, WorldDiagnostic
             }
         if (status.Length > 0) ImGui.TextWrapped(status);
         if (current is not { Results.Length: > 0 } done) return;
-        if (ImGui.Button("Save last run as baseline"))
+        if (ImGui.Button(L.T("Save last run as baseline")))
         {
             try
             {
@@ -137,9 +167,26 @@ internal sealed class PerformancePage(NavigationSession session, WorldDiagnostic
             }
             catch (Exception e) { status = e.Message; }
         }
-        ImGui.TextUnformatted($"Last run {done.Started:g}   {done.Workers} workers   {done.Origin:F1}");
-        ImGui.TextUnformatted($"Idle {done.IdleFrameMs:F1} ms    measured {done.FrameMs:F1} ms ({1000 / done.FrameMs:F0} FPS)    P95 {done.P95FrameMs:F1} ms");
-        DrawResults(done.Results);
+        ImGui.TextUnformatted(L.F($"Last run {done.Started:g}   {done.Workers} workers   {done.Origin:F1}"));
+        ImGui.TextUnformatted(L.F($"Idle {done.IdleFrameMs:F1} ms    measured {done.FrameMs:F1} ms ({1000 / done.FrameMs:F0} FPS)    P95 {done.P95FrameMs:F1} ms"));
+        if (done.Results.Length > LongList)
+        {
+            var times = done.Results.Select(r => r.Median).ToArray();
+            ImGui.TextUnformatted(L.F($"{times.Length} routes    median {BenchmarkResult.Percentile(times, .5):F0} ms    P95 {BenchmarkResult.Percentile(times, .95):F0} ms    slowest {times.Max():F0} ms    {times.Count(t => t > 1000)} over 1 s"));
+            DrawResults(done.Results.OrderByDescending(r => r.Median).ToArray());
+        }
+        else DrawResults(done.Results);
+    }
+
+    private const int LongList = 30;
+
+    private async Task<BenchmarkCase[]> ReadWorldAsync()
+    {
+        var bad = badPositions;
+        var (places, _) = await session.Travel.GetTravelPlacesFromUiAsync(CancellationToken.None).ConfigureAwait(false);
+        return await Task.Run(() => BenchmarkCase.World(places.GroupBy(p => p.TerritoryId)
+            .Where(g => session.Ground.RemoteCache(g.Key, CancellationToken.None) != null)
+            .SelectMany(g => g).Select(p => (p.TerritoryId, p.Name, p.Position)), bad)).ConfigureAwait(false);
     }
 
     private BenchmarkRun? Load(bool baseline)
@@ -156,6 +203,7 @@ internal sealed class PerformancePage(NavigationSession session, WorldDiagnostic
     private void Generate(Vector3 start)
     {
         cases.Clear();
+        worldSuite = false;
         var rows = network!.IsCompletedSuccessfully ? network.Result : [];
         var local = rows.Where(r => r.From == zone && r.Available).OrderByDescending(r => Vector3.DistanceSquared(start, r.Departure)).ToArray();
         bool flight = session.Territory.CurrentMap?.Volume != null;
@@ -178,14 +226,14 @@ internal sealed class PerformancePage(NavigationSession session, WorldDiagnostic
             Add(new($"NPC · {npc.Name.TextValue}", zone, npc.Position, flight && groundReady ? "NPC" : "Route", npc.HitboxRadius));
         if (!groundReady)
         {
-            status = "Ground checks omitted. Generate again when the ground mesh is ready.";
+            status = L.T("Ground checks omitted. Generate again when the ground mesh is ready.");
             return;
         }
         Add(new("Off mesh", zone, start + Vector3.UnitY * 500, "Blocked"));
         suiteOrigin = start;
         run = new(TimeSpan.FromSeconds(30));
         walkGoal = session.Territory.BenchmarkWalkGoal(start, local.Select(r => r.Departure).Distinct().ToArray(), run.Token);
-        status = "Generated from available connections, vistas, loaded fishing stands and visible NPCs. Automatic routes choose their own travel modes.";
+        status = L.T("Generated from available connections, vistas, loaded fishing stands and visible NPCs. Automatic routes choose their own travel modes.");
     }
 
     public void Dispose() => Cancel();
@@ -203,7 +251,7 @@ internal sealed class PerformancePage(NavigationSession session, WorldDiagnostic
         run.Cancel();
         run.Dispose();
         run = null;
-        status = "Benchmark cancelled.";
+        status = L.T("Benchmark cancelled.");
     }
 
     internal void Tick()
@@ -222,8 +270,8 @@ internal sealed class PerformancePage(NavigationSession session, WorldDiagnostic
             if (walkGoal.IsCompletedSuccessfully && walkGoal.Result is { } goal)
                 cases.Insert(0, new("Local walk", zone, goal, "Ground"));
             else
-                status = walkGoal.Exception?.GetBaseException().Message ?? (walkGoal.IsCanceled
-                    ? "Walking check cancelled." : "Local walk omitted because no reachable departure was found.");
+                status = L.Message(walkGoal.Exception?.GetBaseException().Message) ?? (walkGoal.IsCanceled
+                    ? L.T("Walking check cancelled.") : L.T("Local walk omitted because no reachable departure was found."));
             walkGoal = null;
             run.Dispose();
             run = null;
@@ -236,7 +284,7 @@ internal sealed class PerformancePage(NavigationSession session, WorldDiagnostic
             !current.Matches(session.Territory.CurrentKey, Svc.ClientState.TerritoryType, player.Position))
         {
             Cancel();
-            status = "Stopped because navigation, mesh readiness, origin, zone or worker count changed.";
+            status = L.T("Stopped because navigation, mesh readiness, origin, zone or worker count changed.");
             return;
         }
         if (idleStart != 0 || !warmup) frames.Add(ImGui.GetIO().DeltaTime * 1000d);
@@ -253,7 +301,7 @@ internal sealed class PerformancePage(NavigationSession session, WorldDiagnostic
             if (!pending.IsCompletedSuccessfully)
             {
                 Cancel();
-                status = pending.Exception?.GetBaseException().Message ?? "Query cancelled.";
+                status = L.Message(pending.Exception?.GetBaseException().Message) ?? L.T("Query cancelled.");
                 return;
             }
             if (warmup) warmup = false;
@@ -262,12 +310,12 @@ internal sealed class PerformancePage(NavigationSession session, WorldDiagnostic
             {
                 results.Add(new(cases[results.Count], samples.ToArray()));
                 samples.Clear();
-                warmup = true;
+                warmup = !worldSuite;
                 if (results.Count == cases.Count)
                 {
                     current = current with { Results = results.ToArray(), FrameMs = frames.Average(), P95FrameMs = BenchmarkResult.Percentile(frames, .95) };
                     try { current.Save(Directory, baseline: false); }
-                    catch (Exception e) { status = $"Could not save the latest benchmark. {e.Message}"; }
+                    catch (Exception e) { status = L.F($"Could not save the latest benchmark. {e.Message}"); }
                     run.Dispose();
                     run = null;
                     pending = null;
@@ -329,14 +377,16 @@ internal sealed class PerformancePage(NavigationSession session, WorldDiagnostic
             allocatedBytes, metrics.Searches, metrics.Rejected, waits.Values.Sum(), error, waits);
     }
 
-    private void DrawResults(IEnumerable<BenchmarkResult> rows)
+    private void DrawResults(IReadOnlyCollection<BenchmarkResult> rows)
     {
-        ImGui.TextWrapped("Milliseconds. Hover a case for routes and errors. CPU and allocations include the entire game process. Queue counts sampled framework waits.");
+        ImGui.TextWrapped(L.T("Milliseconds. Hover a case for routes and errors. CPU and allocations include the entire game process. Queue counts sampled framework waits."));
         using var table = ImRaii.Table("measurements", 10, ImGuiTableFlags.RowBg | ImGuiTableFlags.NoSavedSettings |
-            ImGuiTableFlags.ScrollX | ImGuiTableFlags.SizingFixedFit);
+            ImGuiTableFlags.ScrollX | ImGuiTableFlags.SizingFixedFit | (rows.Count > LongList ? ImGuiTableFlags.ScrollY : 0),
+            rows.Count > LongList ? new Vector2(0, ImGui.GetTextLineHeightWithSpacing() * 24) : default);
         if (!table) return;
-        foreach (var label in new[] { "Case", "Pass", "Mean", "Median", "P95", "Worst", "Δ median", "CPU", "KiB", "Queue" })
-            ImGui.TableSetupColumn(label);
+        ImGui.TableSetupScrollFreeze(0, 1);
+        foreach (var label in new[] { "Case", "Pass", "Mean", "Median", "P95", "Worst", "Δ median", "CPU", "KiB", "Performance.Queue" })
+            ImGui.TableSetupColumn(L.T(label));
         ImGui.TableHeadersRow();
         foreach (var r in rows)
         {
@@ -348,11 +398,11 @@ internal sealed class PerformancePage(NavigationSession session, WorldDiagnostic
             if (ImGui.IsItemHovered())
             {
                 ImGui.BeginTooltip();
-                ImGui.TextUnformatted($"{r.Case.Goal:F2}   {s.Average(v => v.Searches):F1} searches, {s.Average(v => v.Rejected):F1} rejected per run");
+                ImGui.TextUnformatted(L.F($"{r.Case.Goal:F2}   {s.Average(v => v.Searches):F1} searches, {s.Average(v => v.Rejected):F1} rejected per run"));
                 foreach (var line in s.Select(Describe).Distinct()) ImGui.TextUnformatted(line);
                 if (old != null)
                 {
-                    ImGui.TextUnformatted($"Baseline   {old.Passed}/{old.Samples.Length} passed   {old.Median:F2} ms median");
+                    ImGui.TextUnformatted(L.F($"Baseline   {old.Passed}/{old.Samples.Length} passed   {old.Median:F2} ms median"));
                     foreach (var line in old.Samples.Select(Describe).Distinct()) ImGui.TextUnformatted(line);
                 }
                 ImGui.EndTooltip();
@@ -363,6 +413,6 @@ internal sealed class PerformancePage(NavigationSession session, WorldDiagnostic
             Cell($"{s.Average(v => v.CpuMs):F1}"); Cell($"{s.Average(v => v.Allocated) / 1024:F0}"); Cell($"{s.Average(v => v.FrameworkMs):F2}");
         }
         static void Cell(string value) { ImGui.TableNextColumn(); ImGui.TextUnformatted(value); }
-        static string Describe(RouteSample s) => s.Error ?? (!s.Found ? "No route" : s.Seconds > 0 ? $"{s.Route}   {s.Seconds:F1} s   {s.Gil} gil" : s.Route);
+        static string Describe(RouteSample s) => L.Message(s.Error) ?? (!s.Found ? L.T("No route") : s.Seconds > 0 ? $"{s.Route}   {s.Seconds:F1} s   {s.Gil} gil" : s.Route);
     }
 }

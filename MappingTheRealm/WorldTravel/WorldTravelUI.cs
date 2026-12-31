@@ -43,12 +43,12 @@ internal sealed partial class WorldTravelUI(
 
     internal void DrawWorldVisit()
     {
-        ImGui.TextDisabled("WORLD VISIT");
+        ImGui.TextDisabled(L.T("World Visit").ToUpper(System.Globalization.CultureInfo.CurrentCulture));
         var selected = TravelHost.GetWorldVisitHub(service.Shared.WorldVisitAetheryte);
         var widestHub = 0f;
         foreach (var hub in TravelHost.WorldVisitHubs) widestHub = MathF.Max(widestHub, ImGui.CalcTextSize(hub.Name).X);
         UiWidgets.FitComboWidth(widestHub);
-        if (ImGui.BeginCombo("Departure aetheryte", selected.Name))
+        if (ImGui.BeginCombo(L.T("Departure aetheryte"), selected.Name))
         {
             foreach (var hub in TravelHost.WorldVisitHubs)
                 if (ImGui.Selectable(hub.Name, selected == hub))
@@ -58,10 +58,10 @@ internal sealed partial class WorldTravelUI(
                 }
             ImGui.EndCombo();
         }
-        ImGui.TextWrapped(service.WorldVisitStatus ?? _message);
+        ImGui.TextWrapped(L.Message(service.WorldVisitStatus ?? _message));
 
         if (Svc.Objects.LocalPlayer?.CurrentWorld.ValueNullable is not { } current) return;
-        ImGui.InputTextWithHint("##world", "Search world or data center", ref worldSearch, 80);
+        ImGui.InputTextWithHint("##world", L.T("Search world or data center"), ref worldSearch, 80);
         using var disabled = ImRaii.Disabled(_active);
         var dataCenters = Svc.Data.GetExcelSheet<WorldDCGroupType>();
         var region = current.DataCenter.Value.Region.RowId;
@@ -98,7 +98,7 @@ internal sealed partial class WorldTravelUI(
         chosen = null;
         _steps = [];
         _goalTerritory = 0;
-        _message = "Stopped.";
+        _message = L.T("Stopped.");
     }
 
     internal bool PreviewPending => preview != null;
@@ -122,7 +122,7 @@ internal sealed partial class WorldTravelUI(
     {
         if (!IsPathing && !PreviewMatches(territory, point, ward))
         {
-            ImGui.TextDisabled("Refresh route to preview this destination.");
+            ImGui.TextDisabled(L.T("Refresh route to preview this destination."));
             return;
         }
         if (followPlayer && !IsPathing && !PreviewPending && !LocalPaths.Pending &&
@@ -131,7 +131,7 @@ internal sealed partial class WorldTravelUI(
             _ = PreviewAsync(territory, point, planner: true, flag: previewFlag, refresh: true, ward: ward);
 
         var steps = IsPathing ? service.UiRouteSteps : _steps;
-        if (!IsPathing) { ImGui.TextWrapped(_message); if (!edited) DrawComparison(); }
+        if (!IsPathing) { ImGui.TextWrapped(L.Message(_message)); if (!edited) DrawComparison(); }
         if (steps.Count == 0) return;
         if (!IsPathing) DrawPreviewActions(steps);
         DrawRouteList(steps, IsPathing ? service.UiRouteStepIndex : -1);
@@ -141,7 +141,7 @@ internal sealed partial class WorldTravelUI(
     {
         if (TravelTerritories.IsHousing(territory) != ward.HasValue || ward is < 1 or > 30 || plot is < 1 or > 60 || plot.HasValue && !ward.HasValue)
         {
-            Svc.Chat.Print("Choose an outdoor housing district, ward 1-30 and optional plot 1-60.");
+            Svc.Chat.Print(L.T("Choose an outdoor housing district, ward 1-30 and optional plot 1-60."));
             return Task.CompletedTask;
         }
         Ipc.MovementOptions? policy = chosen != null && territory == _goalTerritory && position == _goalPosition
@@ -157,17 +157,17 @@ internal sealed partial class WorldTravelUI(
 
     private async Task RunAsync(Func<Task> run, uint territory, Vector3? position = null, int? ward = null)
     {
-        if (_active) { Svc.Chat.Print("Movement is already in progress. Use /mtr stop first."); return; }
+        if (_active) { Svc.Chat.Print(L.T("Movement is already in progress. Use /mtr stop first.")); return; }
         SetRoute([], territory, position, ward);
-        _message = "Planning route...";
+        _message = L.T("Planning route...");
         try
         {
             await run();
-            _message = "Route complete.";
+            _message = L.T("Route complete.");
         }
-        catch (OperationCanceledException) { _message = "Stopped."; }
+        catch (OperationCanceledException) { _message = L.T("Stopped."); }
         catch (Exception ex) { Svc.Log.Error(ex, "Travel failed"); _message = ex.Message; }
-        Svc.Chat.Print($"World Travel: {_message}");
+        Svc.Chat.Print(L.F($"World Travel: {L.Message(_message)}"));
     }
 
     internal async Task PreviewAsync(uint territory, Vector3? position, bool check = false, bool planner = false, bool flag = false, bool refresh = false, int? ward = null)
@@ -177,14 +177,14 @@ internal sealed partial class WorldTravelUI(
         if (!check && !refresh) SetRoute([], territory, position, ward);
         var from = planner ? Svc.Objects.LocalPlayer?.Position : null;
         using var source = preview = CancellationTokenSource.CreateLinkedTokenSource(databaseLifetime.Token);
-        _message = "Planning route...";
+        _message = L.T("Planning route...");
         try
         {
             if (check && position is { } point)
             {
                 var reachable = await service.CanReachFromUiAsync(territory, point, source.Token);
                 source.Token.ThrowIfCancellationRequested();
-                _message = reachable ? "Reachable." : "Unreachable.";
+                _message = reachable ? L.T("Reachable.") : L.T("Unreachable.");
             }
             else
             {
@@ -196,11 +196,11 @@ internal sealed partial class WorldTravelUI(
                     steps[^1] = steps[^1] with { ResolveDestinationHeight = true };
                 SetRoute(steps, territory, position, ward, refresh: refresh);
                 if (ward.HasValue && position == null && steps.Length == 0)
-                    _message = $"Already in ward {ward}.";
+                    _message = L.F($"Already in ward {ward}.");
                 previewFlag = flag || !planner && position == flagPosition && territory == flagTerritory;
                 previewStops = service.Transport;
                 var elapsed = System.Diagnostics.Stopwatch.GetElapsedTime(started);
-                _message += $"   Planned in {elapsed.TotalMilliseconds:F0} ms";
+                _message += L.F($"   Planned in {elapsed.TotalMilliseconds:F0} ms");
                 if (!refresh) Svc.Log.Information($"World Travel preview to T{territory}: {steps.Length} steps in {elapsed.TotalMilliseconds:F0} ms");
                 foreach (var step in steps)
                     Svc.Log.Debug($"  {step.Mode} T{step.FromTerritoryId} to T{step.ToTerritoryId} (metadata {step.MetadataId})");
@@ -208,7 +208,7 @@ internal sealed partial class WorldTravelUI(
         }
         catch (Exception) when (source.IsCancellationRequested)
         {
-            if (ReferenceEquals(preview, source)) _message = "Stopped.";
+            if (ReferenceEquals(preview, source)) _message = L.T("Stopped.");
             return;
         }
         catch (Exception ex)
@@ -225,7 +225,7 @@ internal sealed partial class WorldTravelUI(
                     plannerOrigin = new(start, Environment.TickCount64);
             }
         }
-        if (!planner) Svc.Chat.Print($"World Travel: {_message}");
+        if (!planner) Svc.Chat.Print(L.F($"World Travel: {L.Message(_message)}"));
     }
 
     private IReadOnlyList<CoreTravelStep> _steps = [];
@@ -264,14 +264,14 @@ internal sealed partial class WorldTravelUI(
         _goalTerritory = territory;
         _goalWard = ward;
         _goalPosition = position;
-        _message = steps.Count == 0 ? "No route found, or already at the destination." : $"{steps.Count} route steps";
+        _message = steps.Count == 0 ? L.T("No route found, or already at the destination.") : L.F($"{steps.Count} route steps");
         if (ward.HasValue && steps.Any(s => s.IsWardChange))
-            _message += $"   Ward {ward} arrival estimated. Travel recalculates inside the ward.";
+            _message += L.F($"   Ward {ward} arrival estimated. Travel recalculates inside the ward.");
     }
 
     private void DrawPreviewActions(IReadOnlyList<CoreTravelStep> steps)
     {
-        if (ImGui.SmallButton("Show preview on map"))
+        if (ImGui.SmallButton(L.T("Show preview on map")))
         {
             PreviewSelectedAt = System.Diagnostics.Stopwatch.GetTimestamp();
             var display = NavigationPreferences.Current.Display;
@@ -282,9 +282,9 @@ internal sealed partial class WorldTravelUI(
             if (map != 0) DestinationTable.OpenMap(leg.FromTerritoryId, map);
         }
         ImGui.SameLine();
-        ImGui.TextDisabled($"~{steps.Sum(s => s.Cost):F0} s   ~{steps.Sum(s=>(decimal)s.GilCost):N0} gil   Dashed lines connect planned stops.");
+        ImGui.TextDisabled(L.F($"~{steps.Sum(s => s.Cost):F0} s   ~{steps.Sum(s=>(decimal)s.GilCost):N0} gil   Dashed lines connect planned stops."));
         ImGui.SameLine();
-        if (ImGui.SmallButton("Clear preview"))
+        if (ImGui.SmallButton(L.T("Clear preview")))
         {
             preview?.Cancel();
             plannerOrigin = null;
@@ -299,11 +299,11 @@ internal sealed partial class WorldTravelUI(
 
     internal void DrawTravelNotes()
     {
-        if (service.IsNavigatorUnavailable) ImGui.TextWrapped("Travel data unavailable. Retry from Developer tools > Travel diagnostics.");
-        else if (!service.IsNavigatorReady) ImGui.TextDisabled("Loading travel data...");
+        if (service.IsNavigatorUnavailable) ImGui.TextWrapped(L.T("Travel data unavailable. Retry from Developer tools > Travel diagnostics."));
+        else if (!service.IsNavigatorReady) ImGui.TextDisabled(L.T("Loading travel data..."));
         if (!service.IsPathing && !string.IsNullOrEmpty(_message))
             using (ImRaii.PushColor(ImGuiCol.Text, WorldTravelTheme.Text3))
-                ImGui.TextWrapped(_message);
+                ImGui.TextWrapped(L.Message(_message));
         if (!_active && _goalTerritory != 0 &&
             previewStops is { IsCompletedSuccessfully: true } stops &&
             stops.Result.Where(s => s.Territory == _goalTerritory && s.Kind == "Aetheryte" && !s.TargetOnly &&
@@ -311,11 +311,11 @@ internal sealed partial class WorldTravelUI(
             .MinBy(s => Vector3.DistanceSquared(s.Position!.Value, _goalPosition ?? default)) is { } locked)
         {
             UiWidgets.Notice(FontAwesomeIcon.ExclamationTriangle, WorldTravelTheme.Warning,
-                $"Unattuned in this zone: {locked.Name}. Attuning enables future teleports.");
-            if (ImGui.SmallButton("Travel to aetheryte")) _ = TravelAsync(locked.Territory, locked.Position, null);
+                L.F($"Unattuned in this zone: {locked.Name}. Attuning enables future teleports."));
+            if (ImGui.SmallButton(L.T("Travel to aetheryte"))) _ = TravelAsync(locked.Territory, locked.Position, null);
         }
         if (!_active && destinationKind == DestinationKind.Coordinates && _territory != 0 && !TravelTerritories.IsHousing(_territory) &&
-            ImGui.SmallButton("Check reachability"))
+            ImGui.SmallButton(L.T("Check reachability")))
             _ = PreviewAsync(_territory, _position, true);
     }
 
@@ -324,7 +324,7 @@ internal sealed partial class WorldTravelUI(
         var steps = RouteSteps;
         if (steps.Count == 0)
         {
-            ImGui.TextColored(WorldTravelTheme.Text4, "Choose a destination, then Start travel or Preview.");
+            ImGui.TextColored(WorldTravelTheme.Text4, L.T("Choose a destination, then Start travel or Preview."));
             return;
         }
         DrawRouteList(steps, RouteStepIndex);
@@ -335,7 +335,7 @@ internal sealed partial class WorldTravelUI(
     {
         if (TravelTerritories.IsHousing(_territory) && _destinationWard is < 1 or > 30)
         {
-            _message = "Select the destination ward (1-30). Map flags do not store a ward.";
+            _message = L.T("Select the destination ward (1-30). Map flags do not store a ward.");
             return;
         }
         Vector3? point = _usePosition ? _position : null;
@@ -415,7 +415,7 @@ internal sealed partial class WorldTravelUI(
         var menu = Destinations();
         if (menu is null || menu.Expansions.Count == 0)
         {
-            ImGui.TextDisabled("Destination list unavailable.");
+            ImGui.TextDisabled(L.T("Destination list unavailable."));
             return;
         }
         if (!_destinationSelectionInitialized)
@@ -425,11 +425,11 @@ internal sealed partial class WorldTravelUI(
         }
 
         var selectedExpansion = menu.ExpansionById(_selectedExpansion);
-        var expansionName = selectedExpansion?.Name ?? "Select expansion";
-        var widest = ImGui.CalcTextSize("Select expansion").X;
+        var expansionName = selectedExpansion?.Name ?? L.T("Select expansion");
+        var widest = ImGui.CalcTextSize(L.T("Select expansion")).X;
         foreach (var expansion in menu.Expansions) widest = MathF.Max(widest, ImGui.CalcTextSize(expansion.Name).X);
         UiWidgets.FitComboWidth(widest);
-        if (ImGui.BeginCombo("Expansion", expansionName))
+        if (ImGui.BeginCombo(L.T("Expansion"), expansionName))
         {
             foreach (var expansion in menu.Expansions)
                 if (ImGui.Selectable($"{expansion.Name}##{expansion.Id}",
@@ -446,12 +446,12 @@ internal sealed partial class WorldTravelUI(
         }
 
         var selectedRegion = selectedExpansion?.RegionById(_selectedRegion);
-        var regionName = selectedRegion?.Name ?? "Select region";
-        widest = ImGui.CalcTextSize("Select region").X;
+        var regionName = selectedRegion?.Name ?? L.T("Select region");
+        widest = ImGui.CalcTextSize(L.T("Select region")).X;
         foreach (var region in selectedExpansion?.Regions ?? []) widest = MathF.Max(widest, ImGui.CalcTextSize(region.Name).X);
         UiWidgets.FitComboWidth(widest);
         using (ImRaii.Disabled(_selectedExpansion is null))
-            if (ImGui.BeginCombo("Region", regionName))
+            if (ImGui.BeginCombo(L.T("Region"), regionName))
             {
                 foreach (var region in selectedExpansion?.Regions ?? [])
                     if (ImGui.Selectable($"{region.Name}##{region.Id}",
@@ -467,12 +467,12 @@ internal sealed partial class WorldTravelUI(
             }
 
         var areaName = selectedRegion?.AreaName(_territory) ??
-            (_territory != 0 ? TravelTerritories.TerritoryName(_territory) : "Select area");
-        widest = MathF.Max(ImGui.CalcTextSize("Select area").X, ImGui.CalcTextSize(areaName).X);
+            (_territory != 0 ? TravelTerritories.TerritoryName(_territory) : L.T("Select area"));
+        widest = MathF.Max(ImGui.CalcTextSize(L.T("Select area")).X, ImGui.CalcTextSize(areaName).X);
         foreach (var area in selectedRegion?.Areas ?? []) widest = MathF.Max(widest, ImGui.CalcTextSize(area.Label).X);
         UiWidgets.FitComboWidth(widest);
         using (ImRaii.Disabled(_selectedRegion is null))
-            if (ImGui.BeginCombo("Area", areaName))
+            if (ImGui.BeginCombo(L.T("Area"), areaName))
             {
                 foreach (var area in selectedRegion?.Areas ?? [])
                 {
@@ -495,41 +495,41 @@ internal sealed partial class WorldTravelUI(
     internal void DrawRouteActivity(TravelReport report)
     {
         var state = report.Read();
-        ImGui.TextWrapped(report.Title);
-        ImGui.TextDisabled($"Requested by {report.Owner}");
-        ImGui.TextWrapped(service.Stopping ? "Cancelling route" : state.Status);
+        ImGui.TextWrapped(L.Message(report.Title));
+        ImGui.TextDisabled(L.F($"Requested by {report.Owner}"));
+        ImGui.TextWrapped(service.Stopping ? L.T("Cancelling route") : L.Message(state.Status));
         if (!state.Active && state.Entries[^1].Detail is { } reason)
-            ImGui.TextWrapped(reason);
-        if (ImGui.SmallButton("Copy route report"))
+            ImGui.TextWrapped(L.Message(reason));
+        if (ImGui.SmallButton(L.T("Copy route report")))
             ImGui.SetClipboardText(report.Format());
         ImGui.SameLine();
         using (ImRaii.Disabled(recording is { IsCompleted: false }))
-            if (ImGui.SmallButton("Export replay ZIP"))
+            if (ImGui.SmallButton(L.T("Export replay ZIP")))
                 recording = report.ExportAsync(System.IO.Path.Combine(Svc.PluginInterface.GetPluginConfigDirectory(), "replays"), ZoneMapView.ExportMap);
-        if (ImGui.IsItemHovered()) ImGui.SetTooltip("Includes caller, destinations, zone maps, activity and movement from the start of this route. Review before sharing.");
+        if (ImGui.IsItemHovered()) ImGui.SetTooltip(L.T("Includes caller, destinations, zone maps, activity and movement from the start of this route. Review before sharing."));
         if (recording is { IsCompletedSuccessfully: true })
         {
             ImGui.TextWrapped(recording.Result);
-            if (ImGui.SmallButton("Copy replay path")) ImGui.SetClipboardText(recording.Result);
+            if (ImGui.SmallButton(L.T("Copy replay path"))) ImGui.SetClipboardText(recording.Result);
         }
-        else if (recording?.Exception is { } failure) ImGui.TextWrapped(failure.GetBaseException().Message);
-        if (!ImGui.CollapsingHeader("Route activity")) return;
+        else if (recording?.Exception is { } failure) ImGui.TextWrapped(L.Message(failure.GetBaseException().Message));
+        if (!ImGui.CollapsingHeader(L.T("Route activity"))) return;
 
         using var timeline = ImRaii.Child("##RouteActivity", new Vector2(0, ImGui.GetTextLineHeightWithSpacing() * 10), true);
         if (!timeline) return;
         var follow = ImGui.GetScrollY() >= ImGui.GetScrollMaxY() - 1f;
         if (state.Omitted > 0)
-            ImGui.TextDisabled($"{state.Omitted} earlier entries omitted");
+            ImGui.TextDisabled(L.F($"{state.Omitted} earlier entries omitted"));
         foreach (var entry in state.Entries)
         {
             ImGui.PushID(entry.Number);
             ImGui.TextDisabled($"{entry.Elapsed.TotalSeconds,6:F1}s");
             ImGui.SameLine();
             if (entry.Detail == null)
-                ImGui.TextWrapped(entry.Summary);
-            else if (ImGui.TreeNode(entry.Summary))
+                ImGui.TextWrapped(L.Message(entry.Summary));
+            else if (ImGui.TreeNode(L.Message(entry.Summary)))
             {
-                ImGui.TextWrapped(entry.Detail);
+                ImGui.TextWrapped(L.Message(entry.Detail));
                 ImGui.TreePop();
             }
             ImGui.PopID();
@@ -575,10 +575,10 @@ internal sealed partial class WorldTravelUI(
             }
 
             var destination = service.ShardName(step) ?? TravelTerritories.TerritoryName(step.ToTerritoryId);
-            var label = $"{StepViaLabel(step)} to {destination}";
+            var label = L.F($"{StepViaLabel(step)} to {destination}");
             var textX = start.X + Px(5) + circle + Px(7);
             var textY = start.Y + (row - line) / 2;
-            var meta = current ? "now" : step.GilCost > 0 ? $"{step.GilCost:N0} gil" : $"{step.Cost:F0} s";
+            var meta = current ? L.T("now") : step.GilCost > 0 ? $"{step.GilCost:N0} gil" : $"{step.Cost:F0} s";
             var metaWidth = ImGui.CalcTextSize(meta).X + (current ? Px(12) : 0);
             var metaX = start.X + width - Px(5) - metaWidth;
             draw.PushClipRect(new Vector2(textX, start.Y), new Vector2(metaX - Px(6), start.Y + row), true);
@@ -595,10 +595,10 @@ internal sealed partial class WorldTravelUI(
 
             if (hovered)
             {
-                var target = step.ResolveDestinationHeight ? $"X {step.To.X:F1}, Z {step.To.Z:F1} (height on arrival)" : step.To.ToString();
+                var target = step.ResolveDestinationHeight ? L.F($"X {step.To.X:F1}, Z {step.To.Z:F1} (height on arrival)") : step.To.ToString();
                 ImGui.SetTooltip(step.Mode == TravelMode.Walk
-                    ? $"{TravelTerritories.TerritoryName(step.FromTerritoryId)} {step.From} to {target}\nMovement"
-                    : $"{TravelTerritories.TerritoryName(step.FromTerritoryId)} {step.From} to {target}\n{step.Mode} {step.MetadataId}");
+                    ? L.F($"{TravelTerritories.TerritoryName(step.FromTerritoryId)} {step.From} to {target}\nMovement")
+                    : L.F($"{TravelTerritories.TerritoryName(step.FromTerritoryId)} {step.From} to {target}\n{StepViaLabel(step)} {step.MetadataId}"));
             }
         }
     }
@@ -615,7 +615,7 @@ internal sealed partial class WorldTravelUI(
                 }
                 using (BeginCard(L.T("Status display"))) StatusDisplay();
                 TravelProfiles();
-                using (BeginCard(L.T("Movement"), Svc.ClientState.IsLoggedIn ? "this character" : "defaults"))
+                using (BeginCard(L.T("Movement"), Svc.ClientState.IsLoggedIn ? L.T("this character") : L.T("defaults")))
                     TravelMovement();
             }
         using (var column = Column("##travelRight", 1, 2))
@@ -651,15 +651,15 @@ internal sealed partial class WorldTravelUI(
         {
             var state = Svc.ClientState.IsLoggedIn ? PlayerState.Instance() : null;
             var selectedMount = EnglishData.Row<Mount>(settings.SelectedMountId);
-            var preview = settings.SelectedMountId == 0 ? "Mount Roulette" :
+            var preview = settings.SelectedMountId == 0 ? L.T("Mount Roulette") :
                 state is not null && state->IsMountUnlocked(settings.SelectedMountId)
-                    ? selectedMount?.Singular.ExtractText() ?? "Unavailable mount"
-                    : "Unavailable mount";
+                    ? selectedMount?.Singular.ExtractText() ?? L.T("Unavailable mount")
+                    : L.T("Unavailable mount");
             var row = ControlRow(L.T("Mount"), null, MathF.Min(ImGui.GetContentRegionAvail().X * 0.6f,
-                ComboWidth(MathF.Max(ImGui.CalcTextSize(preview).X, ImGui.CalcTextSize("Unavailable mount").X))));
+                ComboWidth(MathF.Max(ImGui.CalcTextSize(preview).X, ImGui.CalcTextSize(L.T("Unavailable mount")).X))));
             if (ImGui.BeginCombo("##mount", preview))
             {
-                if (ImGui.Selectable("Mount Roulette", settings.SelectedMountId == 0))
+                if (ImGui.Selectable(L.T("Mount Roulette"), settings.SelectedMountId == 0))
                 {
                     settings.SelectedMountId = 0;
                     changed = true;
@@ -689,10 +689,10 @@ internal sealed partial class WorldTravelUI(
         var changed = false;
         changed |= SwitchRow(L.T("Use aetherytes"), ref settings.UseAetherytes);
         changed |= SwitchRow(L.T("Use aethernet"), ref settings.UseAethernet);
-        changed |= SwitchRow(L.T("Use warps"), ref settings.UseWarps, "NPCs and objects that move you elsewhere.");
+        changed |= SwitchRow(L.T("Use warps"), ref settings.UseWarps, L.T("NPCs and objects that move you elsewhere."));
         changed |= SwitchRow(L.T("Use Chocobo Porters"), ref settings.UseChocoboPorter);
         changed |= IntRow(L.T("Minimum teleport distance"), ref settings.MinimumTeleportDistance, 0, 10000, "%d yalms",
-            "Skip a same-zone teleport when a complete walking or flying route to the aetheryte is shorter than this distance.");
+            L.T("Skip a same-zone teleport when a complete walking or flying route to the aetheryte is shorter than this distance."));
         if (changed) WorldTravelConfig.NotifyModified(setup);
     }
 
@@ -700,11 +700,11 @@ internal sealed partial class WorldTravelUI(
     {
         var settings = WorldTravelConfig.Settings;
         var changed = false;
-        changed |= IntRow("Keep at least", ref settings.MinimumGilReserve, 0, 999999999, "%d gil",
-            "Travel does not spend gil below this amount.", ImGuiSliderFlags.Logarithmic);
-        changed |= SwitchRow("Paid travel must save time", ref settings.UsePaidTravelSavingsThreshold);
+        changed |= IntRow(L.T("Keep at least"), ref settings.MinimumGilReserve, 0, 999999999, "%d gil",
+            L.T("Travel does not spend gil below this amount."), ImGuiSliderFlags.Logarithmic);
+        changed |= SwitchRow(L.T("Paid travel must save time"), ref settings.UsePaidTravelSavingsThreshold);
         using (ImRaii.Disabled(!settings.UsePaidTravelSavingsThreshold))
-            changed |= IntRow("Minimum time saved", ref settings.MinimumPaidTravelSavingsSeconds, 1, 600, "%d s");
+            changed |= IntRow(L.T("Minimum time saved"), ref settings.MinimumPaidTravelSavingsSeconds, 1, 600, "%d s");
         if (changed) WorldTravelConfig.NotifyModified(setup);
     }
 
@@ -722,7 +722,7 @@ internal sealed partial class WorldTravelUI(
     private static bool DistanceRow(string label, ref uint value)
     {
         var distance = (int)Math.Min(value, 10000u);
-        if (!IntRow(label, ref distance, 0, 10000, value > 10000 ? $"{value} yalms" : "%d yalms", null, ImGuiSliderFlags.Logarithmic))
+        if (!IntRow(label, ref distance, 0, 10000, value > 10000 ? L.F($"{value} yalms") : "%d yalms", null, ImGuiSliderFlags.Logarithmic))
             return false;
         value = (uint)distance;
         return true;
@@ -732,23 +732,23 @@ internal sealed partial class WorldTravelUI(
     {
         var settings = WorldTravelConfig.Settings;
         EnsureDataLoaded();
-        ImGui.TextDisabled("TRAVEL DEBUG (SESSION ONLY)");
+        ImGui.TextDisabled(L.T("TRAVEL DEBUG (SESSION ONLY)"));
         ImGui.Spacing();
-        ImGui.TextDisabled("EXCLUDED AETHERYTES");
+        ImGui.TextDisabled(L.T("EXCLUDED AETHERYTES"));
         var aetherytes = _navigator?.GetAetherytes();
         if (aetherytes is null)
         {
             if (_loadingData)
-                ImGui.TextDisabled("Loading aetherytes...");
-            else if (ImGui.Button("Retry loading aetherytes"))
+                ImGui.TextDisabled(L.T("Loading aetherytes..."));
+            else if (ImGui.Button(L.T("Retry loading aetherytes")))
                 _ = LoadDataAsync();
             if (_dataError.Length > 0)
-                ImGui.TextWrapped(_dataError);
+                ImGui.TextWrapped(L.Message(_dataError));
         }
         else
         {
-            UiWidgets.FitCombo("Select an aetheryte...");
-            if (ImGui.BeginCombo("Add aetheryte", "Select an aetheryte..."))
+            UiWidgets.FitCombo(L.T("Select an aetheryte..."));
+            if (ImGui.BeginCombo(L.T("Add aetheryte"), L.T("Select an aetheryte...")))
             {
                 foreach (var aetheryte in aetherytes.Values
                     .Where(a => a.IsAetheryte && !settings.ExcludedAetheryteIds.Contains(a.Id))
@@ -764,7 +764,7 @@ internal sealed partial class WorldTravelUI(
         if (!table)
             return;
         ImGui.TableSetupColumn("", ImGuiTableColumnFlags.WidthFixed, 36);
-        ImGui.TableSetupColumn("Aetheryte");
+        ImGui.TableSetupColumn(L.T("Aetheryte"));
         ImGui.TableSetupColumn("ID", ImGuiTableColumnFlags.WidthFixed, 65);
         ImGui.TableHeadersRow();
         foreach (var id in settings.ExcludedAetheryteIds.OrderBy(id => id).ToArray())
@@ -776,7 +776,7 @@ internal sealed partial class WorldTravelUI(
                     settings.ExcludedAetheryteIds.Remove(id);
             ImGui.TableNextColumn();
             ImGui.TextUnformatted(aetherytes is not null && aetherytes.TryGetValue(id, out var aetheryte)
-                ? aetheryte.Name : $"Aetheryte {id}");
+                ? aetheryte.Name : L.F($"Aetheryte {id}"));
             ImGui.TableNextColumn();
             ImGui.TextUnformatted(id.ToString());
         }
@@ -795,20 +795,20 @@ internal sealed partial class WorldTravelUI(
         return true;
     }
 
-    internal static string StepViaLabel(CoreTravelStep step) => step.Mode switch
+    internal static string StepViaLabel(CoreTravelStep step) => L.T(step.Mode switch
     {
         TravelMode.Walk => TravelReport.MovementLabel(step.GroundMovement),
         TravelMode.Teleport => "Aetheryte teleport",
         TravelMode.Aethernet => "Aethernet crystal",
-        TravelMode.Warp when step.IsWardChange => $"Select ward {step.MetadataId[5..]}",
+        TravelMode.Warp when step.IsWardChange => L.F($"Select ward {step.MetadataId[5..]}"),
         TravelMode.Warp => "NPC / object",
         TravelMode.ExitRange => "Zone gate",
-        TravelMode.ChocoboPorter => "Chocobo Porter",
+        TravelMode.ChocoboPorter => "Chocobo porter",
         TravelMode.Portal => "Portal",
-        TravelMode.MoonTravel => "Moon Travel",
+        TravelMode.MoonTravel => "Moon travel",
         TravelMode.EventPathMove => "Scripted Ride",
         TravelMode.Return => "Return",
         _ => string.Empty,
-    };
+    });
 
 }

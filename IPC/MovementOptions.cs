@@ -27,6 +27,7 @@ public sealed record MovementOptions
     public bool? UseChocoboPorter { get; init; }
     public bool? UseConnectionCheck { get; init; }
     public int? MinimumGilReserve { get; init; }
+    public int? MinimumTeleportDistance { get; init; }
     public uint[]? ExcludedAetheryteIds { get; init; }
 
     internal static float ResolveInteractionRange(MovementOptions? options, float range = 0)

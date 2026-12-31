@@ -58,7 +58,9 @@ internal sealed partial class RouteExecutor
 
     private string DescribeMoveEnd(MappingCommand command, Vector3? playerPosition, uint? interactionBaseId)
     {
-        var outcome = moveObserved
+        var outcome = localNavigation.StoppedByInput
+            ? "movement input stopped the path (\"Cancel on manual movement\" is on)"
+            : moveObserved
             ? "local navigation stopped following the path"
             : "local navigation became idle before path following was observed";
         var destination = moveDestination;

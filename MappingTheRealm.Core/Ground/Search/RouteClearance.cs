@@ -64,6 +64,9 @@ public static class RouteClearance
                     break;
                 }
             }
+            if (Vector2.Distance(Flat(points[i]), Flat(moved[i])) < margin * 0.99f &&
+                TryMiddle(locator, moved[i - 1], points[i], moved[i], points[i + 1], away, margin, out var middle))
+                moved[i] = middle;
         }
         for (var i = points.Length - 2; i > 0; --i)
         {
@@ -87,6 +90,49 @@ public static class RouteClearance
                 moved[i] = turn;
         }
         return moved;
+    }
+
+    private static bool TryMiddle(PointLocator locator, Vector3 previous, Vector3 corner, Vector3 moved, Vector3 next,
+        Vector2 away, float margin, out Vector3 middle)
+    {
+        if (!OnFloor(locator, corner, away * 0.02f, out middle)) return false;
+        var width = LevelReach(locator, middle, away, margin + Room);
+        if (width >= margin + Room || !OnFloor(locator, middle, away * (width / 2), out middle)) return false;
+        return OnFloor(locator, moved, default, out var current) && LevelRoom(locator, middle) > LevelRoom(locator, current) &&
+            LegOnMesh(locator, previous, middle) && LegOnMesh(locator, middle, next);
+    }
+
+    private static bool OnFloor(PointLocator locator, Vector3 p, Vector2 offset, out Vector3 floor)
+    {
+        floor = p with { X = p.X + offset.X, Z = p.Z + offset.Y };
+        var poly = locator.Locate(floor, 0.6f);
+        if (poly == PolyRef.None) return false;
+        floor.Y = locator.HeightAt(poly, floor.X, floor.Z);
+        return true;
+    }
+
+    private static float LevelRoom(PointLocator locator, Vector3 p)
+    {
+        var room = Room;
+        for (var i = 0; i < 24; i++)
+        {
+            var (sin, cos) = MathF.SinCos(i * MathF.Tau / 24);
+            room = LevelReach(locator, p, new(cos, sin), room);
+        }
+        return room;
+    }
+
+    private static float LevelReach(PointLocator locator, Vector3 p, Vector2 direction, float limit)
+    {
+        const float step = 0.02f, rise = 0.2f;
+        var floor = p;
+        for (var reach = step; reach < limit; reach += step)
+        {
+            var height = floor.Y;
+            if (!OnFloor(locator, floor, direction * step, out floor) || MathF.Abs(floor.Y - height) > rise)
+                return reach - step;
+        }
+        return limit;
     }
 
     private static bool TryRampTurn(PointLocator locator, Vector3 previous, Vector3 corner, Vector3 next,

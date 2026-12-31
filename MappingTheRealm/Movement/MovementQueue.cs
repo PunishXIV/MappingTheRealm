@@ -65,6 +65,7 @@ public sealed class MovementQueue : IDisposable, IReceiver
 
     private readonly StallRetries stallRetries = new();
     private bool rideAround;
+    private bool openGates;
 
     private void OnStuck(Vector3 dest, bool fly, float range)
     {
@@ -103,7 +104,7 @@ public sealed class MovementQueue : IDisposable, IReceiver
 
     void IReceiver.Follow(List<Waypoint> route, bool planar, float range, bool canRetry, bool resetRecovery)
     {
-        if (resetRecovery) follower.BeginNewMove();
+        if (resetRecovery) follower.BeginNewMove(openGates);
         LastEvent = route.Count == 0 ? "Empty route" : "Route accepted";
         NavigationRecording.Active?.Record(LastEvent, $"{route.Count} points");
         if (route.Count == 0) LastFailure = "No route found";
@@ -123,14 +124,14 @@ public sealed class MovementQueue : IDisposable, IReceiver
     {
         LastFailure = error.GetBaseException().Message;
         NavigationRecording.Active?.Record("Planning failed", error.GetBaseException().GetType().Name);
-        Svc.Chat.Print($"[{Svc.PluginInterface.Manifest.Name}] Failed to find path");
+        Svc.Chat.Print(L.F($"[{Svc.PluginInterface.Manifest.Name}] Failed to find path"));
         Svc.Log.Error(error, "Failed to find path");
     }
 
-    public bool MoveTo(Vector3 dest, bool fly, float range = 0, bool repath = false) =>
-        Start(new(dest, fly ? Mode.Fly : Mode.Walk, range), repath);
+    public bool MoveTo(Vector3 dest, bool fly, float range = 0, bool repath = false, bool openGates = false) =>
+        Start(new(dest, fly ? Mode.Fly : Mode.Walk, range) { OpenGates = openGates && !fly }, repath);
 
-    internal bool DropTo(Vector3 dest) => Start(new(dest, Mode.Walk, 0) { Direct = true }, false);
+    internal bool DropTo(Vector3 dest) => Start(new(dest, Mode.Walk, 0) { Direct = true, OpenGates = true }, false);
 
     internal bool RideAround(Vector3 position) => Start(new(position, Mode.RideAround, 0), false);
 
@@ -140,6 +141,7 @@ public sealed class MovementQueue : IDisposable, IReceiver
     {
         if (!delivery.TakeOver()) return false;
         rideAround = false;
+        openGates = false;
         stallRetries.Reset();
         follower.BeginNewMove();
         follower.Move(route, planar, 0, canRetry);
@@ -161,7 +163,8 @@ public sealed class MovementQueue : IDisposable, IReceiver
         {
             stallRetries.Reset();
             rideAround = request.Mode == Mode.RideAround;
-            follower.BeginNewMove();
+            openGates = request.OpenGates;
+            follower.BeginNewMove(openGates);
         }
 
         var ground = request is { Mode: Mode.Walk, Direct: false } && territory.HasDutyGates
@@ -170,8 +173,12 @@ public sealed class MovementQueue : IDisposable, IReceiver
         return true;
     }
 
-    private Task<List<Waypoint>> Plan(Request request, CancellationToken token)
+    private Task<List<Waypoint>> Plan(Request request, CancellationToken token) =>
+        territory.PlanOnFreshCollision(() => PlanRoute(request, token), token);
+
+    private Task<List<Waypoint>> PlanRoute(Request request, CancellationToken token)
     {
+        delivery.ForgetRebuilds();
         var (dest, mode, range) = request;
         if (mode == Mode.Jump)
         {
@@ -187,7 +194,8 @@ public sealed class MovementQueue : IDisposable, IReceiver
         var excluded = follower.SnapshotFailedTransfers();
         return territory.QueryOwnGroundPath(Svc.Objects.LocalPlayer?.Position ?? default, dest, fly, range,
             excluded.Snapshot, excluded.Transfers, excluded.RetryFailedTransfer, excluded.Exhausted, token, rideAround: rideAround,
-            approachGate: mode == Mode.Walk && range == 0 && territory.HasDutyGates, useJumps: follower.UseJumps);
+            approachGate: mode == Mode.Walk && range == 0 && !openGates && territory.HasDutyGates, useJumps: follower.UseJumps,
+            jumpsRequested: follower.JumpsRequested, openGates: openGates);
     }
 
     internal async Task<GroundRoute?> PlanFacingWalk(Vector3 destination, float yaw, CancellationToken token)

@@ -4,12 +4,12 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Dalamud.Game.Text.Evaluator;
-using Dalamud.Memory;
 using FFXIVClientStructs.FFXIV.Client.UI;
 using FFXIVClientStructs.FFXIV.Client.UI.Agent;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using Lumina.Excel;
 using Lumina.Excel.Sheets;
+using Lumina.Text.ReadOnly;
 
 namespace MappingTheRealm;
 
@@ -45,7 +45,7 @@ internal sealed partial class TravelHost
         if (destination.RowId == current.RowId)
         {
             if (caller == UiOwner)
-                await Svc.Framework.RunOnFrameworkThread(() => Svc.Chat.Print($"[MappingTheRealm] You are already on {worldName}."));
+                await Svc.Framework.RunOnFrameworkThread(() => Svc.Chat.Print(Navigation.L.F($"[MappingTheRealm] You are already on {worldName}.")));
             return;
         }
 
@@ -98,7 +98,7 @@ internal sealed partial class TravelHost
             {
                 if (!disposed)
                     await Svc.Framework.RunOnFrameworkThread(() =>
-                        Svc.Chat.Print("[MappingTheRealm] The game is still handling the World Visit transfer."));
+                        Svc.Chat.Print(Navigation.L.T("[MappingTheRealm] The game is still handling the World Visit transfer.")));
                 throw;
             }
             finally { Volatile.Write(ref worldVisitStatus, null); }
@@ -175,12 +175,13 @@ internal sealed partial class TravelHost
             addon->PromptText is null || addon->YesButton is null || !addon->YesButton->IsEnabled)
             return false;
         var agent = AgentWorldTravel.Instance();
-        var prompt = (nint)(byte*)addon->PromptText->OriginalTextPointer;
-        if (agent is null || agent->DestinationWorldId != worldId || prompt == 0) return false;
-        var text = MemoryHelper.ReadSeStringNullTerminated(prompt).TextValue.NormalizeWhitespaces();
+        var prompt = addon->PromptText->OriginalTextPointer.Value;
+        if (agent is null || agent->DestinationWorldId != worldId || prompt is null) return false;
+        var text = new ReadOnlySeStringSpan(prompt).ExtractText().NormalizeWhitespaces();
         Span<SeStringParameter> parameters = [world];
-        if (!text.Equals(Svc.SeStringEvaluator.EvaluateFromAddon(12519, parameters).ExtractText().NormalizeWhitespaces(), StringComparison.Ordinal) &&
-            !text.Equals(Svc.SeStringEvaluator.EvaluateFromAddon(12624, parameters).ExtractText().NormalizeWhitespaces(), StringComparison.Ordinal))
+        var language = Svc.ClientState.ClientLanguage;
+        if (!text.Equals(Svc.SeStringEvaluator.EvaluateFromAddon(12519, parameters, language).ExtractText().NormalizeWhitespaces(), StringComparison.Ordinal) &&
+            !text.Equals(Svc.SeStringEvaluator.EvaluateFromAddon(12624, parameters, language).ExtractText().NormalizeWhitespaces(), StringComparison.Ordinal))
             return false;
         return AddonHelper.Click(&addon->AtkUnitBase, addon->YesButton);
     }

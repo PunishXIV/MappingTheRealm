@@ -49,9 +49,9 @@ internal sealed class ChatTwoMenu : IDisposable
             var map = link.Map.RowId;
             if (territory == 0 || map == 0 || !link.Map.IsValid || !link.TerritoryType.IsValid) return;
             var label = $"{TravelTerritories.TerritoryName(territory)} {link.CoordinateString}";
-            if (ImGui.MenuItem($"Travel with MTR to {label}##mtrGo{index}"))
+            if (ImGui.MenuItem(L.F($"Travel with MTR to {label}") + $"##mtrGo{index}"))
                 tools.OpenLink(territory, map, link.RawX, link.RawY, true);
-            if (ImGui.MenuItem($"Inspect with MTR at {label}##mtrInspect{index}"))
+            if (ImGui.MenuItem(L.F($"Inspect with MTR at {label}") + $"##mtrInspect{index}"))
                 tools.OpenLink(territory, map, link.RawX, link.RawY, false);
         }
 

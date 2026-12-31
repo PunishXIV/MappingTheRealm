@@ -114,7 +114,18 @@ internal sealed partial class RouteExecutor
         var markers = group.OrderBy(m => m.SubrowId).Select(m => new Vector3(m.X, m.Y, m.Z)).ToArray();
         if (markers.Length != 62) throw new RouteFailure("UnknownLocation", "Incomplete housing map markers.");
 
-        if (!apartment && owner is { } estate)
+        if (owner is null)
+            owner = await Svc.Framework.RunOnFrameworkThread(() =>
+            {
+                var world = Svc.Objects.LocalPlayer?.CurrentWorld.RowId;
+                return apartment
+                    ? HousingWarpUi.FindPlotOwner(world, territory, ward, plot,
+                        apartment: HousingManager.GetOwnedHouseId(EstateType.ApartmentRoom), room: room)
+                    : HousingWarpUi.FindPlotOwner(world, territory, ward, plot,
+                        HousingManager.GetOwnedHouseId(EstateType.PersonalEstate),
+                        HousingManager.GetOwnedHouseId(EstateType.FreeCompanyEstate));
+            }).WaitAsync(token).ConfigureAwait(false);
+        if (owner is { } estate)
             await TryTeleportToResidenceAsync(estate.Type, estate.Id, markers[plot - 1], token).ConfigureAwait(false);
         if (!currentWardOnly) await EnsureHousingWardAsync(territory, ward, token).ConfigureAwait(false);
         var expectedRoom = await Svc.Framework.RunOnFrameworkThread(() =>
@@ -180,7 +191,7 @@ internal sealed partial class RouteExecutor
                         stage = expectedRoom == 0 ? 3 : 2;
                     else if (stage == 2 && SelectApartmentRoom(expectedRoom, out occupant))
                         stage = 3;
-                    else if (stage == 3 && ConfirmResidence(apartment, occupant))
+                    else if (stage == 3 && ConfirmResidence(apartment, occupant, expectedRoom))
                         stage = 4;
                     next = DateTime.UtcNow.AddMilliseconds(300);
                     return false;
@@ -291,14 +302,14 @@ internal sealed partial class RouteExecutor
         return !string.IsNullOrEmpty(occupant) && ClickListItem(addon, addon->GetComponentListById(14), index);
     }
 
-    private static unsafe bool ConfirmResidence(bool apartment, string? occupant)
+    private static unsafe bool ConfirmResidence(bool apartment, string? occupant, int room)
     {
         if (!AddonHelper.TryGetAddonByName("SelectYesno", out AddonSelectYesno* dialog) ||
             !AddonHelper.IsAddonReady(&dialog->AtkUnitBase)) return false;
         var prompt = ReadYesNoPrompt(dialog);
         if (prompt.Length == 0) prompt = ReadPorterPromptNode(dialog->PromptText);
         var expected = apartment
-            ? Svc.SeStringEvaluator.EvaluateFromAddon(occupant == null ? 6782u : 6784u).ExtractText()
+            ? Svc.SeStringEvaluator.EvaluateFromAddon(occupant == null ? 6782u : 6784u, [(uint)room], Svc.ClientState.ClientLanguage).ExtractText()
             : Svc.Data.GetExcelSheet<Warp>().GetRow(131148).Question.ExtractText();
         if (prompt.Length == 0 || prompt != expected.NormalizeWhitespaces() ||
             occupant != null && !prompt.Contains(occupant, StringComparison.Ordinal))

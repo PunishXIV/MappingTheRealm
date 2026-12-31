@@ -23,60 +23,55 @@ internal sealed partial class WorldTravelUI
     private void DrawProfiles(UiWidgets.Card card, bool showHint)
     {
         var config = service.Shared;
-        var widest = 0f;
-        foreach (var name in service.ProfileNames) widest = MathF.Max(widest, ImGui.CalcTextSize(name).X);
+        var settings = WorldTravelConfig.Settings;
+        var active = config.Profiles.GetValueOrDefault(settings.ActiveProfile);
+        var edited = active != null && !settings.Matches(active);
+        var label = active == null ? L.T("Current settings") : edited ? $"{settings.ActiveProfile} *" : settings.ActiveProfile;
+        var widest = ImGui.CalcTextSize(label).X;
+        foreach (var name in config.Profiles.Keys) widest = MathF.Max(widest, ImGui.CalcTextSize(name).X);
         var width = UiWidgets.ComboWidth(widest);
         var back = card.HeaderControl(width, ImGui.GetFrameHeight() / Dalamud.Interface.Utility.ImGuiHelpers.GlobalScale);
         ImGui.SetNextItemWidth(width);
-        using (var combo = ImRaii.Combo("##profile",config.ActiveProfile))
+        using (ImRaii.Disabled(config.Profiles.Count == 0))
+        using (var combo = ImRaii.Combo("##profile",label))
             if (combo)
-                foreach (var name in service.ProfileNames)
-                    if (ImGui.Selectable(name,name == config.ActiveProfile))
+                foreach (var (name, profile) in config.Profiles)
+                    if (ImGui.Selectable(name,active != null && name == settings.ActiveProfile))
                     {
-                        config.ActiveProfile = name;
-                        SavePreferences();
+                        settings.LoadProfile(name, profile);
+                        WorldTravelConfig.NotifyModified();
                         CancelPreviews();
                     }
+        if (edited && ImGui.IsItemHovered()) ImGui.SetTooltip(L.T("Changed since this profile was loaded. Select it again to restore the saved values."));
         ImGui.SetCursorScreenPos(back);
-        if (showHint) UiWidgets.Note(L.T("Save your current travel settings under a name. Select Current settings to use the controls below."));
+        if (showHint) UiWidgets.Note(L.T("Save your current travel settings under a name. Selecting a profile replaces this character's travel settings with the saved values."));
         var key = profileName.Trim();
-        var save = "Save current settings";
+        var save = L.T("Save current settings");
         var buttons = ImGui.CalcTextSize(save).X + ImGui.GetStyle().FramePadding.X * 2;
-        var owned = config.Profiles.ContainsKey(config.ActiveProfile);
-        if (owned) buttons += ImGui.CalcTextSize("Delete").X + ImGui.GetStyle().FramePadding.X * 2 + ImGui.GetStyle().ItemSpacing.X;
+        if (active != null) buttons += ImGui.CalcTextSize(L.T("Delete")).X + ImGui.GetStyle().FramePadding.X * 2 + ImGui.GetStyle().ItemSpacing.X;
         ImGui.SetNextItemWidth(MathF.Max(UiWidgets.Px(100), ImGui.GetContentRegionAvail().X - buttons - ImGui.GetStyle().ItemSpacing.X));
-        ImGui.InputTextWithHint("##saveprofile","New profile name",ref profileName,48);
+        ImGui.InputTextWithHint("##saveprofile",L.T("New profile name"),ref profileName,48);
         ImGui.SameLine();
         using (ImRaii.Disabled(key.Length == 0 || service.ProfileNameTaken(key)))
             if (ImGui.Button(save))
             {
-                var s = WorldTravelConfig.Settings;
-                config.Profiles = new(config.Profiles)
-                {
-                    [key] = new MovementOptions
-                    {
-                        UseMount = s.UseMount, UseFlight = s.UseFlight, UseSprint = s.UseSprint, UseAethernet = s.UseAethernet,
-                        UseAetherytes = s.UseAetherytes, UseWarps = s.UseWarps, UseChocoboPorter = s.UseChocoboPorter,
-                        MinMountDistance = s.MinMountDistance, MinRunDistance = s.MinRunDistance, MountId = s.MountId,
-                        UseMountRoulette = s.UseMountRoulette, MinimumGilReserve = s.MinimumGilReserve,
-                        ExcludedAetheryteIds = s.ExcludedAetheryteIds.ToArray(),
-                        MinimumPaidTravelSavingsSeconds = s.UsePaidTravelSavingsThreshold ? s.MinimumPaidTravelSavingsSeconds : 0
-                    }
-                };
+                config.Profiles = new(config.Profiles) { [key] = settings.ToProfile() };
+                settings.ActiveProfile = key;
                 profileName = "";
                 SavePreferences();
+                WorldTravelConfig.NotifyModified();
             }
-        if (owned)
+        if (active != null)
         {
             ImGui.SameLine();
-            if (UiWidgets.Button("Delete", ButtonKind.Danger))
+            if (UiWidgets.Button(L.T("Delete"), ButtonKind.Danger))
             {
                 var copy = new Dictionary<string,MovementOptions>(config.Profiles);
-                copy.Remove(config.ActiveProfile);
-                config.ActiveProfile = "Current settings";
+                copy.Remove(settings.ActiveProfile);
+                settings.ActiveProfile = "Current settings";
                 config.Profiles = copy;
                 SavePreferences();
-                CancelPreviews();
+                WorldTravelConfig.NotifyModified();
             }
         }
     }
@@ -90,20 +85,20 @@ internal sealed partial class WorldTravelUI
         {
             foreach (var name in new[]{"Fastest","Cheapest","Balanced","Without teleport"})
             {
-                _message = $"Comparing routes... {name}";
+                _message = L.F($"Comparing routes... {L.T(name)}");
                 try
                 {
                     var steps = await service.PreviewFromUiAsync(territory,point,source.Token,name);
                     source.Token.ThrowIfCancellationRequested();
                     if (flag && steps.Length > 0) steps[^1] = steps[^1] with { ResolveDestinationHeight = true };
-                    alternatives.Add((name,steps,steps.Length == 0 ? "No route" : null));
+                    alternatives.Add((name,steps,steps.Length == 0 ? L.T("No route") : null));
                 }
                 catch (Exception ex) when (!source.IsCancellationRequested)
                 {
-                    alternatives.Add((name,[],ex.GetBaseException().Message));
+                    alternatives.Add((name,[],L.Message(ex.GetBaseException().Message)));
                 }
             }
-            _message = "Select a route to preview it and use it for this trip.";
+            _message = L.T("Select a route to preview it and use it for this trip.");
         }
         catch (Exception) when (source.IsCancellationRequested) { }
         finally { if (ReferenceEquals(preview,source)) preview = null; }
@@ -112,23 +107,23 @@ internal sealed partial class WorldTravelUI
     internal void DrawComparison()
     {
         if (preview != null || IsPathing || _goalTerritory == 0 || _goalWard != null || TravelTerritories.IsHousing(_goalTerritory)) return;
-        if (ImGui.SmallButton("Compare routes")) { _ = Compare(_goalTerritory,_goalPosition,previewFlag); return; }
+        if (ImGui.SmallButton(L.T("Compare routes"))) { _ = Compare(_goalTerritory,_goalPosition,previewFlag); return; }
         if (alternatives.Count == 0) return;
         using var table = ImRaii.Table("##compare",4,ImGuiTableFlags.RowBg | ImGuiTableFlags.SizingStretchProp);
         if (!table) return;
-        foreach (var label in new[]{"Strategy","Estimated time","Estimated gil","Legs"}) ImGui.TableSetupColumn(label);
+        foreach (var label in new[]{"Strategy","Estimated time","Estimated gil","Legs"}) ImGui.TableSetupColumn(L.T(label));
         ImGui.TableHeadersRow();
         foreach (var (name,steps,error) in alternatives)
         {
             ImGui.TableNextRow();
             ImGui.TableNextColumn();
             using (ImRaii.Disabled(error != null))
-                if (ImGui.Selectable(name,chosen == name))
+                if (ImGui.Selectable(L.T(name),chosen == name))
                 {
                     chosen = name;
                     _steps = steps;
                     PreviewSelectedAt = System.Diagnostics.Stopwatch.GetTimestamp();
-                    _message = $"{name} selected for this trip.";
+                    _message = L.F($"{L.T(name)} selected for this trip.");
                 }
             ImGui.TableNextColumn();
             if (error != null) { ImGui.TextWrapped(error); continue; }

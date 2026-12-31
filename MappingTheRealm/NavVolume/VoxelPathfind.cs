@@ -19,6 +19,8 @@ public partial class VoxelPathfind
     private Vector3 _goalPos;
     private bool _useRaycast;
     private bool _alternative;
+    internal int MaxSteps { get; init; } = 1000000;
+    internal bool StepLimitHit { get; private set; }
     private const float ImprovementThreshold = 0.00001f;
     private FlightAvoidance _avoid;
     private AvoidanceArea[] _hardAreas = [];
@@ -326,7 +328,8 @@ public partial class VoxelPathfind
     {
         long started = Stopwatch.GetTimestamp();
         Start(fromVoxel, toVoxel, fromPos, toPos);
-        Execute(cancel, _alternative ? 4096 : 1000000, checkPocket: _regionGoals == null);
+        bool limited = Execute(cancel, _alternative ? 4096 : MaxSteps, checkPocket: _regionGoals == null);
+        if (!_alternative) StepLimitHit = limited;
         if (NodeSpan.Length == 0 || NodeSpan[_frontier.Best].HScore > 0)
             return [];
         var numNodes = NodeSpan.Length;
@@ -451,6 +454,7 @@ public partial class VoxelPathfind
         if (path.Count < 2)
             return path;
         var res = new List<PathPoint>(path.Count) { path[0] };
+        var goal = _goalPos;
         _graph.GroupBricks = false;
         try
         {
@@ -474,6 +478,7 @@ public partial class VoxelPathfind
         finally
         {
             _graph.GroupBricks = true;
+            _goalPos = goal;
         }
         _routes.SplitCorners(res);
         return res;
@@ -504,7 +509,7 @@ public partial class VoxelPathfind
 
     public void Execute(CancellationToken cancel, int maxSteps = 1000000) => Execute(cancel, maxSteps, false);
 
-    private void Execute(CancellationToken cancel, int maxSteps, bool checkPocket)
+    private bool Execute(CancellationToken cancel, int maxSteps, bool checkPocket)
     {
         const int pollInterval = 1024;
         int steps = 0;
@@ -517,7 +522,7 @@ public partial class VoxelPathfind
 
             if (checkPocket && steps == 16 * pollInterval + 1 && _frontier.CanExpand && _frontier.Find(_goalVoxel) < 0
                 && IsolatedGoal(NodeSpan[0].Leaf, _goalLeaf, 32 * 1024, cancel) != null)
-                return;
+                return false;
 
             if (steps == pollInterval + 1 && steps < maxSteps && _useRaycast)
             {
@@ -525,6 +530,7 @@ public partial class VoxelPathfind
                 visibility.Reset();
             }
         }
+        return steps >= maxSteps;
     }
 
     private bool Expand(FlightVisibility? visibility)
@@ -555,8 +561,8 @@ public partial class VoxelPathfind
     {
         if (_linksByLeaf != null || _exits.HasPortals)
             return null;
-        var pocket = Flood(goal, limit, false, cancel);
-        return pocket.Count < limit && !pocket.Contains(SearchNode(start)) ? pocket : null;
+        var pocket = _sheets.Length == 0 ? Flood(goal, limit, false, cancel) : FloodTowards(goal, limit, cancel);
+        return pocket?.Count < limit && !pocket.Contains(SearchNode(start)) ? pocket : null;
     }
 
     private HashSet<ulong> Flood(ulong fromVoxel, int limit, bool checkSheets, CancellationToken cancel = default)
@@ -586,6 +592,47 @@ public partial class VoxelPathfind
             }
         }
         return seen;
+    }
+
+    private HashSet<ulong>? FloodTowards(ulong goal, int limit, CancellationToken cancel)
+    {
+        var first = (Cell: _graph.Representative(goal), Behind: 0ul);
+        var states = new HashSet<(ulong, ulong)> { first };
+        var cells = new HashSet<ulong> { first.Cell };
+        var stack = new Stack<(ulong Cell, ulong Behind)>();
+        stack.Push(first);
+        while (stack.TryPop(out var target))
+        {
+            cancel.ThrowIfCancellationRequested();
+            var targetBounds = _graph.Bounds(target.Cell);
+            foreach (var cell in _graph.Expand(target.Cell))
+            {
+                if (SheetSides(_graph.Bounds(cell), targetBounds, target.Behind) is not { } behind || !states.Add((cell, behind)))
+                    continue;
+                cells.Add(cell);
+                if (states.Count >= limit) return null;
+                stack.Push((cell, behind));
+            }
+        }
+        return cells;
+    }
+
+    private ulong? SheetSides((Vector3 Min, Vector3 Max) from, (Vector3 Min, Vector3 Max) to, ulong targetBehind)
+    {
+        var (min, max) = (Vector3.Min(from.Min, to.Min), Vector3.Max(from.Max, to.Max));
+        ulong behind = 0;
+        foreach (int i in new FlightBoundsBatch.Matches(_sheetBounds, min, max))
+        {
+            if (i >= 64) continue;
+            ref readonly var sheet = ref _sheets[i];
+            if (!sheet.Covers(min, max)) continue;
+            ulong bit = 1ul << i;
+            if ((targetBehind & bit) == 0 && sheet.Side(to.Min, to.Max) >= 0) continue;
+            int side = sheet.Side(from.Min, from.Max);
+            if (side > 0) return null;
+            if (side == 0) behind |= bit;
+        }
+        return behind;
     }
 
     internal Vector3? EscapeStart(Vector3 from, ulong nearest, Func<Vector3, List<Vector3>, bool, int> sweep) =>

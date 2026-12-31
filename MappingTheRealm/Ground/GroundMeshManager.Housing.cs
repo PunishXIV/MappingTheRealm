@@ -11,10 +11,11 @@ public sealed partial class GroundMeshManager
     private sealed record HousingPatch(MeshSnapshot Base, FurnitureCollision Live, List<(int, int)> Tiles,
         bool Jumps, MeshSnapshot Snapshot);
 
-    internal MeshSnapshot? RouteSnapshot(string key, Vector3 from, Vector3 to, bool jumps, CancellationToken cancel)
+    internal MeshSnapshot? RouteSnapshot(string key, Vector3 from, Vector3 to, bool jumps, CancellationToken cancel,
+        bool openGates = false)
     {
         if (session is not { Housing: true } s || Furniture is not { Exteriors.Count: > 0 } live)
-            return WalkSnapshot(key);
+            return openGates && session is { Housing: false } ? BuildOpenGates(key, cancel) : WalkSnapshot(key);
 
         var touched = GroundTiles.TouchedTiles(live.EndpointPlots(from, to), s.X0, s.Z0, s.X1, s.Z1);
         jumps &= s.WithJumps;

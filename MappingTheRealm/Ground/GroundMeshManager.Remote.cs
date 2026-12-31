@@ -79,8 +79,7 @@ public sealed partial class GroundMeshManager
             path = GroundTiles.CacheFiles(cacheFolder.FullName, baseKey).Ground;
         }
         if (!File.Exists(path)) return null;
-        var version = Path.Combine(Svc.Data.GameData.DataPath.FullName, "..", "ffxivgame.ver");
-        if (!File.Exists(version) || File.GetLastWriteTimeUtc(path) < File.GetLastWriteTimeUtc(version)) return null;
+        if (BeforeGameUpdate(path) != false) return null;
         try
         {
             var doors = remoteDoorLayouts.GetOrAdd(territory, _ =>
@@ -108,9 +107,15 @@ public sealed partial class GroundMeshManager
         }
     }
 
+    private static bool? BeforeGameUpdate(string path)
+    {
+        var version = Path.Combine(Svc.Data.GameData.DataPath.FullName, "..", "ffxivgame.ver");
+        return File.Exists(version) ? File.GetLastWriteTimeUtc(path) < File.GetLastWriteTimeUtc(version) : null;
+    }
+
     private static bool GroundHasRaisedDoors(string sidecar, List<SoupInput> inputs)
     {
-        using var stream = File.OpenRead(sidecar);
+        using var stream = GroundTiles.OpenShared(sidecar);
         var buffer = new List<FingerprintItem>();
         foreach (var (tile, entry) in TileReuse.ReadEntries(stream))
             foreach (var leaf in GroundTiles.Fingerprint(inputs, tile.X, tile.Z, buffer).Items)

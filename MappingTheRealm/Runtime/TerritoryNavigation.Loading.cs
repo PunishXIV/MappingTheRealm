@@ -78,7 +78,8 @@ public sealed partial class TerritoryNavigation
             scene.ApplyEncounterStates(encounterArenas, director->DynamicEventContainer.Events);
     }
 
-    private static (Dictionary<ulong, LayoutCollider> Boxes, HashSet<ulong> Leaves, Dictionary<ulong, RaisedDoorLeaf> Raised, Dictionary<uint, Vector3> Arenas) ReadLayoutStates(SceneDefinition scene)
+    private static (Dictionary<ulong, LayoutCollider> Boxes, HashSet<ulong> Leaves, Dictionary<ulong, RaisedDoorLeaf> Raised, Dictionary<uint, Vector3> Arenas,
+        Dictionary<ulong, ColliderSurvey.AnimatedPart> Moving) ReadLayoutStates(SceneDefinition scene, Dictionary<ColliderKey, ColliderSnapshot>? saved)
     {
         try
         {
@@ -87,12 +88,12 @@ public sealed partial class TerritoryNavigation
             var doors = new Dictionary<ulong, LayoutCollider>();
             foreach (var box in layout.Colliders)
                 if (box.ClosedDoor || box.AutoDoor) doors[box.Key] = box;
-            return (doors, layout.AutoDoorLeaves, layout.RaisedDoorLeaves, layout.EncounterArenas);
+            return (doors, layout.AutoDoorLeaves, layout.RaisedDoorLeaves, layout.EncounterArenas, ColliderSurvey.EndlessParts(layout, saved));
         }
         catch (Exception ex)
         {
             Svc.Log.Warning(ex, "Could not read layout states for territory {Territory}", scene.TerritoryID);
-            return ([], [], [], []);
+            return ([], [], [], [], []);
         }
     }
 
@@ -115,6 +116,8 @@ public sealed partial class TerritoryNavigation
                     return null;
                 }
             }, token);
+            var (doors, leaves, raised, arenas, moving) = await Task.Run(() => ReadLayoutStates(scene, saved), token);
+            ColliderSurvey.Stabilize(scene, moving);
             if (scene.BgParts.Count > 0 && (saved == null || ColliderSurvey.PartsMoved(scene, saved)))
             {
                 var first = scene;
@@ -125,18 +128,11 @@ public sealed partial class TerritoryNavigation
                 if (key == middle.Key && key == last.Key)
                 {
                     var poses = await Task.Run(() => ColliderSurvey.AnimatedParts(first, middle.Scene, last.Scene, saved), token);
-                    await Svc.Framework.Run(() =>
-                    {
-                        if (_active != load) return;
-                        animations = poses;
-                        StabilizeLayout(last.Scene);
-                        if (animations.Count > 0) Log($"Stabilized {animations.Count} animated background parts");
-                    }, token);
+                    foreach (var (part, motion) in poses) moving.TryAdd(part, motion);
                 }
                 captureBytes += middle.Bytes + last.Bytes;
                 (key, diskKey, scene) = (last.Key, last.DiskKey, last.Scene);
             }
-            var (doors, leaves, raised, arenas) = await Task.Run(() => ReadLayoutStates(scene), token);
             await Svc.Framework.Run(() =>
             {
                 if (_active != load) return;
@@ -148,8 +144,10 @@ public sealed partial class TerritoryNavigation
                 }
                 fileRaisedDoorLeaves = raised;
                 encounterArenas = arenas;
-                foreach (var leaf in raised.Keys) animations.Remove(leaf);
-                ApplyLayoutStates(scene);
+                foreach (var leaf in raised.Keys) moving.Remove(leaf);
+                animations = moving;
+                StabilizeLayout(scene);
+                if (animations.Count > 0) Log($"Stabilized {animations.Count} moving parts");
             }, token);
             var housing = TravelTerritories.IsHousing(scene.TerritoryID);
             if (!housing) Interlocked.CompareExchange(ref sampling, null, load);
@@ -187,6 +185,7 @@ public sealed partial class TerritoryNavigation
                 Query = result.Query;
                 Dive = result.Dive;
                 LogInfo($"Mesh loaded: '{key}' (scene {captureBytes / 1048576.0:F1} MB, load {result.Bytes / 1048576.0:F1} MB, {Stopwatch.GetElapsedTime(start).TotalMilliseconds:F0} ms), volume {result.Hash}");
+                _checks.Request("zone loaded", DateTime.Now, true);
                 OnMapChanged?.Invoke(Map, Query);
                 if (result.Repack)
                     _ = Task.Run(() =>
@@ -255,7 +254,7 @@ public sealed partial class TerritoryNavigation
                 {
                     var axis = builder.ColumnAxis;
                     changed = ChangedTiles(saved, ColliderSurvey.Snapshot(scene, builder.Scene), builder.BoundsMin,
-                        axis.Width, axis.Width, axis.Count, axis.Border);
+                        axis.Width, axis.Count, axis.Border);
                     builder.Map = builder.Map with { Volume = volume };
                 }
             }
@@ -283,8 +282,85 @@ public sealed partial class TerritoryNavigation
         var temp = cache.FullName + ".tmp";
         using (var writer = new BinaryWriter(File.Create(temp)))
             builder.Map.Serialize(writer);
-        File.Move(temp, cache.FullName, true);
+        Terrain.GroundTiles.Publish(temp, cache.FullName);
         return SaveColliderBaseline(cache, scene, builder.Scene);
+    }
+
+    private static void ApplyLayout(TerritoryMap map, SceneDefinition scene)
+    {
+        TerritoryRules.AddLinks(map, scene, LayoutRides.Table, scene.IsDuty);
+        RegisterExitRanges(map, scene);
+        LayoutRides.RegisterRanges(map, scene, LayoutRides.Table);
+    }
+
+    private static (TerritoryMap Map, FlightQuery Query, MappingTheRealm.Scene.DiveRanges Dive, Dictionary<ColliderKey, ColliderSnapshot> Baseline)
+        RefreshFlight(SceneDefinition scene, NavVolume.VoxelMap volume, Dictionary<ColliderKey, ColliderSnapshot> baseline, CancellationToken token)
+    {
+        var builder = new FlightMapBuilder(new SceneExtractor(scene), flyable: true);
+        var current = ColliderSurvey.Snapshot(scene, builder.Scene);
+        var axis = builder.ColumnAxis;
+        var changed = ChangedTiles(baseline, current, builder.BoundsMin, axis.Width, axis.Count, axis.Border);
+        builder.Map = builder.Map with { Volume = new(volume) };
+        Log($"Updating {changed.Count} of {builder.ColumnCount} flight columns in memory");
+        builder.BuildTiles(null, NavigationPreferences.Current.Ground.WorkerCount, token, changed);
+        token.ThrowIfCancellationRequested();
+        ApplyLayout(builder.Map, scene);
+        return (builder.Map, new(builder.Map), scene.DiveRanges(), current);
+    }
+
+    private static (TerritoryMap, Dictionary<ColliderKey, ColliderSnapshot>, string?)? ApplyLiveColumns(TerritoryMap cached,
+        Dictionary<ColliderKey, ColliderSnapshot> saved, SceneDefinition scene, string file, TerritoryLoad load)
+    {
+        if (cached.Volume is not { } volume)
+        {
+            ApplyLayout(cached, scene);
+            return (cached, saved, null);
+        }
+
+        ColliderSurvey.HoldSmallMoves(scene, saved);
+        var live = ColliderSurvey.Capture(scene);
+        var differing = live.Where(part => !saved.TryGetValue(part.Key, out var old) || !ColliderState.SameStatic(part.Value, old.State))
+            .Select(part => part.Key).ToHashSet();
+        var current = saved.Where(part => live.ContainsKey(part.Key)).ToDictionary();
+        if (differing.Count == 0 && current.Count == saved.Count)
+        {
+            ApplyLayout(cached, scene);
+            return (cached, saved, null);
+        }
+
+        var hash = cached.VolumeHash();
+        var parts = scene.OnlyParts(differing);
+        var builder = new FlightMapBuilder(parts);
+        foreach (var (key, part) in ColliderSurvey.Snapshot(parts, builder.Scene))
+            if (differing.Contains(key)) current[key] = part;
+        var axis = builder.ColumnAxis;
+        var changes = NavVolume.FlightVariants.Changes(saved, current, builder.BoundsMin, axis.Width, axis.Count, axis.Border);
+        var header = NavVolume.FlightVariants.Header(scene.TerritoryID, TerritoryRules.Version, saved);
+        var stored = NavVolume.FlightVariants.Find(file, header, volume, changes, current);
+        var missing = changes.Keys.Where(column => !stored.ContainsKey(column)).ToHashSet();
+        Log($"{changes.Count} of {builder.ColumnCount} flight columns differ from the saved map, {stored.Count} loaded, {missing.Count} to build");
+        if (missing.Count > 0)
+        {
+            if (!load.CanBuild()) return null;
+            ColliderSurvey.HoldSmallMoves(scene, current);
+            builder = new FlightMapBuilder(scene);
+            if (!load.Finished)
+                load.Start(builder.ColumnCount, MeshActivity.Flight(missing.Count, builder.ColumnCount));
+        }
+
+        builder.Map = builder.Map with { Volume = volume };
+        var before = missing.ToDictionary(column => column, column => volume.ReadColumn(column.X, column.Z));
+        builder.BuildTiles(missing.Count == 0 || load.Finished ? null : load.TileFinished,
+            NavigationPreferences.Current.Ground.WorkerCount, load.Token, missing, stored);
+        load.Token.ThrowIfCancellationRequested();
+        if (missing.Count > 0)
+            try { NavVolume.FlightVariants.Save(file, header, volume, changes, current, before); }
+            catch (Exception ex)
+            {
+                Svc.Log.Warning(ex, "Could not save the changed flight columns of {File}", file);
+            }
+        ApplyLayout(builder.Map, scene);
+        return (builder.Map, current, hash);
     }
 
     private PreparedMap? PrepareMap(SceneDefinition scene, string key, bool useCache, TerritoryLoad load)
@@ -293,76 +369,49 @@ public sealed partial class TerritoryNavigation
         scene.RemoveRuntimeFurnishings(scene.IsCosmicExploration);
         var cache = new FileInfo(Path.Combine(_cacheDir.FullName, key + ".navmesh"));
 
-        void ApplyLayout(TerritoryMap map)
-        {
-            TerritoryRules.AddLinks(map, scene, LayoutRides.Table, scene.IsDuty);
-            RegisterExitRanges(map, scene);
-            LayoutRides.RegisterRanges(map, scene, LayoutRides.Table);
-        }
-
         bool repack = false;
-        (TerritoryMap, Dictionary<ColliderKey, ColliderSnapshot>)? ReadOrBuild()
+        (TerritoryMap, Dictionary<ColliderKey, ColliderSnapshot>, string?)? ReadOrBuild()
         {
             using var guard = new MeshFileLock(cache.FullName, load.Token);
             cache.Refresh();
-            FlightMapBuilder? builder = null;
-            HashSet<(int X, int Z)>? changed = null;
+            TerritoryMap? cached = null;
+            Dictionary<ColliderKey, ColliderSnapshot> saved = [];
             if (useCache && cache.Exists)
             {
                 try
                 {
-                    TerritoryMap cached;
                     using (var reader = new BinaryReader(cache.OpenRead()))
                     {
                         cached = FlightCache.Read(reader, TerritoryRules.Version, out var version, token: load.Token);
                         repack = version == 1;
                     }
-                    var saved = LoadColliderBaseline(cache, scene);
-                    if (cached.Volume is { } volume)
-                    {
-                        var live = ColliderSurvey.Capture(scene);
-                        if (live.Count != saved.Count || live.Any(pair => !saved.TryGetValue(pair.Key, out var old) ||
-                            !ColliderState.SameStatic(pair.Value, old.State)))
-                        {
-                            builder = new FlightMapBuilder(scene);
-                            var axis = builder.ColumnAxis;
-                            changed = ChangedTiles(saved, ColliderSurvey.Snapshot(scene, builder.Scene), builder.BoundsMin,
-                                axis.Width, axis.Width, axis.Count, axis.Border);
-                            builder.Map = builder.Map with { Volume = volume };
-                            Log($"Refreshing {changed.Count} of {builder.ColumnCount} flight columns for live layout");
-                        }
-                    }
-                    if (builder == null || changed?.Count == 0 && load.CacheOnly)
-                    {
-                        ApplyLayout(cached);
-                        return (cached, saved);
-                    }
+                    saved = cached.Volume == null ? LoadColliderBaseline(cache, scene) : ReadColliderBaseline(cache);
                 }
                 catch (Exception ex) when (ex is not OperationCanceledException)
                 {
-                    builder = null;
-                    changed = null;
+                    cached = null;
                     Log($"Failed to load cache: {ex}");
                 }
             }
 
             load.Token.ThrowIfCancellationRequested();
+            if (cached != null) return ApplyLiveColumns(cached, saved, scene, cache.FullName, load);
             if (!load.CanBuild()) return null;
-            builder ??= new FlightMapBuilder(scene);
+            var builder = new FlightMapBuilder(scene);
             if (!load.Finished)
-                load.Start(builder.ColumnCount, MeshActivity.Flight(changed?.Count, builder.ColumnCount));
-            builder.BuildTiles(load.Finished ? null : load.TileFinished, NavigationPreferences.Current.Ground.WorkerCount, load.Token, changed);
+                load.Start(builder.ColumnCount, MeshWork.Building);
+            builder.BuildTiles(load.Finished ? null : load.TileFinished, NavigationPreferences.Current.Ground.WorkerCount, load.Token);
             load.Token.ThrowIfCancellationRequested();
             repack = false;
             var baseline = PublishFlight(cache, scene, builder);
-            ApplyLayout(builder.Map);
-            return (builder.Map, baseline);
+            ApplyLayout(builder.Map, scene);
+            return (builder.Map, baseline, null);
         }
 
         if (ReadOrBuild() is not { } result) return null;
-        var (map, baseline) = result;
+        var (map, baseline, hash) = result;
         load.Token.ThrowIfCancellationRequested();
-        string hash = map.VolumeHash();
+        hash ??= map.VolumeHash();
         load.Token.ThrowIfCancellationRequested();
         return new(map, new FlightQuery(map), scene.DiveRanges(), cache, baseline, new(baseline), hash,
             GC.GetAllocatedBytesForCurrentThread() - before, repack && map.Volume != null);

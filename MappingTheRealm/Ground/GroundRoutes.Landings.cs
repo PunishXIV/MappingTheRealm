@@ -139,6 +139,56 @@ public static partial class GroundRoutes
         return null;
     }
 
+    internal static (Vector3[] Entries, Vector3[] Exits) CrossingShores(NavWorld world, PointLocator locator, DiveRanges dive,
+        Vector3 start, Vector3 goal, bool jumps, CancellationToken token, bool disconnectedOnly = false)
+    {
+        var from = locator.Locate(start);
+        var to = locator.Locate(goal);
+        if (from == PolyRef.None || to == PolyRef.None || !HasWaterTravel(start, goal)) return ([], []);
+        var reach = PieceReach.Get(world);
+        var reached = jumps ? reach.Reached([from], static (_, _) => true, token) : reach.WalkingFrom([from], token);
+        if (disconnectedOnly && reached[reach.PieceOf(to)]) return ([], []);
+        var entries = new List<Vector3>();
+        var exits = new List<Vector3>();
+        var floors = new List<(long Poly, Vector3 Point)>();
+        var direction = (goal - start) with { Y = 0 };
+        var side = Vector3.Normalize(new Vector3(-direction.Z, 0, direction.X));
+        var steps = (int)MathF.Ceiling(direction.Length() / 8);
+        foreach (var offset in new[] { 0, 8, -8, 16, -16, 32, -32, 64, -64 })
+        {
+            for (int i = 0; i <= steps; i++)
+            {
+                token.ThrowIfCancellationRequested();
+                var sample = start + direction * ((float)i / steps) + side * offset;
+                floors.Clear();
+                locator.Floors(sample with { Y = 1e6f }, 4, floors);
+                foreach (var (poly, point) in floors)
+                {
+                    if (dive.Divable(point) || !dive.Divable(point - 3 * Vector3.UnitY)) continue;
+                    if (reached[reach.PieceOf(poly)]) entries.Add(point);
+                    if (reach.CanWalk(poly, to, token)) exits.Add(point);
+                }
+            }
+        }
+        return (Nearest(entries, start), Nearest(exits, goal));
+
+        static Vector3[] Nearest(List<Vector3> points, Vector3 origin)
+        {
+            points.Sort((a, b) => Vector3.DistanceSquared(a, origin).CompareTo(Vector3.DistanceSquared(b, origin)));
+            var result = new List<Vector3>();
+            foreach (var point in points)
+            {
+                if (result.Exists(other => Vector3.DistanceSquared(point, other) < 9)) continue;
+                result.Add(point);
+                if (result.Count == 32) break;
+            }
+            return result.ToArray();
+        }
+    }
+
+    internal static bool HasWaterTravel(Vector3 from, Vector3 to) =>
+        Vector2.DistanceSquared(new(from.X, from.Z), new(to.X, to.Z)) > 6f * 6f;
+
     internal static bool StaysInWater(DiveRanges dive, Vector3 start, IReadOnlyList<Movement.Waypoint> path)
     {
         if (path.Count == 0 || !dive.Divable(start)) return false;

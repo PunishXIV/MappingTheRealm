@@ -178,30 +178,52 @@ public class FlightQuery
 			if (voxel.empty)
 				goals.Add((voxel.voxel, point));
 		}
+		var dryArrival = exit.Pop is { } arrival && !VolumeQuery.Volume.FindLeafVoxel(arrival).empty;
+		if (dryArrival)
+			goals.AddRange(FlightExits.OpenPointsBeside(VolumeQuery.Volume, exit, lowerY));
 		if (goals.Count == 0)
 			return [];
 		goals.Sort((a, b) => Vector3.DistanceSquared(from, a.Position).CompareTo(
 			Vector3.DistanceSquared(from, b.Position)));
 
-		var path = VolumeQuery.FindPathToAny(startVoxel, from, goals, lowerY, useRaycast, cancel);
-		if (path.Count == 0)
-			return [];
-		var goal = path[^1];
-		if (!exit.Contains(goal.p))
-			return [];
-		if (!VolumeQuery.HasClearFlightLegs(path, goal.voxel, goal.p, cancel, out var failure))
+		var route = RouteInto(goals);
+		if (route.Count == 0 || !dryArrival)
+			return route;
+		var nearest = goals.Min(goal => Vector3.Distance(goal.Position, exit.Center));
+		for (var band = FlightExits.EntryDepth; ; band *= 2)
 		{
-			log.Debug($"[pathfind] [FAILED] Flight path into zone gate {exitId} is not clear: {failure}");
-			return [];
+			var central = goals.FindAll(goal => Vector3.Distance(goal.Position, exit.Center) <= nearest + band);
+			if (central.Count == goals.Count)
+				return route;
+			if (RouteInto(central) is { Count: > 0 } middle)
+				return middle;
 		}
-		var result = path.Select(point => new Waypoint(point.p, point.area)).ToList();
-		if (PathCrossesExitRange(result, goal.p, exitId))
+
+		List<Waypoint> RouteInto(List<(ulong Voxel, Vector3 Position)> targets)
 		{
-			log.Debug($"[pathfind] [FAILED] Flight path into zone gate {exitId} crosses another zone exit");
-			return [];
+			var path = VolumeQuery.FindPathToAny(startVoxel, from, targets, lowerY, useRaycast, cancel);
+			if (path.Count == 0)
+				return [];
+			var goal = path[^1];
+			var inside = exit.Contains(goal.p);
+			if (!inside && !dryArrival)
+				return [];
+			if (!VolumeQuery.HasClearFlightLegs(path, goal.voxel, goal.p, cancel, out var failure))
+			{
+				log.Debug($"[pathfind] [FAILED] Flight path into zone gate {exitId} is not clear: {failure}");
+				return [];
+			}
+			var result = path.Select(point => new Waypoint(point.p, point.area)).ToList();
+			if (!inside)
+				result.Add(new(exit.ClosestPoint(goal.p, out _, FlightExits.EntryDepth)));
+			if (PathCrossesExitRange(result, goal.p, exitId))
+			{
+				log.Debug($"[pathfind] [FAILED] Flight path into zone gate {exitId} crosses another zone exit");
+				return [];
+			}
+			log.Debug($"Flight path into zone gate {exitId}: {result.Count} points to {result[^1].Position}");
+			return result;
 		}
-		log.Debug($"Flight path into zone gate {exitId}: {path.Count} points to {goal.p}");
-		return result;
 	}
 
 	internal bool PathCrossesExitRange(IReadOnlyList<Waypoint> path, Vector3 destination, uint allowedExitId = 0) =>

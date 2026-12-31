@@ -10,7 +10,24 @@ using System.Threading;
 
 namespace MappingTheRealm;
 
-internal sealed record BenchmarkCase(string Name, uint Territory, Vector3 Goal, string Mode = "Route", float Radius = 0);
+internal sealed record BenchmarkCase(string Name, uint Territory, Vector3 Goal, string Mode = "Route", float Radius = 0)
+{
+    internal static BenchmarkCase[] World(IEnumerable<(uint Territory, string Name, Vector3 Position)> places, bool badPositions)
+    {
+        var cases = new List<BenchmarkCase>();
+        foreach (var zone in places.GroupBy(p => p.Territory).OrderBy(g => g.Key))
+        {
+            var first = zone.OrderBy(p => p.Position.X).ThenBy(p => p.Position.Z).First();
+            var far = zone.MaxBy(p => Vector3.DistanceSquared(p.Position, first.Position));
+            cases.Add(new($"T{zone.Key} · {first.Name}", zone.Key, first.Position));
+            if (far.Position != first.Position)
+                cases.Add(new($"T{zone.Key} · {far.Name}", zone.Key, far.Position));
+            if (badPositions)
+                cases.Add(new($"T{zone.Key} · 15 below {first.Name}", zone.Key, first.Position - Vector3.UnitY * 15));
+        }
+        return cases.ToArray();
+    }
+}
 
 internal sealed record RouteSample(double Milliseconds, bool Found, string Route, double Seconds, ulong Gil,
     double CpuMs, long Allocated, int Searches, int Rejected, double FrameworkMs, string? Error = null,

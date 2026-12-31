@@ -14,7 +14,7 @@ internal sealed partial class TravelHost
         {
             var result=await nav.PathToAllowPartialAsync(territory,position,token);
             if (!result.ReachedDestination)
-                await Svc.Framework.RunOnFrameworkThread(()=>Svc.Chat.Print($"[MTR] Stopped at a reachable position {result.Position}."));
+                await Svc.Framework.RunOnFrameworkThread(()=>Svc.Chat.Print(Navigation.L.F($"[MTR] Stopped at a reachable position {result.Position}.")));
         });
 
     internal Task ApproachAsync(uint territory, Vector3 position, float radius, bool includeHeight = true) =>

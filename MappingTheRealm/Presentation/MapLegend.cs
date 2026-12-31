@@ -54,9 +54,9 @@ internal sealed class MapLegend
         min = max = default;
         if (visible.Count == 0) return;
         var font = ImGui.GetFontSize();
-        var width = ImGui.CalcTextSize("MTR   LEGEND").X;
+        var width = ImGui.CalcTextSize(L.T("MTR   LEGEND")).X;
         foreach (var entry in Entries)
-            if (visible.Contains(entry.Key)) width = Math.Max(width, ImGui.CalcTextSize(entry.Label).X);
+            if (visible.Contains(entry.Key)) width = Math.Max(width, ImGui.CalcTextSize(L.T(entry.Label)).X);
         var size = new Vector2(width + 2.8f * font, (2.1f + visible.Count * 1.18f) * font);
         var available = bottomRight - topLeft - new Vector2(1.2f, 2.4f) * font;
         var scale = Math.Min(0.9f, Math.Min(available.X / size.X, available.Y / size.Y));
@@ -66,7 +66,7 @@ internal sealed class MapLegend
         var unit = font * scale;
         draw.AddRectFilled(min, max, 0xe11c1816, unit * 0.4f);
         draw.AddRect(min, max, 0x807d9aba, unit * 0.4f);
-        draw.AddText(ImGui.GetFont(), unit, min + new Vector2(0.55f, 0.4f) * unit, 0xff99ceff, "MTR   LEGEND");
+        draw.AddText(ImGui.GetFont(), unit, min + new Vector2(0.55f, 0.4f) * unit, 0xff99ceff, L.T("MTR   LEGEND"));
         var center = min + new Vector2(1.15f, 2.15f) * unit;
         foreach (var (key, shape, label) in Entries)
         {

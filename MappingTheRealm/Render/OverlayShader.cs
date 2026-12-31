@@ -33,8 +33,13 @@ internal static class OverlayShader
             float3 relative : Position;
             float4 color : Color;
             float4 screen : SV_Position;
-            float3 marker : TexCoord;
+            float4 marker : TexCoord;
         };
+
+        static const float heartShape = 1;
+        static const float sparkleShape = 2;
+        static const float starShape = 3;
+        static const float pawShape = 4;
 
         Fragment project(Input item, float bias)
         {
@@ -53,7 +58,7 @@ internal static class OverlayShader
         Fragment vsLines(Input item) { return project(item, 0.05); }
 
         Fragment vsPrimitive(float3 from : Position0, float3 to : Position1, float halfWidth : Width,
-            float4 color : Color, uint vertexId : SV_VertexID)
+            float4 color : Color, float shape : Shape, uint vertexId : SV_VertexID)
         {
             float2 corner = float2(vertexId & 1, vertexId >> 1);
             float2 uv = corner * 2 - 1;
@@ -66,7 +71,7 @@ internal static class OverlayShader
             output.screen = float4(screenPoint.xy / viewport * float2(2, -2) + float2(-1, 1), screenPoint.z, 1);
             output.color = color;
             output.relative = 0;
-            output.marker = float3(disc ? uv : 0, halfWidth < 0 ? -halfWidth : 0);
+            output.marker = float4(disc ? uv : 0, abs(halfWidth), shape);
             return output;
         }
 
@@ -114,12 +119,40 @@ internal static class OverlayShader
         float4 psPrimitive(Fragment input) : SV_Target
         {
             float2 uv = input.marker.xy;
-            if (input.marker.z > 0)
+            if (input.marker.w == heartShape)
             {
                 // Mirror a round lobe and continue its tangent down to the tip.
                 float2 p = float2(abs(uv.x) - 0.49, uv.y + 0.36);
                 float d = (p.y > max(0, p.x) ? (p.x + p.y) * 0.707107 : length(p)) - 0.51;
                 input.color.a *= saturate(0.5 - d * input.marker.z);
+                clip(input.color.a - 0.001);
+            }
+            else if (input.marker.w == sparkleShape)
+            {
+                // Four-point star with concave sides; the gradient is ~0.5 near the tips, hence the 2x.
+                float2 p = sqrt(abs(uv));
+                float d = p.x + p.y - 1;
+                input.color.a *= saturate(0.5 - d * input.marker.z * 2);
+                clip(input.color.a - 0.001);
+            }
+            else if (input.marker.w == starShape)
+            {
+                static const float2 fold = float2(0.809017, -0.587785);
+                float2 p = float2(abs(uv.x), -uv.y);
+                p -= 2 * max(dot(fold, p), 0) * fold;
+                p -= 2 * max(dot(float2(-fold.x, fold.y), p), 0) * float2(-fold.x, fold.y);
+                p = float2(abs(p.x), p.y - 0.95);
+                float2 side = 0.5 * float2(-fold.y, fold.x) - float2(0, 1);
+                float d = length(p - side * clamp(dot(p, side) / dot(side, side), 0, 0.95)) * sign(p.y * side.x - p.x * side.y);
+                input.color.a *= saturate(0.5 - d * input.marker.z);
+                clip(input.color.a - 0.001);
+            }
+            else if (input.marker.w == pawShape)
+            {
+                float2 p = float2(abs(uv.x), uv.y);
+                float pad = length((p - float2(0, 0.36)) * float2(1, 1.15)) - 0.44;
+                float toes = min(length(p - float2(0.27, -0.56)) - 0.23, length(p - float2(0.7, -0.12)) - 0.21);
+                input.color.a *= saturate(0.5 - min(pad, toes) * input.marker.z);
                 clip(input.color.a - 0.001);
             }
             else

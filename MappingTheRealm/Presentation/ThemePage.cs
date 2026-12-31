@@ -10,6 +10,7 @@ namespace MappingTheRealm.Navigation;
 internal sealed class ThemePage(UiLayout layout, Action save)
 {
     private static readonly UiThemeKind[] Kinds = Enum.GetValues<UiThemeKind>();
+    private static readonly RouteStyle[] RouteStyles = Enum.GetValues<RouteStyle>();
     private readonly string[] names = new string[Kinds.Length];
     private bool changed;
 
@@ -24,6 +25,8 @@ internal sealed class ThemePage(UiLayout layout, Action save)
                     var selected = Array.IndexOf(Kinds, WorldTravelTheme.Kind);
                     if (Segmented("##theme", names, ref selected)) Select(Kinds[selected]);
                 }
+                using (BeginCard(L.T("Route in the world")))
+                    DrawRouteStyle(NavigationPreferences.Current);
                 using (BeginCard(L.T("Copy into custom theme")))
                     DrawPresets();
             }
@@ -44,6 +47,26 @@ internal sealed class ThemePage(UiLayout layout, Action save)
     {
         WorldTravelTheme.Kind = kind;
         save();
+    }
+
+    private static void DrawRouteStyle(NavigationPreferences prefs)
+    {
+        var display = prefs.Display;
+        var start = ControlRow(L.T("Style"));
+        using (var combo = ImRaii.Combo("##routeStyle", L.T(display.RouteStyle.ToString())))
+            if (combo)
+                foreach (var style in RouteStyles)
+                    if (ImGui.Selectable(L.T(style.ToString()), display.RouteStyle == style) && display.RouteStyle != style)
+                    {
+                        display.RouteStyle = style;
+                        prefs.NotifyModified();
+                    }
+        EndSettingRow(start);
+        if (display.RouteStyle == RouteStyle.Line) return;
+        start = ControlRow(L.T("Density"));
+        if (ImGui.SliderFloat("##trailDensity", ref display.TrailDensity, RouteTrail.MinDensity, RouteTrail.MaxDensity, "%.2fx", ImGuiSliderFlags.AlwaysClamp))
+            prefs.NotifyModified();
+        EndSettingRow(start);
     }
 
     private void DrawPresets()

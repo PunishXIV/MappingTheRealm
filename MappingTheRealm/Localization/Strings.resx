@@ -140,6 +140,14 @@
   <data name="Water body" xml:space="preserve"><value>Water body</value></data>
   <data name="Active route" xml:space="preserve"><value>Active route</value></data>
   <data name="Active waypoints" xml:space="preserve"><value>Active waypoints</value></data>
+  <data name="Route in the world" xml:space="preserve"><value>Route in the world</value></data>
+  <data name="Style" xml:space="preserve"><value>Style</value></data>
+  <data name="Line" xml:space="preserve"><value>Line</value></data>
+  <data name="Sparkles" xml:space="preserve"><value>Sparkles</value></data>
+  <data name="Hearts" xml:space="preserve"><value>Hearts</value></data>
+  <data name="Stars" xml:space="preserve"><value>Stars</value></data>
+  <data name="Paws" xml:space="preserve"><value>Paw prints</value></data>
+  <data name="Density" xml:space="preserve"><value>Density</value></data>
   <data name="Align camera to movement" xml:space="preserve"><value>Align camera to movement</value></data>
   <data name="Automatic drop limit" xml:space="preserve"><value>Automatic drop limit</value></data>
   <data name="Automatically load cached zone data" xml:space="preserve"><value>Automatically load cached zone data</value></data>

@@ -140,6 +140,14 @@
   <data name="Water body" xml:space="preserve"><value>水域</value></data>
   <data name="Active route" xml:space="preserve"><value>移動中の経路</value></data>
   <data name="Active waypoints" xml:space="preserve"><value>経由地点</value></data>
+  <data name="Route in the world" xml:space="preserve"><value>フィールド上の経路</value></data>
+  <data name="Style" xml:space="preserve"><value>スタイル</value></data>
+  <data name="Line" xml:space="preserve"><value>線</value></data>
+  <data name="Sparkles" xml:space="preserve"><value>きらめき</value></data>
+  <data name="Hearts" xml:space="preserve"><value>ハート</value></data>
+  <data name="Stars" xml:space="preserve"><value>星</value></data>
+  <data name="Paws" xml:space="preserve"><value>肉球</value></data>
+  <data name="Density" xml:space="preserve"><value>密度</value></data>
   <data name="Align camera to movement" xml:space="preserve"><value>移動方向にカメラを向ける</value></data>
   <data name="Automatic drop limit" xml:space="preserve"><value>落下制限を自動調整</value></data>
   <data name="Automatically load cached zone data" xml:space="preserve"><value>保存済みのエリアデータを自動で読み込む</value></data>

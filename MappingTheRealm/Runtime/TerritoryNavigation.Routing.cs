@@ -33,12 +33,14 @@ public sealed partial class TerritoryNavigation
 
     public Task<List<Waypoint>> QueryPath(Vector3 from, Vector3 to, bool flying, float range = 0,
         CancellationToken externalCancel = default, Vector3? avoidCenter = null, float avoidRadius = 0,
-        uint exitRangeId = 0, bool interactionApproach = false) =>
-        QueuePath(_active, new(from, to, flying, range, avoidCenter, avoidRadius, exitRangeId, interactionApproach), externalCancel);
+        uint exitRangeId = 0, bool interactionApproach = false, bool openGates = false) =>
+        QueuePath(_active, new(from, to, flying, range, avoidCenter, avoidRadius, exitRangeId, interactionApproach)
+            { OpenGates = openGates && !flying }, externalCancel);
 
-    internal Task<List<Waypoint>> QueryInteractionPath(Vector3 from, Vector3 to, uint exitRangeId, CancellationToken token) =>
+    internal Task<List<Waypoint>> QueryInteractionPath(Vector3 from, Vector3 to, uint exitRangeId, CancellationToken token,
+        float height = WalkingPathValidation.ApproachHeight) =>
         QueuePath(_active, new(from, to, exitRangeId != 0, 0, null, 0, exitRangeId, true)
-            { InteractionHeight = WalkingPathValidation.ApproachHeight }, token);
+            { InteractionHeight = height }, token);
 
     internal Task<List<Waypoint>> QueryFacingWalk(Vector3 from, Vector3 to, CancellationToken token) =>
         QueuePath(_active, new(from, to, false, 0, null, 0, 0, false) { Precise = true }, token);
@@ -65,8 +67,8 @@ public sealed partial class TerritoryNavigation
             await WaitForLandingMesh([request.To], cancel).ConfigureAwait(false);
         var path = await Task.Run(() =>
         {
-            if (snapshot != null && Plots != null)
-                snapshot = Ground?.RouteSnapshot(CurrentKey, request.From, request.To, false, cancel);
+            if (snapshot != null && (Plots != null || request.OpenGates))
+                snapshot = Ground?.RouteSnapshot(CurrentKey, request.From, request.To, false, cancel, request.OpenGates);
             var route = PlanWithAreas(request, snapshot, cancel);
             if (route.Count != 0 || !request.ApproachGate || snapshot == null ||
                 Ground?.ColliderBaseline(CurrentKey) is not { } colliders) return route;
@@ -245,7 +247,8 @@ public sealed partial class TerritoryNavigation
         var from = request.From;
         var to = request.To;
         bool flying = request.Flying;
-        if (Ground is not { } ground || ground.WalkSnapshot(CurrentKey) is not { } snapshot)
+        if (Ground is not { } ground || (request.OpenGates ? ground.RouteSnapshot(CurrentKey, from, to, false, cancel, true)
+                : ground.WalkSnapshot(CurrentKey)) is not { } snapshot)
             return null;
         var underwater = down ? to : from;
         var toward = overhead || resurface ? underwater : down ? from : to;
@@ -272,6 +275,8 @@ public sealed partial class TerritoryNavigation
         if (resurface)
         {
             land = DiveRoute(query, dive, request with { To = hover }, false, cancel, overhead: true) ?? [];
+            var surface = land.FindIndex(static w => w.Type == WaypointKind.Surface);
+            if (surface < 0 || !GroundRoutes.HasWaterTravel(land[surface].Position, roof)) return null;
             landInfo = $"surface and fly {land.Count} points";
         }
         else if (flying)

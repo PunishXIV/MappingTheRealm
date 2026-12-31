@@ -49,7 +49,7 @@ internal sealed class GuidedTravel(NavigationSession session) : IDisposable
         StartedAt = Stopwatch.GetTimestamp();
         destination = target;
         character = Svc.PlayerState.ContentId;
-        status = "Planning directions…";
+        status = L.T("Planning directions…");
     }
 
     internal void Draw()
@@ -109,7 +109,7 @@ internal sealed class GuidedTravel(NavigationSession session) : IDisposable
             if (ImGui.IsItemActive() && ImGui.IsMouseDragging(ImGuiMouseButton.Left))
                 next += ImGui.GetIO().MouseDelta;
             else if (ImGui.IsItemHovered())
-                ImGui.SetTooltip("Drag to move   •   Right-click to stop guidance");
+                ImGui.SetTooltip(L.T("Drag to move   •   Right-click to stop guidance"));
             next = Vector2.Clamp(next, viewport.Pos, viewport.Pos + Vector2.Max(Vector2.Zero, viewport.Size - size));
             if (next != pos) ImGui.SetWindowPos(next, ImGuiCond.Always);
 
@@ -142,14 +142,14 @@ internal sealed class GuidedTravel(NavigationSession session) : IDisposable
         {
             arrivedAt = Stopwatch.GetTimestamp();
             CancelPlan();
-            status = "Objective reached";
+            status = L.T("Objective reached");
             return;
         }
         if (session.Travel.IsPathing || session.Movement.TaskInProgress || session.Follower.Waypoints.Count != 0 ||
             session.Territory.CurrentMap == null)
         {
             CancelPlan();
-            status = "Waiting for navigation…";
+            status = L.T("Waiting for navigation…");
             return;
         }
         if (work == null || current != territory || crossedZone)
@@ -164,12 +164,12 @@ internal sealed class GuidedTravel(NavigationSession session) : IDisposable
             if (pending.IsCompletedSuccessfully)
             {
                 steps = pending.Result;
-                if (steps.Length == 0) status = "No route to this objective was found.";
+                if (steps.Length == 0) status = L.T("No route to this objective was found.");
             }
             else
             {
                 if (pending.Exception is { } error) Svc.Log.Debug(error, "Quest guidance planning failed");
-                status = "Could not plan a route";
+                status = L.T("Could not plan a route");
             }
         }
 
@@ -213,10 +213,10 @@ internal sealed class GuidedTravel(NavigationSession session) : IDisposable
                 else if ((path.Count != 0 || Vector3.DistanceSquared(waypointStart, position) > 16f) &&
                     Stopwatch.GetElapsedTime(plannedAt).TotalSeconds >= 1)
                     BeginPlan(target, current, position);
-                else status += "   Local path unavailable";
+                else status += L.T("   Local path unavailable");
             }
             else if (waypoints.IsFaulted || waypoints.IsCanceled)
-                status = "Local path unavailable";
+                status = L.T("Local path unavailable");
         }
         else if (step.FromTerritoryId == current && step.Mode is not (TravelMode.Teleport or TravelMode.Return))
         {
@@ -233,7 +233,7 @@ internal sealed class GuidedTravel(NavigationSession session) : IDisposable
         plannedAt = Stopwatch.GetTimestamp();
         steps = [];
         stepIndex = 0;
-        status = "Planning directions…";
+        status = L.T("Planning directions…");
         plan = PlanAsync(target, current, position, work.Token);
     }
 
@@ -269,20 +269,20 @@ internal sealed class GuidedTravel(NavigationSession session) : IDisposable
         if (string.IsNullOrWhiteSpace(crystal)) crystal = aetheryte?.PlaceName.ValueNullable?.Name.ExtractText();
         return step.Mode switch
         {
-            TravelMode.Teleport => $"Teleport to {crystal ?? zone}",
-            TravelMode.Return => "Use Return",
-            TravelMode.Aethernet => $"Aethernet to {session.Travel.ShardName(step) ?? zone}",
-            TravelMode.ExitRange => $"Exit to {zone}",
+            TravelMode.Teleport => L.F($"Teleport to {crystal ?? zone}"),
+            TravelMode.Return => L.T("Use Return"),
+            TravelMode.Aethernet => L.F($"Aethernet to {session.Travel.ShardName(step) ?? zone}"),
+            TravelMode.ExitRange => L.F($"Exit to {zone}"),
             TravelMode.Walk => step.GroundMovement switch
             {
-                GroundMovementMode.Flight => "Fly along the route",
-                GroundMovementMode.GroundMount => "Ride along the route",
-                GroundMovementMode.Sprint => "Sprint along the route",
-                _ => "Follow the route",
+                GroundMovementMode.Flight => L.T("Fly along the route"),
+                GroundMovementMode.GroundMount => L.T("Ride along the route"),
+                GroundMovementMode.Sprint => L.T("Sprint along the route"),
+                _ => L.T("Follow the route"),
             },
-            TravelMode.Warp or TravelMode.Portal => $"Use the connection to {zone}",
-            TravelMode.ChocoboPorter => $"Take the chocobo porter to {zone}",
-            _ => $"Take {step.Mode} to {zone}",
+            TravelMode.Warp or TravelMode.Portal => L.F($"Use the connection to {zone}"),
+            TravelMode.ChocoboPorter => L.F($"Take the chocobo porter to {zone}"),
+            _ => L.F($"Take {TravelUI.WorldTravelUI.StepViaLabel(step)} to {zone}"),
         };
     }
 

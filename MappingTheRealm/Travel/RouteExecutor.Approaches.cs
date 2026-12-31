@@ -52,7 +52,7 @@ internal sealed partial class RouteExecutor
     }
 
     private async Task<(Vector3 Start, Vector3 Destination, List<Vector3> Path)?> FindFlightMoveAsync(
-        Vector3 start, Vector3 destination, Vector3? fallback, uint exitRangeId = 0)
+        Vector3 start, Vector3 destination, Vector3? fallback, uint exitRangeId, bool exitOnly)
     {
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(routeFlightToken, queryLifetime.Token);
         var planned = CurrentRouteStepIndex == 0 ? initialFlight : null;
@@ -64,7 +64,14 @@ internal sealed partial class RouteExecutor
                 var current = Svc.ClientState.TerritoryType;
                 return (current, MountAccess.ReadActiveRestrictionVolumes(current));
             }).WaitAsync(linked.Token).ConfigureAwait(false);
-            if (exitRangeId == 0 && planned is { } cached &&
+            if (exitRangeId != 0)
+            {
+                var exitPath = await localNavigation.Pathfind(start, destination, fly: true, linked.Token, exitRangeId).ConfigureAwait(false);
+                if (exitPath.Count != 0 && MovementRestrictionVolume.FindFirst(volumes, MovementRestriction.Flight, start, exitPath) is null)
+                    return (start, exitPath[^1], exitPath);
+                if (exitOnly) return null;
+            }
+            if (planned is { } cached &&
                 cached.Leg == new FlightLeg(territory, start, destination) && localNavigation.IsCurrent(cached.Path) &&
                 ReferenceEquals(cached.Areas, localNavigation.AvoidanceAreas) &&
                 ReferenceEquals(cached.Ground, localNavigation.Ground?.Current) &&
@@ -73,10 +80,7 @@ internal sealed partial class RouteExecutor
                 Svc.Log.Debug("MappingTheRealm reused the verified first flight to {Destination}", destination);
                 return (start, destination, cached.Path);
             }
-            var path = await localNavigation.Pathfind(start, destination, fly: true, linked.Token, exitRangeId).ConfigureAwait(false);
-            if (exitRangeId != 0)
-                return path.Count != 0 && MovementRestrictionVolume.FindFirst(volumes, MovementRestriction.Flight, start, path) is null
-                    ? (start, path[^1], path) : null;
+            var path = await localNavigation.Pathfind(start, destination, fly: true, linked.Token).ConfigureAwait(false);
             if (WalkingPathValidation.FlightReachesDestination(path, destination) &&
                 MovementRestrictionVolume.FindFirst(volumes, MovementRestriction.Flight, start, path) is null)
                 return (start, destination, path);
@@ -252,6 +256,8 @@ internal sealed partial class RouteExecutor
         var npc = target.ObjectKind == Dalamud.Game.ClientState.Objects.Enums.ObjectKind.EventNpc;
         if (npc)
         {
+            floor = WalkingPathValidation.NpcLandingFloor(floor, target.Position,
+                () => localNavigation.FindNearbyGround(player.Position, 0.25f, 2f), () => FindInteractionCollisionFloor(probe));
             if (!WalkingPathValidation.IsNpcLandingFloor(floor - target.Position))
                 return null;
             if (npcLandingPath is { IsCompletedSuccessfully: true } && npcLandingPath.Result is { } planned &&
@@ -293,7 +299,7 @@ internal sealed partial class RouteExecutor
         var down = -Vector3.UnitY;
         var filter = new RaycastMaterialFilter { Mask = 0x2800, Value = 0x2000 };
         return framework->BGCollisionModule->RaycastMaterialFilter(&hit, &probe, &down, 3f, 1, (int*)&filter) &&
-               hit.Normal.Y >= 0.7f ? hit.Point : null;
+               Navigation.Debug.DestinationSurface.FromHit(hit.Point, hit.Normal, hit.V1, hit.V2, hit.V3, down).Normal.Y >= 0.7f ? hit.Point : null;
     }
 
     private Vector3? FindFloorUnder(Vector3 probe)

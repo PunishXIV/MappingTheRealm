@@ -43,6 +43,8 @@ public sealed class RouteFollower : IDisposable
 
     public event Action<Vector3, bool, float>? OnStuck;
     public event Action<Vector3, bool, float>? OnRepath;
+    internal event Action<Vector3>? OnInputStop;
+    internal bool StoppedByInput { get; private set; }
 
     public RouteFollower(string traceDirectory, TerritoryNavigation manager)
     {
@@ -67,17 +69,22 @@ public sealed class RouteFollower : IDisposable
     public void Dispose() => shutdown.Dispose();
 
     public string TraceManual(float seconds) => route.Count == 0 ? transfers.Trace(seconds) : "stop moving first";
-    internal void BeginNewMove() => recovery.Begin();
+    internal void BeginNewMove(bool openGates = false)
+    {
+        StoppedByInput = false;
+        recovery.Begin(openGates);
+    }
     internal void PreserveTransferAttempts() => recovery.Preserve();
     internal (MeshSnapshot? Snapshot, FailedTransfer[] Transfers, FailedTransfer[] Exhausted, bool RetryFailedTransfer)
         SnapshotFailedTransfers() => recovery.Exclusions();
 
     public void Move(List<Waypoint> waypoints, bool ignoreDeltaY, float destTolerance = 0, bool canRepath = false, bool requireLanding = false)
     {
+        StoppedByInput = false;
         if (waypoints.Count>0 && Svc.Objects.LocalPlayer is { } origin && territory.Blocked(origin.Position,waypoints,!ignoreDeltaY))
         {
             Stop();
-            Svc.Chat.Print("[MTR] Path blocked by an avoidance area.");
+            Svc.Chat.Print(L.T("[MTR] Path blocked by an avoidance area."));
             return;
         }
         FinishedFacingRoute = null;
@@ -108,6 +115,7 @@ public sealed class RouteFollower : IDisposable
     private readonly InteractionDescent descent = new();
     private StallTimer landingStall;
     internal volatile bool UseJumps = true;
+    internal volatile bool JumpsRequested;
     private bool landing, hopped;
 
     private void ResetMotion()
@@ -131,6 +139,15 @@ public sealed class RouteFollower : IDisposable
         NavigationRecording.Active?.Record("Follower stopped", $"{route.Count} waypoints left");
         try { ResetMotion(); }
         finally { EndRoute(); }
+    }
+
+    private bool StopOnInput(Vector3 position)
+    {
+        if (!NavigationPreferences.Current.Movement.CancelOnInput || !driver.UserInput) return false;
+        Stop();
+        StoppedByInput = true;
+        OnInputStop?.Invoke(position);
+        return true;
     }
 
     private void ChangeMap(TerritoryMap? map, FlightQuery? query)
@@ -389,8 +406,8 @@ public sealed class RouteFollower : IDisposable
     {
         var p = frame.Position;
         var start = route[0].Position;
-        if ((NavigationPreferences.Current.Movement.CancelOnInput && driver.UserInput) ||
-            Svc.Condition[ConditionFlag.InCombat] || Svc.Condition[ConditionFlag.Mounted] ||
+        if (StopOnInput(p)) return;
+        if (Svc.Condition[ConditionFlag.InCombat] || Svc.Condition[ConditionFlag.Mounted] ||
             (!frame.Jumping && transfer.Plan.WalkOffDrop > GroundMovement.Live.DropLimit && p.Y > transfer.Landing.Y + 0.6f) ||
             route.Count < 2)
         {
@@ -551,18 +568,14 @@ public sealed class RouteFollower : IDisposable
         void Land(in MotionFrame current, Vector3 target, WalkToggle walk)
         {
             lastPosition = current.Position;
-            if (NavigationPreferences.Current.Movement.CancelOnInput && driver.UserInput) { Stop(); return; }
+            if (StopOnInput(current.Position)) return;
             driver.Apply(current.Position, target, walk, MovementAllowed, allowTakeoff: false);
         }
     }
 
     private void HoldDropLanding(Vector3 position)
     {
-        if (NavigationPreferences.Current.Movement.CancelOnInput && driver.UserInput)
-        {
-            Stop();
-            return;
-        }
+        if (StopOnInput(position)) return;
         lastPosition = position;
         progress.ResetStall();
         driver.Apply(position, position, WalkToggle.Leave, MovementAllowed, allowTakeoff: false, groundInputScale: 0,
@@ -730,7 +743,7 @@ public sealed class RouteFollower : IDisposable
             else Stop();
             return;
         }
-        if (NavigationPreferences.Current.Movement.CancelOnInput && driver.UserInput) { Stop(); return; }
+        if (StopOnInput(frame.Position)) return;
         var target = step.Active ? step.Aim : route.GroundLeg ? aim : next.Position;
         var distance = Horizontal(frame.Position, next.Position);
         var finalApproach = route.ArrivalYaw.HasValue && route.Count == 1 && distance < 1.25f;
@@ -781,7 +794,7 @@ public sealed class RouteFollower : IDisposable
 
     private bool TryHop(Vector3 position, Vector3 next)
     {
-        if (!UseJumps || hopped || !route.GroundLeg || Svc.Condition[ConditionFlag.Mounted] || Horizontal(position, next) > 1 ||
+        if (!UseJumps || !JumpsRequested && !NavigationPreferences.Current.Ground.AllowJumps || hopped || !route.GroundLeg || Svc.Condition[ConditionFlag.Mounted] || Horizontal(position, next) > 1 ||
             next.Y - position.Y is not (> 0.05f and <= 1) || !MotionDriver.UseAction(2))
             return false;
         hopped = true;

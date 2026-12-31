@@ -18,13 +18,14 @@ public sealed partial class GroundMeshManager
             throw new InvalidOperationException("Fishing requires a completed ground cache for the current zone.");
         if (EnglishData.Row<Lumina.Excel.Sheets.TerritoryType>(s.Territory) is not { } territory)
             return [];
+        var scene = new FishingScene(s.SceneMeshes!, s.Store?.StateOf(s.SceneMeshes!) ?? []);
         var missionFishing = territory.TerritoryIntendedUse.RowId == 60;
         if (activity != null)
         {
             var spots = FishingAreas.ReadTerritorySpots(territory);
             if (spots.Length == 0 && !FishingAreas.HasMissionWater(s.State.Inputs)) return [];
             var watch = Stopwatch.StartNew();
-            if (FishingAreas.Update(s.CacheFile, s.Territory, s.State.Hash, spots, s.State.Inputs, cancel, activity: activity) is { } count)
+            if (FishingAreas.Update(s.CacheFile, s.Territory, s.State.Hash, spots, s.State.Inputs, cancel, activity: activity, scene: scene) is { } count)
             {
                 wroteCache = true;
                 Svc.Log.Information("Fishing cache for territory {Territory}: {Polygons} polygon references, {Seconds} s",
@@ -36,7 +37,7 @@ public sealed partial class GroundMeshManager
         try
         {
             var stands = FishingPreview.LoadOrBuild(s.CacheFile, s.Territory, s.State.Inputs, snapshot, cancel, out var built,
-                missionFishing, allowBuild: activity != null, activity: activity);
+                missionFishing, allowBuild: activity != null, activity: activity, scene: scene);
             if (built)
             {
                 wroteCache = true;

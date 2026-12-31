@@ -13,6 +13,7 @@ internal sealed class WorldDiagnostics : IDisposable
 {
     private readonly ShutdownPlan lifetime = new();
     private readonly WorldOverlay overlay;
+    internal WorldOverlay Overlay => overlay;
     private readonly CollisionInspector collisions;
     private readonly NavigationInspector navigation;
     private readonly DebugRoutePlanner planner;
@@ -88,7 +89,10 @@ internal sealed class WorldDiagnostics : IDisposable
                 ground.DrawWorld(session.Follower.Waypoints.Count > 0 ? session.Follower.Waypoints :
                     plannerVisible ? planner.PreviewRoute : ground.PreviewRoute);
             else
+            {
                 ground.ReleaseInactive();
+                ground.DrawFishingStands();
+            }
             navigation.DrawActiveVoxelOverlays();
             collisions.Flush();
             planner.DrawWorld(plannerVisible);
@@ -181,9 +185,11 @@ internal sealed class WorldDiagnostics : IDisposable
 
     internal void DrawOverlays()
     {
-        UiWidgets.SwitchRow("Hide behind scene geometry", ref overlay.OccludeByScene);
+        var prefs = NavigationPreferences.Current;
+        var changed = UiWidgets.SwitchRow(L.T("Hide behind scene geometry"), ref prefs.Display.OccludeByScene);
         using (ImRaii.Disabled(overlay.ResolutionScaled))
-            UiWidgets.SwitchRow("Hide behind the game UI", ref overlay.HideBehindGameUI,
-                overlay.ResolutionScaled ? "UI masking requires the game and UI to render at the same resolution." : null);
+            changed |= UiWidgets.SwitchRow(L.T("Hide behind the game UI"), ref prefs.Display.HideBehindGameUI,
+                overlay.ResolutionScaled ? L.T("UI masking requires the game and UI to render at the same resolution.") : null);
+        if (changed) prefs.NotifyModified();
     }
 }

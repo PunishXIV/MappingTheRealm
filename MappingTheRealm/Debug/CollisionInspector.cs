@@ -29,12 +29,31 @@ public unsafe sealed partial class CollisionInspector : IDisposable
     }
 
     internal void Highlight(Collider* obj) => overlay.Highlight(obj);
-    private bool probeVisible;
+    private bool probeVisible, scanned;
     internal void Flush()
     {
         if (!probeVisible) probe.Suspend();
-        probeVisible = false;
+        if (NavigationPreferences.Current.Display.ShowCollision) HighlightScenes();
+        probeVisible = scanned = false;
         overlay.Flush();
+    }
+
+    private void HighlightScenes()
+    {
+        var framework = Framework.Instance();
+        var module = framework == null ? null : framework->BGCollisionModule;
+        if (module == null || module->SceneManager == null) return;
+        if (!scanned) Selection.Scan(Selection.Mask, ref probe.Saved);
+        foreach (var scene in module->SceneManager->Scenes)
+            if (scene != null && scene->Scene != null)
+                HighlightScene(scene->Scene);
+    }
+
+    private void HighlightScene(FFXIVClientStructs.FFXIV.Common.Component.BGCollision.Scene* scene)
+    {
+        foreach (var obj in scene->Colliders)
+            if (Selection.Includes(obj))
+                overlay.Highlight(obj, false);
     }
 
     internal void DrawPath(ReadOnlySpan<ControlPoint> points)
@@ -57,29 +76,30 @@ public unsafe sealed partial class CollisionInspector : IDisposable
         if (manager == null)
         {
             probe.Saved = null;
-            ImGui.TextDisabled("Waiting for collision data.");
+            ImGui.TextDisabled(L.T("Waiting for collision data."));
             return;
         }
-        ImGui.TextUnformatted($"T{Svc.ClientState.TerritoryType}    {manager->NumScenes} scenes    {module->LoadInProgressCounter} loads in progress");
-        if (ImGui.CollapsingHeader("Streaming details"))
+        ImGui.TextUnformatted(L.F($"T{Svc.ClientState.TerritoryType}    {manager->NumScenes} scenes    {module->LoadInProgressCounter} loads in progress"));
+        if (ImGui.CollapsingHeader(L.T("Streaming details")))
         {
-            ImGui.TextDisabled($"Module {(nint)module:X}    Manager {(nint)manager:X}");
-            ImGui.TextWrapped($"Forced {Sphere(module->ForcedStreamingSphere)}    Active {Sphere(manager->StreamingSphere)}");
+            ImGui.TextDisabled(L.F($"Module {(nint)module:X}    Manager {(nint)manager:X}"));
+            ImGui.TextWrapped(L.F($"Forced {Sphere(module->ForcedStreamingSphere)}    Active {Sphere(manager->StreamingSphere)}"));
         }
         Selection.Refresh(Tree, ref probe.Saved);
+        scanned = true;
         using var tabs = Dalamud.Interface.Utility.Raii.ImRaii.TabBar("##collisionViews");
         if (!tabs) return;
-        using (var tab = Dalamud.Interface.Utility.Raii.ImRaii.TabItem("Objects"))
+        using (var tab = Dalamud.Interface.Utility.Raii.ImRaii.TabItem(L.T("Objects")))
             if (tab) Scenes(0);
-        using (var tab = Dalamud.Interface.Utility.Raii.ImRaii.TabItem("Raycast probe"))
+        using (var tab = Dalamud.Interface.Utility.Raii.ImRaii.TabItem(L.T("Raycast probe")))
             if (tab)
             {
-                ImGui.TextDisabled("Expand a scene and hold Shift over a surface to pin the hit.");
+                ImGui.TextDisabled(L.T("Expand a scene and hold Shift over a surface to pin the hit."));
                 probeVisible = true;
                 probe.Controls();
                 Scenes(1);
             }
-        using (var tab = Dalamud.Interface.Utility.Raii.ImRaii.TabItem("Spatial index"))
+        using (var tab = Dalamud.Interface.Utility.Raii.ImRaii.TabItem(L.T("Spatial index")))
             if (tab) Scenes(2);
     }
 
@@ -99,10 +119,8 @@ public unsafe sealed partial class CollisionInspector : IDisposable
     private void SceneObjects(FFXIVClientStructs.FFXIV.Common.Component.BGCollision.Scene* scene, int index)
     {
         using var entry = Tree.Node($"Scene {index}: {scene->NumColliders} colliders, {scene->NumLoading} loading, streaming={Sphere(scene->StreamingSphere)}###scene_{index}");
-        if (entry.Highlighted || NavigationPreferences.Current.Display.ShowCollision)
-            foreach (var obj in scene->Colliders)
-                if (Selection.Includes(obj))
-                    overlay.Highlight(obj, false);
+        if (entry.Highlighted && !NavigationPreferences.Current.Display.ShowCollision)
+            HighlightScene(scene);
         if (entry.Opened)
             foreach (var obj in scene->Colliders)
                 Inspect(obj);

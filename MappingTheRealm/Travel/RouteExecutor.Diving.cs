@@ -4,6 +4,9 @@ using System.Numerics;
 using System.Threading;
 using System.Threading.Tasks;
 using Dalamud.Game.ClientState.Conditions;
+using MappingTheRealm.Navigation;
+using MappingTheRealm.Navigation.Movement;
+using MappingTheRealm.Navigation.Terrain;
 
 namespace MappingTheRealm;
 
@@ -16,6 +19,76 @@ internal sealed partial class RouteExecutor
     private Task<List<Vector3>>? divePath;
     private DateTime diveEntryReachedAt;
     private DateTime diveDismountStartedAt;
+
+    private async Task<MeasuredPath?> FindDiveCrossingAsync(Vector3 start, Vector3 goal, CancellationToken cancellation, bool disconnectedOnly = false)
+    {
+        using var budget = CancellationTokenSource.CreateLinkedTokenSource(cancellation);
+        budget.CancelAfter(TimeSpan.FromSeconds(3));
+        try
+        {
+            return await MeasureDiveCrossingAsync(start, goal, disconnectedOnly, budget.Token).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException) when (budget.IsCancellationRequested && !cancellation.IsCancellationRequested)
+        {
+            return null;
+        }
+    }
+
+    private async Task<MeasuredPath?> MeasureDiveCrossingAsync(Vector3 start, Vector3 goal, bool disconnectedOnly, CancellationToken token)
+    {
+        var scene = await Svc.Framework.RunOnFrameworkThread(() =>
+            !disposed && localNavigation.DiveScene() is { } current &&
+            !Svc.Condition[ConditionFlag.Diving] && !Svc.Condition[ConditionFlag.InFlight] &&
+            !current.Water.Divable(start) && !current.Water.Divable(goal) &&
+            !current.Water.IsSubmergedLand(start) && !current.Water.IsSubmergedLand(goal) && DiveMovement.IsUnlocked()
+                ? current : default).WaitAsync(token).ConfigureAwait(false);
+        if (scene.Mesh == null) return null;
+
+        var jumps = PlanningOptions.PlansJumps;
+        var shores = await Task.Run(() => GroundRoutes.CrossingShores(scene.Mesh.World, scene.Mesh.Locator, scene.Water, start, goal, jumps, token, disconnectedOnly), token)
+            .ConfigureAwait(false);
+        if (shores.Entries.Length == 0 || shores.Exits.Length == 0) return null;
+        var candidates = await Svc.Framework.RunOnFrameworkThread(() =>
+        {
+            List<(Vector3 Surface, Vector3 Underwater)> Verify(Vector3[] points)
+            {
+                var verified = new List<(Vector3, Vector3)>();
+                if (!ReferenceEquals(localNavigation.DiveScene()?.Mesh, scene.Mesh)) return verified;
+                foreach (var point in points)
+                {
+                    if (DiveMovement.FindEntry(point) is not { } entry || !scene.Water.Divable(entry.Underwater)) continue;
+                    verified.Add(entry);
+                    if (verified.Count == 3) break;
+                }
+                return verified;
+            }
+            return (entries: Verify(shores.Entries), exits: Verify(shores.Exits));
+        }).WaitAsync(token).ConfigureAwait(false);
+
+        if (candidates.exits.Count == 0) return null;
+        foreach (var entry in candidates.entries)
+        {
+            if (await FindCompleteWalkingPathAsync(start, entry.Surface, token).ConfigureAwait(false)
+                is not MeasuredPath { Route: GroundRoute approach } first || approach.Count == 0) continue;
+            foreach (var (exit, below) in candidates.exits)
+            {
+                if (!GroundRoutes.HasWaterTravel(entry.Surface, exit)) continue;
+                if (await localNavigation.Pathfind(entry.Underwater, below, true, token).ConfigureAwait(false)
+                    is not MeasuredPath swim || !GroundRoutes.StaysInWater(scene.Water, entry.Underwater, swim.Route) ||
+                    Vector3.DistanceSquared(swim[^1], below) > 1) continue;
+                if (await FindCompleteWalkingPathAsync(exit, goal, token, walkOnly: true).ConfigureAwait(false)
+                    is not MeasuredPath last || !localNavigation.IsCurrent(last) || !localNavigation.IsCurrent(first) ||
+                    !localNavigation.IsCurrent(swim)) continue;
+                if (approach[^1].Transfer != null || approach[^1].Type is WaypointKind.Surface or WaypointKind.Dive) continue;
+                approach.Add(new(entry.Surface, WaypointKind.Dive));
+                approach.AddRange(swim.Route);
+                approach.Add(new(exit, WaypointKind.Surface));
+                approach.AddRange(last.Route);
+                return new MeasuredPath(approach, first.Scene);
+            }
+        }
+        return null;
+    }
 
     private async Task<bool> TryBeginDiveApproachAsync(uint territory, Vector3 start, Vector3 goal, CancellationToken token,
         Action<List<Vector3>> recordDirectFlightPath)

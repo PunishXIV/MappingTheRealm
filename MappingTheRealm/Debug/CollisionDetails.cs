@@ -94,7 +94,7 @@ public unsafe sealed partial class CollisionInspector
     private void Model(ColliderMesh* model)
     {
         Source(model->Resource);
-        if (ImGui.Button("Copy translation to clipboard"))
+        if (ImGui.Button(L.T("Copy translation to clipboard")))
         {
             var angles = model->Rotation;
             if (MathF.Abs(MathF.Abs(angles.X) - MathF.PI) < 0.1f)

@@ -56,7 +56,7 @@ internal sealed class QuestGuideButton(GuidedTravel guide, WorldTravelUI travel)
             ImGui.PushFont(UiBuilder.IconFont);
             var clicked = ImGui.Button(FontAwesomeIcon.Route.ToIconString(), new Vector2(width, height));
             ImGui.PopFont();
-            if (ImGui.IsItemHovered()) ImGui.SetTooltip("Choose automatic travel or manual guidance for this quest.");
+            if (ImGui.IsItemHovered()) ImGui.SetTooltip(L.T("Choose automatic travel or manual guidance for this quest."));
             if (clicked)
                 ResolveSelected();
             DrawChoices(position + new Vector2(0, height + 2));
@@ -112,7 +112,7 @@ internal sealed class QuestGuideButton(GuidedTravel guide, WorldTravelUI travel)
             manualOnly = guideOnly;
             openPicker = true;
         }
-        else Svc.Chat.Print("MappingTheRealm could not find a current objective marker for this quest.");
+        else Svc.Chat.Print(L.T("MappingTheRealm could not find a current objective marker for this quest."));
 
         void ReadMarkers(ref MarkerInfo info)
         {
@@ -151,8 +151,8 @@ internal sealed class QuestGuideButton(GuidedTravel guide, WorldTravelUI travel)
             if (choices.Length == 0) { ImGui.CloseCurrentPopup(); return; }
             if (manualOnly) { DrawObjectives(true); return; }
             using (ImRaii.Disabled(travel.IsPathing || travel.PreviewPending))
-                DrawAction("Go to", false);
-            DrawAction("Guide", true);
+                DrawAction(L.T("Go to"), false);
+            DrawAction(L.T("Guide"), true);
         }
         finally { ImGui.EndPopup(); }
     }

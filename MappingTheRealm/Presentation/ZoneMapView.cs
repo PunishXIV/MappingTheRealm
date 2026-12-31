@@ -80,7 +80,7 @@ internal sealed class ZoneMapView
     {
         if (texture?.GetWrapOrDefault() is not { } image)
         {
-            ImGui.TextDisabled(texture == null ? "No map available." : "Loading map texture...");
+            ImGui.TextDisabled(texture == null ? L.T("No map available.") : L.T("Loading map texture..."));
             return false;
         }
         origin = ImGui.GetCursorScreenPos();

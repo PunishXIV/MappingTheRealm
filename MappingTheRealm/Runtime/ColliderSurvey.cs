@@ -40,49 +40,71 @@ internal sealed class ColliderSurvey
 	}
 
 	internal (Dictionary<ColliderKey, ColliderState> Live, Dictionary<ColliderKey, ColliderState>? Previous,
-		List<ColliderKey> Changed) Poll(SceneDefinition scene, Dictionary<ColliderKey, ColliderSnapshot> applied)
+		List<ColliderKey> Changed, HashSet<ColliderKey> Unsettled) Poll(SceneDefinition scene,
+		Dictionary<ColliderKey, ColliderSnapshot> applied, double? seconds)
 	{
 		var live = Capture(scene, _spare);
 		var previous = _latest;
 		_spare = previous;
 		_latest = live;
 		var changed = new List<ColliderKey>();
+		var unsettled = new HashSet<ColliderKey>();
 		if (previous != null)
 		{
 			var cosmic = scene.IsCosmicExploration;
 			foreach (var (key, state) in live)
-				if (!IsRuntimeFurnishing(key.Id, cosmic) && (!applied.TryGetValue(key, out var appliedState) || !ColliderState.SameStatic(appliedState.State, state)) &&
-					previous.TryGetValue(key, out var prior) && ColliderState.SameStatic(prior, state))
+			{
+				var known = applied.TryGetValue(key, out var appliedState);
+				if (IsRuntimeFurnishing(key.Id, cosmic) || known && ColliderState.SameStatic(appliedState.State, state))
+					continue;
+				if (!known && !key.BgPart || previous.TryGetValue(key, out var prior) && Rests(prior, state, seconds))
 					changed.Add(key);
+				else
+					unsettled.Add(key);
+			}
 			foreach (var key in applied.Keys)
-				if (!IsRuntimeFurnishing(key.Id, cosmic) && !live.ContainsKey(key) && !previous.ContainsKey(key))
+				if (!IsRuntimeFurnishing(key.Id, cosmic) && !live.ContainsKey(key))
 					changed.Add(key);
 		}
-		return (live, previous, changed);
+		return (live, previous, changed, unsettled);
 	}
 
+	private static bool Rests(ColliderState prior, ColliderState current, double? seconds) => seconds is { } gap
+		? gap is >= 0.09 and <= 3 && !Moving(prior, current)
+		: ColliderState.SameStatic(prior, current);
+
 	internal static void KeepMovingPartsAtBaseline(SceneDefinition scene, IReadOnlyDictionary<ColliderKey, ColliderSnapshot> baseline,
-		Dictionary<ColliderKey, ColliderState> previous, Dictionary<ColliderKey, ColliderState> live)
+		HashSet<ColliderKey> unsettled) =>
+		Hold(scene, baseline, (key, saved, current) => unsettled.Contains(key) && ColliderState.OnlyMoved(saved.State, current));
+
+	internal static void HoldSmallMoves(SceneDefinition scene, IReadOnlyDictionary<ColliderKey, ColliderSnapshot> known)
+	{
+		var cosmic = scene.IsCosmicExploration;
+		Hold(scene, known, (key, saved, current) =>
+			saved.State != current && !IsRuntimeFurnishing(key.Id, cosmic) && saved.BarelyMoved(current));
+	}
+
+	private static void Hold(SceneDefinition scene,
+		IReadOnlyDictionary<ColliderKey, ColliderSnapshot> known, Func<ColliderKey, ColliderSnapshot, ColliderState, bool> hold)
 	{
 		for (int i = 0; i < scene.BgParts.Count; ++i)
 		{
 			var part = scene.BgParts[i];
 			var transform = part.Transform;
-			if (Hold(new(true, part.Key), ref transform))
+			if (Held(new(true, part.Key), Background(scene, part), ref transform))
 				scene.BgParts[i] = part with { Transform = transform };
 		}
 		for (int i = 0; i < scene.Colliders.Count; ++i)
 		{
 			var collider = scene.Colliders[i];
 			var transform = collider.Transform;
-			if (Hold(new(false, collider.Key), ref transform))
+			if (collider.Included && Held(new(false, collider.Key), State(collider), ref transform))
 				scene.Colliders[i] = collider with { Transform = transform };
 		}
 
-		bool Hold(ColliderKey key, ref Transform transform)
+		bool Held(ColliderKey key, ColliderState current, ref Transform transform)
 		{
-			if (!previous.TryGetValue(key, out var prior) || !live.TryGetValue(key, out var current) ||
-				!baseline.TryGetValue(key, out var saved) || !ColliderState.OnlyMoving(saved.State, prior, current))
+			if (!known.TryGetValue(key, out var saved) || !hold(key, saved, current))
 				return false;
 			transform.Translation = saved.State.Position;
 			transform.Rotation = saved.State.Rotation;
@@ -91,9 +113,30 @@ internal sealed class ColliderSurvey
 		}
 	}
 
-	internal readonly record struct AnimatedPart(ColliderState Anchor, bool Rotates)
+	internal readonly record struct AnimatedPart(ColliderState Anchor, bool Rotates, bool Endless = false)
 	{
-		internal bool Contains(ColliderState current) => NearAnchor(current, Anchor, Rotates);
+		internal bool Contains(ColliderState current) => Endless || NearAnchor(current, Anchor, Rotates);
+
+		internal Transform Place(Transform transform)
+		{
+			transform.Translation = Anchor.Position;
+			transform.Rotation = Anchor.Rotation;
+			transform.Scale = Anchor.Scale;
+			return transform;
+		}
+	}
+
+	internal static Dictionary<ulong, AnimatedPart> EndlessParts(SceneDefinition file, Dictionary<ColliderKey, ColliderSnapshot>? saved)
+	{
+		var result = new Dictionary<ulong, AnimatedPart>();
+		foreach (var part in file.BgParts)
+			if (part.Moving) Add(new(true, part.Key), Background(file, part));
+		foreach (var box in file.Colliders)
+			if (box.Moving) Add(new(false, box.Key), State(box));
+		return result;
+
+		void Add(ColliderKey key, ColliderState pose) =>
+			result[key.Id] = new(saved != null && saved.TryGetValue(key, out var prior) ? prior.State : pose, false, true);
 	}
 
 	internal static bool PartsMoved(SceneDefinition scene, Dictionary<ColliderKey, ColliderSnapshot> saved)
@@ -173,6 +216,7 @@ internal sealed class ColliderSurvey
 					_verticalMotion[part.Key] = (motion.Origin, excursion);
 			}
 		Stabilize(scene, animations);
+		HoldSmallMoves(scene, applied);
 	}
 
 	internal static void Stabilize(SceneDefinition scene, Dictionary<ulong, AnimatedPart> animations)
@@ -182,19 +226,16 @@ internal sealed class ColliderSurvey
 		{
 			var part = scene.BgParts[i];
 			if (!animations.TryGetValue(part.Key, out var motion)) continue;
-			var current = Background(scene, part);
-			var anchor = motion.Anchor;
-			if (!motion.Contains(current))
+			if (!motion.Contains(Background(scene, part)))
 			{
 				animations.Remove(part.Key);
 				continue;
 			}
-			var transform = part.Transform;
-			transform.Translation = anchor.Position;
-			transform.Rotation = anchor.Rotation;
-			transform.Scale = anchor.Scale;
-			scene.BgParts[i] = part with { Transform = transform };
+			scene.BgParts[i] = part with { Transform = motion.Place(part.Transform), Moving = true };
 		}
+		for (int i = 0; i < scene.Colliders.Count; ++i)
+			if (animations.TryGetValue(scene.Colliders[i].Key, out var motion) && motion.Endless)
+				scene.Colliders[i] = scene.Colliders[i] with { Transform = motion.Place(scene.Colliders[i].Transform), Moving = true };
 	}
 
 	internal static Dictionary<ColliderKey, ColliderState> Capture(SceneDefinition scene,
@@ -206,7 +247,7 @@ internal sealed class ColliderSurvey
 			result[new(true, part.Key)] = Background(scene, part);
 		foreach (var coll in scene.Colliders)
 			if (coll.Included)
-				result[new(false, coll.Key)] = State(coll.Transform, coll.Crc, coll.Material, coll.Mask, (int)coll.Type);
+				result[new(false, coll.Key)] = State(coll);
 		return result;
 	}
 
@@ -234,7 +275,7 @@ internal sealed class ColliderSurvey
 				continue;
 			var key = new ColliderKey(false, coll.Key);
 			var info = extractor.ExtractColliderInfo(scene, coll.Key, coll.Transform, coll.Crc, coll.Type);
-			result[key] = new(State(coll.Transform, coll.Crc, coll.Material, coll.Mask, (int)coll.Type),
+			result[key] = new(State(coll),
 				info.path.Length > 0 ? info.bounds.Min : coll.Transform.Translation,
 				info.path.Length > 0 ? info.bounds.Max : coll.Transform.Translation);
 		}
@@ -272,6 +313,9 @@ internal sealed class ColliderSurvey
 		hash = unchecked((hash ^ (byte)(bits >> 16)) * 16777619u);
 		return unchecked((hash ^ (byte)(bits >> 24)) * 16777619u);
 	}
+
+	private static ColliderState State(in LayoutCollider collider) =>
+		State(collider.Transform, collider.Crc, collider.Material, collider.Mask, (int)collider.Type);
 
 	private static ColliderState State(Transform transform, uint crc, ulong materialId, ulong materialMask, int type)
 		=> new(transform.Translation, transform.Rotation, transform.Scale, crc, materialId, materialMask, type);

@@ -192,6 +192,21 @@ internal static unsafe class ClientStructsRuntime
 
         try
         {
+            var player = PlayerState.Instance();
+            if (player is not null)
+            {
+                var events = new HashSet<ushort>();
+                foreach (var id in player->ActiveFestivalIds)
+                    if (id != 0)
+                        events.Add(id);
+                if (events.Count != 0)
+                    context.RunningEventIds = events;
+            }
+        }
+        catch { }
+
+        try
+        {
             var wks = WKSManager.Instance();
             if (wks is not null && wks->IsLoaded)
             {

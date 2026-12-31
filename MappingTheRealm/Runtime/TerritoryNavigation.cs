@@ -29,36 +29,41 @@ public sealed partial class TerritoryNavigation : IDisposable
 	internal (Vector2 Min, Vector2 Max)[] ChangedColliderAreas()
 	{
 		var baseline = Ground?.ColliderBaseline(CurrentKey);
-		var reused = Ground?.ReuseGuards(CurrentKey) ?? [];
-		(Vector2 Min, Vector2 Max)[] changed;
 		lock (_rebuiltTilesGate)
-			changed = baseline != null && ReferenceEquals(_guardColliderBaseline, baseline) ? _rebuiltTiles.ToArray() : [];
-		return reused.Length == 0 ? changed : changed.Length == 0 ? reused : [.. changed, .. reused];
+			return baseline != null && ReferenceEquals(_guardColliderBaseline, baseline) ? _rebuiltTiles.ToArray() : [];
 	}
 	private bool GroundMesh(bool allowUnreachable, out GroundMeshManager ground, out MeshSnapshot snapshot, out bool flyable,
-		out IReadOnlyList<Vector3>? reachableFrom)
+		out IReadOnlyList<Vector3>? reachableFrom, bool openGates = false)
 	{
 		(ground, snapshot, flyable, reachableFrom) = (null!, null!, Query?.VolumeQuery != null, null);
 		if (Ground is not { } g || g.WalkSnapshot(CurrentKey) is not { } s)
 			return false;
+		if (openGates)
+		{
+			if (g.OpenGateSnapshot(CurrentKey) is { } open) s = open;
+			else g.PrepareOpenGates(CurrentKey);
+		}
 		(ground, snapshot) = (g, s);
 		if (!allowUnreachable && !flyable)
 			reachableFrom = g.ArrivalSeeds(s.Territory);
 		return true;
 	}
 
-	public Vector3? FindPointOnFloor(Vector3 p, float halfExtentXZ = 5, bool allowUnreachable = true, bool allowUnlandable = false) =>
-		GroundMesh(allowUnreachable, out var ground, out var snapshot, out var flyable, out var reachableFrom)
+	public Vector3? FindPointOnFloor(Vector3 p, float halfExtentXZ = 5, bool allowUnreachable = true, bool allowUnlandable = false,
+		bool jumpsRequested = false, bool openGates = false) =>
+		GroundMesh(allowUnreachable, out var ground, out var snapshot, out var flyable, out var reachableFrom, openGates)
 			? GroundRoutes.Floor(snapshot.World, snapshot.Locator, ground.Collision, p, halfExtentXZ, allowUnlandable || !flyable, reachableFrom,
-				NavigationPreferences.Current.Ground.AllowJumps, ChangedColliderAreas()).Point
+				jumpsRequested || NavigationPreferences.Current.Ground.AllowJumps, ChangedColliderAreas()).Point
 			: null;
 
-	internal Vector3? FindMapDestinationFloor(Vector3 click, bool allowUnreachable = false) =>
-		FindPointOnFloor(click with { Y = float.MaxValue }, WalkingPathValidation.MapClickSnapRadius, allowUnreachable)
+	internal Vector3? FindMapDestinationFloor(Vector3 click, bool allowUnreachable = false, bool jumpsRequested = false,
+		bool openGates = false) =>
+		FindPointOnFloor(click with { Y = float.MaxValue }, WalkingPathValidation.MapClickSnapRadius, allowUnreachable, jumpsRequested: jumpsRequested, openGates: openGates)
 			is { } floor && WalkingPathValidation.IsNearMapClick(click, floor) ? floor : null;
 
-	public Vector3? FindNearestPointOnMesh(Vector3 p, float halfExtentXZ = 5, float halfExtentY = 5, bool allowUnreachable = true) =>
-		GroundMesh(allowUnreachable, out _, out var snapshot, out _, out var reachableFrom)
+	public Vector3? FindNearestPointOnMesh(Vector3 p, float halfExtentXZ = 5, float halfExtentY = 5, bool allowUnreachable = true,
+		bool openGates = false) =>
+		GroundMesh(allowUnreachable, out _, out var snapshot, out _, out var reachableFrom, openGates)
 			? GroundRoutes.NearestPoint(snapshot.World, snapshot.Locator, p, halfExtentXZ, halfExtentY, reachableFrom,
 				NavigationPreferences.Current.Ground.AllowJumps, ChangedColliderAreas())
 			: null;
@@ -141,7 +146,7 @@ public sealed partial class TerritoryNavigation : IDisposable
 		static error => Svc.Log.Error(error, "Territory work failed"));
 
 	internal TerritoryWorkQueue Work => _work;
-	public bool PathfindInProgress => _work.Searches > 0;
+	public bool PathfindInProgress => _work.Searches > 0 || Volatile.Read(ref _waitingRoutes) > 0;
 
 	private volatile DirectoryInfo _cacheDir;
 
@@ -157,7 +162,11 @@ public sealed partial class TerritoryNavigation : IDisposable
 		if (CurrentKey.Length > 0) ReloadLayout(true, !NavigationPreferences.Current.AutoBuild);
 	}
 
-	public void Dispose() => Retire();
+	public void Dispose()
+	{
+		_switches.Dispose();
+		Retire();
+	}
 
 	internal bool LayoutDeferred { get; private set; }
 
@@ -172,6 +181,7 @@ public sealed partial class TerritoryNavigation : IDisposable
 			HousingWardPending(Svc.ClientState.TerritoryType));
 		LayoutDeferred = LayoutKey.DeferUpdate(watching, LayoutDeferred, loggedIn, transitioning, next);
 		if (LayoutDeferred) return;
+		if (resuming) _checks.Request("cutscene ended", DateTime.Now, true);
 		var housing = resuming ? HousingWardSuffix(Svc.ClientState.TerritoryType) : "";
 		var prefs = NavigationPreferences.Current;
 		if (LayoutKey.NeedsReload(CurrentKey, next, _colliderCache?.Name, housing) ||
@@ -257,9 +267,11 @@ public sealed partial class TerritoryNavigation : IDisposable
 		return await _work.Worker(work, active.Token, externalCancel).ConfigureAwait(false);
 	}
 
-	public async Task<List<Vector3>> QueryPathBasic(Vector3 from, Vector3 to, bool flying, float range = 0, CancellationToken externalCancel = default, Vector3? avoidCenter = null, float avoidRadius = 0, bool interactionApproach = false)
+	public async Task<List<Vector3>> QueryPathBasic(Vector3 from, Vector3 to, bool flying, float range = 0, CancellationToken externalCancel = default, Vector3? avoidCenter = null, float avoidRadius = 0, bool interactionApproach = false,
+		bool openGates = false)
 	{
-		var result = await QueryPath(from, to, flying, range, externalCancel, avoidCenter, avoidRadius, 0, interactionApproach);
+		var result = await PlanOnFreshCollision(() =>
+			QueryPath(from, to, flying, range, externalCancel, avoidCenter, avoidRadius, 0, interactionApproach, openGates), externalCancel);
 		return result.ConvertAll(static w => w.Position);
 	}
 

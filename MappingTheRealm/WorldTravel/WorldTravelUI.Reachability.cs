@@ -29,9 +29,9 @@ internal sealed partial class WorldTravelUI
         EnsureDataLoaded();
         if (_navigator is null)
         {
-            if (_loadingData) ImGui.TextDisabled("Loading travel data...");
-            else if (ImGui.Button("Retry loading travel data")) _ = LoadDataAsync();
-            if (_dataError.Length > 0) ImGui.TextWrapped(_dataError);
+            if (_loadingData) ImGui.TextDisabled(L.T("Loading travel data..."));
+            else if (ImGui.Button(L.T("Retry loading travel data"))) _ = LoadDataAsync();
+            if (_dataError.Length > 0) ImGui.TextWrapped(L.Message(_dataError));
             return;
         }
 
@@ -45,24 +45,24 @@ internal sealed partial class WorldTravelUI
         var unmatched = blocked.Where(pair => !anchorKeys.Contains((pair.FromType, pair.FromId)) ||
             !anchorKeys.Contains((pair.ToType, pair.ToId))).ToArray();
 
-        ImGui.TextDisabled($"{data.CollectedCount} territories collected");
-        ImGui.Text($"T{_reachTerritory}: {data.BlockedCount(_reachTerritory)} blocked pairs, " +
-            $"{data.DistanceCount(_reachTerritory)} measured distances");
-        ImGui.TextDisabled($"{_navigator.Graph.BlockedWalkEdgeCount(_reachTerritory)} graph walk edges marked unreachable; " +
-            $"{unmatched.Length} stored pairs have no matching anchors");
+        ImGui.TextDisabled(L.F($"{data.CollectedCount} territories collected"));
+        ImGui.Text(L.F($"T{_reachTerritory}: {data.BlockedCount(_reachTerritory)} blocked pairs, ") +
+            L.F($"{data.DistanceCount(_reachTerritory)} measured distances"));
+        ImGui.TextDisabled(L.F($"{_navigator.Graph.BlockedWalkEdgeCount(_reachTerritory)} graph walk edges marked unreachable; ") +
+            L.F($"{unmatched.Length} stored pairs have no matching anchors"));
         if (_reachError.Length > 0) ImGui.TextWrapped(_reachError);
         using (ImRaii.Disabled(_reachCollecting || _reachEditing || _reachTerritory != current || !manager.IsCurrentMeshReady))
-            if (ImGui.Button(data.IsCollected(current) ? "Re-collect current territory" : "Collect current territory"))
+            if (ImGui.Button(data.IsCollected(current) ? L.T("Re-collect current territory") : L.T("Collect current territory")))
                 _ = CollectReachabilityAsync();
         if (_reachCollecting)
         {
             ImGui.SameLine();
-            ImGui.TextDisabled($"Collecting {_reachDone}/{_reachTotal} pairs...");
+            ImGui.TextDisabled(L.F($"Collecting {_reachDone}/{_reachTotal} pairs..."));
             ImGui.SameLine();
-            if (ImGui.Button("Cancel collection")) _reachCollectionCancellation?.Cancel();
+            if (ImGui.Button(L.T("Cancel collection"))) _reachCollectionCancellation?.Cancel();
         }
         ImGui.SameLine();
-        if (ImGui.Button("Current territory")) _reachTerritory = current;
+        if (ImGui.Button(L.T("Current territory"))) _reachTerritory = current;
 
         using (var table = ImRaii.Table("##ReachabilityTerritories", 5,
             ImGuiTableFlags.RowBg | ImGuiTableFlags.ScrollY | ImGuiTableFlags.BordersInnerH,
@@ -70,11 +70,11 @@ internal sealed partial class WorldTravelUI
         {
             if (table)
             {
-                ImGui.TableSetupColumn("Territory");
+                ImGui.TableSetupColumn(L.T("Territory"));
                 ImGui.TableSetupColumn("ID", ImGuiTableColumnFlags.WidthFixed, 55);
-                ImGui.TableSetupColumn("Collected", ImGuiTableColumnFlags.WidthFixed, 70);
-                ImGui.TableSetupColumn("Blocked", ImGuiTableColumnFlags.WidthFixed, 65);
-                ImGui.TableSetupColumn("Distances", ImGuiTableColumnFlags.WidthFixed, 75);
+                ImGui.TableSetupColumn(L.T("Collected"), ImGuiTableColumnFlags.WidthFixed, 70);
+                ImGui.TableSetupColumn(L.T("Blocked"), ImGuiTableColumnFlags.WidthFixed, 65);
+                ImGui.TableSetupColumn(L.T("Distances"), ImGuiTableColumnFlags.WidthFixed, 75);
                 ImGui.TableHeadersRow();
                 foreach (var territory in provider.WorldAnchors.Keys.Where(id => id != 0).OrderBy(id => id))
                 {
@@ -83,7 +83,7 @@ internal sealed partial class WorldTravelUI
                     if (ImGui.Selectable($"{TravelTerritories.TerritoryName(territory)}##reach{territory}", territory == _reachTerritory,
                         ImGuiSelectableFlags.SpanAllColumns)) _reachTerritory = territory;
                     ImGui.TableNextColumn(); ImGui.TextUnformatted(territory.ToString());
-                    ImGui.TableNextColumn(); DestinationTable.StatusIcon(data.IsCollected(territory), "Collected", "Not collected");
+                    ImGui.TableNextColumn(); DestinationTable.StatusIcon(data.IsCollected(territory), L.T("Collected"), L.T("Not collected"));
                     ImGui.TableNextColumn(); ImGui.TextUnformatted(data.BlockedCount(territory).ToString());
                     ImGui.TableNextColumn(); ImGui.TextUnformatted(data.DistanceCount(territory).ToString());
                 }
@@ -91,10 +91,10 @@ internal sealed partial class WorldTravelUI
         }
 
         ImGui.Separator();
-        UiWidgets.SwitchLabel("Only blocked pairs", ref _reachOnlyBlocked);
+        UiWidgets.SwitchLabel(L.T("Only blocked pairs"), ref _reachOnlyBlocked);
         ImGui.SameLine();
         ImGui.SetNextItemWidth(160);
-        ImGui.InputText("Filter IDs", ref _reachSearch, 64);
+        ImGui.InputText(L.T("Filter IDs"), ref _reachSearch, 64);
         var sources = anchors.Where(node => node.Type == NodeType.PopRange).ToArray();
         var destinations = anchors.Where(node => node.Type != NodeType.PopRange).ToArray();
         var shown = 0;
@@ -104,11 +104,11 @@ internal sealed partial class WorldTravelUI
         {
             if (table)
             {
-                ImGui.TableSetupColumn("From");
-                ImGui.TableSetupColumn("To");
-                ImGui.TableSetupColumn("Status", ImGuiTableColumnFlags.WidthFixed, 85);
-                ImGui.TableSetupColumn("Straight", ImGuiTableColumnFlags.WidthFixed, 65);
-                ImGui.TableSetupColumn("Measured", ImGuiTableColumnFlags.WidthFixed, 75);
+                ImGui.TableSetupColumn(L.T("From"));
+                ImGui.TableSetupColumn(L.T("To"));
+                ImGui.TableSetupColumn(L.T("Status"), ImGuiTableColumnFlags.WidthFixed, 85);
+                ImGui.TableSetupColumn(L.T("Straight"), ImGuiTableColumnFlags.WidthFixed, 65);
+                ImGui.TableSetupColumn(L.T("Measured"), ImGuiTableColumnFlags.WidthFixed, 75);
                 ImGui.TableHeadersRow();
                 foreach (var from in sources)
                 foreach (var to in destinations)
@@ -125,10 +125,10 @@ internal sealed partial class WorldTravelUI
                     if (ImGui.IsItemHovered()) ImGui.SetTooltip(to.Position.ToString());
                     ImGui.TableNextColumn();
                     if (!data.IsCollected(_reachTerritory))
-                        DestinationTable.StatusIcon(null, "", "", "Assumed reachable. No measurements collected.");
+                        DestinationTable.StatusIcon(null, "", "", L.T("Assumed reachable. No measurements collected."));
                     else
                         using (ImRaii.Disabled(_reachCollecting || _reachEditing))
-                            if (DestinationTable.StatusIcon(!isBlocked, "Reachable. Click to block.", "Blocked. Click to allow.",
+                            if (DestinationTable.StatusIcon(!isBlocked, L.T("Reachable. Click to block."), L.T("Blocked. Click to allow."),
                                 buttonId: $"reachPair{shown}"))
                                 _ = FlipReachabilityAsync(_reachTerritory, from, to);
                     ImGui.TableNextColumn(); ImGui.TextUnformatted(Vector3.Distance(from.Position, to.Position).ToString("F0"));
@@ -136,10 +136,10 @@ internal sealed partial class WorldTravelUI
                 }
             }
         }
-        if (shown > 500) ImGui.TextDisabled($"Showing 500 of {shown} matching pairs. Filter IDs to narrow the list.");
+        if (shown > 500) ImGui.TextDisabled(L.F($"Showing 500 of {shown} matching pairs. Filter IDs to narrow the list."));
         if (unmatched.Length > 0)
         {
-            if (ImGui.CollapsingHeader($"{unmatched.Length} stored pairs without matching anchors"))
+            if (ImGui.CollapsingHeader(L.F($"{unmatched.Length} stored pairs without matching anchors")))
                 foreach (var pair in unmatched.Take(100))
                     ImGui.TextDisabled($"{pair.FromType} {pair.FromId} -> {pair.ToType} {pair.ToId}");
         }
@@ -152,7 +152,7 @@ internal sealed partial class WorldTravelUI
         _reachError = string.Empty;
         using var cancellation = _reachCollectionCancellation = new CancellationTokenSource();
         try { await service.CollectWalkReachabilityAsync(manager, (done, total) => { _reachDone = done; _reachTotal = total; }, cancellation.Token); }
-        catch (OperationCanceledException) when (cancellation.IsCancellationRequested) { _reachError = "Collection stopped; existing data was kept."; }
+        catch (OperationCanceledException) when (cancellation.IsCancellationRequested) { _reachError = L.T("Collection stopped; existing data was kept."); }
         catch (Exception exception) { _reachError = exception.Message; Svc.Log.Error(exception, "Walk reachability collection failed"); }
         finally { _reachCollectionCancellation = null; _reachCollecting = false; }
     }

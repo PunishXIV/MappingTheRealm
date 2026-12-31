@@ -158,7 +158,7 @@ public sealed partial class GroundMeshManager
 
     private static string PrebuildPhase(Session s)
     {
-        if (s.FishingActivity?.Progress is { Finished: false }) return "fishing";
+        if (s.FishingActivity?.Progress is { Finished: false }) return "Fishing";
         var p = ProgressOf(s);
         return p.WalkReadySeconds < 0 ? $"meshes {p.Meshed} of {p.Total}"
             : s.Reachable ? $"jumps wave {s.WaveNumber}" : $"jumps {p.Done} of {p.Total}";
@@ -207,7 +207,7 @@ public sealed partial class GroundMeshManager
         {
             Svc.Log.Warning("Ground prebuild stopped: {Disk} GB free on the mesh cache drive, {Needed} GB needed; {Queued} zones not built",
                 Fmt(disk, "F1"), Fmt(PrebuildMinDiskGb, "F0"), prebuildQueue.Count);
-            Svc.Chat.Print($"Ground prebuild stopped: {Fmt(disk, "F1")} GB free on the mesh cache drive, {Fmt(PrebuildMinDiskGb, "F0")} GB needed.");
+            Svc.Chat.Print(L.F($"Ground prebuild stopped: {Fmt(disk, "F1")} GB free on the mesh cache drive, {Fmt(PrebuildMinDiskGb, "F0")} GB needed."));
             StopPrebuild();
             return;
         }

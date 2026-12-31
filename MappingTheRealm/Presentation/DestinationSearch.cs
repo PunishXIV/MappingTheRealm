@@ -126,7 +126,7 @@ internal sealed class DestinationSearch(NavigationSession session) : Window("Fin
         index ??= Build();
         if (!index.IsCompletedSuccessfully)
         {
-            ImGui.TextWrapped(index.Exception?.GetBaseException().Message ?? L.T("Indexing destinations..."));
+            ImGui.TextWrapped(L.Message(index.Exception?.GetBaseException().Message) ?? L.T("Indexing destinations..."));
             return;
         }
         var extendedArr = DiscoveryPage.ExtendedArrLogUnlocked();

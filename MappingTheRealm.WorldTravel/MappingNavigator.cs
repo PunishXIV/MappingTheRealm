@@ -213,7 +213,9 @@ internal partial class MappingNavigator : IDisposable
             new(4605, [255], 9417134, 166),
             new(4606, [255], 9417134, 87),
         ]);
+        RemoveNamelessWarpNpcs();
         ApplyStoryVisibility();
+        MarkEventWarps();
         FirmamentShards = ReadFirmamentShards();
 
         WalkProvider walkProvider = new();

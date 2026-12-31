@@ -31,6 +31,7 @@ internal sealed class NavigationSettingsPayload(NavigationPreferences settings)
     public int GroundBuildThreads { get => settings.Ground.BuildThreads; set => settings.Ground.BuildThreads = value; }
     public bool GroundBuildLowestPriority { get => settings.Ground.LowestPriority; set => settings.Ground.LowestPriority = value; }
     public bool DevReleaseMemoryAfterBuild { get => settings.Ground.ReleaseMemoryAfterBuild; set => settings.Ground.ReleaseMemoryAfterBuild = value; }
+    public bool DisableGroundLimits { get => settings.Ground.DisableLimits; set => settings.Ground.DisableLimits = value; }
     public bool ShowFishingOnGameMap { get => settings.Display.ShowFishingOnGameMap; set => settings.Display.ShowFishingOnGameMap = value; }
     public bool ShowExploration { get => settings.Display.ShowExploration; set => settings.Display.ShowExploration = value; }
     public bool ShowLiveRoute { get => settings.Display.ShowLiveRoute; set => settings.Display.ShowLiveRoute = value; }
@@ -38,6 +39,8 @@ internal sealed class NavigationSettingsPayload(NavigationPreferences settings)
     public bool ShowReachable { get => settings.Display.ShowReachable; set => settings.Display.ShowReachable = value; }
     public int SearchKey { get => settings.Display.SearchKey; set => settings.Display.SearchKey = value; }
     public bool ShowFishingInWorld { get => settings.Display.ShowFishingInWorld; set => settings.Display.ShowFishingInWorld = value; }
+    public bool OccludeOverlaysByScene { get => settings.Display.OccludeByScene; set => settings.Display.OccludeByScene = value; }
+    public bool HideOverlaysBehindGameUI { get => settings.Display.HideBehindGameUI; set => settings.Display.HideBehindGameUI = value; }
     public bool AutoBuildFishing { get => settings.Ground.AutoBuildFishing; set => settings.Ground.AutoBuildFishing = value; }
     public int MovementStyle { get => settings.Movement.Style; set => settings.Movement.Style = Math.Clamp(value, 0, 2); }
 

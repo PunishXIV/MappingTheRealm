@@ -100,19 +100,19 @@ internal sealed class LegacyNavigationIpc(NavigationSession session) : IDisposab
         var territory = session.Territory;
         bool CanMove() => Svc.Framework.IsInFrameworkUpdateThread && !session.Travel.IsPathing && territory.IsCurrentMeshReady;
         Vector3? Nearest(Vector3 point, float xz, float y, bool allowUnreachable) =>
-            territory.FindNearestPointOnMesh(Position(point), Extent(xz), Extent(y), allowUnreachable);
+            territory.FindNearestPointOnMesh(Position(point), Extent(xz), Extent(y), allowUnreachable, openGates: true);
 
         Publish(ipc.GetIpcProvider<bool>(Channel("Nav.IsReady")), (life, gate) => life.PublishFunc(gate, () => territory.IsCurrentMeshReady));
         Publish(ipc.GetIpcProvider<float>(Channel("Nav.BuildProgress")), (life, gate) => life.PublishFunc(gate, () => territory.LoadTaskProgress));
         Publish(ipc.GetIpcProvider<Vector3, Vector3, bool, PathResult>(Channel("Nav.Pathfind")), (life, gate) => life.PublishFunc(gate,
-            (from, to, fly) => territory.QueryPathBasic(Position(from), Position(to), fly)));
+            (from, to, fly) => territory.QueryPathBasic(Position(from), Position(to), fly, openGates: true)));
         Publish(ipc.GetIpcProvider<Vector3, Vector3, bool, float, PathResult>(Channel("Nav.PathfindWithTolerance")), (life, gate) => life.PublishFunc(gate,
-            (from, to, fly, range) => territory.QueryPathBasic(Position(from), Position(to), fly, Extent(range))));
+            (from, to, fly, range) => territory.QueryPathBasic(Position(from), Position(to), fly, Extent(range), openGates: true)));
         Publish(ipc.GetIpcProvider<Vector3, Vector3, bool, Vector3, float, PathResult>(Channel("Nav.PathfindAvoid")), (life, gate) => life.PublishFunc(gate,
             (from, to, fly, center, radius) => territory.QueryPathBasic(Position(from), Position(to), fly,
-                avoidCenter: Position(center), avoidRadius: Extent(radius))));
+                avoidCenter: Position(center), avoidRadius: Extent(radius), openGates: true)));
         Publish(ipc.GetIpcProvider<Vector3, Vector3, bool, CancellationToken, PathResult>(Channel("Nav.PathfindCancelable")), (life, gate) => life.PublishFunc(gate,
-            (from, to, fly, token) => territory.QueryPathBasic(Position(from), Position(to), fly, externalCancel: token)));
+            (from, to, fly, token) => territory.QueryPathBasic(Position(from), Position(to), fly, externalCancel: token, openGates: true)));
         Publish(ipc.GetIpcProvider<bool>(Channel("Nav.PathfindInProgress")), (life, gate) => life.PublishFunc(gate, () => territory.PathfindInProgress));
         Publish(ipc.GetIpcProvider<int>(Channel("Nav.PathfindNumQueued")), (life, gate) => life.PublishFunc(gate, () => Math.Max(0, territory.Work.Searches - 1)));
 
@@ -121,10 +121,10 @@ internal sealed class LegacyNavigationIpc(NavigationSession session) : IDisposab
         Publish(ipc.GetIpcProvider<Vector3, float, float, Vector3?>(Channel("Query.Mesh.NearestPointReachable")), (life, gate) => life.PublishFunc(gate,
             (point, xz, y) => Nearest(point, xz, y, false)));
         Publish(ipc.GetIpcProvider<Vector3, bool, float, Vector3?>(Channel("Query.Mesh.PointOnFloor")), (life, gate) => life.PublishFunc(gate,
-            (point, allowUnlandable, radius) => territory.FindPointOnFloor(Position(point), Extent(radius), allowUnlandable, allowUnlandable)));
+            (point, allowUnlandable, radius) => territory.FindPointOnFloor(Position(point), Extent(radius), allowUnlandable, allowUnlandable, openGates: true)));
         Publish(ipc.GetIpcProvider<Vector3?>(Channel("Query.Mesh.FlagToPoint")), (life, gate) => life.PublishFunc(gate,
             () => MapUtils.ReadMapFlag() is { } flag && flag.Territory == Svc.ClientState.TerritoryType
-                ? territory.FindMapDestinationFloor(flag.Position) : null));
+                ? territory.FindMapDestinationFloor(flag.Position, openGates: true) : null));
 
         var move = ipc.GetIpcProvider<List<Vector3>, bool, object>(Channel("Path.MoveTo"));
         Publish(move, (life, gate) =>
@@ -163,7 +163,7 @@ internal sealed class LegacyNavigationIpc(NavigationSession session) : IDisposab
             (point, fly, range) => PlanMove(point, fly, range, gate.GetContext()?.SourcePlugin?.InternalName)));
         bool PlanMove(Vector3 point, bool fly, float? range, string? caller)
         {
-            var accepted = CanMove() && session.Movement.MoveTo(Position(point), fly, range.HasValue ? Extent(range.Value) : 0);
+            var accepted = CanMove() && session.Movement.MoveTo(Position(point), fly, range.HasValue ? Extent(range.Value) : 0, openGates: true);
             NavigationRecording.Active?.Record("IPC SimpleMove", $"{point} fly={fly} range={range} accepted={accepted}", ipcCaller: caller);
             return accepted;
         }

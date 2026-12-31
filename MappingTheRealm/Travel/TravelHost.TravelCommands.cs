@@ -71,10 +71,10 @@ internal sealed partial class TravelHost
             return GoToFlagAsync(UiOwner);
         }
 
-        var english = Svc.Data.GetExcelSheet<TerritoryType>(ClientLanguage.English);
         foreach (var territory in TravelTerritories.HousingDistricts)
         {
-            var count = MatchDistrict(words, english.GetRow(territory).PlaceName.Value.NameNoArticle.ExtractText());
+            var place = Navigation.EnglishData.Row<TerritoryType>(territory)?.PlaceName.RowId ?? 0;
+            var count = MatchDistrict(words, Navigation.EnglishData.Row<PlaceName>(place)?.NameNoArticle.ExtractText() ?? string.Empty);
             if (count == 0) count = MatchDistrict(words, TravelTerritories.TerritoryName(territory));
             if (count == 0) continue;
 
@@ -111,11 +111,9 @@ internal sealed partial class TravelHost
     private async Task EnterResidenceAsync(EstateType type)
     {
         var requestedAt = StopGeneration;
-        World? home = null;
-        if (type != EstateType.ApartmentRoom)
-            home = await Svc.Framework.RunOnFrameworkThread(() =>
-                Svc.Objects.LocalPlayer is { } player && player.CurrentWorld.RowId != player.HomeWorld.RowId
-                    ? player.HomeWorld.ValueNullable : null);
+        World? home = await Svc.Framework.RunOnFrameworkThread(() =>
+            Svc.Objects.LocalPlayer is { } player && player.CurrentWorld.RowId != player.HomeWorld.RowId
+                ? player.HomeWorld.ValueNullable : null);
         if (home is { } destination)
         {
             await VisitWorldAsync(destination, UiOwner);
@@ -140,7 +138,7 @@ internal sealed partial class TravelHost
         return live is not null
             ? VisitInteractableAsync(Svc.ClientState.TerritoryType, live.Position, baseId, live.Name.TextValue)
             : RunRouteAsync(UiOwner, "PathToNearestInteractable", $"base ID {baseId}",
-                (nav, token) => nav.PathToNearestActorAsync([baseId], ActorSearch.Interactable, token));
+                (nav, token) => nav.PathToNearestActorAsync([baseId], ActorSearch.Interactable, token), target: new(Ids: [baseId]));
     }
 
     private static int MatchDistrict(string[] words, string district)
@@ -175,7 +173,7 @@ internal sealed partial class TravelHost
         catch (Exception exception)
         {
             if (!disposed)
-                await Svc.Framework.RunOnFrameworkThread(() => Svc.Chat.PrintError($"[MappingTheRealm] {exception.Message}"));
+                await Svc.Framework.RunOnFrameworkThread(() => Svc.Chat.PrintError($"[MappingTheRealm] {Navigation.L.Message(exception.Message)}"));
         }
     }
 }

@@ -165,6 +165,34 @@ public static class ZoneFile
         buffer?.WriteTo(stream);
     }
 
+    private static ReadOnlySpan<byte> Serialize(NavTile tile)
+    {
+        var stream = new MemoryStream();
+        Serialize(stream, tile.WithTransfers(TileTransfers.Empty(tile.PolyCount)), ZoneTileCodec.Contiguous(tile.DetailRasters, tile.HeightCount));
+        return stream.GetBuffer().AsSpan(0, (int)stream.Length);
+    }
+
+    internal static byte[] EncodePatch(NavTile tile, NavTile reference)
+    {
+        using var encoder = new Compressor(9);
+        encoder.SetParameter(ZstdSharp.Unsafe.ZSTD_cParameter.ZSTD_c_checksumFlag, 1);
+        encoder.SetParameter(ZstdSharp.Unsafe.ZSTD_cParameter.ZSTD_c_windowLog, 24);
+        encoder.LoadDictionary(Serialize(reference));
+        return encoder.Wrap(Serialize(tile)).ToArray();
+    }
+
+    internal static NavTile DecodePatch(ReadOnlySpan<byte> patch, NavTile reference)
+    {
+        var length = Decompressor.GetDecompressedSize(patch);
+        if (length is 0 or > MaxRawLength) throw new InvalidDataException("Bad tile patch length");
+        using var decoder = new Decompressor();
+        decoder.LoadDictionary(Serialize(reference));
+        var raw = new byte[length];
+        if (!DecodeZstd(decoder, patch, raw)) throw new InvalidDataException("Bad tile patch");
+        using var payload = new MemoryStream(raw, 0, raw.Length, writable: false, publiclyVisible: true);
+        return ZoneFileReader.ReadTile(payload, Format, null);
+    }
+
     private static void Serialize(MemoryStream stream, NavTile tile, bool predict)
     {
         stream.Position = 0;
@@ -429,7 +457,7 @@ public sealed class ZoneFileReader : IDisposable
         }
     }
 
-    private static NavTile ReadTile(MemoryStream stream, int format, HeightBuffer? scratch)
+    internal static NavTile ReadTile(MemoryStream stream, int format, HeightBuffer? scratch)
     {
         using var reader = new BinaryReader(stream, System.Text.Encoding.UTF8, leaveOpen: true);
         bool predicted = false;

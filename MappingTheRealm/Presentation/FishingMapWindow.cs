@@ -18,7 +18,7 @@ internal sealed class FishingMapWindow : Window
 
     internal uint Territory { get; private set; }
 
-    internal FishingMapWindow(GroundMeshManager ground, Action<uint, FishingFile.Stand> travelTo) : base("Fishing map###MappingTheRealmFishingMap")
+    internal FishingMapWindow(GroundMeshManager ground, Action<uint, FishingFile.Stand> travelTo) : base(L.T("Fishing map") + "###MappingTheRealmFishingMap")
     {
         this.ground = ground;
         this.travelTo = travelTo;
@@ -54,13 +54,13 @@ internal sealed class FishingMapWindow : Window
         ImGui.TextUnformatted(fishingMapTitle);
         var stands = ground.GetFishingPreview();
         if (stands is { IsCompletedSuccessfully: true })
-            ImGui.TextDisabled($"{stands.Result.Length:N0} cast-checked positions. Grey: unconfirmed spot.");
+            ImGui.TextDisabled(L.F($"{stands.Result.Length:N0} cast-checked positions. Grey: unconfirmed spot."));
         else if (stands?.Exception is { } error)
-            ImGui.TextWrapped(error.GetBaseException().Message);
+            ImGui.TextWrapped(L.Message(error.GetBaseException().Message));
         else
             ImGui.TextDisabled(stands == null
-                ? ground.HasArchive ? "No fishing preview for this zone." : "Waiting for the ground cache..."
-                : "Preparing fishing stands...");
+                ? ground.HasArchive ? L.T("No fishing preview for this zone.") : L.T("Waiting for the ground cache...")
+                : L.T("Preparing fishing stands..."));
 
         var available = ImGui.GetContentRegionAvail();
         var size = new Vector2(MathF.Max(1, MathF.Min(available.X, available.Y)));
@@ -97,7 +97,7 @@ internal sealed class FishingMapWindow : Window
         }
         draw.PopClipRect();
         if (hoveredStand is { } target)
-            ImGui.SetTooltip($"{target.Spot}\nClick to travel here and face the water.");
+            ImGui.SetTooltip(L.F($"{target.Spot}\nClick to travel here and face the water."));
         return hoveredStand;
     }
 }

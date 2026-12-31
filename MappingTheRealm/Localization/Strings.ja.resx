@@ -24,7 +24,8 @@
   <data name="General" xml:space="preserve"><value>一般</value></data>
   <data name="Shortcuts" xml:space="preserve"><value>ショートカット</value></data>
   <data name="Display" xml:space="preserve"><value>表示</value></data>
-  <data name="Tools" xml:space="preserve"><value>???</value></data>
+  <data name="Tools" xml:space="preserve"><value>ツール</value></data>
+  <data name="Replay Player" xml:space="preserve"><value>リプレイ再生</value></data>
   <data name="Runtime diagnostics" xml:space="preserve"><value>動作診断</value></data>
   <data name="Performance" xml:space="preserve"><value>性能</value></data>
   <data name="Ground inspector" xml:space="preserve"><value>地上経路の確認</value></data>
@@ -201,7 +202,7 @@
   <data name="Travel to map flag" xml:space="preserve"><value>旗の位置へ移動</value></data>
   <data name="Pick destination and go" xml:space="preserve"><value>目的地をクリックして移動</value></data>
   <data name="Add destinations in the address book to assign them shortcuts." xml:space="preserve"><value>アドレス帳に目的地を登録するとキーを割り当てられます。</value></data>
-  <data name="Save your current travel settings under a name. Select Current settings to use the controls below." xml:space="preserve"><value>移動設定に名前を付けて保存します。下の設定を使うには「Current settings」を選択します。</value></data>
+  <data name="Save your current travel settings under a name. Selecting a profile replaces this character's travel settings with the saved values." xml:space="preserve"><value>移動設定に名前を付けて保存します。プロファイルを選ぶと、このキャラクターの移動設定が保存した値に置き換わります。</value></data>
   <data name="Include instances" xml:space="preserve"><value>インスタンスを含む</value></data>
   <data name="Assign" xml:space="preserve"><value>割り当て</value></data>
   <data name="Setup.Open" xml:space="preserve"><value>初期設定を開く</value></data>
@@ -214,18 +215,18 @@
   <data name="Setup.TransportModes" xml:space="preserve"><value>スプリントは徒歩を速めます。騎乗には時間がかかるので最短距離を長めにすると到着直前の騎乗を防げます。各距離未満ではその操作を省きます。マウントを切ると徒歩、飛行のみ切ると地上騎乗です。&#10;&#10;飛行にはエリアでの開放が必要です。ログイン後に所持マウントを選ぶかルーレットを使います。タイトルでは既定値、ログイン後はそのキャラクターの設定です。</value></data>
   <data name="Setup.Transfers" xml:space="preserve"><value>エーテライトは広域、都市内転送は近くの転送先を結びます。転送にはNPCや門があり、チョコボポーターは定期路線です。切ると島などに行けなくなる場合があります。&#10;&#10;最短距離を上げると同一エリアの短いテレポを避けます。</value></data>
   <data name="Setup.Fares" xml:space="preserve"><value>所持金1,200ギルで1,000ギルを残すと300ギルの経路は予算外です。0なら全額使えます。&#10;&#10;時間条件を有効にすると指定秒数以上短縮できない限り無料経路を優先します。切ると小さな短縮にも支払えます。残す金額は有効です。</value></data>
-  <data name="Setup.Profiles" xml:space="preserve"><value>MTRからの移動に前の設定を使うには「Current settings」のままにします。プロファイルは任意です。&#10;&#10;予算を上げる前に節約用の設定に名前を付けて保存できます。選択中のプロファイルは後の変更より優先されるため、変更を使うときは元に戻します。</value></data>
+  <data name="Setup.Profiles" xml:space="preserve"><value>プロファイルは任意です。移動設定に名前を付けて保存すると、すべてのキャラクターで使えます。&#10;&#10;プロファイルを選ぶと、このキャラクターの移動設定が置き換わります。その後の変更はこのキャラクターだけに適用され、プロファイルは変わりません。予算を上げる前に節約用の設定を保存しておくと便利です。</value></data>
   <data name="Setup.Storage" xml:space="preserve"><value>経路用地形の保存先です。通常は既定のままで、同じPCの複数クライアントで容量を節約するには書き込み可能な同じローカルフォルダーを指定します。&#10;&#10;進行度で建物が異なる場合も地面タイルの複数版を保存できます。元のファイルは移動しないため、空の保存先では生成が必要です。</value></data>
   <data name="Setup.Generation" xml:space="preserve"><value>自動読み込みはエリア移動時にキャッシュを確認します。自動生成をオフにすると一致するデータのみを使います。自動読み込みもオフにした場合はエリアごとに /mtr reload で読み込みまたは生成してください。地上メッシュを無効にしたエリアでは徒歩経路を使えません。&#10;&#10;釣りは立ち位置と向きを追加で探します。時間を節約するには切っておき、必要時に生成できます。表示は別に設定します。</value></data>
   <data name="Setup.Jumps" xml:space="preserve"><value>徒歩では届かない段差を結びますが、試験機能で失敗もあります。未生成のあるエリアでは11並列で徒歩のみ約21秒、ジャンプ込みで計68秒でした。地形やPCで変わります。&#10;&#10;戦闘中は落下が最大9 mに制限されます。戦闘外の自動設定ではHPが減っていても確認済みの落下に高さ制限はなく、残りHPが1になることがあります。上限を指定するには自動設定をオフにします。</value></data>
   <data name="Setup.Resources" xml:space="preserve"><value>静音は生成ごとに1コアを最低優先度で使います。広いエリアでは特に時間がかかりますが、PCの負荷は軽くなります。バランスは地上と飛行に論理CPU数の半分、ジャンプに4分の1を使います。高速は1つを残してすべて使います。カスタムは指定した数をすべてに使います。地上と飛行の生成は同時に進むことがあり、それぞれ別にコアを使います。&#10;&#10;進捗表示をクリックするとエリア管理が開きます。全エリアの一覧で出発前に生成を予約できます。コア数を減らすとゲームの負荷は軽くなりますが、待ち時間が延びることがあります。</value></data>
   <data name="Setup.Flight" xml:space="preserve"><value>ランダム性は飛行経路の評価を変えます。0は再現性が高まり、上げても毎回変わるとは限りません。</value></data>
-  <data name="Setup.Style" xml:space="preserve"><value>Directは経路に忠実です。BalancedとGentleは余裕があれば地上と飛行の角を丸め、地上の到着を緩やかにします。狭い道やジャンプ前、精密な到着では同じ場合があります。&#10;&#10;カメラ追従は進行方向を向き、高さで角度を変えます。自由に見るには切ります。</value></data>
+  <data name="Setup.Style" xml:space="preserve"><value>「ダイレクト」は経路に忠実です。「バランス」と「なめらか」は余裕があれば地上と飛行の角を丸め、地上の到着を緩やかにします。狭い道やジャンプ前、精密な到着では同じ場合があります。&#10;&#10;カメラ追従は進行方向を向き、高さで角度を変えます。自由に見るには切ります。</value></data>
   <data name="Setup.Recovery" xml:space="preserve"><value>「手動移動で中止」をオンにすると、自分でキャラクターを動かした時点で経路がキャンセルされます。オフにすると、経路を維持したまま途中で手動操作できます。移動操作をやめると、MTRは元の経路への復帰を試みます。復帰できない場合は、再検索に対応した経路であれば現在地から再計算します。&#10;&#10;指定速度を下回る状態が設定時間続くと停止します。誤検出時は時間を延ばします。再試行で経路を再検索し、オフなら停止したままです。</value></data>
   <data name="Setup.Status" xml:space="preserve"><value>ステータスバーは移動できる小さなウィンドウです。移動中やゾーンデータの生成中に表示され、現在の手順と進行状況を示します。&#10;&#10;DTR表示は、ゲーム内時計の横のサーバー情報バーに状態を短く表示します。ステータスバーの代わりになり、待機中も表示されます。左クリックで移動を停止し、右クリックでMTRを開きます。</value></data>
   <data name="Setup.Map" xml:space="preserve"><value>マップには移動中の経路と出発前のプレビューを別々に表示できます。釣りは生成済みデータが必要です。未探索地域は探索漏れを示します。&#10;&#10;緑は徒歩、橙は移動接続、赤は地上で分断、水色は潜水です。床の上でShiftを押すと経路を確認できます。非表示でも計算は変わりません。</value></data>
   <data name="Setup.World" xml:space="preserve"><value>経由点で地図を開かず曲がり角を確認できます。釣りデータがあれば立ち位置と向きを表示します。地図とは別設定です。&#10;&#10;衝突面は視界を覆うことがあります。普段は切り、段差や見えない壁の確認時に使います。</value></data>
-  <data name="Setup.Overlays" xml:space="preserve"><value>この2つは今回のみ有効です。地形で隠すと壁の奥の描画を遮り、切ると障害物越しに確認できます。&#10;&#10;UIで隠すとメニューが優先されます。ゲームとUIの解像度が異なると使えません。経路は変わりません。</value></data>
+  <data name="Setup.Overlays" xml:space="preserve"><value>地形で隠すと壁の奥の描画を遮り、切ると障害物越しに確認できます。&#10;&#10;UIで隠すとメニューが優先されます。ゲームとUIの解像度が異なると使えません。経路は変わりません。</value></data>
   <data name="Report.Export" xml:space="preserve"><value>診断レポートを保存</value></data>
   <data name="Report.Privacy" xml:space="preserve"><value>設定、生成時間、経路イベント、IPC 呼び出し元のプラグイン名、直近のゲーム内座標をローカルの JSON に保存します。キャラクター名、チャット、ファイルパスは含みません。共有前に内容を確認してください。</value></data>
   <data name="Report.Saved" xml:space="preserve"><value>保存しました</value></data>
@@ -263,4 +264,1312 @@
   <data name="Warning" xml:space="preserve"><value>警告</value></data>
   <data name="Danger" xml:space="preserve"><value>危険</value></data>
   <data name="Corner rounding" xml:space="preserve"><value>角の丸み</value></data>
+  <data name="Saved states" xml:space="preserve"><value>保存済みの状態</value></data>
+  <data name="Tiles saved for other states of this zone, such as open or closed doors, so they load without rebuilding." xml:space="preserve"><value>扉の開閉など、このゾーンの別の状態用に保存されたタイルです。再構築せずに読み込めます。</value></data>
+  <data name="Performance.Queue" xml:space="preserve"><value>キュー</value></data>
+  <data name="Inspect with MTR at {0}" xml:space="preserve"><value>MTRで調べる: {0}</value></data>
+  <data name="Travel with MTR to {0}" xml:space="preserve"><value>MTRで移動: {0}</value></data>
+  <data name="Copy translation to clipboard" xml:space="preserve"><value>平行移動成分をコピー</value></data>
+  <data name="Expand a scene and hold Shift over a surface to pin the hit." xml:space="preserve"><value>シーンを開き、面の上で Shift を押し続けるとヒットを固定します。</value></data>
+  <data name="Forced {0}    Active {1}" xml:space="preserve"><value>強制 {0}    有効 {1}</value></data>
+  <data name="Module {0:X}    Manager {1:X}" xml:space="preserve"><value>モジュール {0:X}    マネージャー {1:X}</value></data>
+  <data name="Objects" xml:space="preserve"><value>オブジェクト</value></data>
+  <data name="Raycast probe" xml:space="preserve"><value>レイキャストプローブ</value></data>
+  <data name="Spatial index" xml:space="preserve"><value>空間インデックス</value></data>
+  <data name="Streaming details" xml:space="preserve"><value>ストリーミング詳細</value></data>
+  <data name="T{0}    {1} scenes    {2} loads in progress" xml:space="preserve"><value>T{0}    シーン {1}    読み込み中 {2}</value></data>
+  <data name="Waiting for collision data." xml:space="preserve"><value>当たり判定データを待っています。</value></data>
+  <data name="Clear pinned hit" xml:space="preserve"><value>固定したヒットを解除</value></data>
+  <data name="Log raycasts" xml:space="preserve"><value>レイキャストをログに記録</value></data>
+  <data name="Flag filter" xml:space="preserve"><value>フラグの絞り込み</value></data>
+  <data name="Flag: global visit" xml:space="preserve"><value>フラグ: global visit</value></data>
+  <data name="Flag: raycast" xml:space="preserve"><value>フラグ: raycast</value></data>
+  <data name="Hide objects without global visit flag (0x2)" xml:space="preserve"><value>global visit フラグ (0x2) のないオブジェクトを隠す</value></data>
+  <data name="Hide objects without raycast flag (0x1)" xml:space="preserve"><value>raycast フラグ (0x1) のないオブジェクトを隠す</value></data>
+  <data name="Material id" xml:space="preserve"><value>マテリアルID</value></data>
+  <data name="Material mask" xml:space="preserve"><value>マテリアルマスク</value></data>
+  <data name="Only if global visit flag is set" xml:space="preserve"><value>global visit フラグがある場合のみ</value></data>
+  <data name="Only if raycast flag is set" xml:space="preserve"><value>raycast フラグがある場合のみ</value></data>
+  <data name="Only when both flags are set" xml:space="preserve"><value>両方のフラグがある場合のみ</value></data>
+  <data name="Show everything" xml:space="preserve"><value>すべて表示</value></data>
+  <data name="Show objects with zero layer" xml:space="preserve"><value>レイヤーが 0 のオブジェクトを表示</value></data>
+  <data name="Shown layers" xml:space="preserve"><value>表示するレイヤー</value></data>
+  <data name="    Tile {0}    Polygon {1}" xml:space="preserve"><value>    タイル {0}    ポリゴン {1}</value></data>
+  <data name="Cancel picking" xml:space="preserve"><value>選択を中止</value></data>
+  <data name="Clear selection" xml:space="preserve"><value>選択を解除</value></data>
+  <data name="Edge {0}   {1}" xml:space="preserve"><value>辺 {0}   {1}</value></data>
+  <data name="Edge {0} to polygon {1}" xml:space="preserve"><value>辺 {0} → ポリゴン {1}</value></data>
+  <data name="No polygon within 2 m of the selected surface." xml:space="preserve"><value>選択した面から 2 m 以内にポリゴンがありません。</value></data>
+  <data name="Outgoing transfers ({0})" xml:space="preserve"><value>ここからの遷移 ({0})</value></data>
+  <data name="Pick polygon" xml:space="preserve"><value>ポリゴンを選択</value></data>
+  <data name="Tile {0}    Polygon {1}    Height {2:F3} m" xml:space="preserve"><value>タイル {0}    ポリゴン {1}    高さ {2:F3} m</value></data>
+  <data name="Walk connections and edges" xml:space="preserve"><value>徒歩の接続と辺</value></data>
+  <data name="{0}  {1:F2} to {2:F2}" xml:space="preserve"><value>{0}  {1:F2} → {2:F2}</value></data>
+  <data name=" (20,000 overlay cap hit)" xml:space="preserve"><value> (表示上限 20,000 に到達)</value></data>
+  <data name="Collider guard areas" xml:space="preserve"><value>コライダーの保護範囲</value></data>
+  <data name="Edges    White internal, green seam, red wall, orange ledge, yellow step, blue water" xml:space="preserve"><value>辺    白 内部、緑 継ぎ目、赤 壁、橙 崖縁、黄 段差、青 水面</value></data>
+  <data name="Following route" xml:space="preserve"><value>経路に追従中</value></data>
+  <data name="Keep drawing when closed" xml:space="preserve"><value>閉じても描画を続ける</value></data>
+  <data name="Last ground jump preview route" xml:space="preserve"><value>前回の地上ジャンプのプレビュー経路</value></data>
+  <data name="Last world draw: {0:F2} ms; {1} lines/edges" xml:space="preserve"><value>前回のフィールド描画: {0:F2} ms、線/辺 {1}</value></data>
+  <data name="Locate (2 m): none" xml:space="preserve"><value>位置検索 (2 m): なし</value></data>
+  <data name="Locate here: no player or ground snapshot" xml:space="preserve"><value>現在地の検索: プレイヤーまたは地上スナップショットなし</value></data>
+  <data name="Locate here: none; nearest within 5 m: tile {0}, polygon {1}, height {2:F2}" xml:space="preserve"><value>現在地の検索: なし。5 m 以内の最寄り: タイル {0}、ポリゴン {1}、高さ {2:F2}</value></data>
+  <data name="Locate here: none; no polygon within 5 m" xml:space="preserve"><value>現在地の検索: なし。5 m 以内にポリゴンなし</value></data>
+  <data name="Located polygon detail heights" xml:space="preserve"><value>検出したポリゴンの詳細な高さ</value></data>
+  <data name="No fishing preview for this zone." xml:space="preserve"><value>このエリアの釣りプレビューはありません。</value></data>
+  <data name="No ground data available." xml:space="preserve"><value>地上データがありません。</value></data>
+  <data name="No housing collision data loaded." xml:space="preserve"><value>ハウジングの当たり判定データが読み込まれていません。</value></data>
+  <data name="Orange shows placed items. Cyan shows plot exteriors. Boxes show bounds only." xml:space="preserve"><value>橙は設置物、シアンは土地の外装です。枠は境界範囲のみを示します。</value></data>
+  <data name="Player    Tile {0}    Polygon {1}    Height {2:F2} m    Offset {3:+0.00;-0.00;0.00} m    Detail raster" xml:space="preserve"><value>プレイヤー    タイル {0}    ポリゴン {1}    高さ {2:F2} m    差 {3:+0.00;-0.00;0.00} m    詳細ラスター</value></data>
+  <data name="Polygon fill" xml:space="preserve"><value>ポリゴンの塗り</value></data>
+  <data name="Polygon outlines" xml:space="preserve"><value>ポリゴンの輪郭</value></data>
+  <data name="Preparing fishing stands..." xml:space="preserve"><value>釣り位置を準備中…</value></data>
+  <data name="Radius (m)" xml:space="preserve"><value>半径 (m)</value></data>
+  <data name="Show furniture AABBs" xml:space="preserve"><value>家具のAABBを表示</value></data>
+  <data name="Tile boundaries" xml:space="preserve"><value>タイルの境界</value></data>
+  <data name="Transfers" xml:space="preserve"><value>遷移</value></data>
+  <data name="Transfers    Orange drop, magenta jump, cyan walking, yellow standing, red sprint" xml:space="preserve"><value>遷移    橙 飛び降り、マゼンタ ジャンプ、シアン 歩き、黄 静止、赤 スプリント</value></data>
+  <data name="Waiting for the ground cache..." xml:space="preserve"><value>地上キャッシュを待っています…</value></data>
+  <data name="{0:N0} / {1:N0} tiles    {2:N0} polygons" xml:space="preserve"><value>{0:N0} / {1:N0} タイル    {2:N0} ポリゴン</value></data>
+  <data name="{0:N0} cast-checked positions. Pink: unconfirmed spot. Lines show facing." xml:space="preserve"><value>キャスティング確認済みの位置 {0:N0} 件。ピンクは未確認の地点、線は向きを示します。</value></data>
+  <data name=", needs Sprint" xml:space="preserve"><value>、スプリントが必要</value></data>
+  <data name=", needs Sprint (ready in {0:F0} s)" xml:space="preserve"><value>、スプリントが必要 (使用可能まで {0:F0} 秒)</value></data>
+  <data name="Click the destination in the world (again here to cancel)" xml:space="preserve"><value>フィールド上で目的地をクリック (ここをもう一度押すと中止)</value></data>
+  <data name="Destination {0:F2} {1:F2} {2:F2}" xml:space="preserve"><value>目的地 {0:F2} {1:F2} {2:F2}</value></data>
+  <data name="Flag   T{0}    X {1:F2}    Z {2:F2}" xml:space="preserve"><value>旗   T{0}    X {1:F2}    Z {2:F2}</value></data>
+  <data name="Flight: {0} points, {1:F1} m, search {2:F1} ms" xml:space="preserve"><value>飛行: {0} 点、{1:F1} m、探索 {2:F1} ms</value></data>
+  <data name="Fly" xml:space="preserve"><value>飛行</value></data>
+  <data name="Local flight volume, including dive water and exit portals." xml:space="preserve"><value>現在のエリアの飛行領域です。潜水できる水域と出口ポータルを含みます。</value></data>
+  <data name="Local ground mesh and enabled ground transfers." xml:space="preserve"><value>現在のエリアの地上メッシュと有効な地上の遷移です。</value></data>
+  <data name="Move" xml:space="preserve"><value>移動</value></data>
+  <data name="No destination" xml:space="preserve"><value>目的地なし</value></data>
+  <data name="No flight path (dalamud.log has the reason)" xml:space="preserve"><value>飛行経路なし (理由は dalamud.log を参照)</value></data>
+  <data name="No player" xml:space="preserve"><value>プレイヤーなし</value></data>
+  <data name="No route: {0}" xml:space="preserve"><value>経路なし: {0}</value></data>
+  <data name="No walkable floor found under the flag." xml:space="preserve"><value>旗の下に歩行可能な床がありません。</value></data>
+  <data name="Pick destination" xml:space="preserve"><value>目的地を選択</value></data>
+  <data name="Place a flag on the map first." xml:space="preserve"><value>先に地図に旗を立ててください。</value></data>
+  <data name="Player   {0:F2}" xml:space="preserve"><value>プレイヤー   {0:F2}</value></data>
+  <data name="Refresh route" xml:space="preserve"><value>経路を更新</value></data>
+  <data name="Route: {0} points, {1:F1} m, search {2:F1} ms, {3}" xml:space="preserve"><value>経路: {0} 点、{1:F1} m、探索 {2:F1} ms、{3}</value></data>
+  <data name="Search cancelled" xml:space="preserve"><value>探索を中止しました</value></data>
+  <data name="Search failed: {0}" xml:space="preserve"><value>探索失敗: {0}</value></data>
+  <data name="Searching..." xml:space="preserve"><value>探索中…</value></data>
+  <data name="Target   {0:F2}" xml:space="preserve"><value>ターゲット   {0:F2}</value></data>
+  <data name="Use Automatic for flags in other territories." xml:space="preserve"><value>他の地域の旗には「自動」を使ってください。</value></data>
+  <data name="Use map flag" xml:space="preserve"><value>地図の旗を使う</value></data>
+  <data name="Use my position" xml:space="preserve"><value>自分の位置を使う</value></data>
+  <data name="Use target" xml:space="preserve"><value>ターゲットを使う</value></data>
+  <data name="Uses enabled travel options, including Aethernet, teleports, mounts and flight." xml:space="preserve"><value>都市内転送網、テレポ、マウント、飛行など、有効な移動手段を使います。</value></data>
+  <data name="Ward (1-30)" xml:space="preserve"><value>区 (1-30)</value></data>
+  <data name="X {0:F1}, Z {1:F1} (height on arrival)" xml:space="preserve"><value>X {0:F1}, Z {1:F1} (高さは到着時に決定)</value></data>
+  <data name="All expansions" xml:space="preserve"><value>すべての拡張</value></data>
+  <data name="All day" xml:space="preserve"><value>終日</value></data>
+  <data name="Any" xml:space="preserve"><value>不問</value></data>
+  <data name="ET {0:00}:{1:00}     {2} shown     {3} open now     {4}/{5} visited overall" xml:space="preserve"><value>ET {0:00}:{1:00}     表示 {2}     挑戦可能 {3}     訪問済み {4}/{5}</value></data>
+  <data name="Emote / Location" xml:space="preserve"><value>エモート / 場所</value></data>
+  <data name="Ends {0}:{1:00}" xml:space="preserve"><value>終了まで {0}:{1:00}</value></data>
+  <data name="In {0}:{1:00}" xml:space="preserve"><value>開始まで {0}:{1:00}</value></data>
+  <data name="Log" xml:space="preserve"><value>手帳</value></data>
+  <data name="No match in the current forecast" xml:space="preserve"><value>現在の予報では一致なし</value></data>
+  <data name="No vistas match these filters." xml:space="preserve"><value>条件に合う探検スポットはありません。</value></data>
+  <data name="No." xml:space="preserve"><value>No.</value></data>
+  <data name="Now  {0}" xml:space="preserve"><value>現在  {0}</value></data>
+  <data name="Open vistas first, ordered by closing time, then upcoming windows." xml:space="preserve"><value>挑戦可能な探検スポットを終了の早い順に表示し、その後に今後の時間帯を表示します。</value></data>
+  <data name="Real time remaining (minutes and seconds)" xml:space="preserve"><value>現実時間の残り (分と秒)</value></data>
+  <data name="Soonest first" xml:space="preserve"><value>早い順</value></data>
+  <data name="Starting {0} vistas…" xml:space="preserve"><value>{0} 件の探検スポットを開始中…</value></data>
+  <data name="Time (ET)" xml:space="preserve"><value>時刻 (ET)</value></data>
+  <data name="Time and weather requirements met" xml:space="preserve"><value>時刻と天候の条件を満たしています</value></data>
+  <data name="Unfinished" xml:space="preserve"><value>未完了</value></data>
+  <data name="Unknown" xml:space="preserve"><value>不明</value></data>
+  <data name="Unlock all shown" xml:space="preserve"><value>表示中をすべて達成</value></data>
+  <data name="Visit unfinished vistas in these results, waiting for time and weather as needed.&#10;Changing filters later won't change the list. Use Stop to cancel." xml:space="preserve"><value>この検索結果にある未完了の探検スポットを巡り、必要に応じて時刻と天候を待ちます。&#10;後で絞り込みを変えても対象は変わりません。中止するには「停止」を押します。</value></data>
+  <data name="Visited" xml:space="preserve"><value>訪問済み</value></data>
+  <data name="Vista / Zone" xml:space="preserve"><value>探検スポット / エリア</value></data>
+  <data name="Vista, zone, weather or emote" xml:space="preserve"><value>探検スポット、エリア、天候、エモート</value></data>
+  <data name="Waiting for time or weather" xml:space="preserve"><value>時刻または天候を待機中</value></data>
+  <data name="Weather {0}" xml:space="preserve"><value>天候 {0}</value></data>
+  <data name="Arrived." xml:space="preserve"><value>到着しました。</value></data>
+  <data name="Collected" xml:space="preserve"><value>取得済み</value></data>
+  <data name="Loading destinations…" xml:space="preserve"><value>目的地を読み込み中…</value></data>
+  <data name="No aether currents match these filters." xml:space="preserve"><value>条件に合う風脈はありません。</value></data>
+  <data name="Open now" xml:space="preserve"><value>現在挑戦可能</value></data>
+  <data name="Performed {0} at {1}. Log credit unconfirmed. Check the time and weather." xml:space="preserve"><value>{1}で「{0}」を実行しました。手帳への記録は未確認です。時刻と天候を確認してください。</value></data>
+  <data name="Reached a nearby point. Use Map to mark the destination and continue on foot." xml:space="preserve"><value>近くの地点に到着しました。「地図」で目的地に印を付け、徒歩で進んでください。</value></data>
+  <data name="Time or weather limited" xml:space="preserve"><value>時刻・天候の制限あり</value></data>
+  <data name="Travel cancelled." xml:space="preserve"><value>移動を中止しました。</value></data>
+  <data name="Travel to the vista, dismount and perform {0}.&#10;Does not wait for time or weather." xml:space="preserve"><value>探検スポットへ移動し、マウントから降りて「{0}」を実行します。&#10;時刻や天候は待ちません。</value></data>
+  <data name="T{0}   {1}/{2} collected" xml:space="preserve"><value>T{0}   {1}/{2} 取得済み</value></data>
+  <data name="Uncollected" xml:space="preserve"><value>未取得</value></data>
+  <data name="Uncollected only" xml:space="preserve"><value>未取得のみ</value></data>
+  <data name="Unfinished only" xml:space="preserve"><value>未完了のみ</value></data>
+  <data name="Zone, territory ID or coordinates" xml:space="preserve"><value>エリア、地域ID、座標</value></data>
+  <data name="{0} is in your sightseeing log. Performed {1}." xml:space="preserve"><value>{0}は探検手帳に記録済みです。「{1}」を実行しました。</value></data>
+  <data name="{0} shown     {1}/{2} collected overall" xml:space="preserve"><value>表示 {0}     全体の取得済み {1}/{2}</value></data>
+  <data name="    Region {0}" xml:space="preserve"><value>    区域 {0}</value></data>
+  <data name="Discovery confirmed." xml:space="preserve"><value>踏破を確認しました。</value></data>
+  <data name="Exploration stopped." xml:space="preserve"><value>探索を停止しました。</value></data>
+  <data name="Explore" xml:space="preserve"><value>探索する</value></data>
+  <data name="Exploring..." xml:space="preserve"><value>エリアを探索中…</value></data>
+  <data name="Fully explored" xml:space="preserve"><value>踏破済み</value></data>
+  <data name="Incomplete only" xml:space="preserve"><value>未踏破のみ</value></data>
+  <data name="Regions remaining" xml:space="preserve"><value>残りの区域</value></data>
+  <data name="Undiscovered areas on game map" xml:space="preserve"><value>ゲーム内地図の未踏破区域</value></data>
+  <data name="Waiting for map data and character..." xml:space="preserve"><value>地図データとキャラクターを待っています…</value></data>
+  <data name="Zone or territory ID" xml:space="preserve"><value>エリアまたは地域ID</value></data>
+  <data name="{0} / {1} field regions discovered. Select a zone to see individual regions." xml:space="preserve"><value>フィールドの区域 {0} / {1} を踏破済み。エリアを選ぶと区域ごとに表示します。</value></data>
+  <data name="Dismiss" xml:space="preserve"><value>閉じる</value></data>
+  <data name="Flight is locked in the destination zone." xml:space="preserve"><value>目的地のエリアでは飛行が未開放です。</value></data>
+  <data name="No route found." xml:space="preserve"><value>経路が見つかりません。</value></data>
+  <data name="Show on map" xml:space="preserve"><value>地図で表示</value></data>
+  <data name="This zone has unattuned aetherytes." xml:space="preserve"><value>このエリアに未交感のエーテライトがあります。</value></data>
+  <data name="Travel as close as possible" xml:space="preserve"><value>できるだけ近くまで移動</value></data>
+  <data name="Travel stopped" xml:space="preserve"><value>移動を停止しました</value></data>
+  <data name="View aether currents" xml:space="preserve"><value>風脈を見る</value></data>
+  <data name="View unlocks" xml:space="preserve"><value>開放状況を見る</value></data>
+  <data name="Fishing map" xml:space="preserve"><value>釣り場の地図</value></data>
+  <data name="{0:N0} cast-checked positions. Grey: unconfirmed spot." xml:space="preserve"><value>キャスティング確認済みの位置 {0:N0} 件。灰色は未確認の地点です。</value></data>
+  <data name="{0}&#10;Click to travel here and face the water." xml:space="preserve"><value>{0}&#10;クリックするとここへ移動し、水面を向きます。</value></data>
+  <data name="Arrived at fishing stand." xml:space="preserve"><value>釣り位置に到着しました。</value></data>
+  <data name="Checking fishing stands" xml:space="preserve"><value>釣り位置を確認中</value></data>
+  <data name="Checking fishing stands…" xml:space="preserve"><value>釣り位置を確認中…</value></data>
+  <data name="Loading fishing locations…" xml:space="preserve"><value>釣り場を読み込み中…</value></data>
+  <data name="Map marker for the water body. Travel picks a fishing stand nearby." xml:space="preserve"><value>水域の地図マーカーです。移動すると近くの釣り位置が選ばれます。</value></data>
+  <data name="No cached fishing stands for this water body. Check the mesh and fishing files in Zone management." xml:space="preserve"><value>この水域には保存済みの釣り位置がありません。エリア管理でメッシュと釣りのファイルを確認してください。</value></data>
+  <data name="No water bodies match these filters." xml:space="preserve"><value>条件に合う水域はありません。</value></data>
+  <data name="Other" xml:space="preserve"><value>その他</value></data>
+  <data name="Preparing or traveling to a fishing stand…" xml:space="preserve"><value>釣り位置を準備中または移動中…</value></data>
+  <data name="Ready for travel" xml:space="preserve"><value>移動可能</value></data>
+  <data name="Ready only" xml:space="preserve"><value>移動可能のみ</value></data>
+  <data name="Territory {0}" xml:space="preserve"><value>地域 {0}</value></data>
+  <data name="Water body, zone, territory or coordinates" xml:space="preserve"><value>水域、エリア、地域、座標</value></data>
+  <data name="{0} water bodies shown     {1} ready for travel" xml:space="preserve"><value>水域 {0} 件を表示     移動可能 {1} 件</value></data>
+  <data name="Flight occupancy slice (orange free, red blocked)" xml:space="preserve"><value>飛行の占有スライス (橙は空き、赤は障害物)</value></data>
+  <data name="Flight slice height above player" xml:space="preserve"><value>プレイヤーから飛行スライスまでの高さ</value></data>
+  <data name="Flight slice radius" xml:space="preserve"><value>飛行スライスの半径</value></data>
+  <data name="Flight slice shows one horizontal layer of the flying collision map." xml:space="preserve"><value>飛行スライスは、飛行用の当たり判定マップを水平に1層だけ表示します。</value></data>
+  <data name="Flyable volume radius" xml:space="preserve"><value>飛行可能な領域の半径</value></data>
+  <data name="Flyable voxels around player (3D)" xml:space="preserve"><value>プレイヤー周辺の飛行可能ボクセル (3D)</value></data>
+  <data name="Showing {0} of {1} nearby free voxels" xml:space="preserve"><value>近くの空きボクセルを {1} 個中 {0} 個表示</value></data>
+  <data name="{0}x{1}x{2}" xml:space="preserve"><value>{0}x{1}x{2}</value></data>
+  <data name="Ground prebuild stopped: {0} GB free on the mesh cache drive, {1} GB needed." xml:space="preserve"><value>地上の事前生成を停止しました。メッシュ保存先ドライブの空きは {0} GB、必要な容量は {1} GB です。</value></data>
+  <data name="   Local path unavailable" xml:space="preserve"><value>   ローカル経路なし</value></data>
+  <data name="Aethernet to {0}" xml:space="preserve"><value>都市内転送網で{0}へ</value></data>
+  <data name="Could not plan a route" xml:space="preserve"><value>経路を計画できませんでした</value></data>
+  <data name="Drag to move   •   Right-click to stop guidance" xml:space="preserve"><value>ドラッグで移動   •   右クリックで案内を停止</value></data>
+  <data name="Exit to {0}" xml:space="preserve"><value>出口から{0}へ</value></data>
+  <data name="Fly along the route" xml:space="preserve"><value>経路に沿って飛行</value></data>
+  <data name="Follow the route" xml:space="preserve"><value>経路に沿って移動</value></data>
+  <data name="Local path unavailable" xml:space="preserve"><value>ローカル経路なし</value></data>
+  <data name="No route to this objective was found." xml:space="preserve"><value>この目標への経路が見つかりませんでした。</value></data>
+  <data name="Objective reached" xml:space="preserve"><value>目標に到着しました</value></data>
+  <data name="Planning directions…" xml:space="preserve"><value>道順を計算中…</value></data>
+  <data name="Ride along the route" xml:space="preserve"><value>経路に沿って騎乗移動</value></data>
+  <data name="Sprint along the route" xml:space="preserve"><value>経路に沿ってスプリント</value></data>
+  <data name="Take the chocobo porter to {0}" xml:space="preserve"><value>チョコボポーターで{0}へ</value></data>
+  <data name="Take {0} to {1}" xml:space="preserve"><value>{0}を使って{1}へ</value></data>
+  <data name="Teleport to {0}" xml:space="preserve"><value>テレポで{0}へ</value></data>
+  <data name="Use Return" xml:space="preserve"><value>デジョンを使う</value></data>
+  <data name="Use the connection to {0}" xml:space="preserve"><value>転送で{0}へ</value></data>
+  <data name="Waiting for navigation…" xml:space="preserve"><value>ナビを待っています…</value></data>
+  <data name="Differences only" xml:space="preserve"><value>差分のみ</value></data>
+  <data name="Group by" xml:space="preserve"><value>グループ化</value></data>
+  <data name="Layer" xml:space="preserve"><value>レイヤー</value></data>
+  <data name="Layer group" xml:space="preserve"><value>レイヤーグループ</value></data>
+  <data name="Material" xml:space="preserve"><value>マテリアル</value></data>
+  <data name="Reset filters" xml:space="preserve"><value>絞り込みをリセット</value></data>
+  <data name="Search type, ID or layer" xml:space="preserve"><value>種類、ID、レイヤーを検索</value></data>
+  <data name="With collider" xml:space="preserve"><value>コライダーあり</value></data>
+  <data name="{0:N0} of {1:N0} objects    {2:N0} differences" xml:space="preserve"><value>オブジェクト {0:N0} / {1:N0}    差分 {2:N0}</value></data>
+  <data name="Compare with files" xml:space="preserve"><value>ファイルと比較</value></data>
+  <data name="Duty {0}    Festival state {1}    Last update {2} ms ago" xml:space="preserve"><value>コンテンツ {0}    シーズナルイベント状態 {1}    最終更新 {2} ms 前</value></data>
+  <data name="Layout files" xml:space="preserve"><value>配置ファイル</value></data>
+  <data name="Live scene" xml:space="preserve"><value>現在のシーン</value></data>
+  <data name="T{0}    Layout {1}    Filter {2:X}    {3} loaded" xml:space="preserve"><value>T{0}    配置 {1}    フィルター {2:X}    読み込み済み {3}</value></data>
+  <data name="Waiting for the active layout." xml:space="preserve"><value>現在の配置を待っています。</value></data>
+  <data name="1 step" xml:space="preserve"><value>1 ステップ</value></data>
+  <data name="Available when no route is running" xml:space="preserve"><value>経路の実行中は使えません</value></data>
+  <data name="Custom theme: click again to edit the colors" xml:space="preserve"><value>カスタムテーマ: もう一度クリックすると色を編集できます</value></data>
+  <data name="Dalamud theme: your Dalamud style and font" xml:space="preserve"><value>Dalamudテーマ: Dalamudのスタイルとフォントを使います</value></data>
+  <data name="INSPECTOR" xml:space="preserve"><value>インスペクター</value></data>
+  <data name="Knight theme" xml:space="preserve"><value>Knightテーマ</value></data>
+  <data name="Pride theme" xml:space="preserve"><value>Prideテーマ</value></data>
+  <data name="Punish theme" xml:space="preserve"><value>Punishテーマ</value></data>
+  <data name="Show or hide the inspector" xml:space="preserve"><value>インスペクターの表示切替</value></data>
+  <data name="Travel data" xml:space="preserve"><value>移動データ</value></data>
+  <data name="{0}&#10;Step {1} of {2} · {3}" xml:space="preserve"><value>{0}&#10;手順 {1} / {2} · {3}</value></data>
+  <data name="Cached terrain may differ from the live zone." xml:space="preserve"><value>保存済みの地形は現在のエリアと異なる場合があります。</value></data>
+  <data name="Calculated on the current mesh." xml:space="preserve"><value>現在のメッシュで計算しました。</value></data>
+  <data name="Dashed lines connect planned stops." xml:space="preserve"><value>破線は予定の経由地をつなぎます。</value></data>
+  <data name="Leg {0}   {1}   {2}   ~{3:F0} s&#10;{4}" xml:space="preserve"><value>区間 {0}   {1}   {2}   ~{3:F0} s&#10;{4}</value></data>
+  <data name="No continuous walk in the cached mesh." xml:space="preserve"><value>保存済みのメッシュには連続した徒歩経路がありません。</value></data>
+  <data name="Select ward {0}. Arrival estimated from district data." xml:space="preserve"><value>第{0}区を選択。到着地点は居住区のデータからの推定です。</value></data>
+  <data name="T{0} to T{1}" xml:space="preserve"><value>T{0} → T{1}</value></data>
+  <data name="Waypoint {0} / {1}   {2:F0} y along route" xml:space="preserve"><value>経由地点 {0} / {1}   経路沿い {2:F0} m</value></data>
+  <data name="{0:F0} y along path" xml:space="preserve"><value>経路沿い {0:F0} m</value></data>
+  <data name="{0:F0} y direct" xml:space="preserve"><value>直線 {0:F0} m</value></data>
+  <data name="MTR   LEGEND" xml:space="preserve"><value>MTR   凡例</value></data>
+  <data name="&#10;Checking route..." xml:space="preserve"><value>&#10;経路をチェック中…</value></data>
+  <data name="&#10;Elevation {0:F1}   {1}" xml:space="preserve"><value>&#10;標高 {0:F1}   {1}</value></data>
+  <data name="&#10;Flight available" xml:space="preserve"><value>&#10;飛行可能</value></data>
+  <data name="&#10;Flight unavailable" xml:space="preserve"><value>&#10;飛行不可</value></data>
+  <data name="&#10;Hold Shift to check a route to the closest floor." xml:space="preserve"><value>&#10;Shift を押し続けると、最寄りの床への経路をチェックします。</value></data>
+  <data name="   Dive area" xml:space="preserve"><value>   潜水エリア</value></data>
+  <data name="   Landing unknown" xml:space="preserve"><value>   着地可否不明</value></data>
+  <data name="   Landing valid" xml:space="preserve"><value>   着地可能</value></data>
+  <data name="   No landing" xml:space="preserve"><value>   着地不可</value></data>
+  <data name="Disconnected on ground" xml:space="preserve"><value>地上で分断</value></data>
+  <data name="Flight route   {0:F0} y" xml:space="preserve"><value>飛行経路   {0:F0} m</value></data>
+  <data name="Ground connectivity at cursor" xml:space="preserve"><value>カーソル位置の地上の接続</value></data>
+  <data name="Ground route   {0:F0} y" xml:space="preserve"><value>地上経路   {0:F0} m</value></data>
+  <data name="No complete route found." xml:space="preserve"><value>完全な経路が見つかりません。</value></data>
+  <data name="No ground at cursor. Colors sample the floor closest to your elevation." xml:space="preserve"><value>カーソル位置に地上がありません。色は自分の標高に最も近い床を示します。</value></data>
+  <data name="Reachability needs a complete ground mesh." xml:space="preserve"><value>到達範囲の表示には完全な地上メッシュが必要です。</value></data>
+  <data name="Stand on the ground to inspect connectivity." xml:space="preserve"><value>接続を調べるには地上に立ってください。</value></data>
+  <data name="Via transfer" xml:space="preserve"><value>遷移経由</value></data>
+  <data name="Walk" xml:space="preserve"><value>徒歩</value></data>
+  <data name="Already at destination." xml:space="preserve"><value>すでに目的地にいます。</value></data>
+  <data name="Automatic planner found no route with current unlocks and settings." xml:space="preserve"><value>現在の開放状況と設定では、自動経路が見つかりませんでした。</value></data>
+  <data name="Automatic route found with {0} legs." xml:space="preserve"><value>{0} 区間の自動経路が見つかりました。</value></data>
+  <data name="Cached floor only. Collision materials and local connectivity require the live zone." xml:space="preserve"><value>保存済みの床のみです。当たり判定の材質と周辺の接続を調べるには、そのエリアにいる必要があります。</value></data>
+  <data name="Check cancelled." xml:space="preserve"><value>チェックを中止しました。</value></data>
+  <data name="Check routes" xml:space="preserve"><value>経路をチェック</value></data>
+  <data name="Checking routes..." xml:space="preserve"><value>経路をチェック中…</value></data>
+  <data name="Collision and walking connectivity reflect the loaded ward. The automatic route includes the ward change." xml:space="preserve"><value>当たり判定と徒歩の接続は、読み込み済みの区のものです。自動経路には区の移動も含まれます。</value></data>
+  <data name="Collision changed here. The ground mesh may be stale." xml:space="preserve"><value>ここの当たり判定が変わりました。地上メッシュが古い可能性があります。</value></data>
+  <data name="Connected by walking links." xml:space="preserve"><value>徒歩でつながっています。</value></data>
+  <data name="Ground rejected. {0}" xml:space="preserve"><value>地上は不可。{0}</value></data>
+  <data name="Ground route {0:F1} y, {1} points." xml:space="preserve"><value>地上経路 {0:F1} m、{1} 点。</value></data>
+  <data name="Inside area with {0:F0} y penalty" xml:space="preserve"><value>ペナルティ {0:F0} m のエリア内</value></data>
+  <data name="Inside blocked area" xml:space="preserve"><value>通行禁止エリア内</value></data>
+  <data name="Mesh changed. Check again." xml:space="preserve"><value>メッシュが変わりました。もう一度チェックしてください。</value></data>
+  <data name="Navigation diagnostics" xml:space="preserve"><value>ナビ診断</value></data>
+  <data name="No floor resolved. The mesh may be missing, incomplete or outside the selected position." xml:space="preserve"><value>床を特定できません。メッシュがないか不完全、または選択位置が範囲外の可能性があります。</value></data>
+  <data name="No supporting collision triangle resolved." xml:space="preserve"><value>支えとなる当たり判定の三角形を特定できません。</value></data>
+  <data name="No walkable polygon at this X/Z." xml:space="preserve"><value>この X/Z に歩行可能なポリゴンがありません。</value></data>
+  <data name="No walking link. A transfer or flight may be needed." xml:space="preserve"><value>徒歩ではつながっていません。遷移か飛行が必要な可能性があります。</value></data>
+  <data name="Polygon {0:X}    Mesh tiles {1}/{2}" xml:space="preserve"><value>ポリゴン {0:X}    メッシュタイル {1}/{2}</value></data>
+  <data name="Surface material 0x{0:X}   {1}" xml:space="preserve"><value>表面マテリアル 0x{0:X}   {1}</value></data>
+  <data name="Walking components {0} → {1}. " xml:space="preserve"><value>徒歩の連結成分 {0} → {1}。 </value></data>
+  <data name="Action" xml:space="preserve"><value>操作</value></data>
+  <data name="After the first stop, remote legs estimate cached walks. Travel replans at each stop." xml:space="preserve"><value>最初の経由地より先の離れた区間は、保存済みの徒歩経路から推定します。移動中は経由地ごとに再計画します。</value></data>
+  <data name="Append a stop" xml:space="preserve"><value>経由地を追加</value></data>
+  <data name="Behaviour" xml:space="preserve"><value>動作</value></data>
+  <data name="Change the stop order" xml:space="preserve"><value>経由地の順序を変更</value></data>
+  <data name="Clear stops" xml:space="preserve"><value>経由地をクリア</value></data>
+  <data name="Click a stop" xml:space="preserve"><value>経由地をクリック</value></data>
+  <data name="Click a stop in the list" xml:space="preserve"><value>一覧の経由地をクリック</value></data>
+  <data name="Controls" xml:space="preserve"><value>操作方法</value></data>
+  <data name="Double-click empty space" xml:space="preserve"><value>何もない場所をダブルクリック</value></data>
+  <data name="Drag a list row or use the arrows" xml:space="preserve"><value>一覧の行をドラッグ、または矢印を使用</value></data>
+  <data name="Drag a route segment" xml:space="preserve"><value>経路の線をドラッグ</value></data>
+  <data name="Drag a stop" xml:space="preserve"><value>経由地をドラッグ</value></data>
+  <data name="Drag empty space" xml:space="preserve"><value>何もない場所をドラッグ</value></data>
+  <data name="Edit route" xml:space="preserve"><value>経路を編集</value></data>
+  <data name="Insert a stop" xml:space="preserve"><value>経由地を挿入</value></data>
+  <data name="Mouse wheel" xml:space="preserve"><value>マウスホイール</value></data>
+  <data name="Move it" xml:space="preserve"><value>経由地を動かす</value></data>
+  <data name="Move stop {0} to this position" xml:space="preserve"><value>経由地 {0} をこの位置へ移動</value></data>
+  <data name="No walkable floor at this stop." xml:space="preserve"><value>この経由地に歩行可能な床がありません。</value></data>
+  <data name="Pan the map" xml:space="preserve"><value>地図を動かす</value></data>
+  <data name="Remove it" xml:space="preserve"><value>経由地を削除</value></data>
+  <data name="Right-click a stop" xml:space="preserve"><value>経由地を右クリック</value></data>
+  <data name="Select and center it" xml:space="preserve"><value>選択して中央に表示</value></data>
+  <data name="Select and highlight it" xml:space="preserve"><value>選択して強調表示</value></data>
+  <data name="Travel includes {0} intermediate stops." xml:space="preserve"><value>途中の経由地 {0} か所を含めて移動します。</value></data>
+  <data name="Zoom the map" xml:space="preserve"><value>地図を拡大・縮小</value></data>
+  <data name="Elevation" xml:space="preserve"><value>標高</value></data>
+  <data name="No walkable floor near the clicked point." xml:space="preserve"><value>クリックした地点の近くに歩行可能な床がありません。</value></data>
+  <data name="Resolve elevation on arrival" xml:space="preserve"><value>標高は到着時に決定</value></data>
+  <data name="The ground mesh for this map is unavailable." xml:space="preserve"><value>この地図の地上メッシュは利用できません。</value></data>
+  <data name="Ward 1–30" xml:space="preserve"><value>区 1–30</value></data>
+  <data name="[MTR] Navigation is busy. Stop the current route or wait for the preview." xml:space="preserve"><value>[MTR] ナビは使用中です。現在の経路を停止するか、プレビューの完了をお待ちください。</value></data>
+  <data name="[MTR] Saved to address book." xml:space="preserve"><value>[MTR] アドレス帳に保存しました。</value></data>
+  <data name="[MTR] Saving an address needs a ground height. Open this zone and build its ground mesh first." xml:space="preserve"><value>[MTR] アドレスの保存には地面の高さが必要です。先にこのエリアを開き、地上メッシュを生成してください。</value></data>
+  <data name="Add circle at X/Z" xml:space="preserve"><value>X/Z に円を追加</value></data>
+  <data name="Alt + left-click to save an address" xml:space="preserve"><value>Alt + 左クリックでアドレスを保存</value></data>
+  <data name="Area added." xml:space="preserve"><value>回避エリアを追加しました。</value></data>
+  <data name="Area removed." xml:space="preserve"><value>回避エリアを削除しました。</value></data>
+  <data name="Avoidance areas" xml:space="preserve"><value>回避エリア</value></data>
+  <data name="Block crossing" xml:space="preserve"><value>通過を禁止</value></data>
+  <data name="Blocked" xml:space="preserve"><value>通行禁止</value></data>
+  <data name="Cancel drawing" xml:space="preserve"><value>描画を中止</value></data>
+  <data name="Cancel placement" xml:space="preserve"><value>配置を中止</value></data>
+  <data name="Center X" xml:space="preserve"><value>中心 X</value></data>
+  <data name="Center Z" xml:space="preserve"><value>中心 Z</value></data>
+  <data name="Choose at least three corners." xml:space="preserve"><value>頂点を3つ以上選んでください。</value></data>
+  <data name="Circle r={0:F1}" xml:space="preserve"><value>円 r={0:F1}</value></data>
+  <data name="Click corners in order around a convex shape. {0} selected." xml:space="preserve"><value>凸形になるように頂点を順にクリックします。{0} 個選択済み。</value></data>
+  <data name="Click the center or corners on the game map. Your destination stays selected." xml:space="preserve"><value>ゲーム内地図で中心または頂点をクリックします。目的地の選択はそのままです。</value></data>
+  <data name="Click the first corner to close the polygon. Press Esc to cancel." xml:space="preserve"><value>最初の頂点をクリックすると多角形が閉じます。Esc で中止します。</value></data>
+  <data name="Click to close the polygon" xml:space="preserve"><value>クリックで多角形を閉じる</value></data>
+  <data name="Copy IPC destination" xml:space="preserve"><value>IPC用の目的地をコピー</value></data>
+  <data name="Copy coordinates" xml:space="preserve"><value>座標をコピー</value></data>
+  <data name="Ctrl + Shift + left-click to inspect" xml:space="preserve"><value>Ctrl + Shift + 左クリックで調べる</value></data>
+  <data name="Ctrl + left-click to travel" xml:space="preserve"><value>Ctrl + 左クリックで移動</value></data>
+  <data name="Draw polygon" xml:space="preserve"><value>多角形を描く</value></data>
+  <data name="Drawing cancelled." xml:space="preserve"><value>描画を中止しました。</value></data>
+  <data name="Elevations from cached ground mesh" xml:space="preserve"><value>保存済み地上メッシュの標高</value></data>
+  <data name="Enter exact world coordinates" xml:space="preserve"><value>正確なワールド座標を入力</value></data>
+  <data name="Finish polygon" xml:space="preserve"><value>多角形を完成</value></data>
+  <data name="Ground elevation" xml:space="preserve"><value>地面の標高</value></data>
+  <data name="Guide to selected quest with MTR" xml:space="preserve"><value>選択中のクエストへMTRで案内</value></data>
+  <data name="Horizontal distance {0:F0} y" xml:space="preserve"><value>水平距離 {0:F0} m</value></data>
+  <data name="Inspect a point or draw avoidance areas." xml:space="preserve"><value>地点を調べるか、回避エリアを描きます。</value></data>
+  <data name="Landing restricted" xml:space="preserve"><value>着地制限あり</value></data>
+  <data name="Landing supported" xml:space="preserve"><value>着地可能</value></data>
+  <data name="Landing unknown" xml:space="preserve"><value>着地可否不明</value></data>
+  <data name="Left-click the center on the game map to place the circle." xml:space="preserve"><value>ゲーム内地図で中心を左クリックすると円を配置します。</value></data>
+  <data name="Left-click to place circle   X {0:F1} Z {1:F1}   Radius {2:F1}" xml:space="preserve"><value>左クリックで円を配置   X {0:F1} Z {1:F1}   半径 {2:F1}</value></data>
+  <data name="MTR   {0}   {1}&#10;Left-click to select this position" xml:space="preserve"><value>MTR   {0}   {1}&#10;左クリックでこの位置を選択</value></data>
+  <data name="MTR to current flag ({0})" xml:space="preserve"><value>MTRで現在の旗へ ({0})</value></data>
+  <data name="MTR to ward {0}, plot {1}" xml:space="preserve"><value>MTRで第{0}区 {1}番地へ</value></data>
+  <data name="Map inspector" xml:space="preserve"><value>地図インスペクター</value></data>
+  <data name="Map shortcuts" xml:space="preserve"><value>地図のショートカット</value></data>
+  <data name="Menus" xml:space="preserve"><value>メニュー</value></data>
+  <data name="Nearest aetheryte   {0}" xml:space="preserve"><value>最寄りのエーテライト   {0}</value></data>
+  <data name="No avoidance areas." xml:space="preserve"><value>回避エリアはありません。</value></data>
+  <data name="Open the map inspector with Ctrl + Shift + left-click. Choose Place circle, then click its center on the map." xml:space="preserve"><value>Ctrl + Shift + 左クリックで地図インスペクターを開きます。「円を配置」を選び、地図で中心をクリックしてください。</value></data>
+  <data name="Penalty (yalms)" xml:space="preserve"><value>ペナルティ (m)</value></data>
+  <data name="Persistent" xml:space="preserve"><value>次回以降も保持</value></data>
+  <data name="Place circle" xml:space="preserve"><value>円を配置</value></data>
+  <data name="Plugin" xml:space="preserve"><value>プラグイン</value></data>
+  <data name="Polygon" xml:space="preserve"><value>多角形</value></data>
+  <data name="Radius" xml:space="preserve"><value>半径</value></data>
+  <data name="Reading cached ground elevations..." xml:space="preserve"><value>保存済みの地面の標高を読み込み中…</value></data>
+  <data name="Right-click a map link, then Integrations, then Travel with MTR or Inspect with MTR. This uses the linked position directly." xml:space="preserve"><value>地図リンクを右クリックし、「Integrations」から「MTRで移動」または「MTRで調べる」を選びます。リンクの位置をそのまま使います。</value></data>
+  <data name="Right-click a nearby target, an aetheryte in Teleport or a selected journal quest. Native chat and map menus use the current flag when available." xml:space="preserve"><value>近くのターゲット、テレポのエーテライト、ジャーナルで選択中のクエストを右クリックします。ゲーム標準のチャットと地図のメニューは、旗があればその位置を使います。</value></data>
+  <data name="Save address" xml:space="preserve"><value>アドレスを保存</value></data>
+  <data name="Saved to address book." xml:space="preserve"><value>アドレス帳に保存しました。</value></data>
+  <data name="Select a ward from 1 to 30." xml:space="preserve"><value>区を 1-30 から選んでください。</value></data>
+  <data name="Shift + left-click to preview" xml:space="preserve"><value>Shift + 左クリックでプレビュー</value></data>
+  <data name="Travel and preview ask for an elevation when there are multiple floors. Ctrl + Shift opens the inspector. Ctrl + right-click places a game flag." xml:space="preserve"><value>床が複数ある場合、移動とプレビューの前に標高を選びます。Ctrl + Shift でインスペクターを開きます。Ctrl + 右クリックでゲームの旗を立てます。</value></data>
+  <data name="Travel to aetheryte with MTR" xml:space="preserve"><value>MTRでエーテライトへ移動</value></data>
+  <data name="Travel with MTR" xml:space="preserve"><value>MTRで移動</value></data>
+  <data name="Travel with MTR in ChatTwo" xml:space="preserve"><value>ChatTwoに「MTRで移動」を表示</value></data>
+  <data name="Travel with MTR in game menus" xml:space="preserve"><value>ゲームのメニューに「MTRで移動」を表示</value></data>
+  <data name="Undo corner" xml:space="preserve"><value>頂点を1つ戻す</value></data>
+  <data name="Ward" xml:space="preserve"><value>区</value></data>
+  <data name="World {0:F2}, {1:F2}, {2:F2}" xml:space="preserve"><value>ワールド座標 {0:F2}, {1:F2}, {2:F2}</value></data>
+  <data name="X {0:F2}, Z {1:F2}   Ground height unresolved. Travel checks the floor on arrival." xml:space="preserve"><value>X {0:F2}, Z {1:F2}   地面の高さは未確定です。到着時に床を確認します。</value></data>
+  <data name="on the game map" xml:space="preserve"><value>ゲーム内地図</value></data>
+  <data name="{0}   T{1}   Map {2}&#10;{3}   X {4:F2}, Z {5:F2}{6}&#10;Left-click for elevations and travel options" xml:space="preserve"><value>{0}   T{1}   地図 {2}&#10;{3}   X {4:F2}, Z {5:F2}{6}&#10;左クリックで標高と移動方法を表示</value></data>
+  <data name="{0}   T{1}   Map {2}   {3}" xml:space="preserve"><value>{0}   T{1}   地図 {2}   {3}</value></data>
+  <data name="Address name" xml:space="preserve"><value>アドレス名</value></data>
+  <data name="Copied {0} address(es)." xml:space="preserve"><value>アドレスを {0} 件コピーしました。</value></data>
+  <data name="Copy an MTR address export before importing." xml:space="preserve"><value>先にMTRのアドレスのエクスポートデータをコピーしてください。</value></data>
+  <data name="Export to clipboard" xml:space="preserve"><value>クリップボードにエクスポート</value></data>
+  <data name="Go" xml:space="preserve"><value>移動</value></data>
+  <data name="Import from clipboard" xml:space="preserve"><value>クリップボードからインポート</value></data>
+  <data name="Imported {0} address(es)." xml:space="preserve"><value>アドレスを {0} 件インポートしました。</value></data>
+  <data name="No address IDs are available for this import." xml:space="preserve"><value>このインポートに使えるアドレスIDがありません。</value></data>
+  <data name="No new addresses to import." xml:space="preserve"><value>新しくインポートするアドレスはありません。</value></data>
+  <data name="Save an address" xml:space="preserve"><value>アドレスを保存</value></data>
+  <data name="Save current position" xml:space="preserve"><value>現在地を保存</value></data>
+  <data name="The clipboard does not contain a valid MTR address export." xml:space="preserve"><value>クリップボードに有効なMTRのアドレスデータがありません。</value></data>
+  <data name="The current housing ward is unavailable." xml:space="preserve"><value>現在の区の情報を取得できません。</value></data>
+  <data name="Use /mtr address &lt;number&gt; to travel to a saved address." xml:space="preserve"><value>/mtr address &lt;番号&gt; で保存したアドレスへ移動します。</value></data>
+  <data name="{0}, ward {1}" xml:space="preserve"><value>{0} 第{1}区</value></data>
+  <data name="[{0}] Failed to find path" xml:space="preserve"><value>[{0}] 経路が見つかりませんでした</value></data>
+  <data name=" / blocked ray" xml:space="preserve"><value> / レイは遮断</value></data>
+  <data name=" / clear ray" xml:space="preserve"><value> / レイは通過</value></data>
+  <data name=" / player outside free space" xml:space="preserve"><value> / プレイヤーは空き領域の外</value></data>
+  <data name="Clear probe" xml:space="preserve"><value>プローブをクリア</value></data>
+  <data name="Flight probe" xml:space="preserve"><value>飛行プローブ</value></data>
+  <data name="Free voxel" xml:space="preserve"><value>空きボクセル</value></data>
+  <data name="Ground below probe    {0:F2}" xml:space="preserve"><value>プローブ下の地面    {0:F2}</value></data>
+  <data name="Height above surface" xml:space="preserve"><value>面からの高さ</value></data>
+  <data name="No flight volume loaded for this territory." xml:space="preserve"><value>この地域の飛行領域は読み込まれていません。</value></data>
+  <data name="No landing floor found." xml:space="preserve"><value>着地できる床が見つかりません。</value></data>
+  <data name="Occupied voxel" xml:space="preserve"><value>占有ボクセル</value></data>
+  <data name="Outside flight volume" xml:space="preserve"><value>飛行領域の外</value></data>
+  <data name="Pick surface" xml:space="preserve"><value>面を選択</value></data>
+  <data name="Retest from player" xml:space="preserve"><value>プレイヤーから再検査</value></data>
+  <data name="Use player position" xml:space="preserve"><value>プレイヤーの位置を使う</value></data>
+  <data name="Use raycasts for flight routing" xml:space="preserve"><value>飛行経路の計算にレイキャストを使う</value></data>
+  <data name="{0}    Voxel {1:X}    {2:F2}" xml:space="preserve"><value>{0}    ボクセル {1:X}    {2:F2}</value></data>
+  <data name="[MTR] Navigation stopped because the route crosses a new exclusion." xml:space="preserve"><value>[MTR] 経路が新しい通行禁止エリアを横切るため、ナビを停止しました。</value></data>
+  <data name="[MappingTheRealm] Stop the current route before choosing a fishing stand." xml:space="preserve"><value>[MappingTheRealm] 釣り位置を選ぶ前に現在の経路を停止してください。</value></data>
+  <data name="[MappingTheRealm] The ground mesh is still loading." xml:space="preserve"><value>[MappingTheRealm] 地上メッシュを読み込み中です。</value></data>
+  <data name="Always draw the game's collision." xml:space="preserve"><value>ゲームの当たり判定を常に描画します。</value></data>
+  <data name="Balanced and Gentle round ground and flight turns where there is room, ease ground arrivals and slow camera turns when alignment is on. Jump approaches and precise arrivals stay unchanged." xml:space="preserve"><value>「バランス」と「なめらか」は、余裕のある場所で地上と飛行の曲がり角を丸め、地上での到着を緩やかにします。カメラ追従がオンならカメラの回転も緩やかになります。ジャンプ前の移動と精密な到着は変わりません。</value></data>
+  <data name="Build missing or outdated data on zone entry. When off, use /mtr reload to build it manually." xml:space="preserve"><value>エリアに入ったとき、不足しているデータや古いデータを生成します。オフの場合は /mtr reload で手動で生成します。</value></data>
+  <data name="Camera height" xml:space="preserve"><value>カメラの高さ</value></data>
+  <data name="Cancel the current path when you move the character yourself." xml:space="preserve"><value>自分でキャラクターを動かすと、現在の経路を中止します。</value></data>
+  <data name="Dev" xml:space="preserve"><value>開発用</value></data>
+  <data name="Experimental" xml:space="preserve"><value>試験機能</value></data>
+  <data name="Find a new path after being stuck." xml:space="preserve"><value>動けなくなった後に新しい経路を探します。</value></data>
+  <data name="For development. A blocking, compacting full GC of the Dalamud heap after each zone build and prebuild; the game pauses briefly. Without it .NET keeps the freed memory committed." xml:space="preserve"><value>開発用です。エリアの生成と事前生成のたびに、Dalamudのヒープでブロッキングの圧縮フルGCを実行します。その間ゲームが一瞬止まります。オフの場合、.NETは解放済みのメモリをコミットしたまま保持します。</value></data>
+  <data name="Green = walking, orange = transfer, red = disconnected on ground, cyan = dive area. Hold Shift over a floor to check a route." xml:space="preserve"><value>緑 = 徒歩、橙 = 遷移、赤 = 地上で分断、シアン = 潜水エリア。床の上で Shift を押し続けると経路をチェックします。</value></data>
+  <data name="How long you can stay under the stuck tolerance before pathing stops." xml:space="preserve"><value>停滞判定の速度を下回ってから移動を停止するまでの時間です。</value></data>
+  <data name="Load saved navigation data when changing zones. Turn off to load manually with /mtr reload." xml:space="preserve"><value>エリア移動時に保存済みのナビデータを読み込みます。オフの場合は /mtr reload で手動で読み込みます。</value></data>
+  <data name="Movement style. Balanced and Gentle round turns where there is room and ease arrivals." xml:space="preserve"><value>移動のスタイルです。「バランス」と「なめらか」は、余裕のある場所で曲がり角を丸め、到着を緩やかにします。</value></data>
+  <data name="No depth cap outside combat. Combat limits drops to 9 m. Off sets a manual cap." xml:space="preserve"><value>戦闘外では落下距離に上限がありません。戦闘中は 9 m までです。オフにすると上限を手動で設定できます。</value></data>
+  <data name="Off builds walking geometry only." xml:space="preserve"><value>オフにすると徒歩用の地形のみ生成します。</value></data>
+  <data name="Off builds walking geometry only. Jump routes, drops, jump recovery and /mtr jumpto are then unavailable." xml:space="preserve"><value>オフにすると徒歩用の地形のみ生成します。ジャンプ経路、飛び降り、ジャンプでの復帰、/mtr jumpto は使えなくなります。</value></data>
+  <data name="Quiet uses one core per build at the lowest priority. Builds take much longer, especially in large zones. Balanced uses half the logical processors, and a quarter for jumps. Fast uses all but one. Custom uses your number for everything. Ground and flight builds can overlap, each with its own cores. Applies to the next build." xml:space="preserve"><value>静音は生成ごとに1コアを最低優先度で使います。広いエリアでは特に時間がかかります。バランスは論理CPU数の半分、ジャンプに4分の1を使います。高速は1つを残してすべて使います。カスタムは指定した数をすべてに使います。地上と飛行の生成は同時に進むことがあり、それぞれ別にコアを使います。次の生成から適用されます。</value></data>
+  <data name="Randomness" xml:space="preserve"><value>ランダム性</value></data>
+  <data name="Run ground and flight builds at the lowest thread priority." xml:space="preserve"><value>地上と飛行の生成を最低のスレッド優先度で実行します。</value></data>
+  <data name="Stuck timeout" xml:space="preserve"><value>停滞判定の時間</value></data>
+  <data name="Stuck tolerance" xml:space="preserve"><value>停滞判定の速度</value></data>
+  <data name="The distance per second below which you count as stuck." xml:space="preserve"><value>1秒あたりの移動距離がこの値を下回ると、動けない状態とみなします。</value></data>
+  <data name="Verified drops have no depth cap outside combat and may leave you at 1 HP. Combat limits drops to 9 m. Off sets a manual cap." xml:space="preserve"><value>戦闘外では確認済みの落下に高さの上限がなく、残りHPが1になることがあります。戦闘中は 9 m までです。オフにすると上限を手動で設定できます。</value></data>
+  <data name="Walking routes use the ground mesh. Off, this zone has none." xml:space="preserve"><value>徒歩経路には地上メッシュを使います。オフにすると、このエリアの地上メッシュは使われません。</value></data>
+  <data name="Without it, this zone has no walking routes." xml:space="preserve"><value>オフにすると、このエリアでは徒歩経路を使えません。</value></data>
+  <data name="&#10;Click to select" xml:space="preserve"><value>&#10;クリックで選択</value></data>
+  <data name="&#10;Level {0}" xml:space="preserve"><value>&#10;レベル {0}</value></data>
+  <data name="&#10;{0} / {1}   Click to cycle destinations" xml:space="preserve"><value>&#10;{0} / {1}   クリックで行き先を切り替え</value></data>
+  <data name=" and " xml:space="preserve"><value> と </value></data>
+  <data name=" or " xml:space="preserve"><value> または </value></data>
+  <data name="Aethernet access" xml:space="preserve"><value>都市内転送網の利用</value></data>
+  <data name="Available" xml:space="preserve"><value>利用可能</value></data>
+  <data name="Available only" xml:space="preserve"><value>利用可能のみ</value></data>
+  <data name="Browse destination" xml:space="preserve"><value>行き先を見る</value></data>
+  <data name="Chocobo porter" xml:space="preserve"><value>チョコボポーター</value></data>
+  <data name="Drag to pan" xml:space="preserve"><value>ドラッグで表示位置を移動</value></data>
+  <data name="Event passage" xml:space="preserve"><value>イベント通路</value></data>
+  <data name="Filter connections by name, destination or travel method" xml:space="preserve"><value>名前、行き先、移動手段で接続を絞り込み</value></data>
+  <data name="Floor" xml:space="preserve"><value>階層</value></data>
+  <data name="From" xml:space="preserve"><value>出発地</value></data>
+  <data name="Map {0}" xml:space="preserve"><value>地図 {0}</value></data>
+  <data name="Moon travel" xml:space="preserve"><value>月への移動</value></data>
+  <data name="No indexed connections for this selection." xml:space="preserve"><value>この選択に該当する接続はありません。</value></data>
+  <data name="Porter access" xml:space="preserve"><value>チョコボポーターの利用</value></data>
+  <data name="Quest {0}" xml:space="preserve"><value>クエスト {0}</value></data>
+  <data name="Reading transport network..." xml:space="preserve"><value>交通網を読み込み中…</value></data>
+  <data name="Requirements met" xml:space="preserve"><value>条件を満たしています</value></data>
+  <data name="Scroll to zoom" xml:space="preserve"><value>スクロールで拡大・縮小</value></data>
+  <data name="Thin rings mark stops with an unknown floor." xml:space="preserve"><value>細い輪は階層が不明な地点を示します。</value></data>
+  <data name="Travel to departure" xml:space="preserve"><value>出発地点へ移動</value></data>
+  <data name="Unavailable" xml:space="preserve"><value>利用不可</value></data>
+  <data name="You" xml:space="preserve"><value>自分</value></data>
+  <data name="Zone exit" xml:space="preserve"><value>エリア出口</value></data>
+  <data name="  Previous quest   {0} ({1})" xml:space="preserve"><value>  前のクエスト   {0} ({1})</value></data>
+  <data name="Active · sequence {0}" xml:space="preserve"><value>進行中 · シーケンス {0}</value></data>
+  <data name="Approach NPC" xml:space="preserve"><value>NPCに近づく</value></data>
+  <data name="Completed" xml:space="preserve"><value>完了済み</value></data>
+  <data name="Copy ID" xml:space="preserve"><value>IDをコピー</value></data>
+  <data name="Loaded but untargetable" xml:space="preserve"><value>読み込み済み、ターゲット不可</value></data>
+  <data name="NPC name" xml:space="preserve"><value>NPC名</value></data>
+  <data name="NPC name, ID or quest" xml:space="preserve"><value>NPC名、ID、クエスト</value></data>
+  <data name="No NPC placements indexed for this zone." xml:space="preserve"><value>このエリアに登録されたNPCの配置はありません。</value></data>
+  <data name="No indexed quest links." xml:space="preserve"><value>関連するクエストは登録されていません。</value></data>
+  <data name="No loaded match within 10 yalms of this placement" xml:space="preserve"><value>この配置から 10 m 以内に、読み込み済みの該当NPCがいません</value></data>
+  <data name="No matching NPCs." xml:space="preserve"><value>該当するNPCはいません。</value></data>
+  <data name="Not active" xml:space="preserve"><value>進行中でない</value></data>
+  <data name="Quest links describe possible appearances. Only the live game confirms targetability." xml:space="preserve"><value>クエストの関連付けは、出現する可能性を示すものです。ターゲットできるかどうかはゲーム内でのみ確認できます。</value></data>
+  <data name="Reading NPC placements and quest links..." xml:space="preserve"><value>NPCの配置とクエストの関連付けを読み込み中…</value></data>
+  <data name="Targetable · In interaction range" xml:space="preserve"><value>ターゲット可能 · インタラクト範囲内</value></data>
+  <data name="Targetable · Out of interaction range" xml:space="preserve"><value>ターゲット可能 · インタラクト範囲外</value></data>
+  <data name="Targetable · Range unknown" xml:space="preserve"><value>ターゲット可能 · 範囲不明</value></data>
+  <data name="Visible actor sequences   {0}" xml:space="preserve"><value>表示されるアクターのシーケンス   {0}</value></data>
+  <data name="Zone name or territory ID" xml:space="preserve"><value>エリア名または地域ID</value></data>
+  <data name="{0} placements   Page {1} of {2}" xml:space="preserve"><value>配置 {0} 件   ページ {1} / {2}</value></data>
+  <data name="+ Planner " xml:space="preserve"><value>+ 経路計画 </value></data>
+  <data name="Adds a destination 15 yalms below the ground in every zone, as a caller with a wrong position would send. Such routes can take several seconds each." xml:space="preserve"><value>各エリアに、地面の 15 m 下の目的地も追加します。呼び出し元が誤った位置を送る場合を再現するもので、1経路に数秒かかることがあります。</value></data>
+  <data name="Bad positions" xml:space="preserve"><value>不正な位置</value></data>
+  <data name="Baseline   {0}/{1} passed   {2:F2} ms median" xml:space="preserve"><value>基準   {0}/{1} 成功   中央値 {2:F2} ms</value></data>
+  <data name="Baseline {0:g}   T{1}   {2:F1}   {3} workers" xml:space="preserve"><value>基準 {0:g}   T{1}   {2:F1}   {3} ワーカー</value></data>
+  <data name="Benchmark cancelled." xml:space="preserve"><value>ベンチマークを中止しました。</value></data>
+  <data name="Checking walking destinations on the current mesh..." xml:space="preserve"><value>現在のメッシュで徒歩の目的地を確認中…</value></data>
+  <data name="Could not save the latest benchmark. {0}" xml:space="preserve"><value>最新のベンチマークを保存できませんでした。{0}</value></data>
+  <data name="Generate suite" xml:space="preserve"><value>テスト一式を生成</value></data>
+  <data name="Generated from available connections, vistas, loaded fishing stands and visible NPCs. Automatic routes choose their own travel modes." xml:space="preserve"><value>利用可能な接続、探検スポット、読み込み済みの釣り位置、見えているNPCから生成しました。自動経路では移動手段も自動で選ばれます。</value></data>
+  <data name="Ground checks omitted. Generate again when the ground mesh is ready." xml:space="preserve"><value>地上の確認を省略しました。地上メッシュの準備ができたら、もう一度生成してください。</value></data>
+  <data name="Idle {0:F1} ms    measured {1:F1} ms ({2:F0} FPS)    P95 {3:F1} ms" xml:space="preserve"><value>待機 {0:F1} ms    計測 {1:F1} ms ({2:F0} FPS)    P95 {3:F1} ms</value></data>
+  <data name="Last run {0:g}   {1} workers   {2:F1}" xml:space="preserve"><value>前回の実行 {0:g}   {1} ワーカー   {2:F1}</value></data>
+  <data name="Load baseline cases" xml:space="preserve"><value>基準のケースを読み込む</value></data>
+  <data name="Local walk omitted because no reachable departure was found." xml:space="preserve"><value>到達可能な出発点が見つからないため、ローカルの徒歩を省略しました。</value></data>
+  <data name="Milliseconds. Hover a case for routes and errors. CPU and allocations include the entire game process. Queue counts sampled framework waits." xml:space="preserve"><value>単位はミリ秒です。ケースにカーソルを合わせると経路とエラーを表示します。CPUとメモリ割り当てはゲームプロセス全体の値です。キューはフレームワーク待機のサンプル数です。</value></data>
+  <data name="No other zone is built yet." xml:space="preserve"><value>他に生成済みのエリアはまだありません。</value></data>
+  <data name="No route" xml:space="preserve"><value>経路なし</value></data>
+  <data name="Pick a Route planner destination to add it. Ground includes enabled transfers. Blocked expects no ground path." xml:space="preserve"><value>経路計画の目的地を選ぶと追加できます。「地上」は有効な遷移を含みます。「通行禁止」は地上経路がないことを期待します。</value></data>
+  <data name="Preview only. Stay still for one second of idle frames, then one warm-up and the measured runs per case. Each query has a 30 s cancellation budget." xml:space="preserve"><value>プレビューのみ行います。待機フレームの計測中は1秒間動かないでください。その後、ケースごとにウォームアップ1回と計測を実行します。各検索は 30 秒で打ち切ります。</value></data>
+  <data name="Query cancelled." xml:space="preserve"><value>検索を中止しました。</value></data>
+  <data name="Reading destinations of all built zones..." xml:space="preserve"><value>生成済みの全エリアの目的地を読み込み中…</value></data>
+  <data name="Reading destinations was cancelled." xml:space="preserve"><value>目的地の読み込みを中止しました。</value></data>
+  <data name="Reading destinations..." xml:space="preserve"><value>目的地を読み込み中…</value></data>
+  <data name="Return to the baseline map to load its cases." xml:space="preserve"><value>基準のケースを読み込むには、基準の地図に戻ってください。</value></data>
+  <data name="Routes from here to every built zone, each measured without a warm-up." xml:space="preserve"><value>ここから生成済みの各エリアへの経路を、ウォームアップなしで1回ずつ計測します。</value></data>
+  <data name="Runs per case" xml:space="preserve"><value>ケースごとの実行回数</value></data>
+  <data name="Save last run as baseline" xml:space="preserve"><value>前回の実行を基準として保存</value></data>
+  <data name="Stopped because navigation, mesh readiness, origin, zone or worker count changed." xml:space="preserve"><value>ナビ、メッシュの準備状態、出発点、エリア、ワーカー数のいずれかが変わったため停止しました。</value></data>
+  <data name="Waiting for the required navigation meshes." xml:space="preserve"><value>必要なナビメッシュを待っています。</value></data>
+  <data name="Walking check cancelled." xml:space="preserve"><value>徒歩の確認を中止しました。</value></data>
+  <data name="Whole game" xml:space="preserve"><value>ゲーム全体</value></data>
+  <data name="You are {0:F1} yalms from the baseline start. You can run these cases here. Start within 0.5 yalms to compare timings." xml:space="preserve"><value>基準の開始点から {0:F1} m 離れています。ここでもケースを実行できますが、時間を比較するには 0.5 m 以内で開始してください。</value></data>
+  <data name="warm-up" xml:space="preserve"><value>ウォームアップ</value></data>
+  <data name="{0:F2}   {1:F1} searches, {2:F1} rejected per run" xml:space="preserve"><value>{0:F2}   実行ごとの探索 {1:F1}、棄却 {2:F1}</value></data>
+  <data name="{0} routes    median {1:F0} ms    P95 {2:F0} ms    slowest {3:F0} ms    {4} over 1 s" xml:space="preserve"><value>{0} 経路    中央値 {1:F0} ms    P95 {2:F0} ms    最長 {3:F0} ms    1 s 超 {4}</value></data>
+  <data name="{0} routes to {1} zones" xml:space="preserve"><value>{1} エリアへの {0} 経路</value></data>
+  <data name="{0} workers    T{1}    {2:F1}, {3:F1}, {4:F1}" xml:space="preserve"><value>{0} ワーカー    T{1}    {2:F1}, {3:F1}, {4:F1}</value></data>
+  <data name="Choose automatic travel or manual guidance for this quest." xml:space="preserve"><value>このクエストへの自動移動または手動案内を選びます。</value></data>
+  <data name="Go to" xml:space="preserve"><value>移動する</value></data>
+  <data name="Guide" xml:space="preserve"><value>案内</value></data>
+  <data name="MappingTheRealm could not find a current objective marker for this quest." xml:space="preserve"><value>MappingTheRealmは、このクエストの現在の目標マーカーを見つけられませんでした。</value></data>
+  <data name="   Radius {0}" xml:space="preserve"><value>   半径 {0}</value></data>
+  <data name="   Ward {0}  Plot {1}  Room {2}" xml:space="preserve"><value>   区 {0}  番地 {1}  部屋 {2}</value></data>
+  <data name="&lt; Frame" xml:space="preserve"><value>&lt; フレーム</value></data>
+  <data name="Aethernet {0}   Porter {1}   Stay in zone {2}" xml:space="preserve"><value>都市内転送網 {0}   チョコボポーター {1}   エリア内に留まる {2}</value></data>
+  <data name="Confirm travel" xml:space="preserve"><value>移動の確認</value></data>
+  <data name="Failures" xml:space="preserve"><value>失敗</value></data>
+  <data name="First plan   Recorded {0}   /   Live {1}" xml:space="preserve"><value>最初の計画   記録 {0}   /   現在 {1}</value></data>
+  <data name="Frame &gt;" xml:space="preserve"><value>フレーム &gt;</value></data>
+  <data name="Ghost" xml:space="preserve"><value>ゴースト</value></data>
+  <data name="Ghost only. No supported route request was recorded." xml:space="preserve"><value>ゴーストのみです。対応する経路リクエストは記録されていません。</value></data>
+  <data name="Goal   T{0} {1}" xml:space="preserve"><value>目標   T{0} {1}</value></data>
+  <data name="Include height" xml:space="preserve"><value>高さを含める</value></data>
+  <data name="Interaction range   {0} y" xml:space="preserve"><value>インタラクト範囲   {0} m</value></data>
+  <data name="Jump" xml:space="preserve"><value>ジャンプ</value></data>
+  <data name="Land and dismount" xml:space="preserve"><value>着地して降りる</value></data>
+  <data name="Legacy replay. Request details are inferred. Missing movement settings use your defaults. Check height, landing and snap options before travel." xml:space="preserve"><value>旧形式のリプレイです。リクエストの詳細は推定です。記録にない移動設定には既定値を使います。移動の前に高さ、着地、吸着の設定を確認してください。</value></data>
+  <data name="Live comparison" xml:space="preserve"><value>現在との比較</value></data>
+  <data name="Live request completed" xml:space="preserve"><value>実際のリクエストが完了しました</value></data>
+  <data name="Load cancelled." xml:space="preserve"><value>読み込みを中止しました。</value></data>
+  <data name="Load replay ZIP" xml:space="preserve"><value>リプレイZIPを読み込む</value></data>
+  <data name="Loading replay..." xml:space="preserve"><value>リプレイを読み込み中…</value></data>
+  <data name="Loop" xml:space="preserve"><value>ループ</value></data>
+  <data name="Max ground snap (y)" xml:space="preserve"><value>地面への最大吸着距離 (m)</value></data>
+  <data name="Minimum gil reserve   {0}   Minimum teleport distance   {1}" xml:space="preserve"><value>残すギル   {0}   テレポの最短距離   {1}</value></data>
+  <data name="Missing vista radius (y)" xml:space="preserve"><value>不足している探検スポットの半径 (m)</value></data>
+  <data name="Move your character to the recorded start with current settings? This may spend gil." xml:space="preserve"><value>現在の設定で、キャラクターを記録の開始地点へ移動しますか？ギルを消費する場合があります。</value></data>
+  <data name="Movement mode missing. Choose a mode to reproduce." xml:space="preserve"><value>移動方法が記録されていません。再現する方法を選んでください。</value></data>
+  <data name="Movement overrides" xml:space="preserve"><value>移動設定の上書き</value></data>
+  <data name="Next issue" xml:space="preserve"><value>次の問題</value></data>
+  <data name="No movement samples. Only events and request details are available." xml:space="preserve"><value>移動のサンプルがありません。イベントとリクエストの詳細のみ確認できます。</value></data>
+  <data name="Open MTR replay" xml:space="preserve"><value>MTRリプレイを開く</value></data>
+  <data name="Open a route ZIP to see the recorded movement in its original zone. Playback never moves your character." xml:space="preserve"><value>経路のZIPを開くと、記録された動きを元のエリアで確認できます。再生中にキャラクターが動くことはありません。</value></data>
+  <data name="Pause" xml:space="preserve"><value>一時停止</value></data>
+  <data name="Plan" xml:space="preserve"><value>計画</value></data>
+  <data name="Play" xml:space="preserve"><value>再生</value></data>
+  <data name="Player to ghost   {0:F2} y    Height difference   {1:+0.00;-0.00;0} y" xml:space="preserve"><value>プレイヤーとゴーストの距離   {0:F2} m    高低差   {1:+0.00;-0.00;0} m</value></data>
+  <data name="Reached start" xml:space="preserve"><value>開始地点に到着しました</value></data>
+  <data name="Recorded before the route finished." xml:space="preserve"><value>経路の終了前に記録されました。</value></data>
+  <data name="Recorded settings" xml:space="preserve"><value>記録された設定</value></data>
+  <data name="Reproduce from here" xml:space="preserve"><value>ここから再現</value></data>
+  <data name="Reset overrides" xml:space="preserve"><value>上書きをリセット</value></data>
+  <data name="Restart" xml:space="preserve"><value>最初から</value></data>
+  <data name="Route events" xml:space="preserve"><value>経路イベント</value></data>
+  <data name="Run this route from your current position? This moves your character and may spend gil. Only run trusted replays." xml:space="preserve"><value>現在地からこの経路を実行しますか？キャラクターが移動し、ギルを消費する場合があります。信頼できるリプレイだけを実行してください。</value></data>
+  <data name="Session" xml:space="preserve"><value>セッション</value></data>
+  <data name="Sprint" xml:space="preserve"><value>スプリント</value></data>
+  <data name="Start   T{0} {1}" xml:space="preserve"><value>開始   T{0} {1}</value></data>
+  <data name="Stop live travel" xml:space="preserve"><value>実際の移動を停止</value></data>
+  <data name="This request follows the waypoints supplied by the recording." xml:space="preserve"><value>このリクエストは、記録に含まれる経由地点をたどります。</value></data>
+  <data name="This request includes entering a residence." xml:space="preserve"><value>このリクエストには住宅への入室が含まれます。</value></data>
+  <data name="Trail" xml:space="preserve"><value>軌跡</value></data>
+  <data name="Travel only. No emote will be performed." xml:space="preserve"><value>移動のみです。エモートは実行しません。</value></data>
+  <data name="Travel to start" xml:space="preserve"><value>開始地点へ移動</value></data>
+  <data name="Travelling to start" xml:space="preserve"><value>開始地点へ移動中</value></data>
+  <data name="T{0}  {1:F2}, {2:F2}, {3:F2}   {4}   {5:F1} y/s   Frame {6}/{7}" xml:space="preserve"><value>T{0}  {1:F2}, {2:F2}, {3:F2}   {4}   {5:F1} m/s   フレーム {6}/{7}</value></data>
+  <data name="Unknown caller" xml:space="preserve"><value>不明な呼び出し元</value></data>
+  <data name="Using per-frame movement from frames.csv." xml:space="preserve"><value>frames.csv のフレームごとの動きを使用しています。</value></data>
+  <data name="Visit T{0} to see this part of the replay." xml:space="preserve"><value>リプレイのこの部分を見るには T{0} を訪れてください。</value></data>
+  <data name="Warps" xml:space="preserve"><value>ワープ</value></data>
+  <data name="{0} supplied points   /   {1}" xml:space="preserve"><value>指定地点 {0}   /   {1}</value></data>
+  <data name="[MTR] Path blocked by an avoidance area." xml:space="preserve"><value>[MTR] 経路が回避エリアで塞がれています。</value></data>
+  <data name="Allow movement" xml:space="preserve"><value>移動を許可</value></data>
+  <data name="Caller    {0}" xml:space="preserve"><value>呼び出し元    {0}</value></data>
+  <data name="Cancelling" xml:space="preserve"><value>キャンセル中</value></data>
+  <data name="Copy ZIP path" xml:space="preserve"><value>ZIPのパスをコピー</value></data>
+  <data name="Diving" xml:space="preserve"><value>潜水中</value></data>
+  <data name="Idle" xml:space="preserve"><value>待機中</value></data>
+  <data name="Jump or drop    {0}" xml:space="preserve"><value>ジャンプまたは飛び降り    {0}</value></data>
+  <data name="Last movement event    {0}" xml:space="preserve"><value>最後の動作イベント    {0}</value></data>
+  <data name="Last movement failure    {0}" xml:space="preserve"><value>最後の動作の失敗    {0}</value></data>
+  <data name="Last search    {0}    Last point jump    {1}" xml:space="preserve"><value>最後の探索    {0}    最後の地点ジャンプ    {1}</value></data>
+  <data name="Last travel failure    {0}" xml:space="preserve"><value>最後の移動の失敗    {0}</value></data>
+  <data name="Navigation recorder" xml:space="preserve"><value>ナビの記録</value></data>
+  <data name="Next point    {0:F2}" xml:space="preserve"><value>次の地点    {0:F2}</value></data>
+  <data name="No active travel request" xml:space="preserve"><value>実行中の移動リクエストなし</value></data>
+  <data name="No sample" xml:space="preserve"><value>サンプルなし</value></data>
+  <data name="Pathfinding" xml:space="preserve"><value>経路探索</value></data>
+  <data name="Planning movement" xml:space="preserve"><value>動作を計画中</value></data>
+  <data name="Records movement, routes, IPC requests and collision changes across zones. Review the ZIP before sharing." xml:space="preserve"><value>エリアをまたいで、移動、経路、IPCリクエスト、当たり判定の変化を記録します。共有する前にZIPの内容を確認してください。</value></data>
+  <data name="Remaining along waypoints    {0:F1} m" xml:space="preserve"><value>経由地点沿いの残り    {0:F1} m</value></data>
+  <data name="Running {0}    Queued {1}    Movement request pending" xml:space="preserve"><value>実行中 {0}    待機中 {1}    動作リクエスト待ち</value></data>
+  <data name="Search time includes planning and previews, excluding queue wait." xml:space="preserve"><value>探索時間には計画とプレビューを含み、キューの待ち時間は含みません。</value></data>
+  <data name="Searching" xml:space="preserve"><value>探索中</value></data>
+  <data name="Start recording" xml:space="preserve"><value>記録を開始</value></data>
+  <data name="Step {0} / {1}    {2}" xml:space="preserve"><value>手順 {0} / {1}    {2}</value></data>
+  <data name="Stop and save ZIP" xml:space="preserve"><value>停止してZIPを保存</value></data>
+  <data name="Travel page" xml:space="preserve"><value>移動ページ</value></data>
+  <data name="Waiting for updated tiles" xml:space="preserve"><value>更新されたタイルを待っています</value></data>
+  <data name="World travel" xml:space="preserve"><value>エリア間移動</value></data>
+  <data name="{0}    Waypoint {1} / {2}    {3}" xml:space="preserve"><value>{0}    経由地点 {1} / {2}    {3}</value></data>
+  <data name="Open" xml:space="preserve"><value>開く</value></data>
+  <data name="Shrink to a square" xml:space="preserve"><value>小さく折りたたむ</value></data>
+  <data name="Stop travel, local movement, guidance and route previews.  /mtr stop" xml:space="preserve"><value>移動、ローカル移動、案内、経路プレビューを停止します。  /mtr stop</value></data>
+  <data name="{0}&#10;Click to expand. Right-click opens MappingTheRealm." xml:space="preserve"><value>{0}&#10;クリックで展開。右クリックでMappingTheRealmを開きます。</value></data>
+  <data name="{0}&#10;Right-click opens MappingTheRealm." xml:space="preserve"><value>{0}&#10;右クリックでMappingTheRealmを開きます。</value></data>
+  <data name="{0}&#10;{1}&#10;Right-click opens MappingTheRealm." xml:space="preserve"><value>{0}&#10;{1}&#10;右クリックでMappingTheRealmを開きます。</value></data>
+  <data name="Pride" xml:space="preserve"><value>Pride</value></data>
+  <data name="[MTR] Stopped at a reachable position {0}." xml:space="preserve"><value>[MTR] 到達可能な地点 {0} で停止しました。</value></data>
+  <data name="[MappingTheRealm] The game is still handling the World Visit transfer." xml:space="preserve"><value>[MappingTheRealm] ワールド間テレポの処理がまだ終わっていません。</value></data>
+  <data name="[MappingTheRealm] You are already on {0}." xml:space="preserve"><value>[MappingTheRealm] すでに{0}にいます。</value></data>
+  <data name="All quests" xml:space="preserve"><value>すべてのクエスト</value></data>
+  <data name="Any quest" xml:space="preserve"><value>いずれかのクエスト</value></data>
+  <data name="Attune" xml:space="preserve"><value>交感</value></data>
+  <data name="Level {0}" xml:space="preserve"><value>レベル {0}</value></data>
+  <data name="Loading transport..." xml:space="preserve"><value>交通網を読み込み中…</value></data>
+  <data name="Locked" xml:space="preserve"><value>未開放</value></data>
+  <data name="Locked only" xml:space="preserve"><value>未開放のみ</value></data>
+  <data name="Passages show quest and level requirements. Travel stops at the destination for you to interact." xml:space="preserve"><value>通路には必要なクエストとレベルを表示します。目的地で停止するので、そこからは自分で操作してください。</value></data>
+  <data name="Requirement" xml:space="preserve"><value>条件</value></data>
+  <data name="Requirements unmet" xml:space="preserve"><value>条件を満たしていません</value></data>
+  <data name="Speak to porter" xml:space="preserve"><value>ポーターに話しかける</value></data>
+  <data name="Special destination" xml:space="preserve"><value>特別な目的地</value></data>
+  <data name="To zone" xml:space="preserve"><value>行き先エリア</value></data>
+  <data name="Transport, territory or zone" xml:space="preserve"><value>交通手段、地域、エリア</value></data>
+  <data name="Unlocked" xml:space="preserve"><value>開放済み</value></data>
+  <data name="Calls MappingTheRealm.GetWalkableGrid like another plugin would. Sampling runs in the background." xml:space="preserve"><value>他のプラグインと同じ方法で MappingTheRealm.GetWalkableGrid を呼び出します。サンプリングはバックグラウンドで行います。</value></data>
+  <data name="Cancelled" xml:space="preserve"><value>中止しました</value></data>
+  <data name="Cell size (m)" xml:space="preserve"><value>セルのサイズ (m)</value></data>
+  <data name="Draw in the world" xml:space="preserve"><value>フィールド上に描画</value></data>
+  <data name="Green is level with the sample center, blue is {0:F0} m or more below, red is {1:F0} m or more above." xml:space="preserve"><value>緑はサンプルの中心と同じ高さ、青は {0:F0} m 以上低い場所、赤は {1:F0} m 以上高い場所です。</value></data>
+  <data name="GroundChanged    {0} received    {1}" xml:space="preserve"><value>GroundChanged    受信 {0}    {1}</value></data>
+  <data name="Milliseconds over {0} runs after one warm-up. Game thread is the part that blocks the caller." xml:space="preserve"><value>ウォームアップ1回の後に {0} 回実行した結果 (ミリ秒) です。ゲームスレッドは呼び出し元を待たせる部分です。</value></data>
+  <data name="No walkable cells" xml:space="preserve"><value>歩行可能なセルなし</value></data>
+  <data name="No walking mesh is ready for this zone. GroundChanged reports when it is." xml:space="preserve"><value>このエリアの徒歩メッシュはまだ準備できていません。準備ができると GroundChanged で通知されます。</value></data>
+  <data name="None since the plugin loaded" xml:space="preserve"><value>プラグインの読み込み後はなし</value></data>
+  <data name="North is up." xml:space="preserve"><value>上が北です。</value></data>
+  <data name="Refresh" xml:space="preserve"><value>更新</value></data>
+  <data name="Refresh while moving and after ground changes" xml:space="preserve"><value>移動中と地上の変更後に更新</value></data>
+  <data name="Rotation" xml:space="preserve"><value>回転</value></data>
+  <data name="Run benchmark" xml:space="preserve"><value>ベンチマークを実行</value></data>
+  <data name="Up is the grid's own north." xml:space="preserve"><value>上はグリッド自体の北です。</value></data>
+  <data name="{0:F0}% walkable    Height {1:F1} to {2:F1}" xml:space="preserve"><value>歩行可能 {0:F0}%    高さ {1:F1} ～ {2:F1}</value></data>
+  <data name="{0} x {1} cells    {2:N0} KiB    {3:F2} ms total    {4:F3} ms on the game thread" xml:space="preserve"><value>{0} x {1} セル    {2:N0} KiB    合計 {3:F2} ms    ゲームスレッド {4:F3} ms</value></data>
+  <data name="Hide behind scene geometry" xml:space="preserve"><value>地形で隠す</value></data>
+  <data name="Hide behind the game UI" xml:space="preserve"><value>ゲームUIで隠す</value></data>
+  <data name="UI masking requires the game and UI to render at the same resolution." xml:space="preserve"><value>ゲームUIで隠すには、ゲームとUIの描画解像度が同じである必要があります。</value></data>
+  <data name="All areas" xml:space="preserve"><value>すべてのエリア</value></data>
+  <data name="Category" xml:space="preserve"><value>カテゴリ</value></data>
+  <data name="Data type" xml:space="preserve"><value>データの種類</value></data>
+  <data name="ENPC ID" xml:space="preserve"><value>ENPC ID</value></data>
+  <data name="EOBJ ID" xml:space="preserve"><value>EOBJ ID</value></data>
+  <data name="Filter..." xml:space="preserve"><value>絞り込み…</value></data>
+  <data name="Housing ward (for residential locations)" xml:space="preserve"><value>ハウジングの区 (居住区の場所用)</value></data>
+  <data name="Inspect the travel graph sources used by route planning." xml:space="preserve"><value>経路計画に使う移動グラフのソースを調べます。</value></data>
+  <data name="Loading places..." xml:space="preserve"><value>場所を読み込み中…</value></data>
+  <data name="Preparing places." xml:space="preserve"><value>場所を準備中です。</value></data>
+  <data name="Retry loading places" xml:space="preserve"><value>場所を再読み込み</value></data>
+  <data name="Search all columns" xml:space="preserve"><value>すべての列を検索</value></data>
+  <data name="Search name or area" xml:space="preserve"><value>名前またはエリアを検索</value></data>
+  <data name="Shop type" xml:space="preserve"><value>ショップの種類</value></data>
+  <data name="Yalms" xml:space="preserve"><value>距離 (m)</value></data>
+  <data name="{0:N0} of {1:N0} entries" xml:space="preserve"><value>{0:N0} / {1:N0} 件</value></data>
+  <data name="{0} locations · page {1} of {2}" xml:space="preserve"><value>{0} か所 · ページ {1} / {2}</value></data>
+  <data name="{0} nodes, {1} connections" xml:space="preserve"><value>ノード {0}、接続 {1}</value></data>
+  <data name="Choose a ward from 1 to 30." xml:space="preserve"><value>区を 1-30 から選んでください。</value></data>
+  <data name="Choose a zone" xml:space="preserve"><value>エリアを選択</value></data>
+  <data name="District" xml:space="preserve"><value>居住区</value></data>
+  <data name="No map flag is set." xml:space="preserve"><value>地図の旗が設定されていません。</value></data>
+  <data name="No map flag set. Place one on the map." xml:space="preserve"><value>旗がありません。地図に立ててください。</value></data>
+  <data name="Plot" xml:space="preserve"><value>番地</value></data>
+  <data name="Plot 1-60, or 0 for the ward entrance" xml:space="preserve"><value>番地 1-60、区の入口は 0</value></data>
+  <data name="Target" xml:space="preserve"><value>ターゲット</value></data>
+  <data name="Use current position" xml:space="preserve"><value>現在地を使う</value></data>
+  <data name="Ward 1-30" xml:space="preserve"><value>区 1-30</value></data>
+  <data name="{0} · ward {1}" xml:space="preserve"><value>{0} · 第{1}区</value></data>
+  <data name="Changed since this profile was loaded. Select it again to restore the saved values." xml:space="preserve"><value>このプロファイルを読み込んだ後に設定が変更されています。もう一度選ぶと保存した値に戻ります。</value></data>
+  <data name="Compare routes" xml:space="preserve"><value>経路を比較</value></data>
+  <data name="Comparing routes... {0}" xml:space="preserve"><value>経路を比較中… {0}</value></data>
+  <data name="Current settings" xml:space="preserve"><value>現在の設定</value></data>
+  <data name="New profile name" xml:space="preserve"><value>新しいプロファイル名</value></data>
+  <data name="Save current settings" xml:space="preserve"><value>現在の設定を保存</value></data>
+  <data name="Select a route to preview it and use it for this trip." xml:space="preserve"><value>経路を選ぶとプレビューを表示し、今回の移動に使います。</value></data>
+  <data name="{0} selected for this trip." xml:space="preserve"><value>今回の移動に{0}を選択しました。</value></data>
+  <data name="Assumed reachable. No measurements collected." xml:space="preserve"><value>到達可能と仮定しています。計測データはありません。</value></data>
+  <data name="Blocked. Click to allow." xml:space="preserve"><value>通行不可。クリックで許可します。</value></data>
+  <data name="Cancel collection" xml:space="preserve"><value>収集を中止</value></data>
+  <data name="Collect current territory" xml:space="preserve"><value>現在の地域を収集</value></data>
+  <data name="Collecting {0}/{1} pairs..." xml:space="preserve"><value>ペア {0}/{1} を収集中…</value></data>
+  <data name="Collection stopped; existing data was kept." xml:space="preserve"><value>収集を停止しました。既存のデータは残っています。</value></data>
+  <data name="Current territory" xml:space="preserve"><value>現在の地域</value></data>
+  <data name="Distances" xml:space="preserve"><value>距離データ</value></data>
+  <data name="Filter IDs" xml:space="preserve"><value>IDで絞り込み</value></data>
+  <data name="Measured" xml:space="preserve"><value>実測</value></data>
+  <data name="Not collected" xml:space="preserve"><value>未収集</value></data>
+  <data name="Only blocked pairs" xml:space="preserve"><value>通行不可のペアのみ</value></data>
+  <data name="Re-collect current territory" xml:space="preserve"><value>現在の地域を再収集</value></data>
+  <data name="Reachable. Click to block." xml:space="preserve"><value>到達可能。クリックで通行不可にします。</value></data>
+  <data name="Retry loading travel data" xml:space="preserve"><value>移動データを再読み込み</value></data>
+  <data name="Showing 500 of {0} matching pairs. Filter IDs to narrow the list." xml:space="preserve"><value>該当する {0} ペアのうち 500 件を表示しています。IDで絞り込んでください。</value></data>
+  <data name="Straight" xml:space="preserve"><value>直線</value></data>
+  <data name="To" xml:space="preserve"><value>到着地</value></data>
+  <data name="T{0}: {1} blocked pairs, " xml:space="preserve"><value>T{0}: 通行不可 {1} ペア、 </value></data>
+  <data name="{0} graph walk edges marked unreachable; " xml:space="preserve"><value>到達不可に設定されたグラフの徒歩区間 {0} 件、 </value></data>
+  <data name="{0} measured distances" xml:space="preserve"><value>計測済みの距離 {0} 件</value></data>
+  <data name="{0} stored pairs have no matching anchors" xml:space="preserve"><value>保存済みの {0} ペアに一致するアンカーがありません</value></data>
+  <data name="{0} stored pairs without matching anchors" xml:space="preserve"><value>一致するアンカーのない保存済みペア {0} 件</value></data>
+  <data name="{0} territories collected" xml:space="preserve"><value>収集済みの地域 {0} 件</value></data>
+  <data name="   Planned in {0:F0} ms" xml:space="preserve"><value>   計画時間 {0:F0} ms</value></data>
+  <data name="   Ward {0} arrival estimated. Travel recalculates inside the ward." xml:space="preserve"><value>   第{0}区の到着地点は推定です。区に入ってから再計算します。</value></data>
+  <data name="Add aetheryte" xml:space="preserve"><value>エーテライトを追加</value></data>
+  <data name="Aethernet crystal" xml:space="preserve"><value>都市内エーテライト</value></data>
+  <data name="Aetheryte" xml:space="preserve"><value>エーテライト</value></data>
+  <data name="Aetheryte teleport" xml:space="preserve"><value>エーテライトへのテレポ</value></data>
+  <data name="Aetheryte {0}" xml:space="preserve"><value>エーテライト {0}</value></data>
+  <data name="Already in ward {0}." xml:space="preserve"><value>すでに第{0}区にいます。</value></data>
+  <data name="Cancelling route" xml:space="preserve"><value>経路をキャンセル中</value></data>
+  <data name="Check reachability" xml:space="preserve"><value>到達可否をチェック</value></data>
+  <data name="Choose a destination, then Start travel or Preview." xml:space="preserve"><value>目的地を選び、「移動開始」または「プレビュー」を押してください。</value></data>
+  <data name="Choose an outdoor housing district, ward 1-30 and optional plot 1-60." xml:space="preserve"><value>屋外の居住区、区 1-30、必要なら番地 1-60 を選んでください。</value></data>
+  <data name="Clear preview" xml:space="preserve"><value>プレビューを消去</value></data>
+  <data name="Copy replay path" xml:space="preserve"><value>リプレイのパスをコピー</value></data>
+  <data name="Copy route report" xml:space="preserve"><value>経路レポートをコピー</value></data>
+  <data name="Departure aetheryte" xml:space="preserve"><value>出発エーテライト</value></data>
+  <data name="Destination list unavailable." xml:space="preserve"><value>目的地の一覧を利用できません。</value></data>
+  <data name="EXCLUDED AETHERYTES" xml:space="preserve"><value>除外するエーテライト</value></data>
+  <data name="Export replay ZIP" xml:space="preserve"><value>リプレイZIPをエクスポート</value></data>
+  <data name="Includes caller, destinations, zone maps, activity and movement from the start of this route. Review before sharing." xml:space="preserve"><value>呼び出し元、目的地、エリアの地図、移動履歴、この経路の開始以降の動きを含みます。共有する前に確認してください。</value></data>
+  <data name="Keep at least" xml:space="preserve"><value>最低限残す金額</value></data>
+  <data name="Loading aetherytes..." xml:space="preserve"><value>エーテライトを読み込み中…</value></data>
+  <data name="Loading travel data..." xml:space="preserve"><value>移動データを読み込み中…</value></data>
+  <data name="Minimum time saved" xml:space="preserve"><value>最低短縮時間</value></data>
+  <data name="Mount Roulette" xml:space="preserve"><value>マウント・ルーレット</value></data>
+  <data name="Movement is already in progress. Use /mtr stop first." xml:space="preserve"><value>すでに移動中です。先に /mtr stop を使ってください。</value></data>
+  <data name="NPC / object" xml:space="preserve"><value>NPC / オブジェクト</value></data>
+  <data name="NPCs and objects that move you elsewhere." xml:space="preserve"><value>別の場所へ運んでくれるNPCやオブジェクトです。</value></data>
+  <data name="No route found, or already at the destination." xml:space="preserve"><value>経路が見つからないか、すでに目的地にいます。</value></data>
+  <data name="Paid travel must save time" xml:space="preserve"><value>有料移動は時間短縮時のみ</value></data>
+  <data name="Planning route..." xml:space="preserve"><value>経路を計画中…</value></data>
+  <data name="Portal" xml:space="preserve"><value>ポータル</value></data>
+  <data name="Reachable." xml:space="preserve"><value>到達可能です。</value></data>
+  <data name="Refresh route to preview this destination." xml:space="preserve"><value>この目的地をプレビューするには経路を更新してください。</value></data>
+  <data name="Region" xml:space="preserve"><value>地方</value></data>
+  <data name="Requested by {0}" xml:space="preserve"><value>{0}からのリクエスト</value></data>
+  <data name="Retry loading aetherytes" xml:space="preserve"><value>エーテライトを再読み込み</value></data>
+  <data name="Return" xml:space="preserve"><value>デジョン</value></data>
+  <data name="Route complete." xml:space="preserve"><value>経路が完了しました。</value></data>
+  <data name="Scripted Ride" xml:space="preserve"><value>イベント乗り物</value></data>
+  <data name="Search world or data center" xml:space="preserve"><value>ワールドまたはデータセンターを検索</value></data>
+  <data name="Select an aetheryte..." xml:space="preserve"><value>エーテライトを選択…</value></data>
+  <data name="Select area" xml:space="preserve"><value>場所を選択</value></data>
+  <data name="Select expansion" xml:space="preserve"><value>拡張を選択</value></data>
+  <data name="Select region" xml:space="preserve"><value>地方を選択</value></data>
+  <data name="Select the destination ward (1-30). Map flags do not store a ward." xml:space="preserve"><value>目的地の区 (1-30) を選んでください。地図の旗には区の情報が含まれません。</value></data>
+  <data name="Select ward {0}" xml:space="preserve"><value>第{0}区を選択</value></data>
+  <data name="Show preview on map" xml:space="preserve"><value>プレビューを地図に表示</value></data>
+  <data name="Skip a same-zone teleport when a complete walking or flying route to the aetheryte is shorter than this distance." xml:space="preserve"><value>エーテライトまでの完全な徒歩または飛行経路がこの距離より短い場合、同じエリア内のテレポを省きます。</value></data>
+  <data name="Stopped." xml:space="preserve"><value>停止しました。</value></data>
+  <data name="TRAVEL DEBUG (SESSION ONLY)" xml:space="preserve"><value>移動デバッグ (このセッションのみ)</value></data>
+  <data name="Travel data unavailable. Retry from Developer tools &gt; Travel diagnostics." xml:space="preserve"><value>移動データを利用できません。開発 &gt; 移動診断 から再試行してください。</value></data>
+  <data name="Travel does not spend gil below this amount." xml:space="preserve"><value>移動でギルを使う場合も、所持金はこの額を下回りません。</value></data>
+  <data name="Travel to aetheryte" xml:space="preserve"><value>エーテライトへ移動</value></data>
+  <data name="Unattuned in this zone: {0}. Attuning enables future teleports." xml:space="preserve"><value>このエリアの未交感: {0}。交感すると、次からテレポできます。</value></data>
+  <data name="Unavailable mount" xml:space="preserve"><value>利用できないマウント</value></data>
+  <data name="Unreachable." xml:space="preserve"><value>到達できません。</value></data>
+  <data name="World Travel: {0}" xml:space="preserve"><value>エリア間移動: {0}</value></data>
+  <data name="Zone gate" xml:space="preserve"><value>エリアゲート</value></data>
+  <data name="defaults" xml:space="preserve"><value>既定値</value></data>
+  <data name="now" xml:space="preserve"><value>現在</value></data>
+  <data name="this character" xml:space="preserve"><value>このキャラクター</value></data>
+  <data name="{0} earlier entries omitted" xml:space="preserve"><value>以前の {0} 件を省略</value></data>
+  <data name="{0} route steps" xml:space="preserve"><value>経路 {0} ステップ</value></data>
+  <data name="{0} to {1}" xml:space="preserve"><value>{0} → {1}</value></data>
+  <data name="{0} yalms" xml:space="preserve"><value>{0} m</value></data>
+  <data name="{0} {1} to {2}&#10;Movement" xml:space="preserve"><value>{0} {1} → {2}&#10;移動</value></data>
+  <data name="{0} {1} to {2}&#10;{3} {4}" xml:space="preserve"><value>{0} {1} → {2}&#10;{3} {4}</value></data>
+  <data name="~{0:F0} s   ~{1:N0} gil   Dashed lines connect planned stops." xml:space="preserve"><value>~{0:F0} s   ~{1:N0} ギル   破線は予定の経由地をつなぎます。</value></data>
+  <data name="Loading map texture..." xml:space="preserve"><value>地図の画像を読み込み中…</value></data>
+  <data name="No map available." xml:space="preserve"><value>地図がありません。</value></data>
+  <data name="All categories" xml:space="preserve"><value>すべてのカテゴリ</value></data>
+  <data name="Expansion {0}" xml:space="preserve"><value>拡張 {0}</value></data>
+  <data name="Includes zones with arrival seeds and ground mesh enabled." xml:space="preserve"><value>到着地点の起点があり、地上メッシュが有効なエリアを含みます。</value></data>
+  <data name="Live visit required" xml:space="preserve"><value>現地訪問が必要</value></data>
+  <data name="No cached file" xml:space="preserve"><value>キャッシュファイルなし</value></data>
+  <data name="Selected layouts will queue once the new mesh folder is active." xml:space="preserve"><value>新しいメッシュフォルダーに切り替わると、選択した配置がキューに入ります。</value></data>
+  <data name="{0}    T{1}&#10;{2}&#10;{3} territory files" xml:space="preserve"><value>{0}    T{1}&#10;{2}&#10;地域ファイル {3} 件</value></data>
+  <data name="1 layout" xml:space="preserve"><value>配置 1 件</value></data>
+  <data name="Cache reuse is estimated from existing files." xml:space="preserve"><value>キャッシュの再利用は既存のファイルから推定しています。</value></data>
+  <data name="Ground includes layout setup, cache checks and queue pacing. Jump work can overlap walking mesh generation, so the split is approximate." xml:space="preserve"><value>地上には配置の準備、キャッシュの確認、キューの調整を含みます。ジャンプの処理は徒歩メッシュの生成と重なることがあるため、内訳は目安です。</value></data>
+  <data name="The estimate learns from completed cold ground builds in this session. Pauses for free memory or the current zone are excluded." xml:space="preserve"><value>このセッションで完了したキャッシュなしの地上生成から所要時間を推定します。空きメモリや現在のエリアを優先するための一時停止は含みません。</value></data>
+  <data name="Uses empty-cache timings." xml:space="preserve"><value>キャッシュなしの所要時間で計算しています。</value></data>
+  <data name="{0} h" xml:space="preserve"><value>{0} 時間</value></data>
+  <data name="{0} h {1} min" xml:space="preserve"><value>{0} 時間 {1} 分</value></data>
+  <data name="{0} layouts" xml:space="preserve"><value>配置 {0} 件</value></data>
+  <data name="{0} min" xml:space="preserve"><value>{0} 分</value></data>
+  <data name="{0} min {1} s" xml:space="preserve"><value>{0} 分 {1} 秒</value></data>
+  <data name="{0} s" xml:space="preserve"><value>{0} 秒</value></data>
+  <data name="{0} · {1} · about {2} of build time" xml:space="preserve"><value>{0} · {1} · 生成時間 約 {2}</value></data>
+  <data name="Reading zone data..." xml:space="preserve"><value>エリアデータを読み込み中…</value></data>
+  <data name="Zone data could not be read." xml:space="preserve"><value>エリアデータを読み込めませんでした。</value></data>
+  <data name="{0} of {1}" xml:space="preserve"><value>{0} / {1}</value></data>
+  <data name="Builds flight, ground and enabled jumps or fishing. Housing wards require a live visit." xml:space="preserve"><value>飛行と地上、設定に応じてジャンプと釣り場を生成します。ハウジングエリアは現地を訪れる必要があります。</value></data>
+  <data name="Ground mesh disabled" xml:space="preserve"><value>地上メッシュは無効</value></data>
+  <data name="No matching zones" xml:space="preserve"><value>該当するエリアなし</value></data>
+  <data name="{0} layouts selected" xml:space="preserve"><value>配置 {0} 件を選択中</value></data>
+  <data name="   {0:N0} / {1:N0} tiles" xml:space="preserve"><value>   {0:N0} / {1:N0} タイル</value></data>
+  <data name=" Jump dependencies verified." xml:space="preserve"><value> ジャンプの依存関係を検証しました。</value></data>
+  <data name=" Jumps disabled." xml:space="preserve"><value> ジャンプは無効です。</value></data>
+  <data name=" polygons" xml:space="preserve"><value> ポリゴン</value></data>
+  <data name="Automatic loading is off. Select “{0}” or use /mtr reload." xml:space="preserve"><value>自動読み込みはオフです。「{0}」を選ぶか /mtr reload を使ってください。</value></data>
+  <data name="Cache" xml:space="preserve"><value>キャッシュ</value></data>
+  <data name="Cache validation failed. {0}" xml:space="preserve"><value>キャッシュの検証に失敗しました。{0}</value></data>
+  <data name="Cancel rebuild" xml:space="preserve"><value>再生成を中止</value></data>
+  <data name="Component" xml:space="preserve"><value>構成要素</value></data>
+  <data name="Disabled" xml:space="preserve"><value>無効</value></data>
+  <data name="Finalizing" xml:space="preserve"><value>仕上げ中</value></data>
+  <data name="Fishing build stopped." xml:space="preserve"><value>釣り場の生成を停止しました。</value></data>
+  <data name="Flight data differs from the loaded map." xml:space="preserve"><value>飛行データが読み込み済みの地図と一致しません。</value></data>
+  <data name="Generation activity" xml:space="preserve"><value>生成状況</value></data>
+  <data name="Ground   {0:N0} / {1:N0}" xml:space="preserve"><value>地上   {0:N0} / {1:N0}</value></data>
+  <data name="Ground builder {0}    Flight format {1}" xml:space="preserve"><value>地上ビルダー {0}    飛行形式 {1}</value></data>
+  <data name="Ground fishing" xml:space="preserve"><value>地上の釣り</value></data>
+  <data name="Hide map" xml:space="preserve"><value>地図を隠す</value></data>
+  <data name="Inspect" xml:space="preserve"><value>調べる</value></data>
+  <data name="Layout and cache keys" xml:space="preserve"><value>配置とキャッシュのキー</value></data>
+  <data name="Missing" xml:space="preserve"><value>不足</value></data>
+  <data name="No ground archive" xml:space="preserve"><value>地上アーカイブなし</value></data>
+  <data name="No preview" xml:space="preserve"><value>プレビューなし</value></data>
+  <data name="No territory archive" xml:space="preserve"><value>地域アーカイブなし</value></data>
+  <data name="Rebuild" xml:space="preserve"><value>再生成</value></data>
+  <data name="Rescan ground geometry and reuse matching tiles and jump jobs. Flight data stays unchanged." xml:space="preserve"><value>地上の地形を再スキャンし、一致するタイルとジャンプの計算結果を再利用します。飛行データは変わりません。</value></data>
+  <data name="Running {0:N0}    Walking {1:N0}    Standing {2:N0}    Sprint {3:N0}" xml:space="preserve"><value>走り {0:N0}    歩き {1:N0}    静止 {2:N0}    スプリント {3:N0}</value></data>
+  <data name="Show map" xml:space="preserve"><value>地図を表示</value></data>
+  <data name="Territory and flight" xml:space="preserve"><value>地域と飛行</value></data>
+  <data name="Territory and {0:N0} ground tiles verified." xml:space="preserve"><value>地域と地上タイル {0:N0} 個を検証しました。</value></data>
+  <data name="Territory cache verified. No active ground archive." xml:space="preserve"><value>地域のキャッシュを検証しました。使用中の地上アーカイブはありません。</value></data>
+  <data name="Transfers   {0:N0} / {1:N0}" xml:space="preserve"><value>遷移   {0:N0} / {1:N0}</value></data>
+  <data name="Use matching cached data and build what is missing or outdated, even when automatic building is off." xml:space="preserve"><value>一致する保存済みデータを使い、不足しているデータや古いデータを生成します。自動生成がオフでも実行します。</value></data>
+  <data name="Validate cache" xml:space="preserve"><value>キャッシュを検証</value></data>
+  <data name="Validation stopped." xml:space="preserve"><value>検証を停止しました。</value></data>
+  <data name="Verifying files..." xml:space="preserve"><value>ファイルを検証中…</value></data>
+  <data name="Walkable" xml:space="preserve"><value>歩行可能</value></data>
+  <data name="Zone data is missing or outdated. Select “{0}” or use /mtr reload." xml:space="preserve"><value>エリアデータがないか、古くなっています。「{0}」を選ぶか /mtr reload を使ってください。</value></data>
+  <data name="{0:N0} jumps    {1:N0} drops    {2:N0} links" xml:space="preserve"><value>ジャンプ {0:N0}    飛び降り {1:N0}    リンク {2:N0}</value></data>
+  <data name="{0:N0} tiles    {1:N0} polygons    {2:N0} reused    {3:N0} rebuilt" xml:space="preserve"><value>タイル {0:N0}    ポリゴン {1:N0}    再利用 {2:N0}    再生成 {3:N0}</value></data>
+  <data name="{0:N0} tiles with new transfers    {1:N0} failed    Territory load {2:F2} s" xml:space="preserve"><value>新しい遷移を含むタイル {0:N0}    失敗 {1:N0}    地域の読み込み {2:F2} s</value></data>
+  <data name="{0} workers    {1:F1} s elapsed    {2:F1} tiles/s" xml:space="preserve"><value>{0} ワーカー    経過 {1:F1} s    {2:F1} タイル/s</value></data>
+  <data name="Shard" xml:space="preserve"><value>都市内エーテライト</value></data>
+  <data name="Porter" xml:space="preserve"><value>ポーター</value></data>
+  <data name="Passage" xml:space="preserve"><value>通路</value></data>
+  <data name="All types" xml:space="preserve"><value>すべての種類</value></data>
+  <data name="Walk / sprint" xml:space="preserve"><value>徒歩 / スプリント</value></data>
+  <data name="Mounted" xml:space="preserve"><value>騎乗</value></data>
+  <data name="Swim / dive" xml:space="preserve"><value>水泳 / 潜水</value></data>
+  <data name="Aethernet / transfer" xml:space="preserve"><value>都市内転送網 / 転送</value></data>
+  <data name="Planned leg" xml:space="preserve"><value>予定の区間</value></data>
+  <data name="Ground or live path" xml:space="preserve"><value>地上または現在の経路</value></data>
+  <data name="Requires transfer" xml:space="preserve"><value>遷移が必要</value></data>
+  <data name="Ground disconnected" xml:space="preserve"><value>地上で分断</value></data>
+  <data name="Dive area" xml:space="preserve"><value>潜水エリア</value></data>
+  <data name="Undiscovered" xml:space="preserve"><value>未踏破</value></data>
+  <data name="Exclusion" xml:space="preserve"><value>通行禁止</value></data>
+  <data name="Avoid if possible" xml:space="preserve"><value>なるべく回避</value></data>
+  <data name="Fishing stand" xml:space="preserve"><value>釣り位置</value></data>
+  <data name="Unconfirmed stand" xml:space="preserve"><value>未確認の釣り位置</value></data>
+  <data name="Direct" xml:space="preserve"><value>ダイレクト</value></data>
+  <data name="Gentle" xml:space="preserve"><value>なめらか</value></data>
+  <data name="No HP limit" xml:space="preserve"><value>HPによる制限なし</value></data>
+  <data name="Discovered" xml:space="preserve"><value>踏破済み</value></data>
+  <data name="Remaining" xml:space="preserve"><value>残り</value></data>
+  <data name="Departure" xml:space="preserve"><value>出発地点</value></data>
+  <data name="Method" xml:space="preserve"><value>移動手段</value></data>
+  <data name="Requirements" xml:space="preserve"><value>条件</value></data>
+  <data name="Aethernet" xml:space="preserve"><value>都市内転送網</value></data>
+  <data name="Warp" xml:space="preserve"><value>ワープ</value></data>
+  <data name="Case" xml:space="preserve"><value>ケース</value></data>
+  <data name="Pass" xml:space="preserve"><value>成功</value></data>
+  <data name="Mean" xml:space="preserve"><value>平均</value></data>
+  <data name="Median" xml:space="preserve"><value>中央値</value></data>
+  <data name="P95" xml:space="preserve"><value>P95</value></data>
+  <data name="Worst" xml:space="preserve"><value>最悪</value></data>
+  <data name="Δ median" xml:space="preserve"><value>Δ 中央値</value></data>
+  <data name="CPU" xml:space="preserve"><value>CPU</value></data>
+  <data name="KiB" xml:space="preserve"><value>KiB</value></data>
+  <data name="Cancelled or timed out" xml:space="preserve"><value>キャンセルまたは時間切れ</value></data>
+  <data name="Query cancelled" xml:space="preserve"><value>検索をキャンセル</value></data>
+  <data name="Menders" xml:space="preserve"><value>修理屋</value></data>
+  <data name="Shop NPCs" xml:space="preserve"><value>ショップNPC</value></data>
+  <data name="Summoning Bells" xml:space="preserve"><value>呼び鈴</value></data>
+  <data name="All shops" xml:space="preserve"><value>すべてのショップ</value></data>
+  <data name="Gil shops" xml:space="preserve"><value>ギルショップ</value></data>
+  <data name="Special shops" xml:space="preserve"><value>特殊ショップ</value></data>
+  <data name="Inclusion shops" xml:space="preserve"><value>統合ショップ</value></data>
+  <data name="Grand Company shops" xml:space="preserve"><value>グランドカンパニーショップ</value></data>
+  <data name="Free Company shops" xml:space="preserve"><value>フリーカンパニーショップ</value></data>
+  <data name="FATE shops" xml:space="preserve"><value>F.A.T.E.ショップ</value></data>
+  <data name="Collectables shops" xml:space="preserve"><value>収集品ショップ</value></data>
+  <data name="Disposal shops" xml:space="preserve"><value>処分ショップ</value></data>
+  <data name="Fitting shops" xml:space="preserve"><value>試着ショップ</value></data>
+  <data name="Lottery exchange shops" xml:space="preserve"><value>くじ交換ショップ</value></data>
+  <data name="Territories" xml:space="preserve"><value>地域</value></data>
+  <data name="Aetherytes" xml:space="preserve"><value>エーテライト</value></data>
+  <data name="WKS Aethernet" xml:space="preserve"><value>WKS転送網</value></data>
+  <data name="Area Exits" xml:space="preserve"><value>エリア出口</value></data>
+  <data name="Pop Ranges" xml:space="preserve"><value>出現範囲</value></data>
+  <data name="Warp NPCs" xml:space="preserve"><value>ワープNPC</value></data>
+  <data name="Warp Objects" xml:space="preserve"><value>ワープオブジェクト</value></data>
+  <data name="ENPCs" xml:space="preserve"><value>ENPC</value></data>
+  <data name="Portals" xml:space="preserve"><value>ポータル</value></data>
+  <data name="Chocobo Porters" xml:space="preserve"><value>チョコボポーター</value></data>
+  <data name="Mutex Warps" xml:space="preserve"><value>排他ワープ</value></data>
+  <data name="World Anchors" xml:space="preserve"><value>ワールドアンカー</value></data>
+  <data name="Warp Instances" xml:space="preserve"><value>ワープインスタンス</value></data>
+  <data name="Scripted Rides" xml:space="preserve"><value>イベント乗り物</value></data>
+  <data name="Internal name" xml:space="preserve"><value>内部名</value></data>
+  <data name="Mountable" xml:space="preserve"><value>騎乗可能</value></data>
+  <data name="Group" xml:space="preserve"><value>グループ</value></data>
+  <data name="Index" xml:space="preserve"><value>インデックス</value></data>
+  <data name="Entrances" xml:space="preserve"><value>入口</value></data>
+  <data name="Scale X" xml:space="preserve"><value>スケール X</value></data>
+  <data name="Scale Y" xml:space="preserve"><value>スケール Y</value></data>
+  <data name="Scale Z" xml:space="preserve"><value>スケール Z</value></data>
+  <data name="Locations" xml:space="preserve"><value>場所</value></data>
+  <data name="NPC type" xml:space="preserve"><value>NPCの種類</value></data>
+  <data name="Destinations" xml:space="preserve"><value>目的地</value></data>
+  <data name="Stand ID" xml:space="preserve"><value>乗り場ID</value></data>
+  <data name="Routes" xml:space="preserve"><value>路線</value></data>
+  <data name="Source" xml:space="preserve"><value>出発元</value></data>
+  <data name="Stages" xml:space="preserve"><value>段階</value></data>
+  <data name="Owner type" xml:space="preserve"><value>所有者の種類</value></data>
+  <data name="Owner ID" xml:space="preserve"><value>所有者ID</value></data>
+  <data name="Map flag" xml:space="preserve"><value>地図の旗</value></data>
+  <data name="Coordinates" xml:space="preserve"><value>座標</value></data>
+  <data name="Housing" xml:space="preserve"><value>ハウジング</value></data>
+  <data name="Fastest" xml:space="preserve"><value>最速</value></data>
+  <data name="Cheapest" xml:space="preserve"><value>最安</value></data>
+  <data name="Without teleport" xml:space="preserve"><value>テレポなし</value></data>
+  <data name="Strategy" xml:space="preserve"><value>方針</value></data>
+  <data name="Estimated time" xml:space="preserve"><value>推定時間</value></data>
+  <data name="Estimated gil" xml:space="preserve"><value>推定ギル</value></data>
+  <data name="Legs" xml:space="preserve"><value>区間数</value></data>
+  <data name="Cell" xml:space="preserve"><value>セル</value></data>
+  <data name="Game thread (worst)" xml:space="preserve"><value>ゲームスレッド (最長)</value></data>
+  <data name="Busy" xml:space="preserve"><value>処理中</value></data>
+  <data name="Failed" xml:space="preserve"><value>失敗</value></data>
+  <data name="Complete" xml:space="preserve"><value>完了</value></data>
+  <data name="Walk window" xml:space="preserve"><value>徒歩範囲</value></data>
+  <data name="Preparing fishing stands" xml:space="preserve"><value>釣り位置を準備中</value></data>
+  <data name="Saving fishing areas" xml:space="preserve"><value>釣りエリアを保存中</value></data>
+  <data name="Finding fishing areas" xml:space="preserve"><value>釣りエリアを検索中</value></data>
+  <data name="Heavy drop" xml:space="preserve"><value>大きな落下</value></data>
+  <data name="Refitting takeoff" xml:space="preserve"><value>踏み切り位置を再調整中</value></data>
+  <data name="Expired" xml:space="preserve"><value>期限切れ</value></data>
+  <data name="Waiting for Sprint" xml:space="preserve"><value>スプリント待ち</value></data>
+  <data name="Waiting queue" xml:space="preserve"><value>待機キュー</value></data>
+  <data name="New builds" xml:space="preserve"><value>新規生成</value></data>
+  <data name="Ground and setup" xml:space="preserve"><value>地上と準備</value></data>
+  <data name="Overworld" xml:space="preserve"><value>通常エリア</value></data>
+  <data name="Instances and duties" xml:space="preserve"><value>インスタンスとコンテンツ</value></data>
+  <data name="Unused layouts" xml:space="preserve"><value>未使用の配置</value></data>
+  <data name="Other zones" xml:space="preserve"><value>その他のエリア</value></data>
+  <data name="Cities" xml:space="preserve"><value>都市</value></data>
+  <data name="Field zones" xml:space="preserve"><value>フィールド</value></data>
+  <data name="Inns" xml:space="preserve"><value>宿屋</value></data>
+  <data name="Starting city instances" xml:space="preserve"><value>開始都市のインスタンス</value></data>
+  <data name="Quest battles" xml:space="preserve"><value>クエストバトル</value></data>
+  <data name="Housing wards" xml:space="preserve"><value>ハウジングエリア</value></data>
+  <data name="Housing interiors" xml:space="preserve"><value>ハウスの内部</value></data>
+  <data name="Gold Saucer" xml:space="preserve"><value>ゴールドソーサー</value></data>
+  <data name="PvP" xml:space="preserve"><value>PvP</value></data>
+  <data name="Deep dungeons" xml:space="preserve"><value>ディープダンジョン</value></data>
+  <data name="Island Sanctuary" xml:space="preserve"><value>無人島開拓</value></data>
+  <data name="Cosmic Exploration" xml:space="preserve"><value>コスモエクスプローラー</value></data>
+  <data name="Build as I travel" xml:space="preserve"><value>移動しながら生成</value></data>
+  <data name="Each zone builds on your first visit. Nothing is built in advance." xml:space="preserve"><value>各エリアは初めて訪れたときに生成します。事前生成は行いません。</value></data>
+  <data name="Overworld (recommended)" xml:space="preserve"><value>通常エリア (推奨)</value></data>
+  <data name="Cities and field zones. Everything else builds on your first visit." xml:space="preserve"><value>都市とフィールドです。それ以外は初めて訪れたときに生成します。</value></data>
+  <data name="Overworld and duties" xml:space="preserve"><value>通常エリアとコンテンツ</value></data>
+  <data name="Leaves out quest battles and other duties set in copies of field zones. They take longest and are rarely visited twice." xml:space="preserve"><value>クエストバトルなど、フィールドの複製を使うコンテンツは除きます。生成に最も時間がかかり、再び訪れることはほとんどありません。</value></data>
+  <data name="The destination is inside a ground exclusion. Check Settings → Tools." xml:space="preserve"><value>目的地が地上の通行禁止エリア内にあります。設定 → ツール を確認してください。</value></data>
+  <data name="No walkable surface near this elevation. Check the floor in the map inspector." xml:space="preserve"><value>この標高の近くに歩行可能な面がありません。地図インスペクターで床を確認してください。</value></data>
+  <data name="The current position is off the ground mesh." xml:space="preserve"><value>現在地が地上メッシュの外にあります。</value></data>
+  <data name="These floors require a transfer on the ground. Check jump and transfer availability." xml:space="preserve"><value>これらの床の間を地上で移動するには遷移が必要です。ジャンプと遷移が使えるか確認してください。</value></data>
+  <data name="No connection on the local ground mesh. Check flight or transport access." xml:space="preserve"><value>ローカルの地上メッシュではつながっていません。飛行または交通手段が使えるか確認してください。</value></data>
+  <data name="Yes" xml:space="preserve"><value>はい</value></data>
+  <data name="No" xml:space="preserve"><value>いいえ</value></data>
+  <data name="Walking" xml:space="preserve"><value>歩行中</value></data>
+  <data name="Riding" xml:space="preserve"><value>騎乗中</value></data>
+  <data name="Flying" xml:space="preserve"><value>飛行中</value></data>
+  <data name="Sprinting" xml:space="preserve"><value>スプリント中</value></data>
+  <data name="Moving" xml:space="preserve"><value>移動中</value></data>
+  <data name="Teleporting" xml:space="preserve"><value>テレポ中</value></data>
+  <data name="Changing area" xml:space="preserve"><value>エリア移動中</value></data>
+  <data name="Using aethernet" xml:space="preserve"><value>都市内転送網を利用中</value></data>
+  <data name="Using warp" xml:space="preserve"><value>ワープを利用中</value></data>
+  <data name="Using chocobo porter" xml:space="preserve"><value>チョコボポーターを利用中</value></data>
+  <data name="Using portal" xml:space="preserve"><value>ポータルを利用中</value></data>
+  <data name="Travelling to the moon" xml:space="preserve"><value>月へ移動中</value></data>
+  <data name="Taking scripted ride" xml:space="preserve"><value>イベント乗り物を利用中</value></data>
+  <data name="Returning to base" xml:space="preserve"><value>デジョン中</value></data>
+  <data name="Switching to walking" xml:space="preserve"><value>徒歩に切り替え中</value></data>
+  <data name="Switching to riding" xml:space="preserve"><value>騎乗に切り替え中</value></data>
+  <data name="Switching to flying" xml:space="preserve"><value>飛行に切り替え中</value></data>
+  <data name="Switching to sprinting" xml:space="preserve"><value>スプリントに切り替え中</value></data>
+  <data name="Starting travel" xml:space="preserve"><value>移動を開始中</value></data>
+  <data name="Arrived" xml:space="preserve"><value>到着しました</value></data>
+  <data name="No route found" xml:space="preserve"><value>経路が見つかりません</value></data>
+  <data name="Already at destination" xml:space="preserve"><value>すでに目的地にいます</value></data>
+  <data name="Route complete" xml:space="preserve"><value>経路完了</value></data>
+  <data name="Route failed" xml:space="preserve"><value>経路失敗</value></data>
+  <data name="Route cancelled" xml:space="preserve"><value>経路を中止しました</value></data>
+  <data name="Planning route" xml:space="preserve"><value>経路を計画中</value></data>
+  <data name="Waiting for the local mesh" xml:space="preserve"><value>ローカルメッシュを待っています</value></data>
+  <data name="Below landing surface" xml:space="preserve"><value>着地面より下</value></data>
+  <data name="Collider change" xml:space="preserve"><value>コライダーの変化</value></data>
+  <data name="Continuing on foot" xml:space="preserve"><value>徒歩で続行</value></data>
+  <data name="Continuing to the jump" xml:space="preserve"><value>ジャンプ地点へ続行</value></data>
+  <data name="Continuing underwater without a mount" xml:space="preserve"><value>マウントなしで水中を続行</value></data>
+  <data name="Descent rejected" xml:space="preserve"><value>降下を却下</value></data>
+  <data name="Destination teleport" xml:space="preserve"><value>目的地へのテレポ</value></data>
+  <data name="Direct flight rejected" xml:space="preserve"><value>直行飛行を却下</value></data>
+  <data name="Direct flight skipped" xml:space="preserve"><value>直行飛行を省略</value></data>
+  <data name="Dismounting to swim beside the NPC" xml:space="preserve"><value>NPCのそばまで泳ぐため、マウントから降ります</value></data>
+  <data name="Diving to the vista" xml:space="preserve"><value>探検スポットへ潜水中</value></data>
+  <data name="Entering residence" xml:space="preserve"><value>住宅に入室中</value></data>
+  <data name="Exploring region" xml:space="preserve"><value>区域を探索中</value></data>
+  <data name="Follower route" xml:space="preserve"><value>追従経路</value></data>
+  <data name="Follower stopped" xml:space="preserve"><value>経路の追従を停止</value></data>
+  <data name="Game error" xml:space="preserve"><value>ゲームエラー</value></data>
+  <data name="Ground rebuild" xml:space="preserve"><value>地上の再生成</value></data>
+  <data name="Ground rebuild failed" xml:space="preserve"><value>地上の再生成に失敗</value></data>
+  <data name="Ground snap" xml:space="preserve"><value>地面への吸着</value></data>
+  <data name="IPC route" xml:space="preserve"><value>IPC経路</value></data>
+  <data name="Landed near interaction target" xml:space="preserve"><value>インタラクト対象の近くに着地</value></data>
+  <data name="Landing" xml:space="preserve"><value>着地中</value></data>
+  <data name="Landing inside the vista" xml:space="preserve"><value>探検スポットの中に着地</value></data>
+  <data name="Landing outside the vista" xml:space="preserve"><value>探検スポットの外に着地</value></data>
+  <data name="Loading fishing stands" xml:space="preserve"><value>釣り位置を読み込み中</value></data>
+  <data name="Local detour" xml:space="preserve"><value>ローカル迂回</value></data>
+  <data name="Looking for a partial approach to the vista" xml:space="preserve"><value>探検スポットの途中まで近づく経路を検索中</value></data>
+  <data name="Looking for an interaction approach" xml:space="preserve"><value>インタラクトできる位置への経路を検索中</value></data>
+  <data name="Movement request" xml:space="preserve"><value>動作リクエスト</value></data>
+  <data name="Nearby teleport skipped" xml:space="preserve"><value>近距離のテレポを省略</value></data>
+  <data name="No approach inside discovery trigger" xml:space="preserve"><value>発見判定の範囲内に近づける地点なし</value></data>
+  <data name="No final walking route reached the selected position." xml:space="preserve"><value>選択した位置まで届く最後の徒歩経路がありませんでした。</value></data>
+  <data name="Performed sightseeing emote" xml:space="preserve"><value>探検手帳のエモートを実行</value></data>
+  <data name="Planned flight rejected" xml:space="preserve"><value>計画した飛行を却下</value></data>
+  <data name="Planned mounted leg crosses a restricted subarea" xml:space="preserve"><value>計画した騎乗区間が制限区域を横切っています</value></data>
+  <data name="Planning again after a collision change" xml:space="preserve"><value>当たり判定の変化により再計画中</value></data>
+  <data name="Planning failed" xml:space="preserve"><value>計画に失敗</value></data>
+  <data name="Preparing Vesper Bay ticket" xml:space="preserve"><value>転送網利用券:ベスパーベイを準備中</value></data>
+  <data name="Preparing sightseeing emote" xml:space="preserve"><value>探検手帳のエモートを準備中</value></data>
+  <data name="Preparing to walk to fishing stand" xml:space="preserve"><value>釣り位置までの徒歩を準備中</value></data>
+  <data name="Preserving planned movement speed" xml:space="preserve"><value>計画した移動速度を維持</value></data>
+  <data name="Recording started" xml:space="preserve"><value>記録を開始しました</value></data>
+  <data name="Recording stopped" xml:space="preserve"><value>記録を停止しました</value></data>
+  <data name="Replanning after leaving a restricted subarea" xml:space="preserve"><value>制限区域を出たため再計画中</value></data>
+  <data name="Replanning after underwater exit" xml:space="preserve"><value>水中から出たため再計画中</value></data>
+  <data name="Replanning around a failed transition" xml:space="preserve"><value>失敗した遷移を避けて再計画中</value></data>
+  <data name="Replanning around an incomplete flight" xml:space="preserve"><value>不完全な飛行を避けて再計画中</value></data>
+  <data name="Replanning from the live arrival position" xml:space="preserve"><value>実際の到着位置から再計画中</value></data>
+  <data name="Retrying after ground update" xml:space="preserve"><value>地上の更新後に再試行中</value></data>
+  <data name="Selected direct local route" xml:space="preserve"><value>ローカルの直行経路を選択</value></data>
+  <data name="Selected fishing stand" xml:space="preserve"><value>釣り位置を選択</value></data>
+  <data name="Swimming beside the NPC" xml:space="preserve"><value>NPCのそばで泳いでいます</value></data>
+  <data name="Transfer" xml:space="preserve"><value>遷移</value></data>
+  <data name="Trying ground snap" xml:space="preserve"><value>地面への吸着を試行中</value></data>
+  <data name="Using the active warp NPC" xml:space="preserve"><value>有効なワープNPCを利用中</value></data>
+  <data name="Visiting vista" xml:space="preserve"><value>探検スポットを訪問中</value></data>
+  <data name="Waiting for Vesper Bay arrival" xml:space="preserve"><value>ベスパーベイへの到着を待っています</value></data>
+  <data name="Waiting for interaction target" xml:space="preserve"><value>インタラクト対象を待っています</value></data>
+  <data name="Walking to fishing stand and applying saved facing" xml:space="preserve"><value>釣り位置まで歩き、保存した向きに合わせています</value></data>
+  <data name="Zone and cache" xml:space="preserve"><value>エリアとキャッシュ</value></data>
+  <data name="Local stop requested" xml:space="preserve"><value>ローカル停止を要求</value></data>
+  <data name="Stuck" xml:space="preserve"><value>動けません</value></data>
+  <data name="Replan requested" xml:space="preserve"><value>再計画を要求</value></data>
+  <data name="Empty route" xml:space="preserve"><value>空の経路</value></data>
+  <data name="Route accepted" xml:space="preserve"><value>経路を受理</value></data>
+  <data name="Replay saved" xml:space="preserve"><value>リプレイを保存しました</value></data>
+  <data name="Saving replay..." xml:space="preserve"><value>リプレイを保存中…</value></data>
+  <data name="No matching ground cache. Use /mtr reload to build it." xml:space="preserve"><value>一致する地上キャッシュがありません。/mtr reload で生成してください。</value></data>
+  <data name="waiting for the mesh cache drive's free space" xml:space="preserve"><value>メッシュ保存先ドライブの空き容量を待機中</value></data>
+  <data name="Wait for the territory and stop active movement first." xml:space="preserve"><value>先に地域の読み込みを待ち、移動を停止してください。</value></data>
+  <data name="Zone load requested. Missing or outdated data will be built." xml:space="preserve"><value>エリアの読み込みを要求しました。不足しているデータや古いデータは生成されます。</value></data>
+  <data name="Ground generation is disabled here." xml:space="preserve"><value>ここでは地上の生成が無効です。</value></data>
+  <data name="Wait for the ground session to finish loading." xml:space="preserve"><value>地上セッションの読み込みが終わるまでお待ちください。</value></data>
+  <data name="Ground refresh requested. Checking the current layout for changes." xml:space="preserve"><value>地上の更新を要求しました。現在の配置に変化がないか確認しています。</value></data>
+  <data name="A rebuild is already running." xml:space="preserve"><value>再生成はすでに実行中です。</value></data>
+  <data name="Wait for the territory to load and stop active movement first." xml:space="preserve"><value>先に地域の読み込みが終わるのを待ち、移動を停止してください。</value></data>
+  <data name="Select “Load or build zone data” or use /mtr reload before rebuilding." xml:space="preserve"><value>再生成の前に「エリアデータを読み込むか生成」を選ぶか、/mtr reload を使ってください。</value></data>
+  <data name="Enable jumps before rebuilding transfers." xml:space="preserve"><value>遷移を再生成する前にジャンプを有効にしてください。</value></data>
+  <data name="Building territory and flight, then ground" xml:space="preserve"><value>地域と飛行、続いて地上を生成中</value></data>
+  <data name="Building territory and flight" xml:space="preserve"><value>地域と飛行を生成中</value></data>
+  <data name="Regenerating transfers" xml:space="preserve"><value>遷移を再生成中</value></data>
+  <data name="Building ground and transfers" xml:space="preserve"><value>地上と遷移を生成中</value></data>
+  <data name="Building ground" xml:space="preserve"><value>地上を生成中</value></data>
+  <data name="Rebuild interrupted by a zone or session change." xml:space="preserve"><value>エリアまたはセッションが変わったため、再生成を中断しました。</value></data>
+  <data name="Territory build failed." xml:space="preserve"><value>地域の生成に失敗しました。</value></data>
+  <data name="Territory and flight ready." xml:space="preserve"><value>地域と飛行の準備ができました。</value></data>
+  <data name="Ground rebuild skipped because the zone is busy." xml:space="preserve"><value>エリアが処理中のため、地上の再生成を省略しました。</value></data>
+  <data name="Rebuild complete." xml:space="preserve"><value>再生成が完了しました。</value></data>
+  <data name="Ground generation or cache write failed. See log." xml:space="preserve"><value>地上の生成またはキャッシュの書き込みに失敗しました。ログを確認してください。</value></data>
+  <data name="Rebuild stopped. Completed stages are retained." xml:space="preserve"><value>再生成を停止しました。完了した段階は保持されます。</value></data>
+  <data name="MappingTheRealm is already executing a route." xml:space="preserve"><value>MappingTheRealmはすでに経路を実行中です。</value></data>
+  <data name="Discovery status unavailable." xml:space="preserve"><value>踏破状況を取得できません。</value></data>
+  <data name="Character changed during exploration." xml:space="preserve"><value>探索中にキャラクターが変わりました。</value></data>
+  <data name="No matching zone cache. Use /mtr reload to build it or enable automatic building." xml:space="preserve"><value>一致するエリアのキャッシュがありません。/mtr reload で生成するか、自動生成を有効にしてください。</value></data>
+  <data name="No local path reaches the target." xml:space="preserve"><value>目標まで届くローカル経路がありません。</value></data>
+  <data name="Local movement ended before arrival." xml:space="preserve"><value>到着前にローカル移動が終了しました。</value></data>
+  <data name="Local movement is active. Stop it before starting travel." xml:space="preserve"><value>ローカル移動中です。移動を開始する前に停止してください。</value></data>
+  <data name="Navigation unavailable." xml:space="preserve"><value>ナビを利用できません。</value></data>
+  <data name="Navigation was interrupted while the route was still active." xml:space="preserve"><value>経路の実行中にナビが中断されました。</value></data>
+  <data name="The local mesh failed to load." xml:space="preserve"><value>ローカルメッシュの読み込みに失敗しました。</value></data>
+  <data name="Automatic zone loading is off. Use /mtr reload or enable &quot;Automatically load cached zone data&quot;." xml:space="preserve"><value>エリアの自動読み込みがオフです。/mtr reload を使うか、「保存済みのエリアデータを自動で読み込む」を有効にしてください。</value></data>
+  <data name="Timed out waiting for the local mesh." xml:space="preserve"><value>ローカルメッシュの待機が時間切れになりました。</value></data>
+  <data name="The teleport started zoning, but the destination did not become ready in time." xml:space="preserve"><value>テレポでエリア移動が始まりましたが、時間内に目的地の準備ができませんでした。</value></data>
+  <data name="The territory changed during local pathfinding." xml:space="preserve"><value>ローカル経路の探索中に地域が変わりました。</value></data>
+  <data name="The shard menu did not offer the planned unlocked destination." xml:space="preserve"><value>都市内エーテライトのメニューに、予定していた開放済みの行き先がありませんでした。</value></data>
+  <data name="No sightseeing emote is defined for this destination." xml:space="preserve"><value>この目的地には探検手帳のエモートが設定されていません。</value></data>
+  <data name="The character did not land before the ground-only move." xml:space="preserve"><value>地上のみの移動の前に着地できませんでした。</value></data>
+  <data name="The dive did not enter underwater movement." xml:space="preserve"><value>潜水しましたが、水中移動に切り替わりませんでした。</value></data>
+  <data name="The next step would leave the current territory." xml:space="preserve"><value>次の手順では現在の地域の外に出てしまいます。</value></data>
+  <data name="Housing wards are numbered 1 through 30." xml:space="preserve"><value>区は 1-30 で指定してください。</value></data>
+  <data name="Housing plots are numbered 1 through 60." xml:space="preserve"><value>番地は 1-60 で指定してください。</value></data>
+  <data name="No route to the housing entrance." xml:space="preserve"><value>ハウジングの入口までの経路がありません。</value></data>
+  <data name="Origin changed. Refresh the route." xml:space="preserve"><value>出発点が変わりました。経路を更新してください。</value></data>
+  <data name="Player unavailable." xml:space="preserve"><value>プレイヤーの情報を取得できません。</value></data>
+  <data name="The local player is not available." xml:space="preserve"><value>自分のキャラクターの情報を取得できません。</value></data>
+  <data name="The housing ward-selection window did not open." xml:space="preserve"><value>区の選択ウィンドウが開きませんでした。</value></data>
+  <data name="The residential-district transition did not finish." xml:space="preserve"><value>居住区への移動が完了しませんでした。</value></data>
+  <data name="The residential district gate did not start a transition." xml:space="preserve"><value>居住区の門で移動が始まりませんでした。</value></data>
+  <data name="Player did not become ready for movement." xml:space="preserve"><value>キャラクターが移動できる状態になりませんでした。</value></data>
+  <data name="The character did not dismount for this unmounted route." xml:space="preserve"><value>マウントを使わない経路ですが、マウントから降りられませんでした。</value></data>
+  <data name="The character did not land at the interaction approach within 10 seconds." xml:space="preserve"><value>10 秒以内にインタラクトできる位置へ着地できませんでした。</value></data>
+  <data name="The interaction descent stalled and no reachable alternate landing spot was found." xml:space="preserve"><value>インタラクトのための降下が止まり、到達可能な別の着地地点も見つかりませんでした。</value></data>
+  <data name="The final approach needs the destination's live navigation data." xml:space="preserve"><value>最後の移動には、目的地の実際のナビデータが必要です。</value></data>
+  <data name="The player left a movement-restricted subarea." xml:space="preserve"><value>移動が制限された区域から出ました。</value></data>
+  <data name="mounting is unavailable" xml:space="preserve"><value>マウントに乗れません</value></data>
+  <data name="the mount did not arrive within 10 seconds" xml:space="preserve"><value>10 秒以内にマウントに乗れませんでした</value></data>
+  <data name="Walking is faster than teleporting." xml:space="preserve"><value>テレポより徒歩の方が早く着きます。</value></data>
+  <data name="The approach is shorter than the minimum teleport distance." xml:space="preserve"><value>目標までの距離がテレポの最短距離より短いです。</value></data>
+  <data name="The requested residence is unavailable on this world." xml:space="preserve"><value>指定した住宅はこのワールドで利用できません。</value></data>
+  <data name="The requested entrance is not loaded." xml:space="preserve"><value>指定した入口が読み込まれていません。</value></data>
+  <data name="A dialog was already open before entry." xml:space="preserve"><value>入室前にすでにダイアログが開いていました。</value></data>
+  <data name="Could not interact with the residential entrance." xml:space="preserve"><value>住宅の入口にインタラクトできませんでした。</value></data>
+  <data name="No owned apartment in the requested building." xml:space="preserve"><value>指定した棟に所有しているアパルトメントがありません。</value></data>
+  <data name="No estate hall exists on this plot." xml:space="preserve"><value>この土地にはハウスが建築されていません。</value></data>
+  <data name="This estate is closed to visitors." xml:space="preserve"><value>このハウスは訪問者に開放されていません。</value></data>
+  <data name="This apartment is closed to visitors." xml:space="preserve"><value>このアパルトメントは訪問者に開放されていません。</value></data>
+  <data name="No such apartment page." xml:space="preserve"><value>そのアパルトメントのページはありません。</value></data>
+  <data name="The confirmation does not match the requested residence." xml:space="preserve"><value>確認画面の内容が指定した住宅と一致しません。</value></data>
+  <data name="The character or screen did not become ready to start teleporting." xml:space="preserve"><value>キャラクターまたは画面が、テレポを開始できる状態になりませんでした。</value></data>
+  <data name="The client does not allow a teleport from the current area or state." xml:space="preserve"><value>現在のエリアまたは状態ではテレポを使えません。</value></data>
+  <data name="The character entered combat before the teleport completed." xml:space="preserve"><value>テレポの完了前に戦闘状態になりました。</value></data>
+  <data name="The game rejected the teleport because the character was occupied." xml:space="preserve"><value>キャラクターが他の動作中のため、テレポが拒否されました。</value></data>
+  <data name="The teleport cast was interrupted before completion." xml:space="preserve"><value>テレポの詠唱が完了前に中断されました。</value></data>
+  <data name="Travel to your Island Sanctuary requires being on your home world." xml:space="preserve"><value>自分の無人島へ行くには、ホームワールドにいる必要があります。</value></data>
+  <data name="The Occult Crescent entrance menu did not open." xml:space="preserve"><value>クレセントアイルの入場メニューが開きませんでした。</value></data>
+  <data name="The Foundation aetheryte menu did not offer travel to the Firmament." xml:space="preserve"><value>イシュガルド：下層のエーテライトのメニューに、蒼天街への移動がありませんでした。</value></data>
+  <data name="Return could not be used." xml:space="preserve"><value>デジョンを使えませんでした。</value></data>
+  <data name="Return did not complete." xml:space="preserve"><value>デジョンが完了しませんでした。</value></data>
+  <data name="The cosmic exploration transport did not start or finish in time." xml:space="preserve"><value>コスモエクスプローラーの移動が、時間内に開始または完了しませんでした。</value></data>
+  <data name="The Vesper Bay ticket could not be used." xml:space="preserve"><value>転送網利用券:ベスパーベイを使えませんでした。</value></data>
+  <data name="No Vesper Bay aetheryte ticket is available." xml:space="preserve"><value>転送網利用券:ベスパーベイを持っていません。</value></data>
+  <data name="No nearby landing connects to the vista on the ground mesh." xml:space="preserve"><value>地上メッシュで探検スポットにつながる着地地点が近くにありません。</value></data>
+  <data name="MTR could not verify both the flight to a nearby landing and the ground route from there." xml:space="preserve"><value>MTRは、近くの着地地点への飛行と、そこからの地上経路の両方を確認できませんでした。</value></data>
+  <data name="The dive ended outside the vista." xml:space="preserve"><value>潜水が探検スポットの外で終わりました。</value></data>
+  <data name="No reachable mender was found by MappingTheRealm." xml:space="preserve"><value>MappingTheRealmは、到達可能な修理屋を見つけられませんでした。</value></data>
+  <data name="No reachable innkeeper was found." xml:space="preserve"><value>到達可能な宿屋の受付が見つかりませんでした。</value></data>
+  <data name="You must join a Grand Company first." xml:space="preserve"><value>先にグランドカンパニーに所属する必要があります。</value></data>
+  <data name="Use the Travel tab to choose a ward for this map flag." xml:space="preserve"><value>この地図の旗の区は「移動」タブで選んでください。</value></data>
+  <data name="Log in before using World Visit." xml:space="preserve"><value>ワールド間テレポを使う前にログインしてください。</value></data>
+  <data name="World Visit stopped." xml:space="preserve"><value>ワールド間テレポを停止しました。</value></data>
+  <data name="Close the open dialog before starting World Visit." xml:space="preserve"><value>ワールド間テレポを開始する前に、開いているダイアログを閉じてください。</value></data>
+  <data name="The character left the World Visit aetheryte." xml:space="preserve"><value>ワールド間テレポのエーテライトから離れました。</value></data>
+  <data name="Load the current territory navmesh before collecting walk reachability." xml:space="preserve"><value>徒歩の到達範囲を収集する前に、現在の地域のナビメッシュを読み込んでください。</value></data>
+  <data name="This territory has no walk connections to collect." xml:space="preserve"><value>この地域には収集できる徒歩の接続がありません。</value></data>
+  <data name="The territory changed during walk reachability collection." xml:space="preserve"><value>徒歩の到達範囲の収集中に地域が変わりました。</value></data>
+  <data name="This recording has no reproducible destination." xml:space="preserve"><value>この記録には再現できる目的地がありません。</value></data>
+  <data name="Choose an MTR replay ZIP containing route.json." xml:space="preserve"><value>route.json を含むMTRのリプレイZIPを選んでください。</value></data>
+  <data name="Unsupported or incomplete route.json." xml:space="preserve"><value>route.json が未対応の形式か、不完全です。</value></data>
+  <data name="Replay ZIP exceeds 128 MiB." xml:space="preserve"><value>リプレイZIPが 128 MiB を超えています。</value></data>
+  <data name="Choose a circle or convex polygon and at least one movement mode." xml:space="preserve"><value>円または凸多角形と、1つ以上の移動方法を選んでください。</value></data>
+  <data name="Select distinct corners in order around a convex polygon." xml:space="preserve"><value>凸多角形になるように、異なる頂点を順に選んでください。</value></data>
+  <data name="Choose a local mesh directory." xml:space="preserve"><value>ローカルのメッシュフォルダーを選んでください。</value></data>
+  <data name="Build or enable the ground mesh in this territory first." xml:space="preserve"><value>先にこの地域の地上メッシュを生成するか、有効にしてください。</value></data>
+  <data name="Could not reach the selected fishing stand." xml:space="preserve"><value>選択した釣り位置に到達できませんでした。</value></data>
+  <data name="Movement stopped before reaching the fishing stand." xml:space="preserve"><value>釣り位置に着く前に移動が止まりました。</value></data>
+  <data name="Local movement is busy or disabled." xml:space="preserve"><value>ローカル移動は使用中か、無効になっています。</value></data>
+  <data name="No ground fishing cache for this zone." xml:space="preserve"><value>このエリアの地上の釣りキャッシュがありません。</value></data>
+  <data name="Fishing requires a completed ground cache for the current zone." xml:space="preserve"><value>釣りには、現在のエリアの完成した地上キャッシュが必要です。</value></data>
+  <data name="Fishing areas changed while preparing stands." xml:space="preserve"><value>釣り位置の準備中に釣りエリアが変わりました。</value></data>
+  <data name="Territory data is unavailable." xml:space="preserve"><value>地域データを利用できません。</value></data>
+  <data name="Territory data unavailable." xml:space="preserve"><value>地域データを利用できません。</value></data>
+  <data name="Fishing Log data is unavailable." xml:space="preserve"><value>釣り手帳のデータを利用できません。</value></data>
+  <data name="No indexed approach for this aetheryte." xml:space="preserve"><value>このエーテライトに近づく経路が登録されていません。</value></data>
+  <data name="The flight map is not loaded." xml:space="preserve"><value>飛行マップが読み込まれていません。</value></data>
+  <data name="Cannot load MappingTheRealm settings. The existing file was left intact." xml:space="preserve"><value>MappingTheRealmの設定を読み込めません。既存のファイルは変更していません。</value></data>
+  <data name="Dalamud" xml:space="preserve"><value>Dalamud</value></data>
+  <data name="Knight" xml:space="preserve"><value>Knight</value></data>
+  <data name="Punish" xml:space="preserve"><value>Punish</value></data>
+  <data name="Walkable grid" xml:space="preserve"><value>歩行可能グリッド</value></data>
+  <data name="Moving to {0}" xml:space="preserve"><value>{0}へ移動中</value></data>
+  <data name="Teleporting to {0}" xml:space="preserve"><value>{0}へテレポ中</value></data>
+  <data name="Changing area to {0}" xml:space="preserve"><value>{0}へエリア移動中</value></data>
+  <data name="Using aethernet to {0}" xml:space="preserve"><value>都市内転送網で{0}へ移動中</value></data>
+  <data name="Using warp to {0}" xml:space="preserve"><value>ワープで{0}へ移動中</value></data>
+  <data name="Using chocobo porter to {0}" xml:space="preserve"><value>チョコボポーターで{0}へ移動中</value></data>
+  <data name="Using portal to {0}" xml:space="preserve"><value>ポータルで{0}へ移動中</value></data>
+  <data name="Travelling to the moon to {0}" xml:space="preserve"><value>月へ移動中: {0}</value></data>
+  <data name="Taking scripted ride to {0}" xml:space="preserve"><value>イベント乗り物で{0}へ移動中</value></data>
+  <data name="Returning to base to {0}" xml:space="preserve"><value>デジョンで{0}へ帰還中</value></data>
+  <data name="Planned route ({0} legs)" xml:space="preserve"><value>計画した経路 ({0} 区間)</value></data>
+  <data name="Leg {0} complete" xml:space="preserve"><value>区間 {0} 完了</value></data>
+  <data name="Leg {0} interrupted" xml:space="preserve"><value>区間 {0} 中断</value></data>
+  <data name="Dismounting at {0}" xml:space="preserve"><value>{0}でマウントから降りています</value></data>
+  <data name="Could not visit {0}" xml:space="preserve"><value>{0}を訪問できませんでした</value></data>
+  <data name="Stop {0} of {1}" xml:space="preserve"><value>経由地 {0} / {1}</value></data>
+  <data name="Opening World Visit for {0}" xml:space="preserve"><value>{0}へのワールド間テレポを開いています</value></data>
+  <data name="Waiting for World Visit to {0}" xml:space="preserve"><value>{0}へのワールド間テレポを待っています</value></data>
+  <data name="Step {0}/{1} ({2}, {3} -&gt; {4}): {5}" xml:space="preserve"><value>手順 {0}/{1} ({2}, {3} -&gt; {4}): {5}</value></data>
+  <data name="No MappingTheRealm route was found to {0}." xml:space="preserve"><value>MappingTheRealmは、{0}への経路を見つけられませんでした。</value></data>
+  <data name="No complete walking path reaches exit {0} from the current position." xml:space="preserve"><value>現在地から出口 {0} までの完全な徒歩経路がありません。</value></data>
+  <data name="No complete flight path reaches {0} from {1}." xml:space="preserve"><value>{1} から {0} までの完全な飛行経路がありません。</value></data>
+  <data name="No verified landing spot with a short walk to NPC {0} was reachable." xml:space="preserve"><value>NPC {0} の近くで、短い徒歩で届く確認済みの着地地点に到達できませんでした。</value></data>
+  <data name="Reached the approach, but target {0} was missing or untargetable after 5 seconds." xml:space="preserve"><value>近くまで到着しましたが、5 秒待っても対象 {0} が見つからないか、ターゲットできませんでした。</value></data>
+  <data name="The player changed territory to {0} before reaching the waypoint in {1}." xml:space="preserve"><value>{1} の経由地点に着く前に、プレイヤーの地域が {0} に変わりました。</value></data>
+  <data name="The player arrived in {0} during the teleport step." xml:space="preserve"><value>テレポの手順中に {0} に到着しました。</value></data>
+  <data name="local navigation did not accept a move to {0} within 30 seconds." xml:space="preserve"><value>ローカルナビが 30 秒以内に {0} への移動を受け付けませんでした。</value></data>
+  <data name="Warp {0} is unavailable. Object {1} was missing or untargetable at the approach." xml:space="preserve"><value>ワープ {0} を利用できません。近くでオブジェクト {1} が見つからないか、ターゲットできませんでした。</value></data>
+  <data name="Warp {0} showed an unexpected confirmation prompt." xml:space="preserve"><value>ワープ {0} で想定外の確認画面が表示されました。</value></data>
+  <data name="The game rejected warp {0} because the player was too far away." xml:space="preserve"><value>距離が遠すぎるため、ワープ {0} がゲームに拒否されました。</value></data>
+  <data name="Aethernet {0} -&gt; {1} did not transition." xml:space="preserve"><value>都市内転送網 {0} -&gt; {1} の移動が始まりませんでした。</value></data>
+  <data name="The Aethernet menu did not open for crystal {0}.{1}" xml:space="preserve"><value>都市内エーテライト {0}.{1} で都市内転送網のメニューが開きませんでした</value></data>
+  <data name="Could not select destination {0} in the Aethernet menu for crystal {1}." xml:space="preserve"><value>都市内エーテライト {1} の都市内転送網のメニューで、行き先 {0} を選べませんでした。</value></data>
+  <data name="The shard {0} is still out of interaction range after approaching." xml:space="preserve"><value>近づいても、都市内エーテライト {0} がインタラクト範囲に入りませんでした。</value></data>
+  <data name="Could not reach ground within {0} yalms of {1} after {2} route attempt(s) from {3} ground candidate(s)." xml:space="preserve"><value>{1} から {0} m 以内の地上に到達できませんでした。経路の試行 {2} 回、地上の候補 {3} 件。</value></data>
+  <data name="No reachable {0} was found by MappingTheRealm." xml:space="preserve"><value>MappingTheRealmは、到達可能な{0}を見つけられませんでした。</value></data>
+  <data name="No navigable ground was found near the map flag in {0} at X {1}, Z {2}." xml:space="preserve"><value>{0} の地図の旗 (X {1}, Z {2}) の近くに、移動できる地上が見つかりませんでした。</value></data>
+  <data name="No partial walking route makes progress toward {0}." xml:space="preserve"><value>途中まででも {0} に近づける徒歩経路がありません。</value></data>
+  <data name="The live position in {0} is unavailable." xml:space="preserve"><value>{0} での現在位置を取得できません。</value></data>
+  <data name="Could not leave {0} to start the route." xml:space="preserve"><value>経路を開始するために {0} から出ることができませんでした。</value></data>
+  <data name="No exit is unlocked in {0}." xml:space="preserve"><value>{0} に開放済みの出口がありません。</value></data>
+  <data name="No housing entrance is unlocked for {0}." xml:space="preserve"><value>{0} に開放済みのハウジングの入口がありません。</value></data>
+  <data name="The game did not enter {0}, ward {1}." xml:space="preserve"><value>{0} 第{1}区に入れませんでした。</value></data>
+  <data name="No route from the estimated ward {0} arrival to this point." xml:space="preserve"><value>推定した第{0}区の到着地点から、この地点への経路がありません。</value></data>
+  <data name="No route to stop {0}." xml:space="preserve"><value>経由地 {0} への経路がありません。</value></data>
+  <data name="No cached walk to stop {0}. Recheck after entering this zone." xml:space="preserve"><value>経由地 {0} への保存済みの徒歩経路がありません。このエリアに入ってから、もう一度チェックしてください。</value></data>
+  <data name="No cast-checked positions were found for {0}." xml:space="preserve"><value>{0} にはキャスティング確認済みの位置が見つかりませんでした。</value></data>
+  <data name="None of the attempted fishing stands for {0} could be reached." xml:space="preserve"><value>{0} で試した釣り位置のどれにも到達できませんでした。</value></data>
+  <data name="The approach ended outside the walkable area at {0}." xml:space="preserve"><value>移動が歩行可能なエリアの外 {0} で終わりました。</value></data>
+  <data name="The character did not land and dismount at {0}." xml:space="preserve"><value>{0} で着地してマウントから降りることができませんでした。</value></data>
+  <data name="Arrived, but {0} was unavailable." xml:space="preserve"><value>到着しましたが、{0} を利用できませんでした。</value></data>
+  <data name="The game rejected {0} at {1}." xml:space="preserve"><value>{1}で「{0}」がゲームに拒否されました。</value></data>
+  <data name="Could not reach a verified position inside {0}." xml:space="preserve"><value>{0} の中の確認済みの位置に到達できませんでした。</value></data>
+  <data name="{0} regions still undiscovered. No more candidate positions." xml:space="preserve"><value>{0} 区域が未踏破のままです。候補の位置はもうありません。</value></data>
+  <data name="{0} is outside the region reachable through in-game World Visit." xml:space="preserve"><value>{0} は、ゲーム内のワールド間テレポで行ける範囲の外です。</value></data>
+  <data name="{0} is disabled in the World Visit menu." xml:space="preserve"><value>{0} はワールド間テレポのメニューで選択できません。</value></data>
+  <data name="{0} No alternative route was found to {1}." xml:space="preserve"><value>{0} {1} への別の経路は見つかりませんでした。</value></data>
+  <data name="{0}/{1} confirmed. No log credit after two attempts for {2}." xml:space="preserve"><value>{0}/{1} 確認済み。{2} は2回試しても手帳に記録されませんでした。</value></data>
+  <data name="{0}/{1} confirmed" xml:space="preserve"><value>{0}/{1} 確認済み</value></data>
+  <data name="No jump to {0} found" xml:space="preserve"><value>{0} へのジャンプが見つかりません</value></data>
+  <data name="Recording {0}" xml:space="preserve"><value>{0} を記録中</value></data>
+  <data name="Building meshes {0} of {1}" xml:space="preserve"><value>メッシュを構築中 {0} / {1}</value></data>
+  <data name="Ready, {0} of {1} tiles non-empty, {2} s; walking ready after {3} s; jumps off" xml:space="preserve"><value>準備完了、空でないタイル {0} / {1}、{2} s。徒歩は {3} s で準備完了。ジャンプはオフ</value></data>
+  <data name="Ready, {0} of {1} tiles non-empty, {2} s; walking ready after {3} s" xml:space="preserve"><value>準備完了、空でないタイル {0} / {1}、{2} s。徒歩は {3} s で準備完了</value></data>
+  <data name="Walking ready after {0} s; jumps off" xml:space="preserve"><value>徒歩は {0} s で準備完了。ジャンプはオフ</value></data>
+  <data name="Walking ready after {0} s; jumps wave {1}, {2} polygons" xml:space="preserve"><value>徒歩は {0} s で準備完了。ジャンプ 第{1}波、{2} ポリゴン</value></data>
+  <data name="Walking ready after {0} s; jumps {1} of {2}" xml:space="preserve"><value>徒歩は {0} s で準備完了。ジャンプ {1} / {2}</value></data>
+  <data name="meshes {0} of {1}" xml:space="preserve"><value>メッシュ {0} / {1}</value></data>
+  <data name="jumps wave {0}" xml:space="preserve"><value>ジャンプ 第{0}波</value></data>
+  <data name="jumps {0} of {1}" xml:space="preserve"><value>ジャンプ {0} / {1}</value></data>
+  <data name="Stopped by movement input" xml:space="preserve"><value>移動操作により停止</value></data>
+  <data name="Movement input stopped the path (&quot;Cancel on manual movement&quot; is on)." xml:space="preserve"><value>移動操作により経路を停止しました (「手動移動で中止」がオン)。</value></data>
 </root>

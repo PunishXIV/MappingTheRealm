@@ -29,6 +29,11 @@ public sealed class TileTransfers
         (PolyStart, Takeoff, Landing, LandingTile, LandingPoly, Direction, Kind, Cost, Rest) = (polyStart, takeoff, landing, landingTile, landingPoly, direction, kind, cost, rest);
     }
 
+    internal bool SameAs(TileTransfers other) => ReferenceEquals(this, other) ||
+        PolyStart.AsSpan().SequenceEqual(other.PolyStart) && Takeoff.AsSpan().SequenceEqual(other.Takeoff) &&
+        Landing.AsSpan().SequenceEqual(other.Landing) && LandingTile.AsSpan().SequenceEqual(other.LandingTile) &&
+        LandingPoly.AsSpan().SequenceEqual(other.LandingPoly) && Kind.AsSpan().SequenceEqual(other.Kind);
+
     public static TileTransfers Empty(int polyCount) => new(new int[polyCount + 1], [], [], [], [], [], [], [], []);
 
     public static TileTransfers Group(int polyCount, IReadOnlyList<(int Poly, Vector3 Takeoff, Vector3 Landing, int LandingTile, int LandingPoly,

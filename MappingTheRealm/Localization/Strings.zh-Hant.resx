@@ -24,7 +24,8 @@
   <data name="General" xml:space="preserve"><value>一般</value></data>
   <data name="Shortcuts" xml:space="preserve"><value>快捷鍵</value></data>
   <data name="Display" xml:space="preserve"><value>顯示</value></data>
-  <data name="Tools" xml:space="preserve"><value>??</value></data>
+  <data name="Tools" xml:space="preserve"><value>工具</value></data>
+  <data name="Replay Player" xml:space="preserve"><value>重播播放器</value></data>
   <data name="Runtime diagnostics" xml:space="preserve"><value>執行診斷</value></data>
   <data name="Performance" xml:space="preserve"><value>效能</value></data>
   <data name="Ground inspector" xml:space="preserve"><value>地面檢查</value></data>
@@ -201,7 +202,7 @@
   <data name="Travel to map flag" xml:space="preserve"><value>前往地圖旗標</value></data>
   <data name="Pick destination and go" xml:space="preserve"><value>點選目的地並前往</value></data>
   <data name="Add destinations in the address book to assign them shortcuts." xml:space="preserve"><value>在通訊錄新增目的地後即可指定快捷鍵。</value></data>
-  <data name="Save your current travel settings under a name. Select Current settings to use the controls below." xml:space="preserve"><value>為旅行設定命名並儲存。選擇 Current settings 以使用下方設定。</value></data>
+  <data name="Save your current travel settings under a name. Selecting a profile replaces this character's travel settings with the saved values." xml:space="preserve"><value>為旅行設定命名並儲存。選擇設定檔會以儲存的值取代此角色的旅行設定。</value></data>
   <data name="Include instances" xml:space="preserve"><value>包含副本</value></data>
   <data name="Assign" xml:space="preserve"><value>指定</value></data>
   <data name="Setup.Open" xml:space="preserve"><value>執行設定精靈</value></data>
@@ -214,18 +215,18 @@
   <data name="Setup.TransportModes" xml:space="preserve"><value>衝刺可加快步行。上坐騎需要時間，建議將騎乘的最短距離設得更長，避免快到目的地才召喚。低於各自門檻時會略過該動作。關閉坐騎就步行，只關飛行則在地面騎乘。&#10;&#10;飛行還需要解鎖當地風脈。登入後可選擇已解鎖的坐騎或使用隨機坐騎。標題畫面修改預設值，登入後修改目前角色的設定。</value></data>
   <data name="Setup.Transfers" xml:space="preserve"><value>大水晶用於遠端傳送，都市傳送網連接小水晶。區域轉移包括 NPC 和門，陸行鳥運輸走固定路線。關閉某項服務可能導致無法抵達孤島。&#10;&#10;提高最短距離可避免區域內短途傳送。</value></data>
   <data name="Setup.Fares" xml:space="preserve"><value>持有 1200 金幣並預留 1000 時，300 的費用就超出預算。設為零可用全部餘額。&#10;&#10;開啟時間條件後，只有至少節省指定秒數才優先付費，否則優先免費路線。關閉後少量提速也可付費，預留金額仍生效。</value></data>
-  <data name="Setup.Profiles" xml:space="preserve"><value>保留 Current settings 即可讓從 MTR 發起的旅行使用前面的選擇。無需建立設定檔。&#10;&#10;例如提高預算前，可將省錢方案命名儲存。選取的設定檔可能覆蓋之後的修改，切回 Current settings 即可使用新設定。</value></data>
+  <data name="Setup.Profiles" xml:space="preserve"><value>設定檔是選用的。為旅行設定命名並儲存後，所有角色都能使用。&#10;&#10;選擇設定檔會取代此角色的旅行設定。之後的修改僅對此角色生效，不會改變已儲存的設定檔。例如提高預算前，可先儲存省錢方案。</value></data>
   <data name="Setup.Storage" xml:space="preserve"><value>這裡儲存尋路地形。單一用戶端建議保留預設值，同一電腦的多個用戶端可選擇同一個可寫入的本機資料夾以節省空間。&#10;&#10;進度不同可能改變建築，相關地面區塊可儲存多個版本。原檔案不會搬移，選擇空資料夾後需要重新產生。</value></data>
   <data name="Setup.Generation" xml:space="preserve"><value>自動載入會在切換區域時檢查快取。關閉自動產生後只使用相符的檔案。若同時關閉自動載入，請在每個區域使用 /mtr reload 手動載入或產生資料。關閉目前區域的地面網格後無法規劃步行路線。&#10;&#10;釣魚會額外搜尋站位和朝向。不常釣魚可關閉以縮短產生時間，按需產生後再單獨設定顯示。</value></data>
   <data name="Setup.Jumps" xml:space="preserve"><value>跳躍和落下能連接步行無法抵達的平台，但仍屬實驗功能，可能失誤。某區首次使用 11 個工作執行緒時僅步行約 21 秒，含跳躍共約 68 秒。實際取決於地形和硬體。&#10;&#10;戰鬥中最多下落 9 公尺。非戰鬥時，自動模式對已驗證的落差不設高度上限，即使體力未滿也一樣。下落後體力可能只剩 1 點。關閉自動模式可設定最大落差。</value></data>
   <data name="Setup.Resources" xml:space="preserve"><value>低負載模式下，每項產生工作以最低優先權使用一個核心。耗時會明顯增加，大型區域尤其如此，但電腦負擔較小。均衡模式使用一半的邏輯處理器產生地面和飛行資料，四分之一用於跳躍。快速模式僅保留一個邏輯處理器。自訂模式對所有產生工作使用你選擇的數量。地面與飛行產生可能同時進行，並各自占用核心。&#10;&#10;點擊浮動進度條開啟區域管理。在全部區域中可提前排隊產生。減少核心數能為遊戲保留更多處理時間，但可能延長等待。</value></data>
   <data name="Setup.Flight" xml:space="preserve"><value>隨機性會影響飛行路徑評分。0 的結果更穩定，提高也不保證每次路線都不同。</value></data>
-  <data name="Setup.Style" xml:space="preserve"><value>Direct 緊跟轉折。Balanced 和 Gentle 會在空間足夠時平滑地面與飛行轉彎，並在地面抵達前減速。窄路、起跳和精確抵達可能沒有差別。&#10;&#10;相機對齊會跟隨移動方向，高度調整俯仰角。關閉後可自由觀察。</value></data>
+  <data name="Setup.Style" xml:space="preserve"><value>「直接」緊跟轉折。「均衡」和「平緩」會在空間足夠時平滑地面與飛行轉彎，並在地面抵達前減速。窄路、起跳和精確抵達可能沒有差別。&#10;&#10;相機對齊會跟隨移動方向，高度調整俯仰角。關閉後可自由觀察。</value></data>
   <data name="Setup.Recovery" xml:space="preserve"><value>開啟「手動移動時取消」後，手動移動角色會取消路線。關閉後，路線保持有效，你可以在途中接手操控。放開移動按鍵或搖桿後，MTR 會嘗試回到原路線。如果無法回到原路線，且該路線支援重新規劃，MTR 會從目前位置重新尋路。&#10;&#10;速度持續低於門檻並達到逾時時間就會停止。短暫停頓造成誤判時可延長時間。開啟重試會重新尋路，否則保持停止。</value></data>
   <data name="Setup.Status" xml:space="preserve"><value>狀態列是可移動的小視窗，在移動或產生區域資料時顯示目前步驟和進度。&#10;&#10;DTR 項目在遊戲時鐘旁的伺服器資訊列中以短文字顯示狀態。它會取代狀態列，閒置時也保持顯示。左鍵點擊停止移動，右鍵點擊開啟 MTR。</value></data>
   <data name="Setup.Map" xml:space="preserve"><value>遊戲地圖可分別顯示行進路線和出發前預覽。釣點需已產生的資料，未探索區域可協助補全探索。&#10;&#10;綠色為步行，橙色為轉移，紅色為地面不連通，青色為潛水。停留在樓層上按住 Shift 可檢查路線。隱藏圖層不影響規劃。</value></data>
   <data name="Setup.World" xml:space="preserve"><value>路徑點讓你無需開啟地圖就能看見轉彎。釣魚資料可顯示站位和朝向。這些開關獨立於地圖。&#10;&#10;碰撞面會遮擋視線。平常建議關閉，檢查階梯或隱形牆時開啟。</value></data>
-  <data name="Setup.Overlays" xml:space="preserve"><value>這兩項僅在本次執行有效。場景遮擋會隱藏牆後圖形，關閉可透過障礙查看。&#10;&#10;介面遮擋讓選單保持清晰。遊戲與介面解析度不同時不可用。兩項均不影響碰撞或路線選擇。</value></data>
+  <data name="Setup.Overlays" xml:space="preserve"><value>場景遮擋會隱藏牆後圖形，關閉可透過障礙查看。&#10;&#10;介面遮擋讓選單保持清晰。遊戲與介面解析度不同時不可用。兩項均不影響碰撞或路線選擇。</value></data>
   <data name="Report.Export" xml:space="preserve"><value>儲存診斷報告</value></data>
   <data name="Report.Privacy" xml:space="preserve"><value>在本機 JSON 檔案中儲存設定、產生耗時、路線事件、發起 IPC 呼叫的外掛名稱和近期遊戲內座標。不含角色名稱、聊天或檔案路徑。分享前請檢查。</value></data>
   <data name="Report.Saved" xml:space="preserve"><value>已儲存</value></data>
@@ -263,4 +264,1312 @@
   <data name="Warning" xml:space="preserve"><value>警告</value></data>
   <data name="Danger" xml:space="preserve"><value>危險</value></data>
   <data name="Corner rounding" xml:space="preserve"><value>圓角</value></data>
+  <data name="Saved states" xml:space="preserve"><value>已儲存的狀態</value></data>
+  <data name="Tiles saved for other states of this zone, such as open or closed doors, so they load without rebuilding." xml:space="preserve"><value>為該區域的其他狀態（例如門的開關）儲存的地塊，無需重建即可載入。</value></data>
+  <data name="Performance.Queue" xml:space="preserve"><value>佇列</value></data>
+  <data name="Inspect with MTR at {0}" xml:space="preserve"><value>使用 MTR 檢查 {0}</value></data>
+  <data name="Travel with MTR to {0}" xml:space="preserve"><value>使用 MTR 前往 {0}</value></data>
+  <data name="Copy translation to clipboard" xml:space="preserve"><value>複製平移值到剪貼簿</value></data>
+  <data name="Expand a scene and hold Shift over a surface to pin the hit." xml:space="preserve"><value>展開場景後，在表面上按住 Shift 即可固定命中點。</value></data>
+  <data name="Forced {0}    Active {1}" xml:space="preserve"><value>強制 {0}    作用中 {1}</value></data>
+  <data name="Module {0:X}    Manager {1:X}" xml:space="preserve"><value>模組 {0:X}    管理器 {1:X}</value></data>
+  <data name="Objects" xml:space="preserve"><value>物件</value></data>
+  <data name="Raycast probe" xml:space="preserve"><value>射線探測</value></data>
+  <data name="Spatial index" xml:space="preserve"><value>空間索引</value></data>
+  <data name="Streaming details" xml:space="preserve"><value>串流詳細資料</value></data>
+  <data name="T{0}    {1} scenes    {2} loads in progress" xml:space="preserve"><value>T{0}    {1} 個場景    {2} 個載入中</value></data>
+  <data name="Waiting for collision data." xml:space="preserve"><value>正在等待碰撞資料。</value></data>
+  <data name="Clear pinned hit" xml:space="preserve"><value>清除固定的命中點</value></data>
+  <data name="Log raycasts" xml:space="preserve"><value>記錄射線投射</value></data>
+  <data name="Flag filter" xml:space="preserve"><value>旗標篩選</value></data>
+  <data name="Flag: global visit" xml:space="preserve"><value>旗標：全域走訪</value></data>
+  <data name="Flag: raycast" xml:space="preserve"><value>旗標：射線投射</value></data>
+  <data name="Hide objects without global visit flag (0x2)" xml:space="preserve"><value>隱藏沒有全域走訪旗標 (0x2) 的物件</value></data>
+  <data name="Hide objects without raycast flag (0x1)" xml:space="preserve"><value>隱藏沒有射線投射旗標 (0x1) 的物件</value></data>
+  <data name="Material id" xml:space="preserve"><value>材質 ID</value></data>
+  <data name="Material mask" xml:space="preserve"><value>材質遮罩</value></data>
+  <data name="Only if global visit flag is set" xml:space="preserve"><value>僅限設有全域走訪旗標</value></data>
+  <data name="Only if raycast flag is set" xml:space="preserve"><value>僅限設有射線投射旗標</value></data>
+  <data name="Only when both flags are set" xml:space="preserve"><value>僅限兩個旗標皆設定</value></data>
+  <data name="Show everything" xml:space="preserve"><value>全部顯示</value></data>
+  <data name="Show objects with zero layer" xml:space="preserve"><value>顯示圖層為零的物件</value></data>
+  <data name="Shown layers" xml:space="preserve"><value>顯示的圖層</value></data>
+  <data name="    Tile {0}    Polygon {1}" xml:space="preserve"><value>    區塊 {0}    多邊形 {1}</value></data>
+  <data name="Cancel picking" xml:space="preserve"><value>取消選取</value></data>
+  <data name="Clear selection" xml:space="preserve"><value>清除選取項目</value></data>
+  <data name="Edge {0}   {1}" xml:space="preserve"><value>邊 {0}   {1}</value></data>
+  <data name="Edge {0} to polygon {1}" xml:space="preserve"><value>邊 {0} 至多邊形 {1}</value></data>
+  <data name="No polygon within 2 m of the selected surface." xml:space="preserve"><value>所選表面 2 m 內沒有多邊形。</value></data>
+  <data name="Outgoing transfers ({0})" xml:space="preserve"><value>向外轉移（{0}）</value></data>
+  <data name="Pick polygon" xml:space="preserve"><value>選取多邊形</value></data>
+  <data name="Tile {0}    Polygon {1}    Height {2:F3} m" xml:space="preserve"><value>區塊 {0}    多邊形 {1}    高度 {2:F3} m</value></data>
+  <data name="Walk connections and edges" xml:space="preserve"><value>步行連接與邊</value></data>
+  <data name="{0}  {1:F2} to {2:F2}" xml:space="preserve"><value>{0}  {1:F2} 至 {2:F2}</value></data>
+  <data name=" (20,000 overlay cap hit)" xml:space="preserve"><value> （已達 20,000 條疊加層上限）</value></data>
+  <data name="Collider guard areas" xml:space="preserve"><value>碰撞體防護區域</value></data>
+  <data name="Edges    White internal, green seam, red wall, orange ledge, yellow step, blue water" xml:space="preserve"><value>邊    白：內部，綠：接縫，紅：牆壁，橙：懸空邊緣，黃：階差，藍：水域</value></data>
+  <data name="Following route" xml:space="preserve"><value>跟隨中的路線</value></data>
+  <data name="Keep drawing when closed" xml:space="preserve"><value>關閉視窗後繼續繪製</value></data>
+  <data name="Last ground jump preview route" xml:space="preserve"><value>上次地面跳躍預覽路線</value></data>
+  <data name="Last world draw: {0:F2} ms; {1} lines/edges" xml:space="preserve"><value>上次場景繪製：{0:F2} ms；{1} 條線／邊</value></data>
+  <data name="Locate (2 m): none" xml:space="preserve"><value>定位（2 m）：無</value></data>
+  <data name="Locate here: no player or ground snapshot" xml:space="preserve"><value>此處定位：沒有玩家或地面快照</value></data>
+  <data name="Locate here: none; nearest within 5 m: tile {0}, polygon {1}, height {2:F2}" xml:space="preserve"><value>此處定位：無；5 m 內最近的是區塊 {0}、多邊形 {1}、高度 {2:F2}</value></data>
+  <data name="Locate here: none; no polygon within 5 m" xml:space="preserve"><value>此處定位：無；5 m 內沒有多邊形</value></data>
+  <data name="Located polygon detail heights" xml:space="preserve"><value>定位多邊形的細節高度</value></data>
+  <data name="No fishing preview for this zone." xml:space="preserve"><value>此區域沒有釣魚預覽。</value></data>
+  <data name="No ground data available." xml:space="preserve"><value>沒有可用的地面資料。</value></data>
+  <data name="No housing collision data loaded." xml:space="preserve"><value>未載入房屋碰撞資料。</value></data>
+  <data name="Orange shows placed items. Cyan shows plot exteriors. Boxes show bounds only." xml:space="preserve"><value>橙色為已擺放的家具，青色為房屋外觀。方框僅表示邊界範圍。</value></data>
+  <data name="Player    Tile {0}    Polygon {1}    Height {2:F2} m    Offset {3:+0.00;-0.00;0.00} m    Detail raster" xml:space="preserve"><value>玩家    區塊 {0}    多邊形 {1}    高度 {2:F2} m    偏移 {3:+0.00;-0.00;0.00} m    細節柵格</value></data>
+  <data name="Polygon fill" xml:space="preserve"><value>多邊形填色</value></data>
+  <data name="Polygon outlines" xml:space="preserve"><value>多邊形外框</value></data>
+  <data name="Preparing fishing stands..." xml:space="preserve"><value>正在準備釣魚站位…</value></data>
+  <data name="Radius (m)" xml:space="preserve"><value>半徑（m）</value></data>
+  <data name="Show furniture AABBs" xml:space="preserve"><value>顯示家具 AABB</value></data>
+  <data name="Tile boundaries" xml:space="preserve"><value>區塊邊界</value></data>
+  <data name="Transfers" xml:space="preserve"><value>轉移</value></data>
+  <data name="Transfers    Orange drop, magenta jump, cyan walking, yellow standing, red sprint" xml:space="preserve"><value>轉移    橙：下落，洋紅：跳躍，青：步行，黃：原地，紅：衝刺</value></data>
+  <data name="Waiting for the ground cache..." xml:space="preserve"><value>正在等待地面快取…</value></data>
+  <data name="{0:N0} / {1:N0} tiles    {2:N0} polygons" xml:space="preserve"><value>{0:N0} / {1:N0} 個區塊    {2:N0} 個多邊形</value></data>
+  <data name="{0:N0} cast-checked positions. Pink: unconfirmed spot. Lines show facing." xml:space="preserve"><value>{0:N0} 個已檢查拋竿的位置。粉紅：未確認的釣點。線條表示朝向。</value></data>
+  <data name=", needs Sprint" xml:space="preserve"><value>，需要衝刺</value></data>
+  <data name=", needs Sprint (ready in {0:F0} s)" xml:space="preserve"><value>，需要衝刺（{0:F0} 秒後可用）</value></data>
+  <data name="Click the destination in the world (again here to cancel)" xml:space="preserve"><value>在遊戲場景中點選目的地（再按一次此處可取消）</value></data>
+  <data name="Destination {0:F2} {1:F2} {2:F2}" xml:space="preserve"><value>目的地 {0:F2} {1:F2} {2:F2}</value></data>
+  <data name="Flag   T{0}    X {1:F2}    Z {2:F2}" xml:space="preserve"><value>旗標   T{0}    X {1:F2}    Z {2:F2}</value></data>
+  <data name="Flight: {0} points, {1:F1} m, search {2:F1} ms" xml:space="preserve"><value>飛行：{0} 個點，{1:F1} m，搜尋 {2:F1} ms</value></data>
+  <data name="Fly" xml:space="preserve"><value>飛行移動</value></data>
+  <data name="Local flight volume, including dive water and exit portals." xml:space="preserve"><value>本區飛行空間，包含潛水水域和出口傳送門。</value></data>
+  <data name="Local ground mesh and enabled ground transfers." xml:space="preserve"><value>本區地面網格和已啟用的地面轉移。</value></data>
+  <data name="Move" xml:space="preserve"><value>移動</value></data>
+  <data name="No destination" xml:space="preserve"><value>沒有目的地</value></data>
+  <data name="No flight path (dalamud.log has the reason)" xml:space="preserve"><value>沒有飛行路徑（原因請見 dalamud.log）</value></data>
+  <data name="No player" xml:space="preserve"><value>沒有玩家</value></data>
+  <data name="No route: {0}" xml:space="preserve"><value>沒有路線：{0}</value></data>
+  <data name="No walkable floor found under the flag." xml:space="preserve"><value>旗標下方找不到可行走的地面。</value></data>
+  <data name="Pick destination" xml:space="preserve"><value>選取目的地</value></data>
+  <data name="Place a flag on the map first." xml:space="preserve"><value>請先在地圖上放置旗標。</value></data>
+  <data name="Player   {0:F2}" xml:space="preserve"><value>玩家   {0:F2}</value></data>
+  <data name="Refresh route" xml:space="preserve"><value>重新整理路線</value></data>
+  <data name="Route: {0} points, {1:F1} m, search {2:F1} ms, {3}" xml:space="preserve"><value>路線：{0} 個點，{1:F1} m，搜尋 {2:F1} ms，{3}</value></data>
+  <data name="Search cancelled" xml:space="preserve"><value>搜尋已取消</value></data>
+  <data name="Search failed: {0}" xml:space="preserve"><value>搜尋失敗：{0}</value></data>
+  <data name="Searching..." xml:space="preserve"><value>搜尋中…</value></data>
+  <data name="Target   {0:F2}" xml:space="preserve"><value>目標   {0:F2}</value></data>
+  <data name="Use Automatic for flags in other territories." xml:space="preserve"><value>旗標位於其他地區時請使用「自動」。</value></data>
+  <data name="Use map flag" xml:space="preserve"><value>使用地圖旗標</value></data>
+  <data name="Use my position" xml:space="preserve"><value>使用我的位置</value></data>
+  <data name="Use target" xml:space="preserve"><value>使用目標</value></data>
+  <data name="Uses enabled travel options, including Aethernet, teleports, mounts and flight." xml:space="preserve"><value>使用已啟用的旅行選項，包含都市傳送網、傳送、坐騎和飛行。</value></data>
+  <data name="Ward (1-30)" xml:space="preserve"><value>區號（1-30）</value></data>
+  <data name="X {0:F1}, Z {1:F1} (height on arrival)" xml:space="preserve"><value>X {0:F1}, Z {1:F1}（高度於抵達時確定）</value></data>
+  <data name="All expansions" xml:space="preserve"><value>所有資料片</value></data>
+  <data name="All day" xml:space="preserve"><value>全天</value></data>
+  <data name="Any" xml:space="preserve"><value>不限</value></data>
+  <data name="ET {0:00}:{1:00}     {2} shown     {3} open now     {4}/{5} visited overall" xml:space="preserve"><value>ET {0:00}:{1:00}     顯示 {2} 個     目前開放 {3} 個     總計已造訪 {4}/{5}</value></data>
+  <data name="Emote / Location" xml:space="preserve"><value>情感動作／位置</value></data>
+  <data name="Ends {0}:{1:00}" xml:space="preserve"><value>剩餘 {0}:{1:00}</value></data>
+  <data name="In {0}:{1:00}" xml:space="preserve"><value>{0}:{1:00} 後</value></data>
+  <data name="Log" xml:space="preserve"><value>筆記</value></data>
+  <data name="No match in the current forecast" xml:space="preserve"><value>目前的天氣預報中沒有符合的時段</value></data>
+  <data name="No vistas match these filters." xml:space="preserve"><value>沒有符合篩選條件的探索點。</value></data>
+  <data name="No." xml:space="preserve"><value>編號</value></data>
+  <data name="Now  {0}" xml:space="preserve"><value>目前  {0}</value></data>
+  <data name="Open vistas first, ordered by closing time, then upcoming windows." xml:space="preserve"><value>先列出目前開放的探索點，依結束時間排序，再列出接下來的時段。</value></data>
+  <data name="Real time remaining (minutes and seconds)" xml:space="preserve"><value>現實剩餘時間（分與秒）</value></data>
+  <data name="Soonest first" xml:space="preserve"><value>最快開放優先</value></data>
+  <data name="Starting {0} vistas…" xml:space="preserve"><value>正在開始造訪 {0} 個探索點…</value></data>
+  <data name="Time (ET)" xml:space="preserve"><value>時間（ET）</value></data>
+  <data name="Time and weather requirements met" xml:space="preserve"><value>符合時間和天氣條件</value></data>
+  <data name="Unfinished" xml:space="preserve"><value>未完成</value></data>
+  <data name="Unknown" xml:space="preserve"><value>未知</value></data>
+  <data name="Unlock all shown" xml:space="preserve"><value>解鎖目前顯示的全部</value></data>
+  <data name="Visit unfinished vistas in these results, waiting for time and weather as needed.&#10;Changing filters later won't change the list. Use Stop to cancel." xml:space="preserve"><value>依序造訪這份結果中未完成的探索點，必要時等待時間和天氣。&#10;之後變更篩選條件不會影響清單。按「停止」可取消。</value></data>
+  <data name="Visited" xml:space="preserve"><value>已造訪</value></data>
+  <data name="Vista / Zone" xml:space="preserve"><value>探索點／區域</value></data>
+  <data name="Vista, zone, weather or emote" xml:space="preserve"><value>探索點、區域、天氣或情感動作</value></data>
+  <data name="Waiting for time or weather" xml:space="preserve"><value>等待時間或天氣</value></data>
+  <data name="Weather {0}" xml:space="preserve"><value>天氣 {0}</value></data>
+  <data name="Arrived." xml:space="preserve"><value>已抵達。</value></data>
+  <data name="Collected" xml:space="preserve"><value>已取得</value></data>
+  <data name="Loading destinations…" xml:space="preserve"><value>正在載入目的地…</value></data>
+  <data name="No aether currents match these filters." xml:space="preserve"><value>沒有符合篩選條件的風脈。</value></data>
+  <data name="Open now" xml:space="preserve"><value>目前開放</value></data>
+  <data name="Performed {0} at {1}. Log credit unconfirmed. Check the time and weather." xml:space="preserve"><value>已在 {1} 做出 {0}，但無法確認是否登錄筆記。請檢查時間和天氣。</value></data>
+  <data name="Reached a nearby point. Use Map to mark the destination and continue on foot." xml:space="preserve"><value>已抵達附近的地點。使用「地圖」標記目的地，再步行前往。</value></data>
+  <data name="Time or weather limited" xml:space="preserve"><value>受時間或天氣限制</value></data>
+  <data name="Travel cancelled." xml:space="preserve"><value>旅行已取消。</value></data>
+  <data name="Travel to the vista, dismount and perform {0}.&#10;Does not wait for time or weather." xml:space="preserve"><value>前往探索點，下坐騎並做出 {0}。&#10;不會等待時間或天氣。</value></data>
+  <data name="T{0}   {1}/{2} collected" xml:space="preserve"><value>T{0}   已取得 {1}/{2}</value></data>
+  <data name="Uncollected" xml:space="preserve"><value>未取得</value></data>
+  <data name="Uncollected only" xml:space="preserve"><value>僅未取得</value></data>
+  <data name="Unfinished only" xml:space="preserve"><value>僅未完成</value></data>
+  <data name="Zone, territory ID or coordinates" xml:space="preserve"><value>區域、地區 ID 或座標</value></data>
+  <data name="{0} is in your sightseeing log. Performed {1}." xml:space="preserve"><value>{0} 已登錄在探索筆記中。已做出 {1}。</value></data>
+  <data name="{0} shown     {1}/{2} collected overall" xml:space="preserve"><value>顯示 {0} 個     總計已取得 {1}/{2}</value></data>
+  <data name="    Region {0}" xml:space="preserve"><value>    地區 {0}</value></data>
+  <data name="Discovery confirmed." xml:space="preserve"><value>已確認探索。</value></data>
+  <data name="Exploration stopped." xml:space="preserve"><value>探索已停止。</value></data>
+  <data name="Explore" xml:space="preserve"><value>前往探索</value></data>
+  <data name="Exploring..." xml:space="preserve"><value>探索中…</value></data>
+  <data name="Fully explored" xml:space="preserve"><value>已完全探索</value></data>
+  <data name="Incomplete only" xml:space="preserve"><value>僅未完成</value></data>
+  <data name="Regions remaining" xml:space="preserve"><value>剩餘地區</value></data>
+  <data name="Undiscovered areas on game map" xml:space="preserve"><value>在遊戲地圖顯示未探索地區</value></data>
+  <data name="Waiting for map data and character..." xml:space="preserve"><value>正在等待地圖資料和角色…</value></data>
+  <data name="Zone or territory ID" xml:space="preserve"><value>區域或地區 ID</value></data>
+  <data name="{0} / {1} field regions discovered. Select a zone to see individual regions." xml:space="preserve"><value>已探索 {0} / {1} 個野外地區。選擇區域可查看各個地區。</value></data>
+  <data name="Dismiss" xml:space="preserve"><value>關閉</value></data>
+  <data name="Flight is locked in the destination zone." xml:space="preserve"><value>目的地區域尚未解鎖飛行。</value></data>
+  <data name="No route found." xml:space="preserve"><value>找不到路線。</value></data>
+  <data name="Show on map" xml:space="preserve"><value>在地圖上顯示</value></data>
+  <data name="This zone has unattuned aetherytes." xml:space="preserve"><value>此區域有尚未共鳴的乙太之光。</value></data>
+  <data name="Travel as close as possible" xml:space="preserve"><value>盡可能前往最近處</value></data>
+  <data name="Travel stopped" xml:space="preserve"><value>旅行已停止</value></data>
+  <data name="View aether currents" xml:space="preserve"><value>查看風脈</value></data>
+  <data name="View unlocks" xml:space="preserve"><value>查看解鎖</value></data>
+  <data name="Fishing map" xml:space="preserve"><value>釣魚地圖</value></data>
+  <data name="{0:N0} cast-checked positions. Grey: unconfirmed spot." xml:space="preserve"><value>{0:N0} 個已檢查拋竿的位置。灰色：未確認的釣點。</value></data>
+  <data name="{0}&#10;Click to travel here and face the water." xml:space="preserve"><value>{0}&#10;點擊即可前往此處並面向水面。</value></data>
+  <data name="Arrived at fishing stand." xml:space="preserve"><value>已抵達釣魚站位。</value></data>
+  <data name="Checking fishing stands" xml:space="preserve"><value>檢查釣魚站位</value></data>
+  <data name="Checking fishing stands…" xml:space="preserve"><value>正在檢查釣魚站位…</value></data>
+  <data name="Loading fishing locations…" xml:space="preserve"><value>正在載入釣魚地點…</value></data>
+  <data name="Map marker for the water body. Travel picks a fishing stand nearby." xml:space="preserve"><value>水域的地圖標記。旅行時會選擇附近的釣魚站位。</value></data>
+  <data name="No cached fishing stands for this water body. Check the mesh and fishing files in Zone management." xml:space="preserve"><value>此水域沒有快取的釣魚站位。請在「區域管理」中檢查網格和釣魚檔案。</value></data>
+  <data name="No water bodies match these filters." xml:space="preserve"><value>沒有符合篩選條件的水域。</value></data>
+  <data name="Other" xml:space="preserve"><value>其他</value></data>
+  <data name="Preparing or traveling to a fishing stand…" xml:space="preserve"><value>正在準備或前往釣魚站位…</value></data>
+  <data name="Ready for travel" xml:space="preserve"><value>可前往</value></data>
+  <data name="Ready only" xml:space="preserve"><value>僅可前往</value></data>
+  <data name="Territory {0}" xml:space="preserve"><value>地區 {0}</value></data>
+  <data name="Water body, zone, territory or coordinates" xml:space="preserve"><value>水域、區域、地區或座標</value></data>
+  <data name="{0} water bodies shown     {1} ready for travel" xml:space="preserve"><value>顯示 {0} 個水域     {1} 個可前往</value></data>
+  <data name="Flight occupancy slice (orange free, red blocked)" xml:space="preserve"><value>飛行佔用切面（橙：可通行，紅：受阻）</value></data>
+  <data name="Flight slice height above player" xml:space="preserve"><value>飛行切面相對玩家的高度</value></data>
+  <data name="Flight slice radius" xml:space="preserve"><value>飛行切面半徑</value></data>
+  <data name="Flight slice shows one horizontal layer of the flying collision map." xml:space="preserve"><value>飛行切面顯示飛行碰撞圖的其中一個水平層。</value></data>
+  <data name="Flyable volume radius" xml:space="preserve"><value>可飛行空間半徑</value></data>
+  <data name="Flyable voxels around player (3D)" xml:space="preserve"><value>玩家周圍的可飛行體素（3D）</value></data>
+  <data name="Showing {0} of {1} nearby free voxels" xml:space="preserve"><value>顯示附近 {1} 個可通行體素中的 {0} 個</value></data>
+  <data name="{0}x{1}x{2}" xml:space="preserve"><value>{0}x{1}x{2}</value></data>
+  <data name="Ground prebuild stopped: {0} GB free on the mesh cache drive, {1} GB needed." xml:space="preserve"><value>地面預先產生已停止：網格快取磁碟剩餘 {0} GB，需要 {1} GB。</value></data>
+  <data name="   Local path unavailable" xml:space="preserve"><value>   無法取得區內路徑</value></data>
+  <data name="Aethernet to {0}" xml:space="preserve"><value>使用都市傳送網前往 {0}</value></data>
+  <data name="Could not plan a route" xml:space="preserve"><value>無法規劃路線</value></data>
+  <data name="Drag to move   •   Right-click to stop guidance" xml:space="preserve"><value>拖曳可移動   •   按右鍵停止引導</value></data>
+  <data name="Exit to {0}" xml:space="preserve"><value>從出口前往 {0}</value></data>
+  <data name="Fly along the route" xml:space="preserve"><value>沿路線飛行</value></data>
+  <data name="Follow the route" xml:space="preserve"><value>沿路線前進</value></data>
+  <data name="Local path unavailable" xml:space="preserve"><value>無法取得區內路徑</value></data>
+  <data name="No route to this objective was found." xml:space="preserve"><value>找不到前往此目標的路線。</value></data>
+  <data name="Objective reached" xml:space="preserve"><value>已抵達目標</value></data>
+  <data name="Planning directions…" xml:space="preserve"><value>正在規劃路線指引…</value></data>
+  <data name="Ride along the route" xml:space="preserve"><value>沿路線騎乘</value></data>
+  <data name="Sprint along the route" xml:space="preserve"><value>沿路線衝刺</value></data>
+  <data name="Take the chocobo porter to {0}" xml:space="preserve"><value>搭乘陸行鳥運輸前往 {0}</value></data>
+  <data name="Take {0} to {1}" xml:space="preserve"><value>使用 {0} 前往 {1}</value></data>
+  <data name="Teleport to {0}" xml:space="preserve"><value>傳送至 {0}</value></data>
+  <data name="Use Return" xml:space="preserve"><value>使用「返回」</value></data>
+  <data name="Use the connection to {0}" xml:space="preserve"><value>使用連接通道前往 {0}</value></data>
+  <data name="Waiting for navigation…" xml:space="preserve"><value>正在等待導航…</value></data>
+  <data name="Differences only" xml:space="preserve"><value>僅顯示差異</value></data>
+  <data name="Group by" xml:space="preserve"><value>分組依據</value></data>
+  <data name="Layer" xml:space="preserve"><value>圖層</value></data>
+  <data name="Layer group" xml:space="preserve"><value>圖層群組</value></data>
+  <data name="Material" xml:space="preserve"><value>材質</value></data>
+  <data name="Reset filters" xml:space="preserve"><value>重設篩選</value></data>
+  <data name="Search type, ID or layer" xml:space="preserve"><value>搜尋類型、ID 或圖層</value></data>
+  <data name="With collider" xml:space="preserve"><value>具有碰撞體</value></data>
+  <data name="{0:N0} of {1:N0} objects    {2:N0} differences" xml:space="preserve"><value>{0:N0} / {1:N0} 個物件    {2:N0} 處差異</value></data>
+  <data name="Compare with files" xml:space="preserve"><value>與檔案比較</value></data>
+  <data name="Duty {0}    Festival state {1}    Last update {2} ms ago" xml:space="preserve"><value>副本 {0}    節慶狀態 {1}    上次更新 {2} ms 前</value></data>
+  <data name="Layout files" xml:space="preserve"><value>佈局檔案</value></data>
+  <data name="Live scene" xml:space="preserve"><value>即時場景</value></data>
+  <data name="T{0}    Layout {1}    Filter {2:X}    {3} loaded" xml:space="preserve"><value>T{0}    佈局 {1}    篩選 {2:X}    已載入 {3}</value></data>
+  <data name="Waiting for the active layout." xml:space="preserve"><value>正在等待目前佈局。</value></data>
+  <data name="1 step" xml:space="preserve"><value>1 步</value></data>
+  <data name="Available when no route is running" xml:space="preserve"><value>沒有執行中的路線時可用</value></data>
+  <data name="Custom theme: click again to edit the colors" xml:space="preserve"><value>自訂主題：再點一次即可編輯顏色</value></data>
+  <data name="Dalamud theme: your Dalamud style and font" xml:space="preserve"><value>Dalamud 主題：使用你的 Dalamud 樣式和字型</value></data>
+  <data name="INSPECTOR" xml:space="preserve"><value>檢查面板</value></data>
+  <data name="Knight theme" xml:space="preserve"><value>Knight 主題</value></data>
+  <data name="Pride theme" xml:space="preserve"><value>彩虹主題</value></data>
+  <data name="Punish theme" xml:space="preserve"><value>Punish 主題</value></data>
+  <data name="Show or hide the inspector" xml:space="preserve"><value>顯示或隱藏檢查面板</value></data>
+  <data name="Travel data" xml:space="preserve"><value>旅行資料</value></data>
+  <data name="{0}&#10;Step {1} of {2} · {3}" xml:space="preserve"><value>{0}&#10;步驟 {1}/{2} · {3}</value></data>
+  <data name="Cached terrain may differ from the live zone." xml:space="preserve"><value>快取的地形可能與實際區域不同。</value></data>
+  <data name="Calculated on the current mesh." xml:space="preserve"><value>依目前網格計算。</value></data>
+  <data name="Dashed lines connect planned stops." xml:space="preserve"><value>虛線連接規劃的停靠點。</value></data>
+  <data name="Leg {0}   {1}   {2}   ~{3:F0} s&#10;{4}" xml:space="preserve"><value>路段 {0}   {1}   {2}   約 {3:F0} 秒&#10;{4}</value></data>
+  <data name="No continuous walk in the cached mesh." xml:space="preserve"><value>快取的網格中沒有連續的步行路線。</value></data>
+  <data name="Select ward {0}. Arrival estimated from district data." xml:space="preserve"><value>選擇第 {0} 區。抵達位置依住宅區資料估算。</value></data>
+  <data name="T{0} to T{1}" xml:space="preserve"><value>T{0} 至 T{1}</value></data>
+  <data name="Waypoint {0} / {1}   {2:F0} y along route" xml:space="preserve"><value>路徑點 {0} / {1}   沿路線 {2:F0} y</value></data>
+  <data name="{0:F0} y along path" xml:space="preserve"><value>沿路徑 {0:F0} y</value></data>
+  <data name="{0:F0} y direct" xml:space="preserve"><value>直線 {0:F0} y</value></data>
+  <data name="MTR   LEGEND" xml:space="preserve"><value>MTR   圖例</value></data>
+  <data name="&#10;Checking route..." xml:space="preserve"><value>&#10;正在檢查路線…</value></data>
+  <data name="&#10;Elevation {0:F1}   {1}" xml:space="preserve"><value>&#10;高度 {0:F1}   {1}</value></data>
+  <data name="&#10;Flight available" xml:space="preserve"><value>&#10;可以飛行</value></data>
+  <data name="&#10;Flight unavailable" xml:space="preserve"><value>&#10;無法飛行</value></data>
+  <data name="&#10;Hold Shift to check a route to the closest floor." xml:space="preserve"><value>&#10;按住 Shift 可檢查前往最近樓層的路線。</value></data>
+  <data name="   Dive area" xml:space="preserve"><value>   潛水區域</value></data>
+  <data name="   Landing unknown" xml:space="preserve"><value>   降落情況不明</value></data>
+  <data name="   Landing valid" xml:space="preserve"><value>   可以降落</value></data>
+  <data name="   No landing" xml:space="preserve"><value>   無法降落</value></data>
+  <data name="Disconnected on ground" xml:space="preserve"><value>地面不連通</value></data>
+  <data name="Flight route   {0:F0} y" xml:space="preserve"><value>飛行路線   {0:F0} y</value></data>
+  <data name="Ground connectivity at cursor" xml:space="preserve"><value>游標處的地面連通情況</value></data>
+  <data name="Ground route   {0:F0} y" xml:space="preserve"><value>地面路線   {0:F0} y</value></data>
+  <data name="No complete route found." xml:space="preserve"><value>找不到完整路線。</value></data>
+  <data name="No ground at cursor. Colors sample the floor closest to your elevation." xml:space="preserve"><value>游標處沒有地面。顏色取自最接近你目前高度的樓層。</value></data>
+  <data name="Reachability needs a complete ground mesh." xml:space="preserve"><value>可達範圍需要完整的地面網格。</value></data>
+  <data name="Stand on the ground to inspect connectivity." xml:space="preserve"><value>請站在地面上以檢查連通情況。</value></data>
+  <data name="Via transfer" xml:space="preserve"><value>經由轉移</value></data>
+  <data name="Walk" xml:space="preserve"><value>步行</value></data>
+  <data name="Already at destination." xml:space="preserve"><value>已在目的地。</value></data>
+  <data name="Automatic planner found no route with current unlocks and settings." xml:space="preserve"><value>依目前的解鎖狀態和設定，自動規劃找不到路線。</value></data>
+  <data name="Automatic route found with {0} legs." xml:space="preserve"><value>已找到自動路線，共 {0} 個路段。</value></data>
+  <data name="Cached floor only. Collision materials and local connectivity require the live zone." xml:space="preserve"><value>僅有快取的地面。碰撞材質和區內連通情況需要實際進入該區域。</value></data>
+  <data name="Check cancelled." xml:space="preserve"><value>檢查已取消。</value></data>
+  <data name="Check routes" xml:space="preserve"><value>檢查路線</value></data>
+  <data name="Checking routes..." xml:space="preserve"><value>正在檢查路線…</value></data>
+  <data name="Collision and walking connectivity reflect the loaded ward. The automatic route includes the ward change." xml:space="preserve"><value>碰撞和步行連通情況以目前載入的住宅區為準。自動路線包含切換住宅區。</value></data>
+  <data name="Collision changed here. The ground mesh may be stale." xml:space="preserve"><value>此處的碰撞已變更，地面網格可能已過時。</value></data>
+  <data name="Connected by walking links." xml:space="preserve"><value>可經由步行連接抵達。</value></data>
+  <data name="Ground rejected. {0}" xml:space="preserve"><value>地面不可用。{0}</value></data>
+  <data name="Ground route {0:F1} y, {1} points." xml:space="preserve"><value>地面路線 {0:F1} y，{1} 個點。</value></data>
+  <data name="Inside area with {0:F0} y penalty" xml:space="preserve"><value>位於額外成本 {0:F0} y 的區域內</value></data>
+  <data name="Inside blocked area" xml:space="preserve"><value>位於封鎖區域內</value></data>
+  <data name="Mesh changed. Check again." xml:space="preserve"><value>網格已變更，請重新檢查。</value></data>
+  <data name="Navigation diagnostics" xml:space="preserve"><value>導航診斷</value></data>
+  <data name="No floor resolved. The mesh may be missing, incomplete or outside the selected position." xml:space="preserve"><value>無法確定地面。網格可能缺少、不完整，或不在所選位置。</value></data>
+  <data name="No supporting collision triangle resolved." xml:space="preserve"><value>無法確定支撐地面的碰撞三角形。</value></data>
+  <data name="No walkable polygon at this X/Z." xml:space="preserve"><value>此 X/Z 位置沒有可行走的多邊形。</value></data>
+  <data name="No walking link. A transfer or flight may be needed." xml:space="preserve"><value>沒有步行連接，可能需要轉移或飛行。</value></data>
+  <data name="Polygon {0:X}    Mesh tiles {1}/{2}" xml:space="preserve"><value>多邊形 {0:X}    網格區塊 {1}/{2}</value></data>
+  <data name="Surface material 0x{0:X}   {1}" xml:space="preserve"><value>表面材質 0x{0:X}   {1}</value></data>
+  <data name="Walking components {0} → {1}. " xml:space="preserve"><value>步行連通區 {0} → {1}。 </value></data>
+  <data name="Action" xml:space="preserve"><value>操作</value></data>
+  <data name="After the first stop, remote legs estimate cached walks. Travel replans at each stop." xml:space="preserve"><value>第一個停靠點之後的遠端路段以快取的步行路線估算。旅行時會在每個停靠點重新規劃。</value></data>
+  <data name="Append a stop" xml:space="preserve"><value>在末尾新增停靠點</value></data>
+  <data name="Behaviour" xml:space="preserve"><value>效果</value></data>
+  <data name="Change the stop order" xml:space="preserve"><value>變更停靠點順序</value></data>
+  <data name="Clear stops" xml:space="preserve"><value>清除停靠點</value></data>
+  <data name="Click a stop" xml:space="preserve"><value>點擊停靠點</value></data>
+  <data name="Click a stop in the list" xml:space="preserve"><value>點擊清單中的停靠點</value></data>
+  <data name="Controls" xml:space="preserve"><value>操作方式</value></data>
+  <data name="Double-click empty space" xml:space="preserve"><value>雙擊空白處</value></data>
+  <data name="Drag a list row or use the arrows" xml:space="preserve"><value>拖曳清單項目或使用箭頭</value></data>
+  <data name="Drag a route segment" xml:space="preserve"><value>拖曳路段</value></data>
+  <data name="Drag a stop" xml:space="preserve"><value>拖曳停靠點</value></data>
+  <data name="Drag empty space" xml:space="preserve"><value>拖曳空白處</value></data>
+  <data name="Edit route" xml:space="preserve"><value>編輯路線</value></data>
+  <data name="Insert a stop" xml:space="preserve"><value>插入停靠點</value></data>
+  <data name="Mouse wheel" xml:space="preserve"><value>滑鼠滾輪</value></data>
+  <data name="Move it" xml:space="preserve"><value>移動停靠點</value></data>
+  <data name="Move stop {0} to this position" xml:space="preserve"><value>將停靠點 {0} 移到此位置</value></data>
+  <data name="No walkable floor at this stop." xml:space="preserve"><value>此停靠點沒有可行走的地面。</value></data>
+  <data name="Pan the map" xml:space="preserve"><value>平移地圖</value></data>
+  <data name="Remove it" xml:space="preserve"><value>移除停靠點</value></data>
+  <data name="Right-click a stop" xml:space="preserve"><value>右鍵點擊停靠點</value></data>
+  <data name="Select and center it" xml:space="preserve"><value>選取並置中</value></data>
+  <data name="Select and highlight it" xml:space="preserve"><value>選取並醒目顯示</value></data>
+  <data name="Travel includes {0} intermediate stops." xml:space="preserve"><value>旅行包含 {0} 個中途停靠點。</value></data>
+  <data name="Zoom the map" xml:space="preserve"><value>縮放地圖</value></data>
+  <data name="Elevation" xml:space="preserve"><value>高度</value></data>
+  <data name="No walkable floor near the clicked point." xml:space="preserve"><value>點擊位置附近沒有可行走的地面。</value></data>
+  <data name="Resolve elevation on arrival" xml:space="preserve"><value>抵達後確定高度</value></data>
+  <data name="The ground mesh for this map is unavailable." xml:space="preserve"><value>此地圖的地面網格無法使用。</value></data>
+  <data name="Ward 1–30" xml:space="preserve"><value>區號 1–30</value></data>
+  <data name="[MTR] Navigation is busy. Stop the current route or wait for the preview." xml:space="preserve"><value>[MTR] 導航忙碌中。請停止目前路線或等待預覽完成。</value></data>
+  <data name="[MTR] Saved to address book." xml:space="preserve"><value>[MTR] 已儲存到通訊錄。</value></data>
+  <data name="[MTR] Saving an address needs a ground height. Open this zone and build its ground mesh first." xml:space="preserve"><value>[MTR] 儲存地址需要地面高度。請先進入此區域並產生地面網格。</value></data>
+  <data name="Add circle at X/Z" xml:space="preserve"><value>在 X/Z 新增圓形</value></data>
+  <data name="Alt + left-click to save an address" xml:space="preserve"><value>Alt + 左鍵儲存地址</value></data>
+  <data name="Area added." xml:space="preserve"><value>已新增迴避區域。</value></data>
+  <data name="Area removed." xml:space="preserve"><value>已移除迴避區域。</value></data>
+  <data name="Avoidance areas" xml:space="preserve"><value>迴避區域</value></data>
+  <data name="Block crossing" xml:space="preserve"><value>禁止穿越</value></data>
+  <data name="Blocked" xml:space="preserve"><value>已封鎖</value></data>
+  <data name="Cancel drawing" xml:space="preserve"><value>取消繪製</value></data>
+  <data name="Cancel placement" xml:space="preserve"><value>取消放置</value></data>
+  <data name="Center X" xml:space="preserve"><value>中心 X</value></data>
+  <data name="Center Z" xml:space="preserve"><value>中心 Z</value></data>
+  <data name="Choose at least three corners." xml:space="preserve"><value>請至少選擇三個頂點。</value></data>
+  <data name="Circle r={0:F1}" xml:space="preserve"><value>圓形 r={0:F1}</value></data>
+  <data name="Click corners in order around a convex shape. {0} selected." xml:space="preserve"><value>沿凸多邊形依序點擊頂點。已選擇 {0} 個。</value></data>
+  <data name="Click the center or corners on the game map. Your destination stays selected." xml:space="preserve"><value>在遊戲地圖上點擊中心或頂點。目的地會維持選取狀態。</value></data>
+  <data name="Click the first corner to close the polygon. Press Esc to cancel." xml:space="preserve"><value>點擊第一個頂點可封閉多邊形。按 Esc 取消。</value></data>
+  <data name="Click to close the polygon" xml:space="preserve"><value>點擊以封閉多邊形</value></data>
+  <data name="Copy IPC destination" xml:space="preserve"><value>複製 IPC 目的地</value></data>
+  <data name="Copy coordinates" xml:space="preserve"><value>複製座標</value></data>
+  <data name="Ctrl + Shift + left-click to inspect" xml:space="preserve"><value>Ctrl + Shift + 左鍵檢查</value></data>
+  <data name="Ctrl + left-click to travel" xml:space="preserve"><value>Ctrl + 左鍵旅行</value></data>
+  <data name="Draw polygon" xml:space="preserve"><value>繪製多邊形</value></data>
+  <data name="Drawing cancelled." xml:space="preserve"><value>繪製已取消。</value></data>
+  <data name="Elevations from cached ground mesh" xml:space="preserve"><value>高度來自快取的地面網格</value></data>
+  <data name="Enter exact world coordinates" xml:space="preserve"><value>輸入精確的世界座標</value></data>
+  <data name="Finish polygon" xml:space="preserve"><value>完成多邊形</value></data>
+  <data name="Ground elevation" xml:space="preserve"><value>地面高度</value></data>
+  <data name="Guide to selected quest with MTR" xml:space="preserve"><value>使用 MTR 引導至所選任務</value></data>
+  <data name="Horizontal distance {0:F0} y" xml:space="preserve"><value>水平距離 {0:F0} y</value></data>
+  <data name="Inspect a point or draw avoidance areas." xml:space="preserve"><value>檢查地點或繪製迴避區域。</value></data>
+  <data name="Landing restricted" xml:space="preserve"><value>限制降落</value></data>
+  <data name="Landing supported" xml:space="preserve"><value>可以降落</value></data>
+  <data name="Landing unknown" xml:space="preserve"><value>降落情況不明</value></data>
+  <data name="Left-click the center on the game map to place the circle." xml:space="preserve"><value>在遊戲地圖上左鍵點擊中心以放置圓形。</value></data>
+  <data name="Left-click to place circle   X {0:F1} Z {1:F1}   Radius {2:F1}" xml:space="preserve"><value>左鍵放置圓形   X {0:F1} Z {1:F1}   半徑 {2:F1}</value></data>
+  <data name="MTR   {0}   {1}&#10;Left-click to select this position" xml:space="preserve"><value>MTR   {0}   {1}&#10;左鍵選擇此位置</value></data>
+  <data name="MTR to current flag ({0})" xml:space="preserve"><value>MTR 前往目前旗標（{0}）</value></data>
+  <data name="MTR to ward {0}, plot {1}" xml:space="preserve"><value>MTR 前往第 {0} 區 {1} 號</value></data>
+  <data name="Map inspector" xml:space="preserve"><value>地圖檢查</value></data>
+  <data name="Map shortcuts" xml:space="preserve"><value>地圖快捷操作</value></data>
+  <data name="Menus" xml:space="preserve"><value>選單</value></data>
+  <data name="Nearest aetheryte   {0}" xml:space="preserve"><value>最近的乙太之光   {0}</value></data>
+  <data name="No avoidance areas." xml:space="preserve"><value>沒有迴避區域。</value></data>
+  <data name="Open the map inspector with Ctrl + Shift + left-click. Choose Place circle, then click its center on the map." xml:space="preserve"><value>使用 Ctrl + Shift + 左鍵開啟地圖檢查。選擇「放置圓形」，再於地圖上點擊中心。</value></data>
+  <data name="Penalty (yalms)" xml:space="preserve"><value>額外成本（公尺）</value></data>
+  <data name="Persistent" xml:space="preserve"><value>永久保存</value></data>
+  <data name="Place circle" xml:space="preserve"><value>放置圓形</value></data>
+  <data name="Plugin" xml:space="preserve"><value>外掛</value></data>
+  <data name="Polygon" xml:space="preserve"><value>多邊形</value></data>
+  <data name="Radius" xml:space="preserve"><value>半徑</value></data>
+  <data name="Reading cached ground elevations..." xml:space="preserve"><value>正在讀取快取的地面高度…</value></data>
+  <data name="Right-click a map link, then Integrations, then Travel with MTR or Inspect with MTR. This uses the linked position directly." xml:space="preserve"><value>右鍵點擊地圖連結，選擇「整合」，再選擇「使用 MTR 前往」或「使用 MTR 檢查」。會直接使用連結中的位置。</value></data>
+  <data name="Right-click a nearby target, an aetheryte in Teleport or a selected journal quest. Native chat and map menus use the current flag when available." xml:space="preserve"><value>右鍵點擊附近的目標、傳送清單中的乙太之光，或任務情報中選取的任務。遊戲內建的聊天和地圖選單會在有旗標時使用目前旗標。</value></data>
+  <data name="Save address" xml:space="preserve"><value>儲存地址</value></data>
+  <data name="Saved to address book." xml:space="preserve"><value>已儲存到通訊錄。</value></data>
+  <data name="Select a ward from 1 to 30." xml:space="preserve"><value>請選擇第 1 至 30 區。</value></data>
+  <data name="Shift + left-click to preview" xml:space="preserve"><value>Shift + 左鍵預覽</value></data>
+  <data name="Travel and preview ask for an elevation when there are multiple floors. Ctrl + Shift opens the inspector. Ctrl + right-click places a game flag." xml:space="preserve"><value>有多個樓層時，旅行和預覽會詢問高度。Ctrl + Shift 開啟地圖檢查。Ctrl + 右鍵放置遊戲旗標。</value></data>
+  <data name="Travel to aetheryte with MTR" xml:space="preserve"><value>使用 MTR 前往乙太之光</value></data>
+  <data name="Travel with MTR" xml:space="preserve"><value>使用 MTR 前往</value></data>
+  <data name="Travel with MTR in ChatTwo" xml:space="preserve"><value>在 ChatTwo 中顯示「使用 MTR 前往」</value></data>
+  <data name="Travel with MTR in game menus" xml:space="preserve"><value>在遊戲選單中顯示「使用 MTR 前往」</value></data>
+  <data name="Undo corner" xml:space="preserve"><value>復原頂點</value></data>
+  <data name="Ward" xml:space="preserve"><value>區號</value></data>
+  <data name="World {0:F2}, {1:F2}, {2:F2}" xml:space="preserve"><value>世界座標 {0:F2}, {1:F2}, {2:F2}</value></data>
+  <data name="X {0:F2}, Z {1:F2}   Ground height unresolved. Travel checks the floor on arrival." xml:space="preserve"><value>X {0:F2}, Z {1:F2}   地面高度未確定。旅行時會在抵達後檢查地面。</value></data>
+  <data name="on the game map" xml:space="preserve"><value>遊戲地圖上</value></data>
+  <data name="{0}   T{1}   Map {2}&#10;{3}   X {4:F2}, Z {5:F2}{6}&#10;Left-click for elevations and travel options" xml:space="preserve"><value>{0}   T{1}   地圖 {2}&#10;{3}   X {4:F2}, Z {5:F2}{6}&#10;左鍵查看高度和旅行選項</value></data>
+  <data name="{0}   T{1}   Map {2}   {3}" xml:space="preserve"><value>{0}   T{1}   地圖 {2}   {3}</value></data>
+  <data name="Address name" xml:space="preserve"><value>地址名稱</value></data>
+  <data name="Copied {0} address(es)." xml:space="preserve"><value>已複製 {0} 個地址。</value></data>
+  <data name="Copy an MTR address export before importing." xml:space="preserve"><value>匯入前請先複製 MTR 地址匯出資料。</value></data>
+  <data name="Export to clipboard" xml:space="preserve"><value>匯出到剪貼簿</value></data>
+  <data name="Go" xml:space="preserve"><value>出發</value></data>
+  <data name="Import from clipboard" xml:space="preserve"><value>從剪貼簿匯入</value></data>
+  <data name="Imported {0} address(es)." xml:space="preserve"><value>已匯入 {0} 個地址。</value></data>
+  <data name="No address IDs are available for this import." xml:space="preserve"><value>此次匯入沒有可用的地址 ID。</value></data>
+  <data name="No new addresses to import." xml:space="preserve"><value>沒有新地址可匯入。</value></data>
+  <data name="Save an address" xml:space="preserve"><value>儲存新地址</value></data>
+  <data name="Save current position" xml:space="preserve"><value>儲存目前位置</value></data>
+  <data name="The clipboard does not contain a valid MTR address export." xml:space="preserve"><value>剪貼簿中沒有有效的 MTR 地址匯出資料。</value></data>
+  <data name="The current housing ward is unavailable." xml:space="preserve"><value>無法取得目前的住宅區。</value></data>
+  <data name="Use /mtr address &lt;number&gt; to travel to a saved address." xml:space="preserve"><value>使用 /mtr address &lt;number&gt; 前往指定編號的已儲存地址。</value></data>
+  <data name="{0}, ward {1}" xml:space="preserve"><value>{0}，第 {1} 區</value></data>
+  <data name="[{0}] Failed to find path" xml:space="preserve"><value>[{0}] 找不到路徑</value></data>
+  <data name=" / blocked ray" xml:space="preserve"><value> / 射線受阻</value></data>
+  <data name=" / clear ray" xml:space="preserve"><value> / 射線暢通</value></data>
+  <data name=" / player outside free space" xml:space="preserve"><value> / 玩家位於可通行空間外</value></data>
+  <data name="Clear probe" xml:space="preserve"><value>清除探測點</value></data>
+  <data name="Flight probe" xml:space="preserve"><value>飛行探測</value></data>
+  <data name="Free voxel" xml:space="preserve"><value>可通行體素</value></data>
+  <data name="Ground below probe    {0:F2}" xml:space="preserve"><value>探測點下方地面    {0:F2}</value></data>
+  <data name="Height above surface" xml:space="preserve"><value>距表面高度</value></data>
+  <data name="No flight volume loaded for this territory." xml:space="preserve"><value>此地區未載入飛行空間。</value></data>
+  <data name="No landing floor found." xml:space="preserve"><value>找不到可降落的地面。</value></data>
+  <data name="Occupied voxel" xml:space="preserve"><value>已佔用體素</value></data>
+  <data name="Outside flight volume" xml:space="preserve"><value>位於飛行空間外</value></data>
+  <data name="Pick surface" xml:space="preserve"><value>選取表面</value></data>
+  <data name="Retest from player" xml:space="preserve"><value>從玩家位置重新測試</value></data>
+  <data name="Use player position" xml:space="preserve"><value>使用玩家位置</value></data>
+  <data name="Use raycasts for flight routing" xml:space="preserve"><value>飛行尋路使用射線投射</value></data>
+  <data name="{0}    Voxel {1:X}    {2:F2}" xml:space="preserve"><value>{0}    體素 {1:X}    {2:F2}</value></data>
+  <data name="[MTR] Navigation stopped because the route crosses a new exclusion." xml:space="preserve"><value>[MTR] 路線穿越新的迴避區域，導航已停止。</value></data>
+  <data name="[MappingTheRealm] Stop the current route before choosing a fishing stand." xml:space="preserve"><value>[MappingTheRealm] 選擇釣魚站位前請先停止目前路線。</value></data>
+  <data name="[MappingTheRealm] The ground mesh is still loading." xml:space="preserve"><value>[MappingTheRealm] 地面網格仍在載入。</value></data>
+  <data name="Always draw the game's collision." xml:space="preserve"><value>持續繪製遊戲的碰撞。</value></data>
+  <data name="Balanced and Gentle round ground and flight turns where there is room, ease ground arrivals and slow camera turns when alignment is on. Jump approaches and precise arrivals stay unchanged." xml:space="preserve"><value>「均衡」和「平緩」會在空間足夠時平滑地面與飛行轉彎、在地面抵達前減速，並在鏡頭跟隨開啟時放慢鏡頭轉動。起跳和精確抵達不受影響。</value></data>
+  <data name="Build missing or outdated data on zone entry. When off, use /mtr reload to build it manually." xml:space="preserve"><value>進入區域時產生缺少或過時的資料。關閉後請使用 /mtr reload 手動產生。</value></data>
+  <data name="Camera height" xml:space="preserve"><value>鏡頭高度</value></data>
+  <data name="Cancel the current path when you move the character yourself." xml:space="preserve"><value>手動移動角色時取消目前路徑。</value></data>
+  <data name="Dev" xml:space="preserve"><value>開發</value></data>
+  <data name="Experimental" xml:space="preserve"><value>實驗性</value></data>
+  <data name="Find a new path after being stuck." xml:space="preserve"><value>卡住後尋找新路徑。</value></data>
+  <data name="For development. A blocking, compacting full GC of the Dalamud heap after each zone build and prebuild; the game pauses briefly. Without it .NET keeps the freed memory committed." xml:space="preserve"><value>供開發使用。每次區域產生和預先產生後，對 Dalamud 堆積執行阻塞式壓縮完整 GC，遊戲會短暫停頓。若不執行，.NET 會繼續佔用已釋放的記憶體。</value></data>
+  <data name="Green = walking, orange = transfer, red = disconnected on ground, cyan = dive area. Hold Shift over a floor to check a route." xml:space="preserve"><value>綠色 = 步行，橙色 = 轉移，紅色 = 地面不連通，青色 = 潛水區域。停留在樓層上按住 Shift 可檢查路線。</value></data>
+  <data name="How long you can stay under the stuck tolerance before pathing stops." xml:space="preserve"><value>速度低於卡住門檻多久後停止移動。</value></data>
+  <data name="Load saved navigation data when changing zones. Turn off to load manually with /mtr reload." xml:space="preserve"><value>切換區域時載入已儲存的導航資料。關閉後請使用 /mtr reload 手動載入。</value></data>
+  <data name="Movement style. Balanced and Gentle round turns where there is room and ease arrivals." xml:space="preserve"><value>移動風格。「均衡」和「平緩」會在空間足夠時平滑轉彎，並在抵達前減速。</value></data>
+  <data name="No depth cap outside combat. Combat limits drops to 9 m. Off sets a manual cap." xml:space="preserve"><value>非戰鬥時不限制落差。戰鬥中最多下落 9 公尺。關閉後可手動設定上限。</value></data>
+  <data name="Off builds walking geometry only." xml:space="preserve"><value>關閉後只產生步行幾何。</value></data>
+  <data name="Off builds walking geometry only. Jump routes, drops, jump recovery and /mtr jumpto are then unavailable." xml:space="preserve"><value>關閉後只產生步行幾何，且無法使用跳躍路線、下落、跳躍恢復和 /mtr jumpto。</value></data>
+  <data name="Quiet uses one core per build at the lowest priority. Builds take much longer, especially in large zones. Balanced uses half the logical processors, and a quarter for jumps. Fast uses all but one. Custom uses your number for everything. Ground and flight builds can overlap, each with its own cores. Applies to the next build." xml:space="preserve"><value>「低負載」以最低優先順序為每項產生作業使用一個核心，耗時明顯較長，大型區域尤其如此。「均衡」使用一半的邏輯處理器，跳躍使用四分之一。「快速」只保留一個。「自訂」全部使用你指定的數量。地面和飛行可能同時產生，並各自佔用核心。下次產生時生效。</value></data>
+  <data name="Randomness" xml:space="preserve"><value>隨機性</value></data>
+  <data name="Run ground and flight builds at the lowest thread priority." xml:space="preserve"><value>以最低執行緒優先順序產生地面和飛行資料。</value></data>
+  <data name="Stuck timeout" xml:space="preserve"><value>卡住逾時時間</value></data>
+  <data name="Stuck tolerance" xml:space="preserve"><value>卡住判定門檻</value></data>
+  <data name="The distance per second below which you count as stuck." xml:space="preserve"><value>每秒移動距離低於此值時視為卡住。</value></data>
+  <data name="Verified drops have no depth cap outside combat and may leave you at 1 HP. Combat limits drops to 9 m. Off sets a manual cap." xml:space="preserve"><value>非戰鬥時，已驗證的下落不限制落差，體力可能只剩 1 點。戰鬥中最多下落 9 公尺。關閉後可手動設定上限。</value></data>
+  <data name="Walking routes use the ground mesh. Off, this zone has none." xml:space="preserve"><value>步行路線使用地面網格。關閉後此區域沒有步行路線。</value></data>
+  <data name="Without it, this zone has no walking routes." xml:space="preserve"><value>若未啟用，此區域沒有步行路線。</value></data>
+  <data name="&#10;Click to select" xml:space="preserve"><value>&#10;點擊以選取</value></data>
+  <data name="&#10;Level {0}" xml:space="preserve"><value>&#10;等級 {0}</value></data>
+  <data name="&#10;{0} / {1}   Click to cycle destinations" xml:space="preserve"><value>&#10;{0} / {1}   點擊以切換目的地</value></data>
+  <data name=" and " xml:space="preserve"><value> 和 </value></data>
+  <data name=" or " xml:space="preserve"><value> 或 </value></data>
+  <data name="Aethernet access" xml:space="preserve"><value>都市傳送網入口</value></data>
+  <data name="Available" xml:space="preserve"><value>可使用</value></data>
+  <data name="Available only" xml:space="preserve"><value>僅可使用</value></data>
+  <data name="Browse destination" xml:space="preserve"><value>瀏覽目的地</value></data>
+  <data name="Chocobo porter" xml:space="preserve"><value>陸行鳥運輸</value></data>
+  <data name="Drag to pan" xml:space="preserve"><value>拖曳以平移</value></data>
+  <data name="Event passage" xml:space="preserve"><value>事件通道</value></data>
+  <data name="Filter connections by name, destination or travel method" xml:space="preserve"><value>依名稱、目的地或移動方式篩選連接</value></data>
+  <data name="Floor" xml:space="preserve"><value>樓層</value></data>
+  <data name="From" xml:space="preserve"><value>起點</value></data>
+  <data name="Map {0}" xml:space="preserve"><value>地圖 {0}</value></data>
+  <data name="Moon travel" xml:space="preserve"><value>前往月球</value></data>
+  <data name="No indexed connections for this selection." xml:space="preserve"><value>此選擇沒有已索引的連接。</value></data>
+  <data name="Porter access" xml:space="preserve"><value>陸行鳥運輸入口</value></data>
+  <data name="Quest {0}" xml:space="preserve"><value>任務 {0}</value></data>
+  <data name="Reading transport network..." xml:space="preserve"><value>正在讀取交通網…</value></data>
+  <data name="Requirements met" xml:space="preserve"><value>符合條件</value></data>
+  <data name="Scroll to zoom" xml:space="preserve"><value>滾動以縮放</value></data>
+  <data name="Thin rings mark stops with an unknown floor." xml:space="preserve"><value>細圓環表示樓層不明的站點。</value></data>
+  <data name="Travel to departure" xml:space="preserve"><value>前往出發地</value></data>
+  <data name="Unavailable" xml:space="preserve"><value>無法使用</value></data>
+  <data name="You" xml:space="preserve"><value>你</value></data>
+  <data name="Zone exit" xml:space="preserve"><value>區域出口</value></data>
+  <data name="  Previous quest   {0} ({1})" xml:space="preserve"><value>  前置任務   {0}（{1}）</value></data>
+  <data name="Active · sequence {0}" xml:space="preserve"><value>進行中 · 序列 {0}</value></data>
+  <data name="Approach NPC" xml:space="preserve"><value>接近 NPC</value></data>
+  <data name="Completed" xml:space="preserve"><value>已完成</value></data>
+  <data name="Copy ID" xml:space="preserve"><value>複製 ID</value></data>
+  <data name="Loaded but untargetable" xml:space="preserve"><value>已載入但無法選取</value></data>
+  <data name="NPC name" xml:space="preserve"><value>NPC 名稱</value></data>
+  <data name="NPC name, ID or quest" xml:space="preserve"><value>NPC 名稱、ID 或任務</value></data>
+  <data name="No NPC placements indexed for this zone." xml:space="preserve"><value>此區域沒有已索引的 NPC 配置。</value></data>
+  <data name="No indexed quest links." xml:space="preserve"><value>沒有已索引的任務關聯。</value></data>
+  <data name="No loaded match within 10 yalms of this placement" xml:space="preserve"><value>此配置點 10 公尺內沒有已載入的相符 NPC</value></data>
+  <data name="No matching NPCs." xml:space="preserve"><value>沒有相符的 NPC。</value></data>
+  <data name="Not active" xml:space="preserve"><value>未進行</value></data>
+  <data name="Quest links describe possible appearances. Only the live game confirms targetability." xml:space="preserve"><value>任務關聯僅表示可能出現的情況。能否選取須以遊戲實際狀態為準。</value></data>
+  <data name="Reading NPC placements and quest links..." xml:space="preserve"><value>正在讀取 NPC 配置和任務關聯…</value></data>
+  <data name="Targetable · In interaction range" xml:space="preserve"><value>可選取 · 在互動範圍內</value></data>
+  <data name="Targetable · Out of interaction range" xml:space="preserve"><value>可選取 · 在互動範圍外</value></data>
+  <data name="Targetable · Range unknown" xml:space="preserve"><value>可選取 · 範圍不明</value></data>
+  <data name="Visible actor sequences   {0}" xml:space="preserve"><value>角色可見的序列   {0}</value></data>
+  <data name="Zone name or territory ID" xml:space="preserve"><value>區域名稱或地區 ID</value></data>
+  <data name="{0} placements   Page {1} of {2}" xml:space="preserve"><value>{0} 個配置點   第 {1}/{2} 頁</value></data>
+  <data name="+ Planner " xml:space="preserve"><value>+ 規劃目的地 </value></data>
+  <data name="Adds a destination 15 yalms below the ground in every zone, as a caller with a wrong position would send. Such routes can take several seconds each." xml:space="preserve"><value>在每個區域加入位於地面下方 15 公尺的目的地，模擬呼叫端傳送錯誤位置的情況。這類路線每條可能需要數秒。</value></data>
+  <data name="Bad positions" xml:space="preserve"><value>錯誤位置</value></data>
+  <data name="Baseline   {0}/{1} passed   {2:F2} ms median" xml:space="preserve"><value>基準   {0}/{1} 通過   中位數 {2:F2} ms</value></data>
+  <data name="Baseline {0:g}   T{1}   {2:F1}   {3} workers" xml:space="preserve"><value>基準 {0:g}   T{1}   {2:F1}   {3} 個執行緒</value></data>
+  <data name="Benchmark cancelled." xml:space="preserve"><value>效能測試已取消。</value></data>
+  <data name="Checking walking destinations on the current mesh..." xml:space="preserve"><value>正在目前網格上檢查步行目的地…</value></data>
+  <data name="Could not save the latest benchmark. {0}" xml:space="preserve"><value>無法儲存最近的效能測試。{0}</value></data>
+  <data name="Generate suite" xml:space="preserve"><value>產生測試組</value></data>
+  <data name="Generated from available connections, vistas, loaded fishing stands and visible NPCs. Automatic routes choose their own travel modes." xml:space="preserve"><value>由可用的連接、探索點、已載入的釣魚站位和可見的 NPC 產生。自動路線會自行選擇旅行方式。</value></data>
+  <data name="Ground checks omitted. Generate again when the ground mesh is ready." xml:space="preserve"><value>已略過地面檢查。地面網格就緒後請重新產生。</value></data>
+  <data name="Idle {0:F1} ms    measured {1:F1} ms ({2:F0} FPS)    P95 {3:F1} ms" xml:space="preserve"><value>閒置 {0:F1} ms    測量 {1:F1} ms（{2:F0} FPS）    P95 {3:F1} ms</value></data>
+  <data name="Last run {0:g}   {1} workers   {2:F1}" xml:space="preserve"><value>上次執行 {0:g}   {1} 個執行緒   {2:F1}</value></data>
+  <data name="Load baseline cases" xml:space="preserve"><value>載入基準案例</value></data>
+  <data name="Local walk omitted because no reachable departure was found." xml:space="preserve"><value>找不到可抵達的出發地，已略過區內步行。</value></data>
+  <data name="Milliseconds. Hover a case for routes and errors. CPU and allocations include the entire game process. Queue counts sampled framework waits." xml:space="preserve"><value>單位為毫秒。將游標停留在案例上可查看路線和錯誤。CPU 和配置量包含整個遊戲程序。「佇列」為取樣的框架等待時間。</value></data>
+  <data name="No other zone is built yet." xml:space="preserve"><value>尚未產生其他區域。</value></data>
+  <data name="No route" xml:space="preserve"><value>沒有路線</value></data>
+  <data name="Pick a Route planner destination to add it. Ground includes enabled transfers. Blocked expects no ground path." xml:space="preserve"><value>選擇路線規劃的目的地即可加入。「地面」包含已啟用的轉移。「已封鎖」預期沒有地面路徑。</value></data>
+  <data name="Preview only. Stay still for one second of idle frames, then one warm-up and the measured runs per case. Each query has a 30 s cancellation budget." xml:space="preserve"><value>僅預覽，不會移動。請靜止一秒以測量閒置影格，之後每個案例先暖機一次再進行測量。每次查詢最多 30 秒，逾時即取消。</value></data>
+  <data name="Query cancelled." xml:space="preserve"><value>查詢已取消。</value></data>
+  <data name="Reading destinations of all built zones..." xml:space="preserve"><value>正在讀取所有已產生區域的目的地…</value></data>
+  <data name="Reading destinations was cancelled." xml:space="preserve"><value>讀取目的地已取消。</value></data>
+  <data name="Reading destinations..." xml:space="preserve"><value>正在讀取目的地…</value></data>
+  <data name="Return to the baseline map to load its cases." xml:space="preserve"><value>請返回基準所在的地圖以載入案例。</value></data>
+  <data name="Routes from here to every built zone, each measured without a warm-up." xml:space="preserve"><value>從此處前往每個已產生區域的路線，各測量一次，不暖機。</value></data>
+  <data name="Runs per case" xml:space="preserve"><value>每個案例執行次數</value></data>
+  <data name="Save last run as baseline" xml:space="preserve"><value>將上次執行存為基準</value></data>
+  <data name="Stopped because navigation, mesh readiness, origin, zone or worker count changed." xml:space="preserve"><value>導航、網格就緒狀態、起點、區域或執行緒數已變更，測試已停止。</value></data>
+  <data name="Waiting for the required navigation meshes." xml:space="preserve"><value>正在等待所需的導航網格。</value></data>
+  <data name="Walking check cancelled." xml:space="preserve"><value>步行檢查已取消。</value></data>
+  <data name="Whole game" xml:space="preserve"><value>整個遊戲</value></data>
+  <data name="You are {0:F1} yalms from the baseline start. You can run these cases here. Start within 0.5 yalms to compare timings." xml:space="preserve"><value>你距離基準起點 {0:F1} 公尺，可以在此執行這些案例。若要比較耗時，請在 0.5 公尺內開始。</value></data>
+  <data name="warm-up" xml:space="preserve"><value>暖機</value></data>
+  <data name="{0:F2}   {1:F1} searches, {2:F1} rejected per run" xml:space="preserve"><value>{0:F2}   每次執行搜尋 {1:F1} 次，否決 {2:F1} 次</value></data>
+  <data name="{0} routes    median {1:F0} ms    P95 {2:F0} ms    slowest {3:F0} ms    {4} over 1 s" xml:space="preserve"><value>{0} 條路線    中位數 {1:F0} ms    P95 {2:F0} ms    最慢 {3:F0} ms    {4} 條超過 1 秒</value></data>
+  <data name="{0} routes to {1} zones" xml:space="preserve"><value>{0} 條路線，前往 {1} 個區域</value></data>
+  <data name="{0} workers    T{1}    {2:F1}, {3:F1}, {4:F1}" xml:space="preserve"><value>{0} 個執行緒    T{1}    {2:F1}, {3:F1}, {4:F1}</value></data>
+  <data name="Choose automatic travel or manual guidance for this quest." xml:space="preserve"><value>選擇以自動旅行或手動引導進行此任務。</value></data>
+  <data name="Go to" xml:space="preserve"><value>前往</value></data>
+  <data name="Guide" xml:space="preserve"><value>引導</value></data>
+  <data name="MappingTheRealm could not find a current objective marker for this quest." xml:space="preserve"><value>MappingTheRealm 找不到此任務目前的目標標記。</value></data>
+  <data name="   Radius {0}" xml:space="preserve"><value>   半徑 {0}</value></data>
+  <data name="   Ward {0}  Plot {1}  Room {2}" xml:space="preserve"><value>   第 {0} 區  {1} 號  房間 {2}</value></data>
+  <data name="&lt; Frame" xml:space="preserve"><value>&lt; 影格</value></data>
+  <data name="Aethernet {0}   Porter {1}   Stay in zone {2}" xml:space="preserve"><value>都市傳送網 {0}   陸行鳥運輸 {1}   留在區域內 {2}</value></data>
+  <data name="Confirm travel" xml:space="preserve"><value>確認旅行</value></data>
+  <data name="Failures" xml:space="preserve"><value>失敗</value></data>
+  <data name="First plan   Recorded {0}   /   Live {1}" xml:space="preserve"><value>首次規劃   錄製 {0}   /   即時 {1}</value></data>
+  <data name="Frame &gt;" xml:space="preserve"><value>影格 &gt;</value></data>
+  <data name="Ghost" xml:space="preserve"><value>幽靈</value></data>
+  <data name="Ghost only. No supported route request was recorded." xml:space="preserve"><value>僅能顯示幽靈。未錄製到支援的路線要求。</value></data>
+  <data name="Goal   T{0} {1}" xml:space="preserve"><value>目標   T{0} {1}</value></data>
+  <data name="Include height" xml:space="preserve"><value>包含高度</value></data>
+  <data name="Interaction range   {0} y" xml:space="preserve"><value>互動範圍   {0} y</value></data>
+  <data name="Jump" xml:space="preserve"><value>跳躍</value></data>
+  <data name="Land and dismount" xml:space="preserve"><value>降落並下坐騎</value></data>
+  <data name="Legacy replay. Request details are inferred. Missing movement settings use your defaults. Check height, landing and snap options before travel." xml:space="preserve"><value>舊版重播。要求的詳細資料為推測結果，缺少的移動設定會使用你的預設值。旅行前請檢查高度、降落和吸附選項。</value></data>
+  <data name="Live comparison" xml:space="preserve"><value>即時比較</value></data>
+  <data name="Live request completed" xml:space="preserve"><value>即時要求已完成</value></data>
+  <data name="Load cancelled." xml:space="preserve"><value>載入已取消。</value></data>
+  <data name="Load replay ZIP" xml:space="preserve"><value>載入重播 ZIP</value></data>
+  <data name="Loading replay..." xml:space="preserve"><value>正在載入重播…</value></data>
+  <data name="Loop" xml:space="preserve"><value>循環播放</value></data>
+  <data name="Max ground snap (y)" xml:space="preserve"><value>最大地面吸附距離（y）</value></data>
+  <data name="Minimum gil reserve   {0}   Minimum teleport distance   {1}" xml:space="preserve"><value>最低金幣保留額   {0}   最短傳送距離   {1}</value></data>
+  <data name="Missing vista radius (y)" xml:space="preserve"><value>缺少的探索點半徑（y）</value></data>
+  <data name="Move your character to the recorded start with current settings? This may spend gil." xml:space="preserve"><value>要以目前設定讓角色移動到錄製的起點嗎？這可能會花費金幣。</value></data>
+  <data name="Movement mode missing. Choose a mode to reproduce." xml:space="preserve"><value>缺少移動模式。請選擇要重現的模式。</value></data>
+  <data name="Movement overrides" xml:space="preserve"><value>覆寫移動設定</value></data>
+  <data name="Next issue" xml:space="preserve"><value>下一個問題</value></data>
+  <data name="No movement samples. Only events and request details are available." xml:space="preserve"><value>沒有移動取樣，僅有事件和要求的詳細資料。</value></data>
+  <data name="Open MTR replay" xml:space="preserve"><value>開啟 MTR 重播</value></data>
+  <data name="Open a route ZIP to see the recorded movement in its original zone. Playback never moves your character." xml:space="preserve"><value>開啟路線 ZIP，即可在原區域查看錄製的移動。播放時不會移動你的角色。</value></data>
+  <data name="Pause" xml:space="preserve"><value>暫停</value></data>
+  <data name="Plan" xml:space="preserve"><value>規劃路線</value></data>
+  <data name="Play" xml:space="preserve"><value>播放</value></data>
+  <data name="Player to ghost   {0:F2} y    Height difference   {1:+0.00;-0.00;0} y" xml:space="preserve"><value>玩家至幽靈   {0:F2} y    高度差   {1:+0.00;-0.00;0} y</value></data>
+  <data name="Reached start" xml:space="preserve"><value>已抵達起點</value></data>
+  <data name="Recorded before the route finished." xml:space="preserve"><value>錄製於路線結束前。</value></data>
+  <data name="Recorded settings" xml:space="preserve"><value>錄製的設定</value></data>
+  <data name="Reproduce from here" xml:space="preserve"><value>從此處重現</value></data>
+  <data name="Reset overrides" xml:space="preserve"><value>重設覆寫</value></data>
+  <data name="Restart" xml:space="preserve"><value>從頭播放</value></data>
+  <data name="Route events" xml:space="preserve"><value>路線事件</value></data>
+  <data name="Run this route from your current position? This moves your character and may spend gil. Only run trusted replays." xml:space="preserve"><value>要從目前位置執行此路線嗎？這會移動你的角色，並可能花費金幣。請只執行可信任的重播。</value></data>
+  <data name="Session" xml:space="preserve"><value>工作階段</value></data>
+  <data name="Sprint" xml:space="preserve"><value>衝刺</value></data>
+  <data name="Start   T{0} {1}" xml:space="preserve"><value>起點   T{0} {1}</value></data>
+  <data name="Stop live travel" xml:space="preserve"><value>停止即時旅行</value></data>
+  <data name="This request follows the waypoints supplied by the recording." xml:space="preserve"><value>此要求會依照錄製內容提供的路徑點移動。</value></data>
+  <data name="This request includes entering a residence." xml:space="preserve"><value>此要求包含進入住宅。</value></data>
+  <data name="Trail" xml:space="preserve"><value>軌跡</value></data>
+  <data name="Travel only. No emote will be performed." xml:space="preserve"><value>僅旅行，不會做出情感動作。</value></data>
+  <data name="Travel to start" xml:space="preserve"><value>前往起點</value></data>
+  <data name="Travelling to start" xml:space="preserve"><value>正在前往起點</value></data>
+  <data name="T{0}  {1:F2}, {2:F2}, {3:F2}   {4}   {5:F1} y/s   Frame {6}/{7}" xml:space="preserve"><value>T{0}  {1:F2}, {2:F2}, {3:F2}   {4}   {5:F1} y/s   影格 {6}/{7}</value></data>
+  <data name="Unknown caller" xml:space="preserve"><value>未知的呼叫端</value></data>
+  <data name="Using per-frame movement from frames.csv." xml:space="preserve"><value>使用 frames.csv 中的逐影格移動資料。</value></data>
+  <data name="Visit T{0} to see this part of the replay." xml:space="preserve"><value>請前往 T{0} 查看這段重播。</value></data>
+  <data name="Warps" xml:space="preserve"><value>傳送點</value></data>
+  <data name="{0} supplied points   /   {1}" xml:space="preserve"><value>提供 {0} 個點   /   {1}</value></data>
+  <data name="[MTR] Path blocked by an avoidance area." xml:space="preserve"><value>[MTR] 路徑被迴避區域阻擋。</value></data>
+  <data name="Allow movement" xml:space="preserve"><value>允許移動</value></data>
+  <data name="Caller    {0}" xml:space="preserve"><value>呼叫端    {0}</value></data>
+  <data name="Cancelling" xml:space="preserve"><value>正在取消</value></data>
+  <data name="Copy ZIP path" xml:space="preserve"><value>複製 ZIP 路徑</value></data>
+  <data name="Diving" xml:space="preserve"><value>潛水中</value></data>
+  <data name="Idle" xml:space="preserve"><value>閒置</value></data>
+  <data name="Jump or drop    {0}" xml:space="preserve"><value>跳躍或下落    {0}</value></data>
+  <data name="Last movement event    {0}" xml:space="preserve"><value>上次移動事件    {0}</value></data>
+  <data name="Last movement failure    {0}" xml:space="preserve"><value>上次移動失敗    {0}</value></data>
+  <data name="Last search    {0}    Last point jump    {1}" xml:space="preserve"><value>上次搜尋    {0}    上次定點跳躍    {1}</value></data>
+  <data name="Last travel failure    {0}" xml:space="preserve"><value>上次旅行失敗    {0}</value></data>
+  <data name="Navigation recorder" xml:space="preserve"><value>導航記錄器</value></data>
+  <data name="Next point    {0:F2}" xml:space="preserve"><value>下一個點    {0:F2}</value></data>
+  <data name="No active travel request" xml:space="preserve"><value>沒有進行中的旅行要求</value></data>
+  <data name="No sample" xml:space="preserve"><value>沒有取樣</value></data>
+  <data name="Pathfinding" xml:space="preserve"><value>尋路中</value></data>
+  <data name="Planning movement" xml:space="preserve"><value>正在規劃移動</value></data>
+  <data name="Records movement, routes, IPC requests and collision changes across zones. Review the ZIP before sharing." xml:space="preserve"><value>跨區域記錄移動、路線、IPC 要求和碰撞變更。分享前請檢查 ZIP 內容。</value></data>
+  <data name="Remaining along waypoints    {0:F1} m" xml:space="preserve"><value>沿路徑點剩餘距離    {0:F1} m</value></data>
+  <data name="Running {0}    Queued {1}    Movement request pending" xml:space="preserve"><value>執行中 {0}    佇列中 {1}    移動要求待處理</value></data>
+  <data name="Search time includes planning and previews, excluding queue wait." xml:space="preserve"><value>搜尋時間包含規劃和預覽，不含佇列等待時間。</value></data>
+  <data name="Searching" xml:space="preserve"><value>搜尋中</value></data>
+  <data name="Start recording" xml:space="preserve"><value>開始記錄</value></data>
+  <data name="Step {0} / {1}    {2}" xml:space="preserve"><value>步驟 {0} / {1}    {2}</value></data>
+  <data name="Stop and save ZIP" xml:space="preserve"><value>停止並儲存 ZIP</value></data>
+  <data name="Travel page" xml:space="preserve"><value>旅行頁面</value></data>
+  <data name="Waiting for updated tiles" xml:space="preserve"><value>正在等待更新的區塊</value></data>
+  <data name="World travel" xml:space="preserve"><value>跨區旅行</value></data>
+  <data name="{0}    Waypoint {1} / {2}    {3}" xml:space="preserve"><value>{0}    路徑點 {1} / {2}    {3}</value></data>
+  <data name="Open" xml:space="preserve"><value>開啟</value></data>
+  <data name="Shrink to a square" xml:space="preserve"><value>縮成方塊</value></data>
+  <data name="Stop travel, local movement, guidance and route previews.  /mtr stop" xml:space="preserve"><value>停止旅行、區內移動、引導和路線預覽。  /mtr stop</value></data>
+  <data name="{0}&#10;Click to expand. Right-click opens MappingTheRealm." xml:space="preserve"><value>{0}&#10;點擊展開。右鍵點擊開啟 MappingTheRealm。</value></data>
+  <data name="{0}&#10;Right-click opens MappingTheRealm." xml:space="preserve"><value>{0}&#10;右鍵點擊開啟 MappingTheRealm。</value></data>
+  <data name="{0}&#10;{1}&#10;Right-click opens MappingTheRealm." xml:space="preserve"><value>{0}&#10;{1}&#10;右鍵點擊開啟 MappingTheRealm。</value></data>
+  <data name="Pride" xml:space="preserve"><value>彩虹</value></data>
+  <data name="[MTR] Stopped at a reachable position {0}." xml:space="preserve"><value>[MTR] 已停在可抵達的位置 {0}。</value></data>
+  <data name="[MappingTheRealm] The game is still handling the World Visit transfer." xml:space="preserve"><value>[MappingTheRealm] 遊戲仍在處理跨界傳送。</value></data>
+  <data name="[MappingTheRealm] You are already on {0}." xml:space="preserve"><value>[MappingTheRealm] 你已經在 {0}。</value></data>
+  <data name="All quests" xml:space="preserve"><value>全部任務</value></data>
+  <data name="Any quest" xml:space="preserve"><value>任一任務</value></data>
+  <data name="Attune" xml:space="preserve"><value>共鳴</value></data>
+  <data name="Level {0}" xml:space="preserve"><value>等級 {0}</value></data>
+  <data name="Loading transport..." xml:space="preserve"><value>正在載入交通資料…</value></data>
+  <data name="Locked" xml:space="preserve"><value>未解鎖</value></data>
+  <data name="Locked only" xml:space="preserve"><value>僅未解鎖</value></data>
+  <data name="Passages show quest and level requirements. Travel stops at the destination for you to interact." xml:space="preserve"><value>通道會顯示任務和等級條件。旅行會停在目的地，由你自行互動。</value></data>
+  <data name="Requirement" xml:space="preserve"><value>條件</value></data>
+  <data name="Requirements unmet" xml:space="preserve"><value>不符合條件</value></data>
+  <data name="Speak to porter" xml:space="preserve"><value>與運輸員交談</value></data>
+  <data name="Special destination" xml:space="preserve"><value>特殊目的地</value></data>
+  <data name="To zone" xml:space="preserve"><value>前往區域</value></data>
+  <data name="Transport, territory or zone" xml:space="preserve"><value>交通、地區或區域</value></data>
+  <data name="Unlocked" xml:space="preserve"><value>已解鎖</value></data>
+  <data name="Calls MappingTheRealm.GetWalkableGrid like another plugin would. Sampling runs in the background." xml:space="preserve"><value>以其他外掛的方式呼叫 MappingTheRealm.GetWalkableGrid。取樣在背景執行。</value></data>
+  <data name="Cancelled" xml:space="preserve"><value>已取消</value></data>
+  <data name="Cell size (m)" xml:space="preserve"><value>格子大小（m）</value></data>
+  <data name="Draw in the world" xml:space="preserve"><value>在遊戲場景中繪製</value></data>
+  <data name="Green is level with the sample center, blue is {0:F0} m or more below, red is {1:F0} m or more above." xml:space="preserve"><value>綠色與取樣中心同高，藍色低 {0:F0} m 以上，紅色高 {1:F0} m 以上。</value></data>
+  <data name="GroundChanged    {0} received    {1}" xml:space="preserve"><value>GroundChanged    已收到 {0} 次    {1}</value></data>
+  <data name="Milliseconds over {0} runs after one warm-up. Game thread is the part that blocks the caller." xml:space="preserve"><value>暖機一次後執行 {0} 次的毫秒數。遊戲執行緒為阻塞呼叫端的部分。</value></data>
+  <data name="No walkable cells" xml:space="preserve"><value>沒有可行走的格子</value></data>
+  <data name="No walking mesh is ready for this zone. GroundChanged reports when it is." xml:space="preserve"><value>此區域尚無就緒的步行網格。就緒時 GroundChanged 會通知。</value></data>
+  <data name="None since the plugin loaded" xml:space="preserve"><value>外掛載入後尚未收到</value></data>
+  <data name="North is up." xml:space="preserve"><value>上方為北。</value></data>
+  <data name="Refresh" xml:space="preserve"><value>重新整理</value></data>
+  <data name="Refresh while moving and after ground changes" xml:space="preserve"><value>移動時及地面變更後重新整理</value></data>
+  <data name="Rotation" xml:space="preserve"><value>旋轉</value></data>
+  <data name="Run benchmark" xml:space="preserve"><value>執行效能測試</value></data>
+  <data name="Up is the grid's own north." xml:space="preserve"><value>上方為網格自身的北方。</value></data>
+  <data name="{0:F0}% walkable    Height {1:F1} to {2:F1}" xml:space="preserve"><value>{0:F0}% 可行走    高度 {1:F1} 至 {2:F1}</value></data>
+  <data name="{0} x {1} cells    {2:N0} KiB    {3:F2} ms total    {4:F3} ms on the game thread" xml:space="preserve"><value>{0} x {1} 格    {2:N0} KiB    總計 {3:F2} ms    遊戲執行緒 {4:F3} ms</value></data>
+  <data name="Hide behind scene geometry" xml:space="preserve"><value>被場景物件遮擋時隱藏</value></data>
+  <data name="Hide behind the game UI" xml:space="preserve"><value>被遊戲介面遮擋時隱藏</value></data>
+  <data name="UI masking requires the game and UI to render at the same resolution." xml:space="preserve"><value>介面遮罩需要遊戲和介面以相同解析度算繪。</value></data>
+  <data name="All areas" xml:space="preserve"><value>所有區域</value></data>
+  <data name="Category" xml:space="preserve"><value>分類</value></data>
+  <data name="Data type" xml:space="preserve"><value>資料類型</value></data>
+  <data name="ENPC ID" xml:space="preserve"><value>ENPC ID</value></data>
+  <data name="EOBJ ID" xml:space="preserve"><value>EOBJ ID</value></data>
+  <data name="Filter..." xml:space="preserve"><value>篩選…</value></data>
+  <data name="Housing ward (for residential locations)" xml:space="preserve"><value>住宅區號（用於住宅區地點）</value></data>
+  <data name="Inspect the travel graph sources used by route planning." xml:space="preserve"><value>檢查路線規劃使用的旅行圖來源。</value></data>
+  <data name="Loading places..." xml:space="preserve"><value>正在載入地點…</value></data>
+  <data name="Preparing places." xml:space="preserve"><value>正在準備地點。</value></data>
+  <data name="Retry loading places" xml:space="preserve"><value>重新載入地點</value></data>
+  <data name="Search all columns" xml:space="preserve"><value>搜尋所有欄位</value></data>
+  <data name="Search name or area" xml:space="preserve"><value>搜尋名稱或區域</value></data>
+  <data name="Shop type" xml:space="preserve"><value>商店類型</value></data>
+  <data name="Yalms" xml:space="preserve"><value>公尺</value></data>
+  <data name="{0:N0} of {1:N0} entries" xml:space="preserve"><value>{0:N0} / {1:N0} 筆</value></data>
+  <data name="{0} locations · page {1} of {2}" xml:space="preserve"><value>{0} 個地點 · 第 {1}/{2} 頁</value></data>
+  <data name="{0} nodes, {1} connections" xml:space="preserve"><value>{0} 個節點，{1} 條連接</value></data>
+  <data name="Choose a ward from 1 to 30." xml:space="preserve"><value>請選擇第 1 至 30 區。</value></data>
+  <data name="Choose a zone" xml:space="preserve"><value>選擇區域</value></data>
+  <data name="District" xml:space="preserve"><value>住宅區</value></data>
+  <data name="No map flag is set." xml:space="preserve"><value>尚未設定地圖旗標。</value></data>
+  <data name="No map flag set. Place one on the map." xml:space="preserve"><value>尚未設定地圖旗標。請在地圖上放置一個。</value></data>
+  <data name="Plot" xml:space="preserve"><value>地號</value></data>
+  <data name="Plot 1-60, or 0 for the ward entrance" xml:space="preserve"><value>地號 1-60，0 表示住宅區入口</value></data>
+  <data name="Target" xml:space="preserve"><value>目標</value></data>
+  <data name="Use current position" xml:space="preserve"><value>使用目前位置</value></data>
+  <data name="Ward 1-30" xml:space="preserve"><value>區號 1-30</value></data>
+  <data name="{0} · ward {1}" xml:space="preserve"><value>{0} · 第 {1} 區</value></data>
+  <data name="Changed since this profile was loaded. Select it again to restore the saved values." xml:space="preserve"><value>載入此設定檔後已有變更。重新選擇即可還原儲存的值。</value></data>
+  <data name="Compare routes" xml:space="preserve"><value>比較路線</value></data>
+  <data name="Comparing routes... {0}" xml:space="preserve"><value>正在比較路線… {0}</value></data>
+  <data name="Current settings" xml:space="preserve"><value>目前設定</value></data>
+  <data name="New profile name" xml:space="preserve"><value>新設定檔名稱</value></data>
+  <data name="Save current settings" xml:space="preserve"><value>儲存目前設定</value></data>
+  <data name="Select a route to preview it and use it for this trip." xml:space="preserve"><value>選擇一條路線以預覽並用於本次旅行。</value></data>
+  <data name="{0} selected for this trip." xml:space="preserve"><value>本次旅行已選擇 {0}。</value></data>
+  <data name="Assumed reachable. No measurements collected." xml:space="preserve"><value>假定可以抵達。尚未收集測量資料。</value></data>
+  <data name="Blocked. Click to allow." xml:space="preserve"><value>已封鎖。點擊以允許。</value></data>
+  <data name="Cancel collection" xml:space="preserve"><value>取消收集</value></data>
+  <data name="Collect current territory" xml:space="preserve"><value>收集目前地區</value></data>
+  <data name="Collecting {0}/{1} pairs..." xml:space="preserve"><value>正在收集 {0}/{1} 組…</value></data>
+  <data name="Collection stopped; existing data was kept." xml:space="preserve"><value>收集已停止，現有資料已保留。</value></data>
+  <data name="Current territory" xml:space="preserve"><value>目前地區</value></data>
+  <data name="Distances" xml:space="preserve"><value>距離</value></data>
+  <data name="Filter IDs" xml:space="preserve"><value>篩選 ID</value></data>
+  <data name="Measured" xml:space="preserve"><value>測量值</value></data>
+  <data name="Not collected" xml:space="preserve"><value>未收集</value></data>
+  <data name="Only blocked pairs" xml:space="preserve"><value>僅封鎖的組合</value></data>
+  <data name="Re-collect current territory" xml:space="preserve"><value>重新收集目前地區</value></data>
+  <data name="Reachable. Click to block." xml:space="preserve"><value>可以抵達。點擊以封鎖。</value></data>
+  <data name="Retry loading travel data" xml:space="preserve"><value>重新載入旅行資料</value></data>
+  <data name="Showing 500 of {0} matching pairs. Filter IDs to narrow the list." xml:space="preserve"><value>顯示 {0} 組相符結果中的 500 組。篩選 ID 可縮小範圍。</value></data>
+  <data name="Straight" xml:space="preserve"><value>直線</value></data>
+  <data name="To" xml:space="preserve"><value>終點</value></data>
+  <data name="T{0}: {1} blocked pairs, " xml:space="preserve"><value>T{0}：{1} 組已封鎖， </value></data>
+  <data name="{0} graph walk edges marked unreachable; " xml:space="preserve"><value>圖中 {0} 條步行邊標記為無法抵達； </value></data>
+  <data name="{0} measured distances" xml:space="preserve"><value>{0} 筆測量距離</value></data>
+  <data name="{0} stored pairs have no matching anchors" xml:space="preserve"><value>{0} 組已儲存的組合沒有相符的錨點</value></data>
+  <data name="{0} stored pairs without matching anchors" xml:space="preserve"><value>沒有相符錨點的已儲存組合：{0} 組</value></data>
+  <data name="{0} territories collected" xml:space="preserve"><value>已收集 {0} 個地區</value></data>
+  <data name="   Planned in {0:F0} ms" xml:space="preserve"><value>   規劃耗時 {0:F0} ms</value></data>
+  <data name="   Ward {0} arrival estimated. Travel recalculates inside the ward." xml:space="preserve"><value>   第 {0} 區的抵達位置為估算值。進入該區後會重新計算。</value></data>
+  <data name="Add aetheryte" xml:space="preserve"><value>新增乙太之光</value></data>
+  <data name="Aethernet crystal" xml:space="preserve"><value>都市傳送網水晶</value></data>
+  <data name="Aetheryte" xml:space="preserve"><value>乙太之光</value></data>
+  <data name="Aetheryte teleport" xml:space="preserve"><value>乙太之光傳送</value></data>
+  <data name="Aetheryte {0}" xml:space="preserve"><value>乙太之光 {0}</value></data>
+  <data name="Already in ward {0}." xml:space="preserve"><value>已在第 {0} 區。</value></data>
+  <data name="Cancelling route" xml:space="preserve"><value>正在取消路線</value></data>
+  <data name="Check reachability" xml:space="preserve"><value>檢查可達範圍</value></data>
+  <data name="Choose a destination, then Start travel or Preview." xml:space="preserve"><value>選擇目的地，然後按「開始旅行」或「預覽」。</value></data>
+  <data name="Choose an outdoor housing district, ward 1-30 and optional plot 1-60." xml:space="preserve"><value>選擇室外住宅區、區號 1-30，地號 1-60 可不填。</value></data>
+  <data name="Clear preview" xml:space="preserve"><value>清除預覽</value></data>
+  <data name="Copy replay path" xml:space="preserve"><value>複製重播路徑</value></data>
+  <data name="Copy route report" xml:space="preserve"><value>複製路線報告</value></data>
+  <data name="Departure aetheryte" xml:space="preserve"><value>出發的乙太之光</value></data>
+  <data name="Destination list unavailable." xml:space="preserve"><value>無法取得目的地清單。</value></data>
+  <data name="EXCLUDED AETHERYTES" xml:space="preserve"><value>已排除的乙太之光</value></data>
+  <data name="Export replay ZIP" xml:space="preserve"><value>匯出重播 ZIP</value></data>
+  <data name="Includes caller, destinations, zone maps, activity and movement from the start of this route. Review before sharing." xml:space="preserve"><value>包含呼叫端、目的地、區域地圖、活動，以及此路線開始後的移動。分享前請檢查。</value></data>
+  <data name="Keep at least" xml:space="preserve"><value>至少保留</value></data>
+  <data name="Loading aetherytes..." xml:space="preserve"><value>正在載入乙太之光…</value></data>
+  <data name="Loading travel data..." xml:space="preserve"><value>正在載入旅行資料…</value></data>
+  <data name="Minimum time saved" xml:space="preserve"><value>最少節省時間</value></data>
+  <data name="Mount Roulette" xml:space="preserve"><value>隨機坐騎</value></data>
+  <data name="Movement is already in progress. Use /mtr stop first." xml:space="preserve"><value>已在移動中。請先使用 /mtr stop。</value></data>
+  <data name="NPC / object" xml:space="preserve"><value>NPC／物件</value></data>
+  <data name="NPCs and objects that move you elsewhere." xml:space="preserve"><value>將你送往他處的 NPC 和物件。</value></data>
+  <data name="No route found, or already at the destination." xml:space="preserve"><value>找不到路線，或已在目的地。</value></data>
+  <data name="Paid travel must save time" xml:space="preserve"><value>付費旅行必須節省時間</value></data>
+  <data name="Planning route..." xml:space="preserve"><value>正在規劃路線…</value></data>
+  <data name="Portal" xml:space="preserve"><value>傳送門</value></data>
+  <data name="Reachable." xml:space="preserve"><value>可以抵達。</value></data>
+  <data name="Refresh route to preview this destination." xml:space="preserve"><value>重新整理路線以預覽此目的地。</value></data>
+  <data name="Region" xml:space="preserve"><value>地域</value></data>
+  <data name="Requested by {0}" xml:space="preserve"><value>要求來源：{0}</value></data>
+  <data name="Retry loading aetherytes" xml:space="preserve"><value>重新載入乙太之光</value></data>
+  <data name="Return" xml:space="preserve"><value>返回</value></data>
+  <data name="Route complete." xml:space="preserve"><value>路線已完成。</value></data>
+  <data name="Scripted Ride" xml:space="preserve"><value>固定路線搭乘</value></data>
+  <data name="Search world or data center" xml:space="preserve"><value>搜尋伺服器或資料中心</value></data>
+  <data name="Select an aetheryte..." xml:space="preserve"><value>選擇乙太之光…</value></data>
+  <data name="Select area" xml:space="preserve"><value>選擇區域</value></data>
+  <data name="Select expansion" xml:space="preserve"><value>選擇資料片</value></data>
+  <data name="Select region" xml:space="preserve"><value>選擇地域</value></data>
+  <data name="Select the destination ward (1-30). Map flags do not store a ward." xml:space="preserve"><value>請選擇目的地的區號（1-30）。地圖旗標不會儲存區號。</value></data>
+  <data name="Select ward {0}" xml:space="preserve"><value>選擇第 {0} 區</value></data>
+  <data name="Show preview on map" xml:space="preserve"><value>在地圖上顯示預覽</value></data>
+  <data name="Skip a same-zone teleport when a complete walking or flying route to the aetheryte is shorter than this distance." xml:space="preserve"><value>步行或飛行至該乙太之光的完整路線短於此距離時，略過同區域傳送。</value></data>
+  <data name="Stopped." xml:space="preserve"><value>已停止。</value></data>
+  <data name="TRAVEL DEBUG (SESSION ONLY)" xml:space="preserve"><value>旅行偵錯（僅限本次工作階段）</value></data>
+  <data name="Travel data unavailable. Retry from Developer tools &gt; Travel diagnostics." xml:space="preserve"><value>無法取得旅行資料。請在「開發」&gt;「旅行診斷」中重試。</value></data>
+  <data name="Travel does not spend gil below this amount." xml:space="preserve"><value>旅行時不會讓金幣低於此數額。</value></data>
+  <data name="Travel to aetheryte" xml:space="preserve"><value>前往乙太之光</value></data>
+  <data name="Unattuned in this zone: {0}. Attuning enables future teleports." xml:space="preserve"><value>此區域未共鳴：{0}。共鳴後即可傳送至此。</value></data>
+  <data name="Unavailable mount" xml:space="preserve"><value>無法使用的坐騎</value></data>
+  <data name="Unreachable." xml:space="preserve"><value>無法抵達。</value></data>
+  <data name="World Travel: {0}" xml:space="preserve"><value>跨區旅行：{0}</value></data>
+  <data name="Zone gate" xml:space="preserve"><value>區域閘口</value></data>
+  <data name="defaults" xml:space="preserve"><value>預設值</value></data>
+  <data name="now" xml:space="preserve"><value>目前</value></data>
+  <data name="this character" xml:space="preserve"><value>此角色</value></data>
+  <data name="{0} earlier entries omitted" xml:space="preserve"><value>已省略 {0} 筆較早的項目</value></data>
+  <data name="{0} route steps" xml:space="preserve"><value>{0} 個路線步驟</value></data>
+  <data name="{0} to {1}" xml:space="preserve"><value>{0} → {1}</value></data>
+  <data name="{0} yalms" xml:space="preserve"><value>{0} 公尺</value></data>
+  <data name="{0} {1} to {2}&#10;Movement" xml:space="preserve"><value>{0} {1} → {2}&#10;移動</value></data>
+  <data name="{0} {1} to {2}&#10;{3} {4}" xml:space="preserve"><value>{0} {1} → {2}&#10;{3} {4}</value></data>
+  <data name="~{0:F0} s   ~{1:N0} gil   Dashed lines connect planned stops." xml:space="preserve"><value>約 {0:F0} 秒   約 {1:N0} 金幣   虛線連接規劃的停靠點。</value></data>
+  <data name="Loading map texture..." xml:space="preserve"><value>正在載入地圖材質…</value></data>
+  <data name="No map available." xml:space="preserve"><value>沒有可用的地圖。</value></data>
+  <data name="All categories" xml:space="preserve"><value>所有分類</value></data>
+  <data name="Expansion {0}" xml:space="preserve"><value>資料片 {0}</value></data>
+  <data name="Includes zones with arrival seeds and ground mesh enabled." xml:space="preserve"><value>包含具有抵達起始點且已啟用地面網格的區域。</value></data>
+  <data name="Live visit required" xml:space="preserve"><value>需要實際造訪</value></data>
+  <data name="No cached file" xml:space="preserve"><value>沒有快取檔案</value></data>
+  <data name="Selected layouts will queue once the new mesh folder is active." xml:space="preserve"><value>新的網格資料夾生效後，所選佈局會加入佇列。</value></data>
+  <data name="{0}    T{1}&#10;{2}&#10;{3} territory files" xml:space="preserve"><value>{0}    T{1}&#10;{2}&#10;{3} 個地區檔案</value></data>
+  <data name="1 layout" xml:space="preserve"><value>1 個佈局</value></data>
+  <data name="Cache reuse is estimated from existing files." xml:space="preserve"><value>快取重複使用量依現有檔案估算。</value></data>
+  <data name="Ground includes layout setup, cache checks and queue pacing. Jump work can overlap walking mesh generation, so the split is approximate." xml:space="preserve"><value>「地面」包含佈局準備、快取檢查和佇列間隔。跳躍作業可能與步行網格同時產生，因此各項時間僅為近似值。</value></data>
+  <data name="The estimate learns from completed cold ground builds in this session. Pauses for free memory or the current zone are excluded." xml:space="preserve"><value>估算會參考本次工作階段中完成的無快取地面產生作業。因可用記憶體或目前區域而暫停的時間不計入。</value></data>
+  <data name="Uses empty-cache timings." xml:space="preserve"><value>使用無快取時的耗時。</value></data>
+  <data name="{0} h" xml:space="preserve"><value>{0} 小時</value></data>
+  <data name="{0} h {1} min" xml:space="preserve"><value>{0} 小時 {1} 分</value></data>
+  <data name="{0} layouts" xml:space="preserve"><value>{0} 個佈局</value></data>
+  <data name="{0} min" xml:space="preserve"><value>{0} 分</value></data>
+  <data name="{0} min {1} s" xml:space="preserve"><value>{0} 分 {1} 秒</value></data>
+  <data name="{0} s" xml:space="preserve"><value>{0} 秒</value></data>
+  <data name="{0} · {1} · about {2} of build time" xml:space="preserve"><value>{0} · {1} · 產生時間約 {2}</value></data>
+  <data name="Reading zone data..." xml:space="preserve"><value>正在讀取區域資料…</value></data>
+  <data name="Zone data could not be read." xml:space="preserve"><value>無法讀取區域資料。</value></data>
+  <data name="{0} of {1}" xml:space="preserve"><value>{0} / {1}</value></data>
+  <data name="Builds flight, ground and enabled jumps or fishing. Housing wards require a live visit." xml:space="preserve"><value>產生飛行、地面和已啟用的跳躍或釣點。住宅區需要實際造訪。</value></data>
+  <data name="Ground mesh disabled" xml:space="preserve"><value>地面網格已停用</value></data>
+  <data name="No matching zones" xml:space="preserve"><value>沒有相符的區域</value></data>
+  <data name="{0} layouts selected" xml:space="preserve"><value>已選擇 {0} 個佈局</value></data>
+  <data name="   {0:N0} / {1:N0} tiles" xml:space="preserve"><value>   {0:N0} / {1:N0} 個區塊</value></data>
+  <data name=" Jump dependencies verified." xml:space="preserve"><value> 跳躍相依資料已驗證。</value></data>
+  <data name=" Jumps disabled." xml:space="preserve"><value> 跳躍已停用。</value></data>
+  <data name=" polygons" xml:space="preserve"><value> 個多邊形</value></data>
+  <data name="Automatic loading is off. Select “{0}” or use /mtr reload." xml:space="preserve"><value>自動載入已關閉。選擇「{0}」或使用 /mtr reload。</value></data>
+  <data name="Cache" xml:space="preserve"><value>快取</value></data>
+  <data name="Cache validation failed. {0}" xml:space="preserve"><value>快取驗證失敗。{0}</value></data>
+  <data name="Cancel rebuild" xml:space="preserve"><value>取消重新產生</value></data>
+  <data name="Component" xml:space="preserve"><value>項目</value></data>
+  <data name="Disabled" xml:space="preserve"><value>已停用</value></data>
+  <data name="Finalizing" xml:space="preserve"><value>正在收尾</value></data>
+  <data name="Fishing build stopped." xml:space="preserve"><value>釣點產生已停止。</value></data>
+  <data name="Flight data differs from the loaded map." xml:space="preserve"><value>飛行資料與已載入的地圖不同。</value></data>
+  <data name="Generation activity" xml:space="preserve"><value>產生活動</value></data>
+  <data name="Ground   {0:N0} / {1:N0}" xml:space="preserve"><value>地面   {0:N0} / {1:N0}</value></data>
+  <data name="Ground builder {0}    Flight format {1}" xml:space="preserve"><value>地面產生器 {0}    飛行格式 {1}</value></data>
+  <data name="Ground fishing" xml:space="preserve"><value>地面釣魚</value></data>
+  <data name="Hide map" xml:space="preserve"><value>隱藏地圖</value></data>
+  <data name="Inspect" xml:space="preserve"><value>檢查</value></data>
+  <data name="Layout and cache keys" xml:space="preserve"><value>佈局與快取鍵</value></data>
+  <data name="Missing" xml:space="preserve"><value>缺少</value></data>
+  <data name="No ground archive" xml:space="preserve"><value>沒有地面封存檔</value></data>
+  <data name="No preview" xml:space="preserve"><value>沒有預覽</value></data>
+  <data name="No territory archive" xml:space="preserve"><value>沒有地區封存檔</value></data>
+  <data name="Rebuild" xml:space="preserve"><value>重新產生</value></data>
+  <data name="Rescan ground geometry and reuse matching tiles and jump jobs. Flight data stays unchanged." xml:space="preserve"><value>重新掃描地面幾何，並重複使用相符的區塊和跳躍作業。飛行資料維持不變。</value></data>
+  <data name="Running {0:N0}    Walking {1:N0}    Standing {2:N0}    Sprint {3:N0}" xml:space="preserve"><value>跑步 {0:N0}    步行 {1:N0}    原地 {2:N0}    衝刺 {3:N0}</value></data>
+  <data name="Show map" xml:space="preserve"><value>顯示地圖</value></data>
+  <data name="Territory and flight" xml:space="preserve"><value>地區與飛行</value></data>
+  <data name="Territory and {0:N0} ground tiles verified." xml:space="preserve"><value>已驗證地區和 {0:N0} 個地面區塊。</value></data>
+  <data name="Territory cache verified. No active ground archive." xml:space="preserve"><value>地區快取已驗證。沒有使用中的地面封存檔。</value></data>
+  <data name="Transfers   {0:N0} / {1:N0}" xml:space="preserve"><value>轉移   {0:N0} / {1:N0}</value></data>
+  <data name="Use matching cached data and build what is missing or outdated, even when automatic building is off." xml:space="preserve"><value>使用相符的快取資料，並產生缺少或過時的部分，即使自動產生已關閉。</value></data>
+  <data name="Validate cache" xml:space="preserve"><value>驗證快取</value></data>
+  <data name="Validation stopped." xml:space="preserve"><value>驗證已停止。</value></data>
+  <data name="Verifying files..." xml:space="preserve"><value>正在驗證檔案…</value></data>
+  <data name="Walkable" xml:space="preserve"><value>可行走</value></data>
+  <data name="Zone data is missing or outdated. Select “{0}” or use /mtr reload." xml:space="preserve"><value>區域資料缺少或過時。選擇「{0}」或使用 /mtr reload。</value></data>
+  <data name="{0:N0} jumps    {1:N0} drops    {2:N0} links" xml:space="preserve"><value>{0:N0} 個跳躍    {1:N0} 個下落    {2:N0} 個連接</value></data>
+  <data name="{0:N0} tiles    {1:N0} polygons    {2:N0} reused    {3:N0} rebuilt" xml:space="preserve"><value>{0:N0} 個區塊    {1:N0} 個多邊形    重複使用 {2:N0}    重新產生 {3:N0}</value></data>
+  <data name="{0:N0} tiles with new transfers    {1:N0} failed    Territory load {2:F2} s" xml:space="preserve"><value>{0:N0} 個區塊有新轉移    {1:N0} 個失敗    地區載入 {2:F2} 秒</value></data>
+  <data name="{0} workers    {1:F1} s elapsed    {2:F1} tiles/s" xml:space="preserve"><value>{0} 個執行緒    已用時 {1:F1} 秒    每秒 {2:F1} 個區塊</value></data>
+  <data name="Shard" xml:space="preserve"><value>小水晶</value></data>
+  <data name="Porter" xml:space="preserve"><value>運輸員</value></data>
+  <data name="Passage" xml:space="preserve"><value>通道</value></data>
+  <data name="All types" xml:space="preserve"><value>所有類型</value></data>
+  <data name="Walk / sprint" xml:space="preserve"><value>步行／衝刺</value></data>
+  <data name="Mounted" xml:space="preserve"><value>騎乘</value></data>
+  <data name="Swim / dive" xml:space="preserve"><value>游泳／潛水</value></data>
+  <data name="Aethernet / transfer" xml:space="preserve"><value>都市傳送網／轉移</value></data>
+  <data name="Planned leg" xml:space="preserve"><value>規劃路段</value></data>
+  <data name="Ground or live path" xml:space="preserve"><value>地面或即時路徑</value></data>
+  <data name="Requires transfer" xml:space="preserve"><value>需要轉移</value></data>
+  <data name="Ground disconnected" xml:space="preserve"><value>地面不連通</value></data>
+  <data name="Dive area" xml:space="preserve"><value>潛水區域</value></data>
+  <data name="Undiscovered" xml:space="preserve"><value>未探索</value></data>
+  <data name="Exclusion" xml:space="preserve"><value>迴避區域</value></data>
+  <data name="Avoid if possible" xml:space="preserve"><value>盡量避開</value></data>
+  <data name="Fishing stand" xml:space="preserve"><value>釣魚站位</value></data>
+  <data name="Unconfirmed stand" xml:space="preserve"><value>未確認的站位</value></data>
+  <data name="Direct" xml:space="preserve"><value>直接</value></data>
+  <data name="Gentle" xml:space="preserve"><value>平緩</value></data>
+  <data name="No HP limit" xml:space="preserve"><value>無體力限制</value></data>
+  <data name="Discovered" xml:space="preserve"><value>已探索</value></data>
+  <data name="Remaining" xml:space="preserve"><value>剩餘</value></data>
+  <data name="Departure" xml:space="preserve"><value>出發地</value></data>
+  <data name="Method" xml:space="preserve"><value>方式</value></data>
+  <data name="Requirements" xml:space="preserve"><value>條件</value></data>
+  <data name="Aethernet" xml:space="preserve"><value>都市傳送網</value></data>
+  <data name="Warp" xml:space="preserve"><value>傳送點</value></data>
+  <data name="Case" xml:space="preserve"><value>案例</value></data>
+  <data name="Pass" xml:space="preserve"><value>通過</value></data>
+  <data name="Mean" xml:space="preserve"><value>平均</value></data>
+  <data name="Median" xml:space="preserve"><value>中位數</value></data>
+  <data name="P95" xml:space="preserve"><value>P95</value></data>
+  <data name="Worst" xml:space="preserve"><value>最差</value></data>
+  <data name="Δ median" xml:space="preserve"><value>Δ 中位數</value></data>
+  <data name="CPU" xml:space="preserve"><value>CPU</value></data>
+  <data name="KiB" xml:space="preserve"><value>KiB</value></data>
+  <data name="Cancelled or timed out" xml:space="preserve"><value>已取消或逾時</value></data>
+  <data name="Query cancelled" xml:space="preserve"><value>查詢已取消</value></data>
+  <data name="Menders" xml:space="preserve"><value>修理工</value></data>
+  <data name="Shop NPCs" xml:space="preserve"><value>商店 NPC</value></data>
+  <data name="Summoning Bells" xml:space="preserve"><value>傳喚鈴</value></data>
+  <data name="All shops" xml:space="preserve"><value>所有商店</value></data>
+  <data name="Gil shops" xml:space="preserve"><value>金幣商店</value></data>
+  <data name="Special shops" xml:space="preserve"><value>特殊商店</value></data>
+  <data name="Inclusion shops" xml:space="preserve"><value>綜合商店</value></data>
+  <data name="Grand Company shops" xml:space="preserve"><value>大國防聯軍商店</value></data>
+  <data name="Free Company shops" xml:space="preserve"><value>部隊商店</value></data>
+  <data name="FATE shops" xml:space="preserve"><value>FATE 商店</value></data>
+  <data name="Collectables shops" xml:space="preserve"><value>收藏品商店</value></data>
+  <data name="Disposal shops" xml:space="preserve"><value>回收商店</value></data>
+  <data name="Fitting shops" xml:space="preserve"><value>試穿商店</value></data>
+  <data name="Lottery exchange shops" xml:space="preserve"><value>抽獎兌換商店</value></data>
+  <data name="Territories" xml:space="preserve"><value>地區</value></data>
+  <data name="Aetherytes" xml:space="preserve"><value>乙太之光</value></data>
+  <data name="WKS Aethernet" xml:space="preserve"><value>WKS 都市傳送網</value></data>
+  <data name="Area Exits" xml:space="preserve"><value>區域出口</value></data>
+  <data name="Pop Ranges" xml:space="preserve"><value>出現範圍</value></data>
+  <data name="Warp NPCs" xml:space="preserve"><value>傳送 NPC</value></data>
+  <data name="Warp Objects" xml:space="preserve"><value>傳送物件</value></data>
+  <data name="ENPCs" xml:space="preserve"><value>ENPC</value></data>
+  <data name="Portals" xml:space="preserve"><value>傳送門</value></data>
+  <data name="Chocobo Porters" xml:space="preserve"><value>陸行鳥運輸員</value></data>
+  <data name="Mutex Warps" xml:space="preserve"><value>互斥傳送點</value></data>
+  <data name="World Anchors" xml:space="preserve"><value>世界錨點</value></data>
+  <data name="Warp Instances" xml:space="preserve"><value>傳送點實例</value></data>
+  <data name="Scripted Rides" xml:space="preserve"><value>固定路線搭乘</value></data>
+  <data name="Internal name" xml:space="preserve"><value>內部名稱</value></data>
+  <data name="Mountable" xml:space="preserve"><value>可騎乘</value></data>
+  <data name="Group" xml:space="preserve"><value>群組</value></data>
+  <data name="Index" xml:space="preserve"><value>索引</value></data>
+  <data name="Entrances" xml:space="preserve"><value>入口</value></data>
+  <data name="Scale X" xml:space="preserve"><value>縮放 X</value></data>
+  <data name="Scale Y" xml:space="preserve"><value>縮放 Y</value></data>
+  <data name="Scale Z" xml:space="preserve"><value>縮放 Z</value></data>
+  <data name="Locations" xml:space="preserve"><value>位置</value></data>
+  <data name="NPC type" xml:space="preserve"><value>NPC 類型</value></data>
+  <data name="Destinations" xml:space="preserve"><value>目的地</value></data>
+  <data name="Stand ID" xml:space="preserve"><value>站點 ID</value></data>
+  <data name="Routes" xml:space="preserve"><value>路線</value></data>
+  <data name="Source" xml:space="preserve"><value>來源</value></data>
+  <data name="Stages" xml:space="preserve"><value>階段</value></data>
+  <data name="Owner type" xml:space="preserve"><value>擁有者類型</value></data>
+  <data name="Owner ID" xml:space="preserve"><value>擁有者 ID</value></data>
+  <data name="Map flag" xml:space="preserve"><value>地圖旗標</value></data>
+  <data name="Coordinates" xml:space="preserve"><value>座標</value></data>
+  <data name="Housing" xml:space="preserve"><value>住宅</value></data>
+  <data name="Fastest" xml:space="preserve"><value>最快</value></data>
+  <data name="Cheapest" xml:space="preserve"><value>最省金幣</value></data>
+  <data name="Without teleport" xml:space="preserve"><value>不使用傳送</value></data>
+  <data name="Strategy" xml:space="preserve"><value>策略</value></data>
+  <data name="Estimated time" xml:space="preserve"><value>預估時間</value></data>
+  <data name="Estimated gil" xml:space="preserve"><value>預估金幣</value></data>
+  <data name="Legs" xml:space="preserve"><value>路段</value></data>
+  <data name="Cell" xml:space="preserve"><value>格子</value></data>
+  <data name="Game thread (worst)" xml:space="preserve"><value>遊戲執行緒（最差）</value></data>
+  <data name="Busy" xml:space="preserve"><value>忙碌</value></data>
+  <data name="Failed" xml:space="preserve"><value>失敗</value></data>
+  <data name="Complete" xml:space="preserve"><value>完成</value></data>
+  <data name="Walk window" xml:space="preserve"><value>步行資料已載入</value></data>
+  <data name="Preparing fishing stands" xml:space="preserve"><value>正在準備釣魚站位</value></data>
+  <data name="Saving fishing areas" xml:space="preserve"><value>正在儲存釣魚區域</value></data>
+  <data name="Finding fishing areas" xml:space="preserve"><value>正在尋找釣魚區域</value></data>
+  <data name="Heavy drop" xml:space="preserve"><value>高落差下落</value></data>
+  <data name="Refitting takeoff" xml:space="preserve"><value>重新調整起跳</value></data>
+  <data name="Expired" xml:space="preserve"><value>已過期</value></data>
+  <data name="Waiting for Sprint" xml:space="preserve"><value>等待衝刺</value></data>
+  <data name="Waiting queue" xml:space="preserve"><value>等待佇列</value></data>
+  <data name="New builds" xml:space="preserve"><value>新產生</value></data>
+  <data name="Ground and setup" xml:space="preserve"><value>地面與準備</value></data>
+  <data name="Overworld" xml:space="preserve"><value>開放世界</value></data>
+  <data name="Instances and duties" xml:space="preserve"><value>副本與任務</value></data>
+  <data name="Unused layouts" xml:space="preserve"><value>未使用的佈局</value></data>
+  <data name="Other zones" xml:space="preserve"><value>其他區域</value></data>
+  <data name="Cities" xml:space="preserve"><value>主要城市</value></data>
+  <data name="Field zones" xml:space="preserve"><value>野外區域</value></data>
+  <data name="Inns" xml:space="preserve"><value>旅館</value></data>
+  <data name="Starting city instances" xml:space="preserve"><value>初始城市副本</value></data>
+  <data name="Quest battles" xml:space="preserve"><value>任務戰鬥</value></data>
+  <data name="Housing wards" xml:space="preserve"><value>住宅區</value></data>
+  <data name="Housing interiors" xml:space="preserve"><value>房屋室內</value></data>
+  <data name="Gold Saucer" xml:space="preserve"><value>金碟遊樂場</value></data>
+  <data name="PvP" xml:space="preserve"><value>PvP</value></data>
+  <data name="Deep dungeons" xml:space="preserve"><value>深層迷宮</value></data>
+  <data name="Island Sanctuary" xml:space="preserve"><value>無人島</value></data>
+  <data name="Cosmic Exploration" xml:space="preserve"><value>宇宙探索</value></data>
+  <data name="Build as I travel" xml:space="preserve"><value>旅行時產生</value></data>
+  <data name="Each zone builds on your first visit. Nothing is built in advance." xml:space="preserve"><value>首次造訪時產生各區域資料，不會預先產生。</value></data>
+  <data name="Overworld (recommended)" xml:space="preserve"><value>開放世界（推薦）</value></data>
+  <data name="Cities and field zones. Everything else builds on your first visit." xml:space="preserve"><value>主要城市和野外區域。其他區域在首次造訪時產生。</value></data>
+  <data name="Overworld and duties" xml:space="preserve"><value>開放世界與副本</value></data>
+  <data name="Leaves out quest battles and other duties set in copies of field zones. They take longest and are rarely visited twice." xml:space="preserve"><value>不含任務戰鬥和其他使用野外區域複本的副本。這些耗時最長，也很少再次造訪。</value></data>
+  <data name="The destination is inside a ground exclusion. Check Settings → Tools." xml:space="preserve"><value>目的地位於地面迴避區域內。請檢查「設定」→「工具」。</value></data>
+  <data name="No walkable surface near this elevation. Check the floor in the map inspector." xml:space="preserve"><value>此高度附近沒有可行走的表面。請在地圖檢查中確認樓層。</value></data>
+  <data name="The current position is off the ground mesh." xml:space="preserve"><value>目前位置不在地面網格上。</value></data>
+  <data name="These floors require a transfer on the ground. Check jump and transfer availability." xml:space="preserve"><value>這些樓層之間需要經由地面轉移。請檢查跳躍和轉移是否可用。</value></data>
+  <data name="No connection on the local ground mesh. Check flight or transport access." xml:space="preserve"><value>區內地面網格上沒有連接。請檢查飛行或交通是否可用。</value></data>
+  <data name="Yes" xml:space="preserve"><value>是</value></data>
+  <data name="No" xml:space="preserve"><value>否</value></data>
+  <data name="Walking" xml:space="preserve"><value>步行中</value></data>
+  <data name="Riding" xml:space="preserve"><value>騎乘中</value></data>
+  <data name="Flying" xml:space="preserve"><value>飛行中</value></data>
+  <data name="Sprinting" xml:space="preserve"><value>衝刺中</value></data>
+  <data name="Moving" xml:space="preserve"><value>移動中</value></data>
+  <data name="Teleporting" xml:space="preserve"><value>傳送中</value></data>
+  <data name="Changing area" xml:space="preserve"><value>切換區域中</value></data>
+  <data name="Using aethernet" xml:space="preserve"><value>正在使用都市傳送網</value></data>
+  <data name="Using warp" xml:space="preserve"><value>正在使用傳送點</value></data>
+  <data name="Using chocobo porter" xml:space="preserve"><value>正在使用陸行鳥運輸</value></data>
+  <data name="Using portal" xml:space="preserve"><value>正在使用傳送門</value></data>
+  <data name="Travelling to the moon" xml:space="preserve"><value>正在前往月球</value></data>
+  <data name="Taking scripted ride" xml:space="preserve"><value>正在搭乘固定路線</value></data>
+  <data name="Returning to base" xml:space="preserve"><value>正在返回</value></data>
+  <data name="Switching to walking" xml:space="preserve"><value>切換為步行</value></data>
+  <data name="Switching to riding" xml:space="preserve"><value>切換為騎乘</value></data>
+  <data name="Switching to flying" xml:space="preserve"><value>切換為飛行</value></data>
+  <data name="Switching to sprinting" xml:space="preserve"><value>切換為衝刺</value></data>
+  <data name="Starting travel" xml:space="preserve"><value>正在開始旅行</value></data>
+  <data name="Arrived" xml:space="preserve"><value>已抵達</value></data>
+  <data name="No route found" xml:space="preserve"><value>找不到路線</value></data>
+  <data name="Already at destination" xml:space="preserve"><value>已在目的地</value></data>
+  <data name="Route complete" xml:space="preserve"><value>路線已完成</value></data>
+  <data name="Route failed" xml:space="preserve"><value>路線失敗</value></data>
+  <data name="Route cancelled" xml:space="preserve"><value>路線已取消</value></data>
+  <data name="Planning route" xml:space="preserve"><value>正在規劃路線</value></data>
+  <data name="Waiting for the local mesh" xml:space="preserve"><value>正在等待本區網格</value></data>
+  <data name="Below landing surface" xml:space="preserve"><value>位於降落面下方</value></data>
+  <data name="Collider change" xml:space="preserve"><value>碰撞體變更</value></data>
+  <data name="Continuing on foot" xml:space="preserve"><value>繼續步行</value></data>
+  <data name="Continuing to the jump" xml:space="preserve"><value>繼續前往起跳點</value></data>
+  <data name="Continuing underwater without a mount" xml:space="preserve"><value>不使用坐騎，繼續在水下移動</value></data>
+  <data name="Descent rejected" xml:space="preserve"><value>下降路徑不可用</value></data>
+  <data name="Destination teleport" xml:space="preserve"><value>目的地傳送</value></data>
+  <data name="Direct flight rejected" xml:space="preserve"><value>直線飛行不可行</value></data>
+  <data name="Direct flight skipped" xml:space="preserve"><value>已略過直線飛行</value></data>
+  <data name="Dismounting to swim beside the NPC" xml:space="preserve"><value>正在下坐騎，準備游到 NPC 旁</value></data>
+  <data name="Diving to the vista" xml:space="preserve"><value>正在潛水前往探索點</value></data>
+  <data name="Entering residence" xml:space="preserve"><value>正在進入住宅</value></data>
+  <data name="Exploring region" xml:space="preserve"><value>正在探索地區</value></data>
+  <data name="Follower route" xml:space="preserve"><value>跟隨路線</value></data>
+  <data name="Follower stopped" xml:space="preserve"><value>已停止跟隨</value></data>
+  <data name="Game error" xml:space="preserve"><value>遊戲錯誤</value></data>
+  <data name="Ground rebuild" xml:space="preserve"><value>地面重新產生</value></data>
+  <data name="Ground rebuild failed" xml:space="preserve"><value>地面重新產生失敗</value></data>
+  <data name="Ground snap" xml:space="preserve"><value>地面吸附</value></data>
+  <data name="IPC route" xml:space="preserve"><value>IPC 路線</value></data>
+  <data name="Landed near interaction target" xml:space="preserve"><value>已降落在互動目標附近</value></data>
+  <data name="Landing" xml:space="preserve"><value>正在降落</value></data>
+  <data name="Landing inside the vista" xml:space="preserve"><value>正在探索點範圍內降落</value></data>
+  <data name="Landing outside the vista" xml:space="preserve"><value>正在探索點範圍外降落</value></data>
+  <data name="Loading fishing stands" xml:space="preserve"><value>正在載入釣魚站位</value></data>
+  <data name="Local detour" xml:space="preserve"><value>區內繞行</value></data>
+  <data name="Looking for a partial approach to the vista" xml:space="preserve"><value>正在尋找可部分接近探索點的路徑</value></data>
+  <data name="Looking for an interaction approach" xml:space="preserve"><value>正在尋找互動的接近路徑</value></data>
+  <data name="Movement request" xml:space="preserve"><value>移動要求</value></data>
+  <data name="Nearby teleport skipped" xml:space="preserve"><value>已略過近距離傳送</value></data>
+  <data name="No approach inside discovery trigger" xml:space="preserve"><value>探索觸發範圍內沒有可接近的路徑</value></data>
+  <data name="No final walking route reached the selected position." xml:space="preserve"><value>沒有步行路線能抵達所選位置。</value></data>
+  <data name="Performed sightseeing emote" xml:space="preserve"><value>已做出探索筆記的情感動作</value></data>
+  <data name="Planned flight rejected" xml:space="preserve"><value>規劃的飛行不可行</value></data>
+  <data name="Planned mounted leg crosses a restricted subarea" xml:space="preserve"><value>規劃的騎乘路段穿越受限子區域</value></data>
+  <data name="Planning again after a collision change" xml:space="preserve"><value>碰撞變更後重新規劃</value></data>
+  <data name="Planning failed" xml:space="preserve"><value>規劃失敗</value></data>
+  <data name="Preparing Vesper Bay ticket" xml:space="preserve"><value>正在準備維斯帕灣傳送網使用券</value></data>
+  <data name="Preparing sightseeing emote" xml:space="preserve"><value>正在準備探索筆記的情感動作</value></data>
+  <data name="Preparing to walk to fishing stand" xml:space="preserve"><value>準備步行前往釣魚站位</value></data>
+  <data name="Preserving planned movement speed" xml:space="preserve"><value>維持規劃的移動速度</value></data>
+  <data name="Recording started" xml:space="preserve"><value>已開始記錄</value></data>
+  <data name="Recording stopped" xml:space="preserve"><value>已停止記錄</value></data>
+  <data name="Replanning after leaving a restricted subarea" xml:space="preserve"><value>離開受限子區域後重新規劃</value></data>
+  <data name="Replanning after underwater exit" xml:space="preserve"><value>離開水下後重新規劃</value></data>
+  <data name="Replanning around a failed transition" xml:space="preserve"><value>避開失敗的轉移並重新規劃</value></data>
+  <data name="Replanning around an incomplete flight" xml:space="preserve"><value>避開未完成的飛行並重新規劃</value></data>
+  <data name="Replanning from the live arrival position" xml:space="preserve"><value>從實際抵達位置重新規劃</value></data>
+  <data name="Retrying after ground update" xml:space="preserve"><value>地面更新後重試</value></data>
+  <data name="Selected direct local route" xml:space="preserve"><value>已選擇區內直達路線</value></data>
+  <data name="Selected fishing stand" xml:space="preserve"><value>已選擇釣魚站位</value></data>
+  <data name="Swimming beside the NPC" xml:space="preserve"><value>正在游到 NPC 旁</value></data>
+  <data name="Transfer" xml:space="preserve"><value>轉移</value></data>
+  <data name="Trying ground snap" xml:space="preserve"><value>嘗試地面吸附</value></data>
+  <data name="Using the active warp NPC" xml:space="preserve"><value>使用目前可用的傳送 NPC</value></data>
+  <data name="Visiting vista" xml:space="preserve"><value>正在造訪探索點</value></data>
+  <data name="Waiting for Vesper Bay arrival" xml:space="preserve"><value>正在等待抵達維斯帕灣</value></data>
+  <data name="Waiting for interaction target" xml:space="preserve"><value>正在等待互動目標</value></data>
+  <data name="Walking to fishing stand and applying saved facing" xml:space="preserve"><value>正在步行前往釣魚站位並套用儲存的朝向</value></data>
+  <data name="Zone and cache" xml:space="preserve"><value>區域與快取</value></data>
+  <data name="Local stop requested" xml:space="preserve"><value>已要求停止區內移動</value></data>
+  <data name="Stuck" xml:space="preserve"><value>卡住</value></data>
+  <data name="Replan requested" xml:space="preserve"><value>已要求重新規劃</value></data>
+  <data name="Empty route" xml:space="preserve"><value>空路線</value></data>
+  <data name="Route accepted" xml:space="preserve"><value>已接受路線</value></data>
+  <data name="Replay saved" xml:space="preserve"><value>重播已儲存</value></data>
+  <data name="Saving replay..." xml:space="preserve"><value>正在儲存重播…</value></data>
+  <data name="No matching ground cache. Use /mtr reload to build it." xml:space="preserve"><value>沒有相符的地面快取。使用 /mtr reload 產生。</value></data>
+  <data name="waiting for the mesh cache drive's free space" xml:space="preserve"><value>正在等待網格快取磁碟的可用空間</value></data>
+  <data name="Wait for the territory and stop active movement first." xml:space="preserve"><value>請等待地區載入，並先停止進行中的移動。</value></data>
+  <data name="Zone load requested. Missing or outdated data will be built." xml:space="preserve"><value>已要求載入區域。缺少或過時的資料將會產生。</value></data>
+  <data name="Ground generation is disabled here." xml:space="preserve"><value>此處已停用地面產生。</value></data>
+  <data name="Wait for the ground session to finish loading." xml:space="preserve"><value>請等待地面工作階段載入完成。</value></data>
+  <data name="Ground refresh requested. Checking the current layout for changes." xml:space="preserve"><value>已要求重新整理地面。正在檢查目前佈局的變更。</value></data>
+  <data name="A rebuild is already running." xml:space="preserve"><value>已有重新產生作業正在執行。</value></data>
+  <data name="Wait for the territory to load and stop active movement first." xml:space="preserve"><value>請等待地區載入完成，並先停止進行中的移動。</value></data>
+  <data name="Select “Load or build zone data” or use /mtr reload before rebuilding." xml:space="preserve"><value>重新產生前，請選擇「載入或產生區域資料」或使用 /mtr reload。</value></data>
+  <data name="Enable jumps before rebuilding transfers." xml:space="preserve"><value>重新產生轉移前請先啟用跳躍。</value></data>
+  <data name="Building territory and flight, then ground" xml:space="preserve"><value>正在產生地區和飛行，之後產生地面</value></data>
+  <data name="Building territory and flight" xml:space="preserve"><value>正在產生地區和飛行</value></data>
+  <data name="Regenerating transfers" xml:space="preserve"><value>正在重新產生轉移</value></data>
+  <data name="Building ground and transfers" xml:space="preserve"><value>正在產生地面和轉移</value></data>
+  <data name="Building ground" xml:space="preserve"><value>正在產生地面</value></data>
+  <data name="Rebuild interrupted by a zone or session change." xml:space="preserve"><value>區域或工作階段變更，重新產生已中斷。</value></data>
+  <data name="Territory build failed." xml:space="preserve"><value>地區產生失敗。</value></data>
+  <data name="Territory and flight ready." xml:space="preserve"><value>地區和飛行已就緒。</value></data>
+  <data name="Ground rebuild skipped because the zone is busy." xml:space="preserve"><value>區域忙碌中，已略過地面重新產生。</value></data>
+  <data name="Rebuild complete." xml:space="preserve"><value>重新產生完成。</value></data>
+  <data name="Ground generation or cache write failed. See log." xml:space="preserve"><value>地面產生或快取寫入失敗。請查看記錄檔。</value></data>
+  <data name="Rebuild stopped. Completed stages are retained." xml:space="preserve"><value>重新產生已停止。已完成的階段會保留。</value></data>
+  <data name="MappingTheRealm is already executing a route." xml:space="preserve"><value>MappingTheRealm 正在執行其他路線。</value></data>
+  <data name="Discovery status unavailable." xml:space="preserve"><value>無法取得探索狀態。</value></data>
+  <data name="Character changed during exploration." xml:space="preserve"><value>探索期間角色已變更。</value></data>
+  <data name="No matching zone cache. Use /mtr reload to build it or enable automatic building." xml:space="preserve"><value>沒有相符的區域快取。使用 /mtr reload 產生，或啟用自動產生。</value></data>
+  <data name="No local path reaches the target." xml:space="preserve"><value>沒有可抵達目標的區內路徑。</value></data>
+  <data name="Local movement ended before arrival." xml:space="preserve"><value>區內移動在抵達前結束。</value></data>
+  <data name="Local movement is active. Stop it before starting travel." xml:space="preserve"><value>區內移動進行中。開始旅行前請先停止。</value></data>
+  <data name="Navigation unavailable." xml:space="preserve"><value>導航無法使用。</value></data>
+  <data name="Navigation was interrupted while the route was still active." xml:space="preserve"><value>路線仍在進行時導航被中斷。</value></data>
+  <data name="The local mesh failed to load." xml:space="preserve"><value>本區網格載入失敗。</value></data>
+  <data name="Automatic zone loading is off. Use /mtr reload or enable &quot;Automatically load cached zone data&quot;." xml:space="preserve"><value>區域自動載入已關閉。使用 /mtr reload 或啟用「自動載入快取的區域資料」。</value></data>
+  <data name="Timed out waiting for the local mesh." xml:space="preserve"><value>等待本區網格逾時。</value></data>
+  <data name="The teleport started zoning, but the destination did not become ready in time." xml:space="preserve"><value>傳送已開始切換區域，但目的地未能及時就緒。</value></data>
+  <data name="The territory changed during local pathfinding." xml:space="preserve"><value>區內尋路期間地區已變更。</value></data>
+  <data name="The shard menu did not offer the planned unlocked destination." xml:space="preserve"><value>小水晶選單中沒有規劃的已解鎖目的地。</value></data>
+  <data name="No sightseeing emote is defined for this destination." xml:space="preserve"><value>此目的地沒有對應的探索筆記情感動作。</value></data>
+  <data name="The character did not land before the ground-only move." xml:space="preserve"><value>角色未能在僅限地面的移動前降落。</value></data>
+  <data name="The dive did not enter underwater movement." xml:space="preserve"><value>潛水後未能進入水下移動狀態。</value></data>
+  <data name="The next step would leave the current territory." xml:space="preserve"><value>下一步會離開目前地區。</value></data>
+  <data name="Housing wards are numbered 1 through 30." xml:space="preserve"><value>住宅區號為 1 至 30。</value></data>
+  <data name="Housing plots are numbered 1 through 60." xml:space="preserve"><value>住宅地號為 1 至 60。</value></data>
+  <data name="No route to the housing entrance." xml:space="preserve"><value>沒有前往住宅入口的路線。</value></data>
+  <data name="Origin changed. Refresh the route." xml:space="preserve"><value>起點已變更。請重新整理路線。</value></data>
+  <data name="Player unavailable." xml:space="preserve"><value>無法取得玩家資料。</value></data>
+  <data name="The local player is not available." xml:space="preserve"><value>無法取得本機玩家資料。</value></data>
+  <data name="The housing ward-selection window did not open." xml:space="preserve"><value>住宅區選擇視窗未開啟。</value></data>
+  <data name="The residential-district transition did not finish." xml:space="preserve"><value>住宅區切換未完成。</value></data>
+  <data name="The residential district gate did not start a transition." xml:space="preserve"><value>住宅區大門未開始切換區域。</value></data>
+  <data name="Player did not become ready for movement." xml:space="preserve"><value>玩家未能進入可移動狀態。</value></data>
+  <data name="The character did not dismount for this unmounted route." xml:space="preserve"><value>此路線不使用坐騎，但角色未能下坐騎。</value></data>
+  <data name="The character did not land at the interaction approach within 10 seconds." xml:space="preserve"><value>角色未能在 10 秒內降落到互動的接近位置。</value></data>
+  <data name="The interaction descent stalled and no reachable alternate landing spot was found." xml:space="preserve"><value>互動前的下降停滯，且找不到其他可抵達的降落點。</value></data>
+  <data name="The final approach needs the destination's live navigation data." xml:space="preserve"><value>最後的接近路徑需要目的地的即時導航資料。</value></data>
+  <data name="The player left a movement-restricted subarea." xml:space="preserve"><value>玩家已離開移動受限的子區域。</value></data>
+  <data name="mounting is unavailable" xml:space="preserve"><value>無法騎乘坐騎</value></data>
+  <data name="the mount did not arrive within 10 seconds" xml:space="preserve"><value>坐騎未在 10 秒內出現</value></data>
+  <data name="Walking is faster than teleporting." xml:space="preserve"><value>步行比傳送更快。</value></data>
+  <data name="The approach is shorter than the minimum teleport distance." xml:space="preserve"><value>接近距離短於最短傳送距離。</value></data>
+  <data name="The requested residence is unavailable on this world." xml:space="preserve"><value>此伺服器無法使用所要求的住宅。</value></data>
+  <data name="The requested entrance is not loaded." xml:space="preserve"><value>所要求的入口尚未載入。</value></data>
+  <data name="A dialog was already open before entry." xml:space="preserve"><value>進入前已有對話視窗開啟。</value></data>
+  <data name="Could not interact with the residential entrance." xml:space="preserve"><value>無法與住宅入口互動。</value></data>
+  <data name="No owned apartment in the requested building." xml:space="preserve"><value>你在所要求的公寓大樓中沒有公寓。</value></data>
+  <data name="No estate hall exists on this plot." xml:space="preserve"><value>此地號上沒有房屋。</value></data>
+  <data name="This estate is closed to visitors." xml:space="preserve"><value>此房屋不開放訪客進入。</value></data>
+  <data name="This apartment is closed to visitors." xml:space="preserve"><value>此公寓不開放訪客進入。</value></data>
+  <data name="No such apartment page." xml:space="preserve"><value>沒有這一頁公寓。</value></data>
+  <data name="The confirmation does not match the requested residence." xml:space="preserve"><value>確認視窗與所要求的住宅不符。</value></data>
+  <data name="The character or screen did not become ready to start teleporting." xml:space="preserve"><value>角色或畫面未能就緒，無法開始傳送。</value></data>
+  <data name="The client does not allow a teleport from the current area or state." xml:space="preserve"><value>用戶端不允許在目前區域或狀態下傳送。</value></data>
+  <data name="The character entered combat before the teleport completed." xml:space="preserve"><value>角色在傳送完成前進入戰鬥。</value></data>
+  <data name="The game rejected the teleport because the character was occupied." xml:space="preserve"><value>角色正忙，遊戲拒絕傳送。</value></data>
+  <data name="The teleport cast was interrupted before completion." xml:space="preserve"><value>傳送詠唱在完成前被中斷。</value></data>
+  <data name="Travel to your Island Sanctuary requires being on your home world." xml:space="preserve"><value>前往無人島需要位於原始伺服器。</value></data>
+  <data name="The Occult Crescent entrance menu did not open." xml:space="preserve"><value>新月島入口選單未開啟。</value></data>
+  <data name="The Foundation aetheryte menu did not offer travel to the Firmament." xml:space="preserve"><value>伊修加德基礎層的乙太之光選單中沒有前往天穹街的選項。</value></data>
+  <data name="Return could not be used." xml:space="preserve"><value>無法使用「返回」。</value></data>
+  <data name="Return did not complete." xml:space="preserve"><value>「返回」未完成。</value></data>
+  <data name="The cosmic exploration transport did not start or finish in time." xml:space="preserve"><value>宇宙探索的交通未能及時開始或完成。</value></data>
+  <data name="The Vesper Bay ticket could not be used." xml:space="preserve"><value>無法使用維斯帕灣傳送網使用券。</value></data>
+  <data name="No Vesper Bay aetheryte ticket is available." xml:space="preserve"><value>沒有維斯帕灣傳送網使用券。</value></data>
+  <data name="No nearby landing connects to the vista on the ground mesh." xml:space="preserve"><value>附近沒有能經由地面網格通往探索點的降落點。</value></data>
+  <data name="MTR could not verify both the flight to a nearby landing and the ground route from there." xml:space="preserve"><value>MTR 無法同時確認前往附近降落點的飛行路線和後續的地面路線。</value></data>
+  <data name="The dive ended outside the vista." xml:space="preserve"><value>潛水結束時位於探索點範圍外。</value></data>
+  <data name="No reachable mender was found by MappingTheRealm." xml:space="preserve"><value>MappingTheRealm 找不到可抵達的修理工。</value></data>
+  <data name="No reachable innkeeper was found." xml:space="preserve"><value>找不到可抵達的旅館接待員。</value></data>
+  <data name="You must join a Grand Company first." xml:space="preserve"><value>你必須先加入大國防聯軍。</value></data>
+  <data name="Use the Travel tab to choose a ward for this map flag." xml:space="preserve"><value>請在「旅行」分頁為此地圖旗標選擇住宅區號。</value></data>
+  <data name="Log in before using World Visit." xml:space="preserve"><value>使用跨界傳送前請先登入。</value></data>
+  <data name="World Visit stopped." xml:space="preserve"><value>跨界傳送已停止。</value></data>
+  <data name="Close the open dialog before starting World Visit." xml:space="preserve"><value>開始跨界傳送前請先關閉開啟的對話視窗。</value></data>
+  <data name="The character left the World Visit aetheryte." xml:space="preserve"><value>角色已離開用於跨界傳送的乙太之光。</value></data>
+  <data name="Load the current territory navmesh before collecting walk reachability." xml:space="preserve"><value>收集步行可達範圍前，請先載入目前地區的導航網格。</value></data>
+  <data name="This territory has no walk connections to collect." xml:space="preserve"><value>此地區沒有可收集的步行連接。</value></data>
+  <data name="The territory changed during walk reachability collection." xml:space="preserve"><value>收集步行可達範圍期間地區已變更。</value></data>
+  <data name="This recording has no reproducible destination." xml:space="preserve"><value>此記錄沒有可重現的目的地。</value></data>
+  <data name="Choose an MTR replay ZIP containing route.json." xml:space="preserve"><value>請選擇包含 route.json 的 MTR 重播 ZIP。</value></data>
+  <data name="Unsupported or incomplete route.json." xml:space="preserve"><value>route.json 不受支援或不完整。</value></data>
+  <data name="Replay ZIP exceeds 128 MiB." xml:space="preserve"><value>重播 ZIP 超過 128 MiB。</value></data>
+  <data name="Choose a circle or convex polygon and at least one movement mode." xml:space="preserve"><value>請選擇圓形或凸多邊形，並至少選擇一種移動模式。</value></data>
+  <data name="Select distinct corners in order around a convex polygon." xml:space="preserve"><value>請沿凸多邊形依序選擇不同的頂點。</value></data>
+  <data name="Choose a local mesh directory." xml:space="preserve"><value>請選擇本機網格資料夾。</value></data>
+  <data name="Build or enable the ground mesh in this territory first." xml:space="preserve"><value>請先在此地區產生或啟用地面網格。</value></data>
+  <data name="Could not reach the selected fishing stand." xml:space="preserve"><value>無法抵達所選的釣魚站位。</value></data>
+  <data name="Movement stopped before reaching the fishing stand." xml:space="preserve"><value>移動在抵達釣魚站位前停止。</value></data>
+  <data name="Local movement is busy or disabled." xml:space="preserve"><value>區內移動忙碌中或已停用。</value></data>
+  <data name="No ground fishing cache for this zone." xml:space="preserve"><value>此區域沒有地面釣魚快取。</value></data>
+  <data name="Fishing requires a completed ground cache for the current zone." xml:space="preserve"><value>釣魚需要目前區域的完整地面快取。</value></data>
+  <data name="Fishing areas changed while preparing stands." xml:space="preserve"><value>準備站位期間釣魚區域已變更。</value></data>
+  <data name="Territory data is unavailable." xml:space="preserve"><value>地區資料無法使用。</value></data>
+  <data name="Territory data unavailable." xml:space="preserve"><value>無法取得地區資料。</value></data>
+  <data name="Fishing Log data is unavailable." xml:space="preserve"><value>無法取得釣魚筆記資料。</value></data>
+  <data name="No indexed approach for this aetheryte." xml:space="preserve"><value>此乙太之光沒有已索引的接近路徑。</value></data>
+  <data name="The flight map is not loaded." xml:space="preserve"><value>飛行地圖尚未載入。</value></data>
+  <data name="Cannot load MappingTheRealm settings. The existing file was left intact." xml:space="preserve"><value>無法載入 MappingTheRealm 設定。現有檔案保持不變。</value></data>
+  <data name="Dalamud" xml:space="preserve"><value>Dalamud</value></data>
+  <data name="Knight" xml:space="preserve"><value>Knight</value></data>
+  <data name="Punish" xml:space="preserve"><value>Punish</value></data>
+  <data name="Walkable grid" xml:space="preserve"><value>可行走網格</value></data>
+  <data name="Moving to {0}" xml:space="preserve"><value>正在移動至 {0}</value></data>
+  <data name="Teleporting to {0}" xml:space="preserve"><value>正在傳送至 {0}</value></data>
+  <data name="Changing area to {0}" xml:space="preserve"><value>正在切換區域至 {0}</value></data>
+  <data name="Using aethernet to {0}" xml:space="preserve"><value>正在使用都市傳送網前往 {0}</value></data>
+  <data name="Using warp to {0}" xml:space="preserve"><value>正在使用傳送點前往 {0}</value></data>
+  <data name="Using chocobo porter to {0}" xml:space="preserve"><value>正在搭乘陸行鳥運輸前往 {0}</value></data>
+  <data name="Using portal to {0}" xml:space="preserve"><value>正在使用傳送門前往 {0}</value></data>
+  <data name="Travelling to the moon to {0}" xml:space="preserve"><value>正在前往月球：{0}</value></data>
+  <data name="Taking scripted ride to {0}" xml:space="preserve"><value>正在搭乘固定路線前往 {0}</value></data>
+  <data name="Returning to base to {0}" xml:space="preserve"><value>正在返回 {0}</value></data>
+  <data name="Planned route ({0} legs)" xml:space="preserve"><value>已規劃路線（{0} 個路段）</value></data>
+  <data name="Leg {0} complete" xml:space="preserve"><value>路段 {0} 已完成</value></data>
+  <data name="Leg {0} interrupted" xml:space="preserve"><value>路段 {0} 已中斷</value></data>
+  <data name="Dismounting at {0}" xml:space="preserve"><value>正在 {0} 下坐騎</value></data>
+  <data name="Could not visit {0}" xml:space="preserve"><value>無法造訪 {0}</value></data>
+  <data name="Stop {0} of {1}" xml:space="preserve"><value>停靠點 {0}/{1}</value></data>
+  <data name="Opening World Visit for {0}" xml:space="preserve"><value>正在開啟前往 {0} 的跨界傳送</value></data>
+  <data name="Waiting for World Visit to {0}" xml:space="preserve"><value>正在等待跨界傳送至 {0}</value></data>
+  <data name="Step {0}/{1} ({2}, {3} -&gt; {4}): {5}" xml:space="preserve"><value>步驟 {0}/{1}（{2}，{3} -&gt; {4}）：{5}</value></data>
+  <data name="No MappingTheRealm route was found to {0}." xml:space="preserve"><value>MappingTheRealm 找不到前往 {0} 的路線。</value></data>
+  <data name="No complete walking path reaches exit {0} from the current position." xml:space="preserve"><value>從目前位置沒有能抵達出口 {0} 的完整步行路徑。</value></data>
+  <data name="No complete flight path reaches {0} from {1}." xml:space="preserve"><value>從 {1} 沒有能抵達 {0} 的完整飛行路徑。</value></data>
+  <data name="No verified landing spot with a short walk to NPC {0} was reachable." xml:space="preserve"><value>找不到可抵達且距離 NPC {0} 僅需短暫步行的已驗證降落點。</value></data>
+  <data name="Reached the approach, but target {0} was missing or untargetable after 5 seconds." xml:space="preserve"><value>已抵達接近位置，但 5 秒後目標 {0} 仍不存在或無法選取。</value></data>
+  <data name="The player changed territory to {0} before reaching the waypoint in {1}." xml:space="preserve"><value>玩家在抵達 {1} 的路徑點前已切換至地區 {0}。</value></data>
+  <data name="The player arrived in {0} during the teleport step." xml:space="preserve"><value>玩家在傳送步驟中抵達了 {0}。</value></data>
+  <data name="local navigation did not accept a move to {0} within 30 seconds." xml:space="preserve"><value>區內導航未在 30 秒內接受前往 {0} 的移動。</value></data>
+  <data name="Warp {0} is unavailable. Object {1} was missing or untargetable at the approach." xml:space="preserve"><value>傳送點 {0} 無法使用。物件 {1} 在接近位置不存在或無法選取。</value></data>
+  <data name="Warp {0} showed an unexpected confirmation prompt." xml:space="preserve"><value>傳送點 {0} 顯示了非預期的確認視窗。</value></data>
+  <data name="The game rejected warp {0} because the player was too far away." xml:space="preserve"><value>玩家距離過遠，遊戲拒絕使用傳送點 {0}。</value></data>
+  <data name="Aethernet {0} -&gt; {1} did not transition." xml:space="preserve"><value>都市傳送網 {0} -&gt; {1} 未開始傳送。</value></data>
+  <data name="The Aethernet menu did not open for crystal {0}.{1}" xml:space="preserve"><value>水晶 {0} 的都市傳送網選單未開啟。{1}</value></data>
+  <data name="Could not select destination {0} in the Aethernet menu for crystal {1}." xml:space="preserve"><value>無法在水晶 {1} 的都市傳送網選單中選擇目的地 {0}。</value></data>
+  <data name="The shard {0} is still out of interaction range after approaching." xml:space="preserve"><value>接近後小水晶 {0} 仍在互動範圍外。</value></data>
+  <data name="Could not reach ground within {0} yalms of {1} after {2} route attempt(s) from {3} ground candidate(s)." xml:space="preserve"><value>嘗試 {3} 個候選地面、共 {2} 次路線後，仍無法抵達 {1} 周圍 {0} 公尺內的地面。</value></data>
+  <data name="No reachable {0} was found by MappingTheRealm." xml:space="preserve"><value>MappingTheRealm 找不到可抵達的 {0}。</value></data>
+  <data name="No navigable ground was found near the map flag in {0} at X {1}, Z {2}." xml:space="preserve"><value>在 {0} 的地圖旗標（X {1}, Z {2}）附近找不到可導航的地面。</value></data>
+  <data name="No partial walking route makes progress toward {0}." xml:space="preserve"><value>沒有能更接近 {0} 的部分步行路線。</value></data>
+  <data name="The live position in {0} is unavailable." xml:space="preserve"><value>無法取得在 {0} 的即時位置。</value></data>
+  <data name="Could not leave {0} to start the route." xml:space="preserve"><value>無法離開 {0} 以開始路線。</value></data>
+  <data name="No exit is unlocked in {0}." xml:space="preserve"><value>{0} 沒有已解鎖的出口。</value></data>
+  <data name="No housing entrance is unlocked for {0}." xml:space="preserve"><value>{0} 沒有已解鎖的住宅入口。</value></data>
+  <data name="The game did not enter {0}, ward {1}." xml:space="preserve"><value>遊戲未進入 {0} 第 {1} 區。</value></data>
+  <data name="No route from the estimated ward {0} arrival to this point." xml:space="preserve"><value>從第 {0} 區的估算抵達位置沒有通往此地點的路線。</value></data>
+  <data name="No route to stop {0}." xml:space="preserve"><value>沒有前往停靠點 {0} 的路線。</value></data>
+  <data name="No cached walk to stop {0}. Recheck after entering this zone." xml:space="preserve"><value>沒有前往停靠點 {0} 的快取步行路線。請進入此區域後重新檢查。</value></data>
+  <data name="No cast-checked positions were found for {0}." xml:space="preserve"><value>找不到 {0} 的已檢查拋竿位置。</value></data>
+  <data name="None of the attempted fishing stands for {0} could be reached." xml:space="preserve"><value>嘗試過的 {0} 釣魚站位皆無法抵達。</value></data>
+  <data name="The approach ended outside the walkable area at {0}." xml:space="preserve"><value>接近路徑在 {0} 結束於可行走區域外。</value></data>
+  <data name="The character did not land and dismount at {0}." xml:space="preserve"><value>角色未能在 {0} 降落並下坐騎。</value></data>
+  <data name="Arrived, but {0} was unavailable." xml:space="preserve"><value>已抵達，但 {0} 無法使用。</value></data>
+  <data name="The game rejected {0} at {1}." xml:space="preserve"><value>遊戲在 {1} 拒絕執行 {0}。</value></data>
+  <data name="Could not reach a verified position inside {0}." xml:space="preserve"><value>無法抵達 {0} 內的已驗證位置。</value></data>
+  <data name="{0} regions still undiscovered. No more candidate positions." xml:space="preserve"><value>仍有 {0} 個地區未探索，已沒有其他候選位置。</value></data>
+  <data name="{0} is outside the region reachable through in-game World Visit." xml:space="preserve"><value>{0} 不在遊戲內跨界傳送可前往的範圍內。</value></data>
+  <data name="{0} is disabled in the World Visit menu." xml:space="preserve"><value>{0} 在跨界傳送選單中已停用。</value></data>
+  <data name="{0} No alternative route was found to {1}." xml:space="preserve"><value>{0} 找不到前往 {1} 的替代路線。</value></data>
+  <data name="{0}/{1} confirmed. No log credit after two attempts for {2}." xml:space="preserve"><value>已確認 {0}/{1}。{2} 嘗試兩次後仍未登錄筆記。</value></data>
+  <data name="{0}/{1} confirmed" xml:space="preserve"><value>已確認 {0}/{1}</value></data>
+  <data name="No jump to {0} found" xml:space="preserve"><value>找不到前往 {0} 的跳躍</value></data>
+  <data name="Recording {0}" xml:space="preserve"><value>正在記錄 {0}</value></data>
+  <data name="Building meshes {0} of {1}" xml:space="preserve"><value>正在建立網格 {0}/{1}</value></data>
+  <data name="Ready, {0} of {1} tiles non-empty, {2} s; walking ready after {3} s; jumps off" xml:space="preserve"><value>就緒，{1} 個區塊中有 {0} 個非空，{2} 秒；步行於 {3} 秒後就緒；跳躍已關閉</value></data>
+  <data name="Ready, {0} of {1} tiles non-empty, {2} s; walking ready after {3} s" xml:space="preserve"><value>就緒，{1} 個區塊中有 {0} 個非空，{2} 秒；步行於 {3} 秒後就緒</value></data>
+  <data name="Walking ready after {0} s; jumps off" xml:space="preserve"><value>步行於 {0} 秒後就緒；跳躍已關閉</value></data>
+  <data name="Walking ready after {0} s; jumps wave {1}, {2} polygons" xml:space="preserve"><value>步行於 {0} 秒後就緒；跳躍第 {1} 輪，{2} 個多邊形</value></data>
+  <data name="Walking ready after {0} s; jumps {1} of {2}" xml:space="preserve"><value>步行於 {0} 秒後就緒；跳躍 {1}/{2}</value></data>
+  <data name="meshes {0} of {1}" xml:space="preserve"><value>網格 {0}/{1}</value></data>
+  <data name="jumps wave {0}" xml:space="preserve"><value>跳躍第 {0} 輪</value></data>
+  <data name="jumps {0} of {1}" xml:space="preserve"><value>跳躍 {0}/{1}</value></data>
+  <data name="Stopped by movement input" xml:space="preserve"><value>因移動輸入而停止</value></data>
+  <data name="Movement input stopped the path (&quot;Cancel on manual movement&quot; is on)." xml:space="preserve"><value>移動輸入已停止路線（「手動移動時取消」已開啟）。</value></data>
 </root>

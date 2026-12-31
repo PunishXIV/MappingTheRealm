@@ -5,10 +5,12 @@ namespace MappingTheRealm.Scene;
 
 public sealed class GroundLimits
 {
+    internal static bool Disabled { get; set; }
+
     private const float HeightSlack = 2f;
     private const float WallDepth = 1.5f;
 
-    private readonly record struct Area(InstanceKind Kind, Matrix4x4 ToLocal)
+    private readonly record struct Area(InstanceKind Kind, Matrix4x4 ToLocal, Aabb Bounds)
     {
         public bool Contains(Vector3 p) => GroundLimits.Contains(Kind, Vector3.Transform(p, ToLocal));
     }
@@ -46,8 +48,9 @@ public sealed class GroundLimits
             if (range.Source == InstanceSource.MapRange)
             {
                 bounded = true;
-                if (inside || !range.Bounds.Expand(HeightSlack).Intersects(region)) continue;
-                var area = new Area(range.Kind, toLocal);
+                var bounds = range.Bounds.Expand(HeightSlack);
+                if (inside || !bounds.Intersects(region)) continue;
+                var area = new Area(range.Kind, toLocal, bounds);
                 inside = Covers(area, region);
                 areas.Add(area);
             }
@@ -73,6 +76,14 @@ public sealed class GroundLimits
         foreach (var area in areas)
             if (area.Contains(feet) || area.Contains(feet with { Y = feet.Y + HeightSlack }) || area.Contains(feet with { Y = feet.Y - HeightSlack }))
                 return true;
+        return false;
+    }
+
+    public bool MayAllow(Aabb box)
+    {
+        if (!bounded) return true;
+        foreach (var area in areas)
+            if (area.Bounds.Intersects(box)) return true;
         return false;
     }
 

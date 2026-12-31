@@ -285,7 +285,7 @@ public sealed class ReachableWaves
 
     // Dismounting is not possible on this ground, but flying over it is, so it only limits where jumps may lead:
     // a large part of the map that no arrival walks to and that is mostly such ground is scenery.
-    public int CloseUnlandable(float minArea, int workers, CancellationToken cancel, Func<(int X, int Z), NavTile, bool[], bool[]> unlandable)
+    public int CloseUnlandable(float minArea, int workers, Func<(int X, int Z), NavTile, bool[], bool[]> unlandable, CancellationToken cancel)
     {
         if (pieces is null) throw new InvalidOperationException("Walking pieces are not known yet");
         var area = new double[pieces.PieceCount];
@@ -328,11 +328,21 @@ public sealed class ReachableWaves
     public NavTile? FinalTile(int tile)
     {
         var state = tiles[tile];
-        if (state.Mesh is not { } mesh) return null;
-        var open = state.Items;
-        if (Array.IndexOf(closed, true) >= 0)
-            open = open.FindAll(item => !byId.TryGetValue(item.LandingTile, out var landing) || !closed[tiles[landing].Pieces[item.LandingPoly]]);
-        return mesh.WithTransfers(TileTransfers.Group(mesh.PolyCount, open));
+        return state.Mesh is { } mesh ? WithoutClosed(mesh.WithTransfers(TileTransfers.Group(mesh.PolyCount, state.Items))) : null;
+    }
+
+    public NavTile WithoutClosed(NavTile tile)
+    {
+        ArgumentNullException.ThrowIfNull(tile);
+        if (Array.IndexOf(closed, true) < 0) return tile;
+        var links = tile.Transfers;
+        var open = new List<(int, Vector3, Vector3, int, int, Vector2, TransferKind, float, float)>(links.Count);
+        for (var p = 0; p < tile.PolyCount; p++)
+            for (var j = links.PolyStart[p]; j < links.PolyStart[p + 1]; j++)
+                if (!byId.TryGetValue(links.LandingTile[j], out var landing) || !closed[tiles[landing].Pieces[links.LandingPoly[j]]])
+                    open.Add((p, links.Takeoff[j], links.Landing[j], links.LandingTile[j], links.LandingPoly[j],
+                        links.Direction[j], links.Kind[j], links.Cost[j], links.Rest[j]));
+        return open.Count == links.Count ? tile : tile.WithTransfers(TileTransfers.Group(tile.PolyCount, open));
     }
 
     private static void Neighbours((int X, int Z) tile, Span<(int X, int Z)> result)

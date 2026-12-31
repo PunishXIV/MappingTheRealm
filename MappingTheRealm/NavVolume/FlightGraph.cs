@@ -42,6 +42,15 @@ internal sealed partial class FlightGraph(VoxelMap map)
         return bits == 0 ? leaf : First(leaf, bits);
     }
 
+    internal (Vector3 Min, Vector3 Max) Bounds(ulong cell)
+    {
+        if (!GroupBricks || Slot(cell, map.BrickLevel) == VoxelMap.IndexLevelMask)
+            return map.VoxelBounds(cell, 0);
+        var corner = map.BrickOrigin(cell);
+        var grid = map.Levels[map.BrickLevel];
+        return (corner, corner + grid.CellSize * new Vector3(grid.NumCellsX, grid.NumCellsY, grid.NumCellsZ));
+    }
+
     public (Vector3 Position, ulong Leaf) Approach(ulong cell, Vector3 origin)
     {
         ulong bits = Component(cell);

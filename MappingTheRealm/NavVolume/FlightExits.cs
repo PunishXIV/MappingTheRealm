@@ -8,6 +8,8 @@ namespace MappingTheRealm.Navigation.NavVolume;
 internal sealed class FlightExits
 {
     internal const float Reach = 2.5f;
+    internal const float EntryDepth = 0.5f;
+    private const float EntryGap = 0.75f;
     private readonly (ExitBox Box, ulong PortalVoxel)[] entries;
     private readonly FlightBoundsBatch[] barriers;
     private readonly FlightBoundsBatch[] portals = [];
@@ -37,6 +39,22 @@ internal sealed class FlightExits
             if (!HasPortals) portals = new FlightBoundsBatch[barriers.Length];
             portals[i / width].Set(i % width, box.Bounds.Min - new Vector3(Reach), box.Bounds.Max + new Vector3(Reach));
         }
+    }
+
+    internal static List<(ulong Voxel, Vector3 Position)> OpenPointsBeside(VoxelMap volume, ExitBox exit, float minimumY)
+    {
+        var points = new List<(ulong Voxel, Vector3 Position)>();
+        foreach (var (voxel, empty) in VoxelSearch.EnumerateLeafVoxels(volume, exit.Center,
+            (exit.Bounds.Max - exit.Bounds.Min) / 2 + new Vector3(EntryGap)))
+        {
+            if (!empty) continue;
+            var point = exit.Center;
+            for (int i = 0; i < 4; ++i)
+                point = VoxelSearch.FindClosestVoxelPoint(volume, voxel, exit.ClosestPoint(point, out _));
+            exit.ClosestPoint(point, out var gap);
+            if (gap <= EntryGap && point.Y >= minimumY) points.Add((voxel, point));
+        }
+        return points;
     }
 
     internal FlightBoundsBatch.Matches Nearby(Vector3 position) => new(portals, position, position);

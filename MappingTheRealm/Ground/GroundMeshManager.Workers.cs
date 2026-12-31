@@ -5,6 +5,7 @@ using MappingTheRealm.IO;
 using MappingTheRealm.Transfers;
 using System.IO;
 using System.Diagnostics;
+using System.Linq;
 using System.Numerics;
 using System.Threading;
 using System.Collections.Generic;
@@ -34,14 +35,15 @@ public sealed partial class GroundMeshManager
     {
         var s = (Session)state!;
         if (!s.Reachable) return;
+        TileLayerReader? layer = null;
         try
         {
             var cancel = s.Cts.Token;
             var positions = new (int X, int Z)[s.Total];
             var meshes = new NavTile?[s.Total];
-            var completeCache = !s.IgnoreCache;
+            var inputs = new TileEntry[s.Total];
+            var finished = new NavTile?[s.Total];
             var changed = new List<(int X, int Z)>();
-            var meshHashes = new ulong[s.Total];
             lock (s.Gate)
             {
                 while (!s.Ended && s.Meshes.Count != s.Total) Monitor.Wait(s.Gate);
@@ -53,23 +55,41 @@ public sealed partial class GroundMeshManager
                         var tile = (x, z);
                         positions[i] = tile;
                         meshes[i] = s.Meshes[tile];
-                        meshHashes[i] = s.MeshHashes.GetValueOrDefault(tile, TileReuse.Absent);
-                        if (s.Failed.Contains(tile) || !s.CandidateEntries.TryGetValue(tile, out var entry) ||
-                            !s.Fingerprints.TryGetValue(tile, out var fingerprint))
-                            completeCache = false;
-                        else if (!TileReuse.Matches(entry.Fingerprint, fingerprint))
-                            changed.Add(tile);
                     }
-                completeCache &= s.JumpsComplete && s.OriginalEntryCount == s.Total;
             }
+            var store = s.IgnoreTransfers ? null : s.Store;
+            var known = store is { Complete: true } && s.Failed.Count == 0;
+            var isBase = known;
+            Span<(int X, int Z)> adjacent = stackalloc (int X, int Z)[8];
+            for (var i = 0; i < positions.Length; i++)
+            {
+                cancel.ThrowIfCancellationRequested();
+                var tile = positions[i];
+                if (s.Failed.Contains(tile)) continue;
+                GroundTiles.Neighbours(tile.X, tile.Z, adjacent);
+                var hashes = new ulong[8];
+                for (var n = 0; n < hashes.Length; n++)
+                    hashes[n] = s.MeshHashes.GetValueOrDefault(adjacent[n], TileReuse.Absent);
+                inputs[i] = new(s.Fingerprints[tile], s.MeshHashes.GetValueOrDefault(tile, TileReuse.Absent), hashes);
+                if (store == null) continue;
+                if (!store.InBase(tile, inputs[i].Fingerprint)) changed.Add(tile);
+                isBase &= meshes[i] is null ? store.InBase(tile, inputs[i].Fingerprint) : store.Base(tile, inputs[i]) is { Jumps: true };
+            }
+            if (store != null && !isBase) layer = store.OpenLayer();
+            for (var i = 0; known && i < positions.Length; i++)
+                if (meshes[i] is not null)
+                {
+                    finished[i] = store!.Find(layer, positions[i], inputs[i]) is { Jumps: true } saved ? saved.Mesh : null;
+                    known = finished[i] is not null;
+                }
             Dictionary<(int X, int Z), NavTile?>? patched = null;
             var adjacentUpdates = 0;
-            if (GroundTiles.CanPatchDuty(s.Total, changed.Count, completeCache, s.State.IsDuty, s.Prebuild))
+            if (!known && GroundTiles.CanPatchDuty(s.Total, changed.Count, store is { Complete: true } && s.Failed.Count == 0, s.State.IsDuty, s.Prebuild))
             {
                 try
                 {
                     var updates = GroundTiles.RebuildTouched(s.State.Inputs, changed, s.Candidates, true,
-                        s.LiveCache, s.Workers, out _, out var reused, cancel, s.Meshes);
+                        s.LiveCache, s.Workers, out _, out var reused, cancel, tile => new SavedTile(default, s.Meshes[tile], false));
                     patched = new(s.Candidates);
                     foreach (var (tile, mesh) in updates)
                     {
@@ -85,21 +105,23 @@ public sealed partial class GroundMeshManager
                     Svc.Log.Warning(ex, "Local duty refresh failed in T{Territory}, checking reachability", s.Territory);
                 }
             }
-            if (completeCache && changed.Count == 0 || patched != null)
+            if (known || patched != null)
             {
                 lock (s.Gate)
                 {
                     for (var i = 0; i < positions.Length; i++)
                     {
                         var tile = positions[i];
-                        var cached = (patched ?? s.Candidates)[tile];
+                        var cached = patched == null ? finished[i] : patched.GetValueOrDefault(tile);
                         s.StoreMesh(tile, cached);
-                        s.Entries[tile] = s.CandidateEntries[tile];
+                        s.Entries[tile] = inputs[i];
                         s.Publication.RecordDone(tile);
                         if (cached is not null) { s.Tiles[cached.Id] = cached; s.Fresh.Add((tile, cached)); }
                     }
                     s.LocalPatch = patched != null;
-                    s.Rebuilt = changed.Count;
+                    s.FinishLater = !isBase;
+                    s.LayerJumps = known && !isBase ? finished.Where((mesh, i) => mesh is not null && store!.Base(positions[i], inputs[i])?.Mesh != mesh).Count() : 0;
+                    s.Rebuilt = patched == null ? 0 : changed.Count;
                     s.MeshOnly = adjacentUpdates;
                     s.Built = s.Rebuilt + s.MeshOnly;
                     s.ReusedAll = s.Loaded = s.Total - s.Built;
@@ -115,27 +137,13 @@ public sealed partial class GroundMeshManager
                 GroundTiles.Settings.SeamHeightTolerance, GroundTiles.Body, includeNarrowWalks: s.State.SupportsFlight);
             waves.RequestAllMeshes();
             waves.CompleteMeshes(meshes);
-            var inputs = new TileEntry[positions.Length];
             var reusable = new TileReuse.WaveEntry?[positions.Length];
-            var prior = ReadWaveCache(s);
-            Span<(int X, int Z)> adjacent = stackalloc (int X, int Z)[8];
-            for (int i = 0; i < positions.Length; i++)
+            var prior = store?.ReadWaves();
+            for (int i = 0; store != null && i < positions.Length; i++)
             {
                 cancel.ThrowIfCancellationRequested();
-                var tile = positions[i];
-                if (s.Failed.Contains(tile)) continue;
-                GroundTiles.Neighbours(tile.X, tile.Z, adjacent);
-                var hashes = new ulong[8];
-                for (int n = 0; n < hashes.Length; n++)
-                    hashes[n] = s.MeshHashes.GetValueOrDefault(adjacent[n], TileReuse.Absent);
-                inputs[i] = new(s.Fingerprints[tile], meshHashes[i], hashes);
-                if (meshes[i] is not { } mesh) continue;
-                if (prior != null && prior.TryGetValue(tile, out var saved) &&
-                    saved.Processed.Length == mesh.PolyCount && saved.MatchesInputs(inputs[i]))
-                    reusable[i] = saved;
-                else if (s.RestoredWaves.TryGetValue(tile, out var restored) &&
-                    restored.Processed.Length == mesh.PolyCount && restored.MatchesInputs(inputs[i]))
-                    reusable[i] = restored;
+                if (meshes[i] is { } mesh && !s.Failed.Contains(positions[i]))
+                    reusable[i] = FinishedTiles.Reusable(store.Find(layer, positions[i], inputs[i], prior), mesh);
             }
             try
             {
@@ -147,6 +155,7 @@ public sealed partial class GroundMeshManager
                 lock (s.Gate)
                 {
                     s.Reachable = false;
+                    s.Seeds = [];
                     s.ModeReason = $"seed snap failed: {ex.GetType().Name}";
                     s.SceneHash = s.State.Hash;
                     s.CandidateEntries.Clear();
@@ -162,8 +171,7 @@ public sealed partial class GroundMeshManager
             }
             if (!s.State.IsDuty && GroundTiles.HasMapArea(s.State.Inputs))
             {
-                var closed = waves.CloseUnlandable(SceneryArea, s.Workers, cancel,
-                    (tile, mesh, wanted) => GroundTiles.Unlandable(GroundTiles.Soup(s.State.Inputs, tile.X, tile.Z), mesh, wanted));
+                var closed = FinishedTiles.CloseScenery(waves, s.State.Inputs, s.Workers, cancel);
                 Svc.Log.Information("Ground scenery for territory {Territory}: {Closed} large areas closed to jumps", s.Territory, closed);
             }
             lock (s.Gate) { s.Waves = waves; s.WaveMeshes = meshes; s.SnappedSeeds = waves.SnappedSeeds; }
@@ -214,13 +222,7 @@ public sealed partial class GroundMeshManager
                 s.WaveNumber = wave + 1;
             }
             lock (s.Gate) s.WaveSeconds = waveClock.Elapsed.TotalSeconds;
-            var output = new List<(int X, int Z, NavTile? Tile)>(positions.Length);
-            for (var i = 0; i < positions.Length; i++) output.Add((positions[i].X, positions[i].Z, waves.FinalTile(i)));
-            var beforeFilter = new NavTile?[positions.Length];
-            for (var i = 0; i < positions.Length; i++) beforeFilter[i] = output[i].Tile;
-            var perches = PerchFilter.Run(output, s.Seeds, s.JumpWorkers);
-            cancel.ThrowIfCancellationRequested();
-            var spanner = TransferSpanner.Run(output, cancel);
+            var (beforeFilter, output, perches, spanner) = FinishedTiles.Filter(waves, positions, s.Seeds, s.JumpWorkers, cancel);
             Svc.Log.Information("Ground spanner for territory {Territory}: dropped {Dropped} of {Before} transfers, {NodeLimitHits} node limits, {Seconds} s",
                 s.Territory, spanner.Dropped, spanner.Before, spanner.NodeLimitHits, Fmt(spanner.WallSeconds, "F1"));
             var savedJobs = new Dictionary<(int X, int Z), TileReuse.WaveEntry>(positions.Length);
@@ -263,6 +265,7 @@ public sealed partial class GroundMeshManager
             Svc.Log.Error(ex, "Ground wave coordinator failed");
             End(s, failed: true);
         }
+        finally { layer?.Dispose(); }
     }
 
     private static void Work(Session s, bool meshOnly)
@@ -277,11 +280,10 @@ public sealed partial class GroundMeshManager
             if (!checkedVariants)
             {
                 checkedVariants = true;
-                variants = GroundVariants.Open(s.CacheFile, GroundTiles.Header(s.Territory, s.State.Hash));
+                variants = s.Store?.OpenLayer();
             }
             return variants;
         }
-        var moved = new List<(ulong Key, Matrix4x4 Cached)>();
         var neighbourHashes = new ulong[8];
         var neighbours = new (int X, int Z)[8];
         try
@@ -338,12 +340,16 @@ public sealed partial class GroundMeshManager
                     NavTile? mesh;
                     NavTile? cachedMesh;
                     TileEntry? candidate;
+                    ulong ownHash;
+                    bool layered;
                     lock (s.Gate)
                     {
                         mesh = s.Meshes[tile];
                         fingerprint = s.Fingerprints[tile];
                         candidate = s.CandidateEntries.TryGetValue(tile, out var entry) ? entry : null;
                         cachedMesh = s.Candidates.GetValueOrDefault(tile);
+                        ownHash = s.MeshHashes.GetValueOrDefault(tile, TileReuse.Absent);
+                        layered = s.LayerTiles.Contains(tile);
                         if (kind == TileJob.Extended)
                             (extendedState, reuse) = s.ExtendedStates[tile];
                         if (s.WithJumps)
@@ -372,20 +378,17 @@ public sealed partial class GroundMeshManager
                         {
                             reuse = s.WithJumps ? GroundTiles.Decide(candidate, fingerprint, neighbourHashes)
                                 : candidate is { } entry && TileReuse.Matches(entry.Fingerprint, fingerprint) ? Reuse.All : Reuse.Rebuild;
-                            if (reuse == Reuse.MeshOnly && s.Housing && s.WithJumps && !s.IgnoreTransfers && mesh != null)
+                            if (reuse != Reuse.All && !s.IgnoreTransfers && s.Store is { } store)
                             {
-                                try
+                                if (mesh == null || !s.WithJumps)
                                 {
-                                    if (Variants() is { } archive && GroundVariants.RestoreHousingJumps(archive, tile,
-                                        fingerprint, mesh, neighbourHashes, GroundTiles.TransferHeader(s.Territory, s.SceneHash)) is { } jumps)
-                                    {
-                                        cachedMesh = mesh.WithTransfers(jumps);
-                                        reuse = Reuse.All;
-                                    }
+                                    if (layered || mesh == null && reuse == Reuse.MeshOnly) (cachedMesh, reuse) = (mesh, Reuse.All);
                                 }
-                                catch (Exception ex) when (ex is IOException or InvalidDataException or ArgumentException)
+                                else if (store.Transfers == GroundTiles.TransferHeader(s.Territory, s.SceneHash) &&
+                                    store.Find(Variants(), tile, new(fingerprint, ownHash, neighbourHashes)) is { Jumps: true } saved)
                                 {
-                                    Svc.Log.Warning(ex, "Ignoring invalid housing jumps for {Tile} in T{Territory}", tile, s.Territory);
+                                    (cachedMesh, reuse) = (saved.Mesh, Reuse.All);
+                                    Interlocked.Increment(ref s.LayerJumps);
                                 }
                             }
                             if (reuse == Reuse.All)
@@ -425,45 +428,16 @@ public sealed partial class GroundMeshManager
                     try
                     {
                         if (!s.CacheOnly) fingerprint = GroundTiles.Fingerprint(s.State.Inputs, tile.X, tile.Z, fingerprintBuffer);
-                        TileEntry entry;
-                        NavTile? candidate;
-                        bool hasCandidate;
                         lock (s.Gate)
-                        {
                             if (s.CacheOnly) fingerprint = s.Fingerprints[tile];
-                            hasCandidate = s.CandidateEntries.TryGetValue(tile, out entry);
-                            candidate = s.Candidates.GetValueOrDefault(tile);
-                        }
-                        var matched = hasCandidate && TileReuse.Matches(entry.Fingerprint, fingerprint);
-                        if (!matched)
+                        var store = s.Store;
+                        var inBase = store?.InBase(tile, fingerprint) == true;
+                        if (store?.Mesh(inBase ? null : Variants(), tile, fingerprint) is { } saved)
                         {
-                            try
-                            {
-                                if (Variants() is { } archive && GroundVariants.TryRestore(archive, tile, fingerprint,
-                                    out entry, out candidate, out var job, s.Reachable && !s.IgnoreTransfers
-                                        ? GroundTiles.TransferHeader(s.Territory, s.SceneHash) : null))
-                                {
-                                    lock (s.Gate)
-                                    {
-                                        s.CandidateEntries[tile] = entry;
-                                        s.Candidates[tile] = candidate;
-                                        s.JumpsComplete = false;
-                                        if (job.HasValue) s.RestoredWaves[tile] = job.Value;
-                                        s.RestoredVariants++;
-                                    }
-                                    matched = true;
-                                }
-                            }
-                            catch (Exception ex) when (ex is not OperationCanceledException)
-                            {
-                                Svc.Log.Warning(ex, "Ignoring invalid ground variant {Tile} in T{Territory}", tile, s.Territory);
-                            }
-                        }
-                        if (matched)
-                        {
-                            built = candidate?.WithTransfers(TileTransfers.Empty(candidate.PolyCount));
-                            validatedMeshHash = entry.Mesh;
-                            GuardMovedParts(s, entry.Fingerprint, fingerprint, moved);
+                            if (!inBase)
+                                lock (s.Gate) s.LayerTiles.Add(tile);
+                            built = saved.Mesh?.WithTransfers(TileTransfers.Empty(saved.Mesh.PolyCount));
+                            validatedMeshHash = saved.Entry.Mesh;
                         }
                         else
                         {
@@ -548,7 +522,7 @@ public sealed partial class GroundMeshManager
                             if (reuse == Reuse.MeshOnly) s.MeshOnly++;
                             else s.Rebuilt++;
                         }
-                        s.Entries[tile] = !s.WithJumps && reuse == Reuse.All ? s.CandidateEntries[tile]
+                        s.Entries[tile] = !s.WithJumps && s.Store?.InBase(tile, fingerprint) == true ? s.CandidateEntries[tile]
                             : GroundTiles.Entry(fingerprint, s.MeshHashes[tile], neighbourHashes);
                         if (built != null)
                         {

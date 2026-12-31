@@ -20,6 +20,7 @@ public class MainWindow : Window, IDisposable
 	private readonly NavigationSession session;
 	private readonly NavigationActivity activity;
 	private readonly WorldDiagnostics diagnostics;
+	private readonly ReplayPlayer replay;
 	private readonly PerformancePage performance;
 	private readonly FailurePanel failures;
 	private readonly DiagnosticExport export;
@@ -47,6 +48,7 @@ public class MainWindow : Window, IDisposable
 		this.activity = activity;
 		_travelUi = travelUi;
 		diagnostics = new(session, travelUi);
+		replay = new(session, preferences.Dialogs, diagnostics.Overlay);
 		performance = new(session, diagnostics);
 		try
 		{
@@ -102,6 +104,7 @@ public class MainWindow : Window, IDisposable
 				new("Developer",
 				[
 					new("Runtime diagnostics", FontAwesomeIcon.TachometerAlt, new RuntimeDiagnostics(session).Draw),
+					new("Replay Player", FontAwesomeIcon.Play, replay.Draw),
 					new("Performance", FontAwesomeIcon.Stopwatch, performance.Draw),
 					groundPage,
 					flightPage,
@@ -294,15 +297,15 @@ public class MainWindow : Window, IDisposable
 
 		var dots = Px(_logos.Length * 14 + (_logos.Length - 1) * 4 + 10);
 		ImGui.SetCursorScreenPos(new Vector2(start.X + width - dots, mid - Px(7)));
-		Dot(UiThemeKind.Knight, "Knight theme", KnightAccent);
+		Dot(UiThemeKind.Knight, L.T("Knight theme"), KnightAccent);
 		ImGui.SameLine(0, Px(4));
-		Dot(UiThemeKind.Punish, "Punish theme", PunishAccent);
+		Dot(UiThemeKind.Punish, L.T("Punish theme"), PunishAccent);
 		ImGui.SameLine(0, Px(4));
-		Dot(UiThemeKind.Dalamud, "Dalamud theme: your Dalamud style and font", dalamudAccent);
+		Dot(UiThemeKind.Dalamud, L.T("Dalamud theme: your Dalamud style and font"), dalamudAccent);
 		ImGui.SameLine(0, Px(4));
-		Dot(UiThemeKind.Pride, "Pride theme");
+		Dot(UiThemeKind.Pride, L.T("Pride theme"));
 		ImGui.SameLine(0, Px(4));
-		Dot(UiThemeKind.Custom, "Custom theme: click again to edit the colors", WorldTravelTheme.Custom.Accent is { Pride: false, Color: var custom } ? custom : null);
+		Dot(UiThemeKind.Custom, L.T("Custom theme: click again to edit the colors"), WorldTravelTheme.Custom.Accent is { Pride: false, Color: var custom } ? custom : null);
 
 		if (!NavigationPreferences.Current.Display.UseDtrBar && (activity.Running || activity.ShowingOutcome))
 			Pill(x, start.X + width - dots - Px(10), mid);
@@ -314,7 +317,7 @@ public class MainWindow : Window, IDisposable
 		var running = activity.Running;
 		var height = Px(22);
 		var draw = ImGui.GetWindowDrawList();
-		var text = running ? activity.Title : activity.OutcomeTitle;
+		var text = L.Message(running ? activity.Title : activity.OutcomeTitle);
 		var percent = running ? $"{activity.Progress * 100:F0}%" : string.Empty;
 		var textWidth = MathF.Min(ImGui.CalcTextSize(text).X, Px(220));
 		var dot = ImGui.CalcTextSize(" · ").X;
@@ -339,8 +342,8 @@ public class MainWindow : Window, IDisposable
 		ImGui.SetCursorScreenPos(start);
 		ImGui.Dummy(new Vector2(width - stop, height));
 		if (ImGui.IsItemHovered())
-			ImGui.SetTooltip(running ? $"{activity.Title}\nStep {activity.Step + 1} of {activity.Count} · {Clock(activity.Elapsed)}"
-				: $"{activity.OutcomeTitle}\n{activity.OutcomeDetail}");
+			ImGui.SetTooltip(running ? L.F($"{L.Message(activity.Title)}\nStep {activity.Step + 1} of {activity.Count} · {Clock(activity.Elapsed)}")
+				: $"{L.Message(activity.OutcomeTitle)}\n{L.Message(activity.OutcomeDetail)}");
 		if (!running) return;
 		draw.AddText(new Vector2(textX + textWidth, textY), U32(Text), " · ");
 		Bold(draw, new Vector2(textX + textWidth + dot, textY), Text, percent);
@@ -354,7 +357,7 @@ public class MainWindow : Window, IDisposable
 		var squareMin = new Vector2(button.X + Px(8), button.Y + (size.Y - square) / 2);
 		draw.AddRectFilled(squareMin, squareMin + new Vector2(square), U32(Danger), Px(1.5f));
 		Bold(draw, new Vector2(squareMin.X + square + Px(5), textY), Danger, L.T("Stop"));
-		if (hovered) ImGui.SetTooltip(StopHint);
+		if (hovered) ImGui.SetTooltip(L.T(StopHint));
 	}
 
 	private void PageStrip(float logoWidth)
@@ -410,7 +413,7 @@ public class MainWindow : Window, IDisposable
 		if (active.Inspector != null)
 		{
 			ImGui.SetCursorScreenPos(start + new Vector2(width - toggle, top));
-			if (IconButton("##inspector", FontAwesomeIcon.Columns, "Show or hide the inspector", layout.ShowInspector, 24))
+			if (IconButton("##inspector", FontAwesomeIcon.Columns, L.T("Show or hide the inspector"), layout.ShowInspector, 24))
 			{
 				layout.ShowInspector = !layout.ShowInspector;
 				SaveLayout();
@@ -452,7 +455,7 @@ public class MainWindow : Window, IDisposable
 			if (busy)
 			{
 				if (Button(L.T("Stop navigation"), ButtonKind.Danger, actionWidth, buttonHeight)) _travelUi.Stop();
-				if (ImGui.IsItemHovered()) ImGui.SetTooltip(StopHint);
+				if (ImGui.IsItemHovered()) ImGui.SetTooltip(L.T(StopHint));
 			}
 			else
 				using (ImRaii.Disabled(!_travelUi.CanStart))
@@ -460,11 +463,11 @@ public class MainWindow : Window, IDisposable
 			ImGui.SameLine(0, Px(6));
 			using (ImRaii.Disabled(busy || !_travelUi.CanStart || _travelUi.PreviewPending))
 				if (Button(L.T("Preview route"), ButtonKind.Normal, previewWidth, buttonHeight)) _travelUi.PreviewSelected();
-			if (busy && ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled)) ImGui.SetTooltip("Available when no route is running");
+			if (busy && ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled)) ImGui.SetTooltip(L.T("Available when no route is running"));
 			_travelUi.DrawTravelNotes();
 		}
 		var steps = _travelUi.RouteSteps.Count;
-		using (BeginCard(L.T("Route"), steps == 0 ? null : steps == 1 ? "1 step" : $"{steps} steps"))
+		using (BeginCard(L.T("Route"), steps == 0 ? null : steps == 1 ? L.T("1 step") : L.F($"{steps} steps")))
 			_travelUi.DrawRoute();
 		using (var card = BeginCard(L.T("Movement")))
 		{
@@ -652,8 +655,8 @@ public class MainWindow : Window, IDisposable
 		var header = Px(28);
 		var list = ImGui.GetWindowDrawList();
 		list.AddLine(start + new Vector2(0, header - 1), start + new Vector2(ImGui.GetContentRegionAvail().X, header - 1), U32(Line));
-		list.AddText(start + new Vector2(Px(10), (header - ImGui.GetTextLineHeight()) / 2), U32(Text3), "INSPECTOR");
-		list.AddText(start + new Vector2(Px(10) + ImGui.CalcTextSize("INSPECTOR  ").X, (header - ImGui.GetTextLineHeight()) / 2), U32(Text4), active.InspectorTitle);
+		list.AddText(start + new Vector2(Px(10), (header - ImGui.GetTextLineHeight()) / 2), U32(Text3), L.T("INSPECTOR"));
+		list.AddText(start + new Vector2(Px(10) + ImGui.CalcTextSize(L.T("INSPECTOR") + "  ").X, (header - ImGui.GetTextLineHeight()) / 2), U32(Text4), L.T(active.InspectorTitle));
 		ImGui.Dummy(new Vector2(0, header));
 		using var padding = ImRaii.PushStyle(ImGuiStyleVar.WindowPadding, new Vector2(Px(8), Px(6)))
 			.Push(ImGuiStyleVar.ItemSpacing, new Vector2(Px(6), Px(4)));
@@ -693,7 +696,7 @@ public class MainWindow : Window, IDisposable
 		using (var settings = ImRaii.TabItem(L.T("Settings")))
 			if (settings)
 				_travelUi.DrawDebugSettings();
-		using (var data = ImRaii.TabItem("Travel data"))
+		using (var data = ImRaii.TabItem(L.T("Travel data")))
 			if (data)
 				_travelUi.DrawData();
 	}

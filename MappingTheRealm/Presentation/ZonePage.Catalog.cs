@@ -67,7 +67,7 @@ internal sealed partial class ZonePage
                 var expansion = TravelTerritories.CatalogExpansion(row, sheet);
                 var expansionName = expansion.ValueNullable?.Name.ExtractText();
                 if (string.IsNullOrWhiteSpace(expansionName))
-                    expansionName = expansion.RowId == 0 ? "A Realm Reborn" : $"Expansion {expansion.RowId}";
+                    expansionName = expansion.RowId == 0 ? "A Realm Reborn" : L.F($"Expansion {expansion.RowId}");
                 var zone = row.PlaceNameZone.ValueNullable?.Name.ExtractText();
                 if (string.IsNullOrWhiteSpace(zone)) zone = row.PlaceNameRegion.ValueNullable?.Name.ExtractText();
                 if (string.IsNullOrWhiteSpace(zone)) zone = label;
@@ -215,7 +215,7 @@ internal sealed partial class ZonePage
 
         if (catalog!.Exception != null || inventory?.Exception != null)
         {
-            ImGui.TextWrapped(catalog.Exception?.GetBaseException().Message ?? inventory!.Exception!.GetBaseException().Message);
+            ImGui.TextWrapped(L.Message(catalog.Exception?.GetBaseException().Message) ?? L.Message(inventory!.Exception!.GetBaseException().Message));
             RescanButton();
             return;
         }
@@ -294,7 +294,8 @@ internal sealed partial class ZonePage
             ImGui.TableNextRow();
             ImGui.TableNextColumn();
             ImGui.TextUnformatted($"{id}  {area.Name}");
-            if (ImGui.IsItemHovered()) ImGui.SetTooltip($"{area.Name}    T{id}\n{area.Key}\n{cache.Variants} territory files");
+            if (ImGui.IsItemHovered()) ImGui.SetTooltip(L.F($"{area.Name}    T{id}\n{area.Key}\n{cache.Variants} territory files") +
+                (cache.States > 0 ? $"\n{L.T("Saved states")}: {Size(cache.States)}" : ""));
             Cell(cache.Ground);
             Cell(cache.Jumps);
             if (cache.FlightBytes(area.SupportsFlight) is { } flight) Cell(flight);
@@ -307,8 +308,8 @@ internal sealed partial class ZonePage
                 (!NavigationPreferences.Current.GroundMeshWanted(id) || ground.GenerationState == BuildState.Ready) ? "Loaded" : "Current" :
                 building ? ground.BackgroundPhase ?? "Building" : queued ? "Queued" :
                 ground.WalkingWindow == id ? "Walk window" : ground.BackgroundResult(id);
-            ImGui.TextUnformatted(L.T(area.LiveOnly && id != current ? "Live visit required" : state));
-            if (ImGui.IsItemHovered() && state.Length > 0) ImGui.SetTooltip(state);
+            ImGui.TextUnformatted(L.Message(area.LiveOnly && id != current ? "Live visit required" : state));
+            if (ImGui.IsItemHovered() && state.Length > 0) ImGui.SetTooltip(L.Message(state));
             ImGui.TableNextColumn();
             if (queued)
             {
@@ -341,7 +342,7 @@ internal sealed partial class ZonePage
     private static void Cell(long bytes)
     {
         ImGui.TableNextColumn();
-        DestinationTable.StatusIcon(bytes > 0, "Cached", "No cached file", inline: true);
+        DestinationTable.StatusIcon(bytes > 0, L.T("Cached"), L.T("No cached file"), inline: true);
         if (bytes <= 0) return;
         ImGui.SameLine();
         ImGui.TextUnformatted(bytes < 1048576 ? $"{bytes / 1024d:N0} KB" : $"{bytes / 1048576d:N1} MB");

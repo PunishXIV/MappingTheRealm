@@ -485,6 +485,17 @@ public class VoxelMap
         RootTile = new(this, boundsMin, boundsMax, 0);
     }
 
+    internal VoxelMap(VoxelMap source)
+    {
+        (Levels, bricks, _leafVoxelsPerCell) = (source.Levels, source.bricks, source._leafVoxelsPerCell);
+        var root = source.RootTile;
+        RootTile = new(root.Owner, root.BoundsMin, root.BoundsMax, 0)
+        {
+            Contents = [.. root.Contents],
+            Subdivision = [.. root.Subdivision]
+        };
+    }
+
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     private Tile Locate(ref ulong address, out ushort slot, out ushort code)
     {
@@ -652,7 +663,7 @@ public class VoxelMap
             return 0;
 
         var bounds = parent.CalculateSubdivisionBounds(parent.LevelDesc.IndexToVoxel(slot));
-        var tile = new Tile(this, bounds.min, bounds.max, depth);
+        var tile = new Tile(parent.Owner, bounds.min, bounds.max, depth);
         bool batch = packsBricks && step == (4, 4, 4) && source.SlabHeight >= 32 && (y & 31) == 0
             && grid.NumCellsX == 8 && grid.NumCellsY == 8 && grid.NumCellsZ == 8;
         int occupied = batch ? PackBrickTile(source, tile, x, y, z) : FillCells(source, tile, x, y, z);

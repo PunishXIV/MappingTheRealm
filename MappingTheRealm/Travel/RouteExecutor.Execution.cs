@@ -5,7 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Dalamud.Game.ClientState.Conditions;
 using Dalamud.Game.Text.SeStringHandling;
-using Lumina.Excel.Sheets;
+using Lumina.Text.ReadOnly;
 using MappingTheRealm.WorldTravel.Models;
 using NodeType = MappingTheRealm.WorldTravel.Enums.NodeType;
 
@@ -78,6 +78,7 @@ internal sealed partial class RouteExecutor : IDisposable
     private CancellationTokenSource? groundExitCancellation;
     private Task<(Vector3 Destination, List<Vector3> Path, Vector3? Trigger)?>? groundExitPath;
     private Vector3? groundExitTrigger;
+    private DateTime groundExitMeshWait;
 
     private Task ResetExecutionStateAsync(bool started, CancellationToken token) =>
         Svc.Framework.RunOnFrameworkThread(() =>
@@ -86,6 +87,10 @@ internal sealed partial class RouteExecutor : IDisposable
             ObjectDisposedException.ThrowIf(disposed, this);
             CancelPrefetch();
             CurrentRouteSteps = started ? core.GetExecutionSteps(out _) : [];
+            if (CurrentRouteSteps is [var first, { Mode: WorldTravel.Enums.TravelMode.Warp }, ..] &&
+                measuredConnections.TryGetValue(new(first.FromTerritoryId, first.From, first.To), out var connection) &&
+                connection.Path.IncludesDive)
+                plannedWalk = (first.From, first.To, connection.Path);
             if (CurrentRouteSteps is not [{ GroundMovement: GroundMovementMode.Flight }, ..])
                 initialFlight = null;
             reserveSprintThrough = sprintReservations?.LastRequiredStep(CurrentRouteSteps) ?? -1;
@@ -387,6 +392,17 @@ internal sealed partial class RouteExecutor : IDisposable
             outcome.Failed = false;
             outcome.Complete = true;
         }
+        else if (outcome.Failed && outcome.UnavailableWarp != 0 && command.Type == MappingCommandType.Move &&
+            TryGetInteractionRangeBaseId(command, out var hiddenNpc) && Svc.Objects.LocalPlayer is { } waiting)
+        {
+            var first = targetWaitStarted == default;
+            if (WalkingPathValidation.WaitForInteractionTarget(DateTime.UtcNow, ref targetWaitStarted,
+                Vector3.DistanceSquared(waiting.Position, moveDestination)))
+            {
+                if (first) RecordRouteActivity("Waiting for interaction target", $"Base ID {hiddenNpc}");
+                return;
+            }
+        }
 
         string? failureMessage = null;
         if (outcome.Failed)
@@ -493,8 +509,9 @@ internal sealed partial class RouteExecutor : IDisposable
 
     private void OnRouteErrorToast(ref SeString message, ref bool isHandled)
     {
-        if (enteringResidence && message.TextValue.Length > 0) residenceError = message.TextValue;
-        if (IsExecuting && message.TextValue is { Length: > 0 } text && text != lastErrorToast)
+        var text = new ReadOnlySeStringSpan(message.Encode()).ExtractText();
+        if (enteringResidence && text.Length > 0) residenceError = text;
+        if (IsExecuting && text.Length > 0 && text != lastErrorToast)
         {
             lastErrorToast = text;
             Svc.Log.Information("Game error during {Command}: {Message}", activeCommand?.Type, text);
@@ -502,39 +519,34 @@ internal sealed partial class RouteExecutor : IDisposable
         }
         if (IsExecuting && commandIssued && activeCommand is { Type: MappingCommandType.Teleport })
         {
-            teleportErrorToast = message.TextValue;
+            teleportErrorToast = text;
             teleportErrorToastAt = DateTime.UtcNow;
             if (commandPhase == 0)
-            {
-                var messages = Svc.Data.GetExcelSheet<LogMessage>();
-                teleportRejectedWhileOccupied |= TeleportTiming.IsRetryableStartRejection(teleportErrorToast,
-                    teleportErrorToastAt - commandLastAttempt,
-                    id => messages.GetRowOrDefault(id) is { } row ? row.Text.ExtractText() : null);
-            }
+                teleportRejectedWhileOccupied |= TeleportTiming.IsRetryableStartRejection(text,
+                    teleportErrorToastAt - commandLastAttempt, GetLogMessageText);
         }
         if (IsExecuting && !commandIssued && activeCommand is { Type: MappingCommandType.UseAethernet } &&
             commandPhase is 0 or 1 && aethernetInteractionAt != default)
         {
-            if (WalkingPathValidation.IsRecentInteractionRangeError(message.TextValue,
+            if (WalkingPathValidation.IsRecentInteractionRangeError(text,
                 DateTime.UtcNow - aethernetInteractionAt, GetLogMessageText))
-                aethernetErrorToast = message.TextValue;
+                aethernetErrorToast = text;
         }
 
         if (IsExecuting && activeCommand is { Type: MappingCommandType.UseWarp } &&
-            warpInteractionAt != default && WalkingPathValidation.IsRecentInteractionRangeError(message.TextValue,
+            warpInteractionAt != default && WalkingPathValidation.IsRecentInteractionRangeError(text,
                 DateTime.UtcNow - warpInteractionAt, GetLogMessageText))
             warpRangeRejected = true;
 
         if (IsExecuting && !commandIssued && commandLastAttempt != default &&
             activeCommand is { Type: MappingCommandType.Move } command &&
             (command.GroundMovement is 1 or 2 || Svc.Condition[ConditionFlag.Diving]) &&
-            Svc.Data.GetExcelSheet<LogMessage>().GetRowOrDefault(MountNotAuthorizedMessageId) is { } denial &&
-            string.Equals(message.TextValue, denial.Text.ExtractText(), StringComparison.Ordinal))
+            string.Equals(text, GetLogMessageText(MountNotAuthorizedMessageId), StringComparison.Ordinal))
             mountDenied = true;
     }
 
     private static string? GetLogMessageText(uint id) =>
-        Svc.Data.GetExcelSheet<LogMessage>().GetRowOrDefault(id) is { } row ? row.Text.ExtractText() : null;
+        Svc.SeStringEvaluator.EvaluateFromLogMessage(id, language: Svc.ClientState.ClientLanguage).ExtractText() is { Length: > 0 } text ? text : null;
 
     private bool IsReadyForMovement(bool requireNavmesh = true)
     {

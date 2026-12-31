@@ -60,8 +60,6 @@ internal sealed partial class TravelHost : IDisposable
         foreach (var (name, profile) in configuration.Profiles)
             if (profile?.UseConnectionCheck != null)
                 configuration.Profiles[name] = profile with { UseConnectionCheck = null };
-        if (configuration.ActiveProfile != "Current settings" && !configuration.Profiles.ContainsKey(configuration.ActiveProfile))
-            configuration.ActiveProfile = "Current settings";
         localNavigation = navigation;
         var initialConfiguration = CurrentConfiguration();
         navigator = Task.Run(() =>
@@ -113,26 +111,26 @@ internal sealed partial class TravelHost : IDisposable
             if (!disposed) automationLocks.SetActive(pause);
         });
 
-    private static Task<string> RequestOriginAsync(CancellationToken token) =>
+    private static Task<(string Text, uint Zone, Vector3? Position)> RequestOriginAsync(CancellationToken token) =>
         Svc.Framework.RunOnFrameworkThread(() =>
         {
             token.ThrowIfCancellationRequested();
-            var territory = TerritoryLabels.ForLog(Svc.ClientState.TerritoryType);
-            return Svc.Objects.LocalPlayer is { } player
-                ? $"{territory} {player.Position}"
-                : $"{territory} <player position unavailable>";
+            uint zone = Svc.ClientState.TerritoryType;
+            var territory = TerritoryLabels.ForLog(zone);
+            var position = Svc.Objects.LocalPlayer?.Position;
+            return (position is { } p ? $"{territory} {p}" : $"{territory} <player position unavailable>", zone, position);
         }).WaitAsync(token);
 
     private Task RunRouteAsync(string? owner, string request, string destination,
-        Func<RealmNavigator, CancellationToken, Task> run, MovementOptions? movementOptions = null) =>
+        Func<RealmNavigator, CancellationToken, Task> run, MovementOptions? movementOptions = null, ReplayTarget? target = null, MappingConfiguration? playback = null) =>
         RunRouteAsync(owner, request, destination, async (nav, token) =>
         {
             await run(nav, token);
             return true;
-        }, movementOptions);
+        }, movementOptions, target, playback);
 
     private async Task<T> RunRouteAsync<T>(string? owner, string request, string destination,
-        Func<RealmNavigator, CancellationToken, Task<T>> run, MovementOptions? movementOptions)
+        Func<RealmNavigator, CancellationToken, Task<T>> run, MovementOptions? movementOptions, ReplayTarget? target = null, MappingConfiguration? playback = null)
     {
         if (string.IsNullOrWhiteSpace(owner))
             throw new InvalidOperationException("The route caller could not be identified.");
@@ -146,12 +144,16 @@ internal sealed partial class TravelHost : IDisposable
         {
             await routeQueue.Enqueue(active, movementOptions?.ReplaceOwnRoute == true, movementOptions?.QueueIfBusy == true);
             route.Token.ThrowIfCancellationRequested();
-            origin = await RequestOriginAsync(route.Token);
+            var startPoint = await RequestOriginAsync(route.Token);
+            origin = startPoint.Text;
             Svc.Log.Information("MappingTheRealm {Request} requested by {Caller}: from {Origin} to {Destination}",
                 request, caller, origin, destination);
             report = new TravelReport(request, caller, origin, destination)
             {
                 IpcCaller = caller == UiOwner ? null : caller,
+                Request = new ReplayRequest(1, request, caller, startPoint.Zone, startPoint.Position, target,
+                    movementOptions is null ? null : movementOptions with { Profile = null, ExcludedAetheryteIds = movementOptions.ExcludedAetheryteIds?.ToArray() }),
+                PlaybackSettings = playback,
                 Settings = Navigation.Settings.WorldTravelConfig.Replay.Capture()
             };
             var result = await active.RunAsync(PauseAutomationAsync,
@@ -228,7 +230,7 @@ internal sealed partial class TravelHost : IDisposable
     {
         using var request = CancellationTokenSource.CreateLinkedTokenSource(token, lifetime.Token);
         token = request.Token;
-        var origin = await RequestOriginAsync(token);
+        var origin = (await RequestOriginAsync(token)).Text;
         var destination = TerritoryLabels.ForLog(territory);
         Svc.Log.Debug("MappingTheRealm CanReach requested by {Caller}: from {Origin} to {Territory:l} {Position}",
             caller, origin, destination, position);
@@ -247,6 +249,10 @@ internal sealed partial class TravelHost : IDisposable
             throw;
         }
     }
+
+    internal void RecordInputStop(Vector3 position) =>
+        Volatile.Read(ref latestReport)?.Record("Stopped by movement input",
+            $"The character was moved by hand or by another plugin at {position}. \"Cancel on manual movement\" is on.", updateStatus: false);
 
     private async Task<T> ExecuteRouteAsync<T>(string? owner, Func<RealmNavigator, CancellationToken, Task<T>> run, TravelReport report,
         MovementOptions? movementOptions, CancellationTokenSource route)
@@ -448,11 +454,11 @@ internal sealed partial class TravelHost : IDisposable
                 : nav.PathToHousingWardAsync(territory, selectedWard, token)
             : position is { } goal
                 ? nav.PathToAsync(territory, goal, token)
-                : nav.PathToTerritoryAsync(territory, token), policy);
+                : nav.PathToTerritoryAsync(territory, token), policy, new(territory, position, Ward: ward));
 
     internal Task TravelToPlotFromUiAsync(uint territory, int ward, int plot) =>
         RunRouteAsync(UiOwner, "Travel to plot", $"{TerritoryLabels.ForLog(territory)}, ward {ward}, plot {plot}",
-            (nav, token) => nav.PathToHousingPlotAsync(territory, ward, plot, token));
+            (nav, token) => nav.PathToHousingPlotAsync(territory, ward, plot, token), target: new(territory, Ward: ward, Plot: plot));
 
     internal Task<bool> TravelToDiscoveryFromUiAsync(MappingTheRealm.Navigation.DiscoveryDestination target, bool performEmote = false) =>
         RunRouteAsync(UiOwner, performEmote ? "Visit sightseeing vista" : "Travel to discovery", $"{target.Name} / {TerritoryLabels.ForLog(target.Territory)} {target.Position}",
@@ -463,7 +469,7 @@ internal sealed partial class TravelHost : IDisposable
                     return await nav.PathToVistaAsync(target.Territory, target.Position, target.Radius, token);
                 await nav.PathToInteractableAsync(target.Territory, target.Position, target.ObjectId, token);
                 return true;
-            }, movementOptions: null);
+            }, movementOptions: null, target: new(target.Territory, target.Position, target.ObjectId, Radius: target.Radius));
 
     internal Task TravelToFishingAsync(string? owner, uint territory, string name,
         Func<RealmNavigator, CancellationToken, Task> approach) =>
@@ -474,7 +480,7 @@ internal sealed partial class TravelHost : IDisposable
 
     private Task TravelToFlagAsync(string owner, uint territory, Vector3 position, int? ward, MovementOptions? policy = null) =>
         RunRouteAsync(owner, "Travel to map flag", $"{TerritoryLabels.ForLog(territory)}, X {position.X}, Z {position.Z}{WardSuffix(ward)}",
-            (nav, token) => nav.PathToMapFlagAsync(territory, position, ward, token), policy);
+            (nav, token) => nav.PathToMapFlagAsync(territory, position, ward, token), policy, new(territory, position, Ward: ward));
 
     internal Task<bool> CanReachFromUiAsync(uint territory, Vector3 position, CancellationToken token) =>
         WithNavigatorAsync(UiOwner, (nav, ct) => nav.CanReachAsync(territory, position, ct), token);
@@ -505,7 +511,7 @@ internal sealed partial class TravelHost : IDisposable
 
     internal Task VisitInteractableAsync(uint territory, Vector3 position, uint baseId, string name) =>
         RunRouteAsync(UiOwner, "Approach interactable", $"{name} ({baseId}) in {TerritoryLabels.ForLog(territory)}",
-            (nav, token) => nav.PathToInteractableAsync(territory, position, baseId, token));
+            (nav, token) => nav.PathToInteractableAsync(territory, position, baseId, token), target: new(territory, position, BaseId: baseId));
 
     internal Task<uint[]> GetTravelDestinationsFromUiAsync(uint territory, CancellationToken token) =>
         WithNavigatorAsync(UiOwner, (nav, ct) => nav.GetTravelDestinationsAsync(territory, ct),
@@ -526,7 +532,8 @@ internal sealed partial class TravelHost : IDisposable
         RunRouteAsync(UiOwner, "Travel to place", $"{TerritoryLabels.ForLog(place.TerritoryId)} {place.Position}, place ID {place.Id}{WardSuffix(ward)}",
             (nav, token) => ward is { } selectedWard
             ? nav.PathToHousingAsync(place.TerritoryId, place.Position, selectedWard, token, place.Id)
-            : nav.PathToInteractableAsync(place.TerritoryId, place.Position, place.Id, token));
+            : nav.PathToInteractableAsync(place.TerritoryId, place.Position, place.Id, token),
+            target: new(place.TerritoryId, place.Position, place.Id, Ward: ward));
 
     internal void StopActiveRoute()
     {

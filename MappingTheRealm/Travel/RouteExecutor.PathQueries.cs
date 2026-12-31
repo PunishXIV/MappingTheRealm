@@ -50,17 +50,25 @@ internal sealed partial class RouteExecutor : IDisposable
         MeasuredPath? directPath = null;
         var collision = localNavigation.Ground?.CollisionVersion();
         var areas = localNavigation.AvoidanceAreas;
-        if (useFlight && goal is { } flightGoal && start.Territory == goalTerritoryId)
+        if (goal is { } flightGoal && start.Territory == goalTerritoryId && (useFlight || localNavigation.DiveScene() != null))
         {
             var directWalk = await FindDirectPath(start.Position, flightGoal, cancellationToken).ConfigureAwait(false);
             directWalkReachable = directWalk.Reachable;
             directWalkLength = directWalk.Length;
             directPath = directWalk.Path;
-            directFlightLength = await FindDirectFlightLengthAsync(start.Territory, start.Position, flightGoal, cancellationToken,
+            if (useFlight)
+                directFlightLength = await FindDirectFlightLengthAsync(start.Territory, start.Position, flightGoal, cancellationToken,
                     checks: flightChecks, recordFailure: directWalkReachable.HasValue, walkLength: directWalkLength)
-                .ConfigureAwait(false);
+                    .ConfigureAwait(false);
             if (directFlightLength.HasValue)
                 flightChecks.Confirmed.Add(new(start.Territory, start.Position, flightGoal));
+            else if (directWalkReachable == false &&
+                await FindDiveCrossingAsync(start.Position, flightGoal, cancellationToken).ConfigureAwait(false) is { } crossing)
+            {
+                directPath = crossing;
+                directWalkReachable = true;
+                directWalkLength = PriceCrossing(flightChecks, new(start.Territory, start.Position, flightGoal), crossing);
+            }
         }
         List<PathStep> steps = [];
         int[] dependencies = [];
@@ -108,6 +116,17 @@ internal sealed partial class RouteExecutor : IDisposable
             cancellationToken).ConfigureAwait(false);
         await ResetExecutionStateAsync(started, cancellationToken).ConfigureAwait(false);
         return started;
+    }
+
+    private static float PriceCrossing(FlightRouteChecks? checks, FlightLeg leg, MeasuredPath crossing)
+    {
+        var length = RouteLength.Measure(crossing, leg.From, leg.To);
+        if (checks == null) return length;
+        if (checks.FailedDirect?.Leg == leg) checks.FailedDirect = (leg, length);
+        checks.CheckedMounted.Add(leg);
+        if (MovementRestrictionVolume.FindFirst(checks.Restrictions, MovementRestriction.Mount, leg.From, crossing) != null)
+            checks.FootAlternatives[leg] = length;
+        return length;
     }
 
     private bool CheckFlightFirst(Vector3 start, Vector3 goal) =>
@@ -230,7 +249,11 @@ internal sealed partial class RouteExecutor : IDisposable
                 }
                 else if (interactionApproach is null)
                 {
+                    var areas = localNavigation.AvoidanceAreas;
+                    var collision = localNavigation.Ground?.CollisionVersion();
                     var directPath = await FindDirectPath(start, goal, queryCancellation.Token).ConfigureAwait(false);
+                    if (directPath.Path is { HasMeasuredGroundEnd: true } complete)
+                        measuredConnections[new(startTerritoryId, start, goal)] = (complete, areas, collision);
                     directGoalReachable = directPath.Reachable;
                     directWalkLength = directPath.Length;
                     if (areaContains != null && requireUnmountedTravel && requireGroundTravel &&
@@ -310,6 +333,15 @@ internal sealed partial class RouteExecutor : IDisposable
                 }
                 if (directFlightLength.HasValue)
                     routeFlightChecks?.Confirmed.Add(new(startTerritoryId, start, goal));
+                if (directGoalReachable == false && directFlightLength == null && !terminal &&
+                    interactionApproach == null && vistaWalk == null &&
+                    await FindDiveCrossingAsync(start, goal, queryCancellation.Token).ConfigureAwait(false) is { } crossing)
+                {
+                    directGoalReachable = true;
+                    directWalkLength = PriceCrossing(routeFlightChecks, new(startTerritoryId, start, goal), crossing);
+                    plannedWalk = (start, goal, crossing);
+                    ActiveReport?.Record("Measured dive crossing", $"Combined distance {directWalkLength:F1} m", updateStatus: false);
+                }
                 var endpointDistance = Vector3.Distance(start, goal);
                 if (directFlightLength is null && directWalkLength is { } length &&
                     (endpointDistance <= localWalkThreshold && length <= localWalkThreshold ||
@@ -393,7 +425,7 @@ internal sealed partial class RouteExecutor : IDisposable
     private PlanningSnapshot CapturePlanningSnapshot(uint territory, Vector3 start, FlightRouteChecks? checks,
         uint? destination = null, bool report = false) =>
         new(destination.HasValue ? CaptureRouteOrigin(territory, start, destination.Value, report) : core.CaptureRuntimeSnapshot(territory, start),
-            checks == null ? default : Navigation.NavigationPreferences.Current.Ground.CaptureRemoteWalks(PlanningOptions.UseJumps));
+            checks == null ? default : Navigation.NavigationPreferences.Current.Ground.CaptureRemoteWalks(PlanningOptions.UseJumps, PlanningOptions.JumpsRequested));
 
     private async Task<T> RunSnapshotQueryAsync<T>(
         uint startTerritoryId,
@@ -448,6 +480,7 @@ internal sealed partial class RouteExecutor : IDisposable
             bool rejected = checks != null &&
                 (await RejectNearbyLocalTeleportAsync(checks, territory, snapshot.PlayerPosition, token).ConfigureAwait(false) ||
                  await RejectIncompleteFlightAsync(checks, territory, token).ConfigureAwait(false) ||
+                 await RepriceWarpCrossingAsync(checks, territory, token).ConfigureAwait(false) ||
                  await RepriceMountedLegAsync(checks, territory, token).ConfigureAwait(false));
             RouteMetrics.Current.Value?.Search(!rejected && result is not (null or false));
             if (rejected)

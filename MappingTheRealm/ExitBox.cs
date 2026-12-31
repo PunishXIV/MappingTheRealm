@@ -76,17 +76,27 @@ public readonly struct ExitBox
 		return found;
 	}
 
-	public Vector3 ClosestPoint(Vector3 p, out float distance)
+	public Vector3 ClosestPoint(Vector3 p, out float distance, float inset = 0)
 	{
 		if (!_valid)
 		{
 			distance = float.MaxValue;
 			return Center;
 		}
-		var l = Vector3.Clamp(Vector3.Transform(p, _toLocal), new(-1), new(1));
+		var limit = Vector3.Max(Vector3.Zero, Vector3.One - new Vector3(inset / Transform.Row0.Length(), inset / Transform.Row1.Length(), inset / Transform.Row2.Length()));
+		var l = Vector3.Clamp(Vector3.Transform(p, _toLocal), -limit, limit);
 		var q = Center + l.X * Transform.Row0 + l.Y * Transform.Row1 + l.Z * Transform.Row2;
 		distance = Vector3.Distance(p, q);
 		return q;
+	}
+
+	internal static Vector3? Entrance(IReadOnlyList<ExitBox> exits, uint id, Vector3 arrival, Func<Vector3, Vector3?> floor)
+	{
+		foreach (var box in exits)
+			if (box.Id == id)
+				return floor(box.ClosestPoint(arrival, out _, 1)) is { } spot && box.Contains(spot) &&
+					exits[DestinationIndex(exits, spot)].Id == id ? spot : null;
+		return null;
 	}
 
 	public Vector2[] Footprint(float margin)

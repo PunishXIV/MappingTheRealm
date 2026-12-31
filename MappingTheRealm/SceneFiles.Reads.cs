@@ -61,6 +61,70 @@ internal static partial class SceneFiles
         return leaves;
     }
 
+    [Flags]
+    private enum Motion { None, Endless, Event }
+
+    private static Dictionary<uint, Motion>? TimelineMotion(byte[] sgb, int scene)
+    {
+        var folder = Relative(sgb, scene, 0x10);
+        if (folder == 0) return null;
+        var timelines = Relative(sgb, folder, 0);
+        var count = I32(sgb, folder + 4);
+        CheckCount(sgb, timelines, count, 0x2C);
+        Dictionary<uint, Motion>? result = null;
+        for (var i = 0; i < count; ++i)
+        {
+            var timeline = timelines + i * 0x2C;
+            if (!MovesMembers(sgb, Relative(sgb, timeline, 0x14))) continue;
+            var motion = sgb[timeline + 0x20] != 0 && sgb[timeline + 0x21] != 0 ? Motion.Endless : Motion.Event;
+            var members = Relative(sgb, timeline, 8);
+            var memberCount = I32(sgb, timeline + 12);
+            CheckCount(sgb, members, memberCount, 8);
+            result ??= [];
+            for (var j = 0; j < memberCount; ++j)
+            {
+                var id = U32(sgb, members + j * 8 + 4);
+                result[id] = result.GetValueOrDefault(id) | motion;
+            }
+        }
+        return result;
+    }
+
+    private static bool MovesMembers(byte[] sgb, int timeline)
+    {
+        const uint header = 0x424C4D54, movement = 0x33313043;
+        if (timeline <= 0 || timeline > sgb.Length - 12 || U32(sgb, timeline) != header) return false;
+        var count = I32(sgb, timeline + 8);
+        for (int i = 0, node = timeline + 12; i < count && node <= sgb.Length - 8; ++i)
+        {
+            if (U32(sgb, node) == movement) return true;
+            var size = I32(sgb, node + 4);
+            if (size <= 0 || size > sgb.Length - node) return false;
+            node += size;
+        }
+        return false;
+    }
+
+    private static Motion ControllerMotion(byte[] sgb, int scene, byte[] data, int instance)
+    {
+        var actions = Relative(sgb, scene, 0x20);
+        if (actions == 0) return Motion.None;
+        var list = Relative(sgb, actions, 0x20);
+        if (list == 0) return Motion.None;
+        var controllers = Relative(sgb, list, 0);
+        var count = I32(sgb, list + 4);
+        CheckCount(sgb, controllers, count, 4);
+        for (var i = 0; i < count; ++i)
+            if (I32(sgb, checked(controllers + I32(sgb, controllers + i * 4))) switch
+                {
+                    2 => I32(data, instance + 0x40) == (int)Lumina.Data.Parsing.Layer.RotationState.Rounding,
+                    5 => I32(data, instance + 0x54) == (int)Lumina.Data.Parsing.Layer.TransformState.TransformStatePlay,
+                    _ => false
+                })
+                return Motion.Endless;
+        return Motion.None;
+    }
+
     private static int Relative(byte[] data, int start, int field)
     {
         var delta = I32(data, start + field);

@@ -47,7 +47,7 @@ internal sealed class FishingPage(NavigationSession session)
         }
         if (!index.IsCompletedSuccessfully)
         {
-            ImGui.TextWrapped(index.Exception?.GetBaseException().Message ?? "Loading fishing locations…");
+            ImGui.TextWrapped(L.Message(index.Exception?.GetBaseException().Message) ?? L.T("Loading fishing locations…"));
             return;
         }
 
@@ -57,19 +57,19 @@ internal sealed class FishingPage(NavigationSession session)
             return new FishingRow(area, spot, location, $"{spot.Name} {area.Zone} {area.Name} T{area.Territory} {area.Expansion} {location}");
         })).ToArray();
 
-        UiWidgets.SwitchLabel("Ready only", ref readyOnly);
+        UiWidgets.SwitchLabel(L.T("Ready only"), ref readyOnly);
         ImGui.SameLine();
         UiWidgets.SwitchLabel(L.T("Current zone"), ref currentZoneOnly);
         DestinationTable.ExpansionFilter(index.Result.Select(a => (a.ExpansionId, a.Expansion)), ref expansionFilter);
         ImGui.SameLine();
         ImGui.SetNextItemWidth(-1);
-        ImGui.InputTextWithHint("##fishingSearch", "Water body, zone, territory or coordinates", ref search, 128);
+        ImGui.InputTextWithHint("##fishingSearch", L.T("Water body, zone, territory or coordinates"), ref search, 128);
 
-        if (travel is { IsCompletedSuccessfully: true }) ImGui.TextUnformatted("Arrived at fishing stand.");
-        else if (travel?.Exception is { } error) ImGui.TextWrapped(error.GetBaseException().Message);
-        else if (travel is { IsCompleted: false }) ImGui.TextDisabled("Preparing or traveling to a fishing stand…");
-        else if (travel is { IsCanceled: true }) ImGui.TextDisabled("Travel cancelled.");
-        if (scan?.Exception is { } scanError) ImGui.TextWrapped(scanError.GetBaseException().Message);
+        if (travel is { IsCompletedSuccessfully: true }) ImGui.TextUnformatted(L.T("Arrived at fishing stand."));
+        else if (travel?.Exception is { } error) ImGui.TextWrapped(L.Message(error.GetBaseException().Message));
+        else if (travel is { IsCompleted: false }) ImGui.TextDisabled(L.T("Preparing or traveling to a fishing stand…"));
+        else if (travel is { IsCanceled: true }) ImGui.TextDisabled(L.T("Travel cancelled."));
+        if (scan?.Exception is { } scanError) ImGui.TextWrapped(L.Message(scanError.GetBaseException().Message));
 
         var territory = Svc.ClientState.TerritoryType;
         var loggedIn = Svc.Objects.LocalPlayer != null;
@@ -86,11 +86,11 @@ internal sealed class FishingPage(NavigationSession session)
             if (ready) readyCount++;
             visible.Add((row, ready));
         }
-        ImGui.TextUnformatted(inventory == null ? "Checking fishing stands…" :
-            $"{visible.Count} water bodies shown     {readyCount} ready for travel");
+        ImGui.TextUnformatted(inventory == null ? L.T("Checking fishing stands…") :
+            L.F($"{visible.Count} water bodies shown     {readyCount} ready for travel"));
         if (visible.Count == 0)
         {
-            if (inventory != null) ImGui.TextDisabled("No water bodies match these filters.");
+            if (inventory != null) ImGui.TextDisabled(L.T("No water bodies match these filters."));
             return;
         }
         var unit = ImGui.GetFontSize();
@@ -124,13 +124,13 @@ internal sealed class FishingPage(NavigationSession session)
             {
                 ImGui.TextUnformatted(row.Location);
                 if (spot.Circle != null && ImGui.IsItemHovered())
-                    ImGui.SetTooltip("Map marker for the water body. Travel picks a fishing stand nearby.");
+                    ImGui.SetTooltip(L.T("Map marker for the water body. Travel picks a fishing stand nearby."));
             }
             if (ImGui.TableNextColumn())
             {
-                DestinationTable.StatusIcon(inventory == null ? null : ready, "Ready for travel",
-                    "No cached fishing stands for this water body. Check the mesh and fishing files in Zone management.",
-                    "Checking fishing stands");
+                DestinationTable.StatusIcon(inventory == null ? null : ready, L.T("Ready for travel"),
+                    L.T("No cached fishing stands for this water body. Check the mesh and fishing files in Zone management."),
+                    L.T("Checking fishing stands"));
             }
             if (ImGui.TableNextColumn())
             {
@@ -155,11 +155,11 @@ internal sealed class FishingPage(NavigationSession session)
             if (!row.IsInUse) continue;
             var spots = row.TerritoryIntendedUse.RowId == 60 ? FishingAreas.ReadTerritorySpots(row) : FishingAreas.ReadSpots(row, byTerritory[row.RowId]);
             if (spots.Length == 0) continue;
-            var name = row.PlaceName.ValueNullable?.Name.ExtractText() ?? $"Territory {row.RowId}";
+            var name = row.PlaceName.ValueNullable?.Name.ExtractText() ?? L.F($"Territory {row.RowId}");
             var zone = row.PlaceNameZone.ValueNullable?.Name.ExtractText();
             if (string.IsNullOrWhiteSpace(zone)) zone = row.PlaceNameRegion.ValueNullable?.Name.ExtractText();
             var expansion = TravelTerritories.CatalogExpansion(row, territories);
-            areas.Add(new(row.RowId, expansion.RowId, expansion.ValueNullable?.Name.ExtractText() ?? "Other",
+            areas.Add(new(row.RowId, expansion.RowId, expansion.ValueNullable?.Name.ExtractText() ?? L.T("Other"),
                 string.IsNullOrWhiteSpace(zone) ? name : zone, name, row.Map.RowId,
                 spots.OrderBy(spot => spot.Name, StringComparer.OrdinalIgnoreCase).ToArray()));
         }

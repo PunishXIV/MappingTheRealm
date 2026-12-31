@@ -36,34 +36,34 @@ internal sealed class MappingAddressBookUI(MappingPluginConfiguration configurat
 
     internal void Draw(Action<int> shortcut)
     {
-        ImGui.TextDisabled("Save an address");
+        ImGui.TextDisabled(Navigation.L.T("Save an address"));
         ImGui.SetNextItemWidth(MathF.Min(ImGui.GetContentRegionAvail().X, Dalamud.Interface.Utility.ImGuiHelpers.GlobalScale * 280));
-        ImGui.InputTextWithHint("##addressName", "Address name", ref name, 80);
-        if (Button("Save current position",
+        ImGui.InputTextWithHint("##addressName", Navigation.L.T("Address name"), ref name, 80);
+        if (Button(Navigation.L.T("Save current position"),
                 enabled: !string.IsNullOrWhiteSpace(name) && Svc.Objects.LocalPlayer is not null))
             SaveCurrentPosition();
 
-        if (Button("Export to clipboard", enabled: configuration.Addresses.Count > 0))
+        if (Button(Navigation.L.T("Export to clipboard"), enabled: configuration.Addresses.Count > 0))
         {
             ImGui.SetClipboardText(JsonSerializer.Serialize(configuration.Addresses.Values, AddressJson));
-            status = $"Copied {configuration.Addresses.Count} address(es).";
+            status = Navigation.L.F($"Copied {configuration.Addresses.Count} address(es).");
         }
         ImGui.SameLine();
-        if (Button("Import from clipboard"))
+        if (Button(Navigation.L.T("Import from clipboard")))
             ImportAddresses(ImGui.GetClipboardText());
         if (status is not null) ImGui.TextWrapped(status);
 
         if (configuration.Addresses.Count == 0) return;
-        ImGui.TextWrapped("Use /mtr address <number> to travel to a saved address.");
+        ImGui.TextWrapped(Navigation.L.T("Use /mtr address <number> to travel to a saved address."));
         int? remove = null;
         ImGui.TextWrapped(Navigation.L.T("Select an action, then press Ctrl, Shift or Alt with a letter or digit. Escape cancels."));
         if (ImGui.BeginTable("##addresses", 5, ImGuiTableFlags.BordersInnerH | ImGuiTableFlags.RowBg))
         {
             ImGui.TableSetupColumn("ID", ImGuiTableColumnFlags.WidthFixed, Dalamud.Interface.Utility.ImGuiHelpers.GlobalScale * (42));
-            ImGui.TableSetupColumn("Name");
-            ImGui.TableSetupColumn("Area");
+            ImGui.TableSetupColumn(Navigation.L.T("Name"));
+            ImGui.TableSetupColumn(Navigation.L.T("Area"));
             ImGui.TableSetupColumn(Navigation.L.T("Shortcuts"), ImGuiTableColumnFlags.WidthFixed, ImGui.CalcTextSize("Ctrl+Shift+Alt+W   " + Navigation.L.T("Clear")).X + 30);
-            ImGui.TableSetupColumn("Actions", ImGuiTableColumnFlags.WidthFixed, Dalamud.Interface.Utility.ImGuiHelpers.GlobalScale * (145));
+            ImGui.TableSetupColumn(Navigation.L.T("Actions"), ImGuiTableColumnFlags.WidthFixed, Dalamud.Interface.Utility.ImGuiHelpers.GlobalScale * (145));
             ImGui.TableHeadersRow();
             foreach (var (id, address) in configuration.Addresses)
             {
@@ -75,13 +75,13 @@ internal sealed class MappingAddressBookUI(MappingPluginConfiguration configurat
                 ImGui.TextUnformatted(address.Name);
                 ImGui.TableNextColumn();
                 var area = TravelTerritories.TerritoryName(address.TerritoryId);
-                ImGui.TextUnformatted(address.Ward is { } ward ? $"{area}, ward {ward}" : area);
+                ImGui.TextUnformatted(address.Ward is { } ward ? Navigation.L.F($"{area}, ward {ward}") : area);
                 ImGui.TableNextColumn();
                 shortcut(id);
                 ImGui.TableNextColumn();
-                if (Button("Go", enabled: !plugin.IsPathing)) plugin.TravelToAddress(id);
+                if (Button(Navigation.L.T("Go"), enabled: !plugin.IsPathing)) plugin.TravelToAddress(id);
                 ImGui.SameLine();
-                if (Button("Remove")) remove = id;
+                if (Button(Navigation.L.T("Remove"))) remove = id;
                 ImGui.PopID();
             }
             ImGui.EndTable();
@@ -101,7 +101,7 @@ internal sealed class MappingAddressBookUI(MappingPluginConfiguration configurat
         var ward = TravelTerritories.IsHousing(territory) ? GetHousingWard() : null;
         if (TravelTerritories.IsHousing(territory) && ward is not (>= 1 and <= 30))
         {
-            status = "The current housing ward is unavailable.";
+            status = Navigation.L.T("The current housing ward is unavailable.");
             return;
         }
         var id = configuration.NextAddressId++;
@@ -121,7 +121,7 @@ internal sealed class MappingAddressBookUI(MappingPluginConfiguration configurat
     {
         if (string.IsNullOrWhiteSpace(json))
         {
-            status = "Copy an MTR address export before importing.";
+            status = Navigation.L.T("Copy an MTR address export before importing.");
             return;
         }
 
@@ -139,20 +139,20 @@ internal sealed class MappingAddressBookUI(MappingPluginConfiguration configurat
         }
         catch (Exception exception) when (exception is JsonException or InvalidOperationException or KeyNotFoundException or FormatException)
         {
-            status = "The clipboard does not contain a valid MTR address export.";
+            status = Navigation.L.T("The clipboard does not contain a valid MTR address export.");
             return;
         }
 
         if (imported.Count == 0)
         {
-            status = "No new addresses to import.";
+            status = Navigation.L.T("No new addresses to import.");
             return;
         }
 
         var nextId = Math.Max(configuration.NextAddressId, addresses.Count == 0 ? 1L : (long)addresses.Keys.Max() + 1);
         if (nextId + imported.Count > int.MaxValue)
         {
-            status = "No address IDs are available for this import.";
+            status = Navigation.L.T("No address IDs are available for this import.");
             return;
         }
 
@@ -160,7 +160,7 @@ internal sealed class MappingAddressBookUI(MappingPluginConfiguration configurat
             addresses.Add((int)nextId++, address);
         configuration.NextAddressId = (int)nextId;
         save();
-        status = $"Imported {imported.Count} address(es).";
+        status = Navigation.L.F($"Imported {imported.Count} address(es).");
     }
 
     private static (string Name, uint TerritoryId, Vector3 Position, int? Ward) AddressKey(MappingAddress address) =>

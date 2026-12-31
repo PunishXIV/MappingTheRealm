@@ -91,21 +91,21 @@ internal unsafe sealed class LayoutComparison(InspectorTree tree, WorldOverlay d
             }
 
             ImGui.SetNextItemWidth(220);
-            ImGui.InputText("Search type, ID or layer", ref search, 255);
-            UiWidgets.SwitchLabel("Differences only", ref differences);
+            ImGui.InputText(L.T("Search type, ID or layer"), ref search, 255);
+            UiWidgets.SwitchLabel(L.T("Differences only"), ref differences);
             ImGui.SameLine();
-            UiWidgets.SwitchLabel("With collider", ref collidersOnly);
+            UiWidgets.SwitchLabel(L.T("With collider"), ref collidersOnly);
             ImGui.SameLine();
-            if (ImGui.SmallButton("Reset filters")) { search = ""; differences = collidersOnly = false; }
-            ImGui.TextDisabled("Group by");
+            if (ImGui.SmallButton(L.T("Reset filters"))) { search = ""; differences = collidersOnly = false; }
+            ImGui.TextDisabled(L.T("Group by"));
             ImGui.SameLine();
-            UiWidgets.SwitchLabel("Layer group", ref grouping[0]);
+            UiWidgets.SwitchLabel(L.T("Layer group"), ref grouping[0]);
             ImGui.SameLine();
-            UiWidgets.SwitchLabel("Layer", ref grouping[1]);
+            UiWidgets.SwitchLabel(L.T("Layer"), ref grouping[1]);
             ImGui.SameLine();
-            UiWidgets.SwitchLabel("Type", ref grouping[2]);
+            UiWidgets.SwitchLabel(L.T("Type"), ref grouping[2]);
             ImGui.SameLine();
-            UiWidgets.SwitchLabel("Material", ref grouping[3]);
+            UiWidgets.SwitchLabel(L.T("Material"), ref grouping[3]);
             int unexpected = 0;
             foreach (var item in rows.Values)
             {
@@ -115,7 +115,7 @@ internal unsafe sealed class LayoutComparison(InspectorTree tree, WorldOverlay d
                 if (search.Length > 0 && !Label(item).Contains(search, StringComparison.OrdinalIgnoreCase)) continue;
                 visible.Add(item);
             }
-            ImGui.TextDisabled($"{visible.Count:N0} of {rows.Count:N0} objects    {unexpected:N0} differences");
+            ImGui.TextDisabled(L.F($"{visible.Count:N0} of {rows.Count:N0} objects    {unexpected:N0} differences"));
             Render(visible, 0, owner);
         }
         finally

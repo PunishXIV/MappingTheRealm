@@ -2,6 +2,7 @@ using MappingTheRealm.Geometry;
 using MappingTheRealm.Ground;
 using MappingTheRealm.Scene;
 using MappingTheRealm.Transfers;
+using System.Collections.Concurrent;
 using System.IO;
 using System.Linq;
 using System.Diagnostics;
@@ -153,36 +154,12 @@ public sealed partial class GroundMeshManager
         }
     }
 
-    private static void GuardMovedParts(Session s, TileFingerprint cached, TileFingerprint live, List<(ulong Key, Matrix4x4 Cached)> moved)
-    {
-        moved.Clear();
-        TileReuse.MovedAnimated(cached, live, moved);
-        if (moved.Count == 0)
-            return;
-        var inputs = s.State.Inputs;
-        for (var m = 0; m < moved.Count; m++)
-        {
-            lock (s.Gate)
-                if (!s.GuardedKeys.Add(moved[m].Key))
-                    continue;
-            for (var i = 0; i < inputs.Count; i++)
-            {
-                var input = inputs[i];
-                if (input.Instance.Key != moved[m].Key)
-                    continue;
-                var box = input.Instance.Bounds.Union(GroundTiles.PosedBounds(input, moved[m].Cached)).Expand(1f);
-                lock (s.Gate)
-                    s.ReuseGuards.Add((new Vector2(box.Min.X, box.Min.Z), new Vector2(box.Max.X, box.Max.Z)));
-            }
-        }
-    }
-
     internal void PrioritizeGate(ulong id)
     {
         if (session is { } s) Volatile.Write(ref s.RequestedGate, id);
     }
 
-    private static void PrepareNearbyGates(Session s, Vector3 position)
+    private void PrepareNearbyGates(Session s, Vector3 position)
     {
         var priority = Volatile.Read(ref s.RequestedGate);
         var changed = !ReferenceEquals(s.PreparedVersion, s.CollisionId) || priority != s.PreparedGate;
@@ -202,14 +179,10 @@ public sealed partial class GroundMeshManager
         {
             try
             {
-                Dictionary<(int X, int Z), NavTile?> existing;
-                IReadOnlyList<SoupInput> inputs;
-                lock (s.Gate)
-                {
-                    if (s.Ended || !ReferenceEquals(version, s.CollisionId)) return;
-                    existing = new(s.Meshes);
-                    inputs = s.LiveInputs ?? s.State.Inputs;
-                }
+                var (zone, current) = LiveState(s);
+                if (s.Ended || !ReferenceEquals(version, current)) return;
+                var store = JumpStore(s);
+                using var layer = store?.OpenLayer();
                 foreach (var gate in s.State.Gates.OrderBy(g => g.Instance.Key == priority ? -1 :
                     Vector3.DistanceSquared(position, g.Instance.Bounds.Center)).Take(3))
                 {
@@ -218,9 +191,19 @@ public sealed partial class GroundMeshManager
                     if (gate.Instance.Key != priority && Vector3.Distance(position, box.Center) > 2 * GroundTiles.TileSize) break;
                     var tiles = GroundTiles.TouchedTiles([(new(box.Min.X, box.Min.Z), new(box.Max.X, box.Max.Z))],
                         s.X0, s.Z0, s.X1, s.Z1);
-                    if (tiles.Count != 0)
-                        GroundTiles.PrepareGate(inputs, gate, tiles, existing, s.WithJumps, s.LiveCache!, cancel,
-                            Math.Min(s.Workers, 4));
+                    if (tiles.Count == 0) continue;
+                    var switched = GroundTiles.SwitchGate(zone.Inputs, gate);
+                    SavedTile? Saved(IReadOnlyList<SoupInput> inputs, (int X, int Z) tile) =>
+                        store?.Mesh(layer, tile, GroundTiles.Fingerprint(inputs, tile.X, tile.Z));
+                    if (tiles.TrueForAll(tile => Saved(switched, tile) != null)) continue;
+                    var prepared = GroundTiles.PrepareGate(zone.Inputs, gate, tiles, zone.Meshes, s.LiveCache!, cancel, Math.Min(s.Workers, 4), Saved);
+                    if (s.WithJumps) continue;
+                    lock (s.Gate)
+                        if (!s.QueuedGates.Add((gate.Instance.Key, version))) continue;
+                    var next = new ZoneState(switched, new(zone.Meshes), new(zone.Entries));
+                    foreach (var (tile, mesh) in prepared) next.Meshes[tile] = mesh;
+                    GroundTiles.UpdateEntries(next, tiles, false);
+                    Finish(s, new(next, [.. tiles]));
                 }
             }
             catch (OperationCanceledException) when (cancel.IsCancellationRequested) { }
@@ -269,7 +252,16 @@ public sealed partial class GroundMeshManager
             if (!early) RememberJumps(s, s.LiveInputs ?? s.State.Inputs, touched.Except(jumps).ToList(), existing, pending, cancel);
             var extractor = new SceneExtractor(definition, s.State.LayoutPoses);
             inputs = SceneSoup.From(extractor, new Aabb(new Vector3(-1e9f), new Vector3(1e9f)), s.State.MovingGroups ?? [], out _);
-            var changed = GroundTiles.PrepareWalking(inputs, touched, existing, areas, s.LiveCache, s.Workers, out var reusedMeshes, cancel);
+            var store = s.Store;
+            using var layer = store?.OpenLayer();
+            var unsaved = new ConcurrentBag<(int X, int Z)>();
+            var changed = GroundTiles.PrepareWalking(inputs, touched, existing, areas, s.LiveCache, s.Workers, out var reusedMeshes, cancel, tile =>
+            {
+                var fingerprint = GroundTiles.Fingerprint(inputs, tile.X, tile.Z);
+                if (store?.Mesh(layer, tile, fingerprint) is { } saved) return saved;
+                unsaved.Add(tile);
+                return null;
+            });
             var updated = 0;
             if (!PublishLive(s, latest =>
                 {
@@ -286,12 +278,14 @@ public sealed partial class GroundMeshManager
                     s.ColliderBaseline = liveColliders;
                     s.LiveRebuilds++;
                     s.LiveRebuiltTiles += touched.Count;
+                    s.StaleTiles.UnionWith(touched);
+                    s.UnsavedMeshes.UnionWith(unsaved);
                     if (s.WithJumps) s.PendingJumps.UnionWith(jumps);
                 }))
                 return false;
             NavigationRecording.Active?.Record("Ground tile update", $"{reusedMeshes}/{touched.Count} meshes reused, {watch.ElapsedMilliseconds} ms");
-            Svc.Log.Information("Ground live rebuild for territory {Territory}: {Touched} tiles checked, {Changed} tiles updated, {Reused} meshes reused, {Seconds} s",
-                s.Territory, touched.Count, updated, reusedMeshes, Fmt(watch.Elapsed.TotalSeconds, "F2"));
+            Svc.Log.Information("Ground live rebuild for territory {Territory}: {Touched} tiles checked, {Changed} tiles updated, {Reused} meshes reused, {Built} built, {Seconds} s",
+                s.Territory, touched.Count, updated, reusedMeshes, unsaved.Count, Fmt(watch.Elapsed.TotalSeconds, "F2"));
             return true;
         }
         catch (OperationCanceledException)
@@ -316,7 +310,14 @@ public sealed partial class GroundMeshManager
 
     private void StartJumps(Session s)
     {
-        if (s.Ended || !s.CacheFinished || s.PendingJumps.Count == 0) return;
+        if (s.Ended || !s.CacheFinished) return;
+        if (s.UnsavedMeshes.Count > 0)
+        {
+            HashSet<(int X, int Z)> built = [.. s.UnsavedMeshes.Except(s.PendingJumps)];
+            s.UnsavedMeshes.Clear();
+            if (built.Count > 0) _ = Task.Run(() => Finish(s, new(LiveState(s).Zone, built)));
+        }
+        if (s.PendingJumps.Count == 0) return;
         var live = s.LiveInputs ?? s.State.Inputs;
         var stop = s.JumpCancel = CancellationTokenSource.CreateLinkedTokenSource(s.Cts.Token);
         s.JumpWork = Task.Run(() => FinishJumps(s, live, stop));
@@ -364,22 +365,30 @@ public sealed partial class GroundMeshManager
         try
         {
             (int X, int Z)[] tiles;
-            Dictionary<(int X, int Z), NavTile?> existing;
-            lock (s.Gate)
+            lock (s.Gate) tiles = [.. s.PendingJumps];
+            var (zone, _) = LiveState(s);
+            List<((int X, int Z) Tile, NavTile Mesh)>? changed = null;
+            if (JumpStore(s) is { } store)
             {
-                tiles = [.. s.PendingJumps];
-                existing = new(s.Meshes);
+                using var layer = store.OpenLayer();
+                changed = store.Finished(layer, zone, tiles);
+                if (changed == null && !Covered(s, zone, store, layer))
+                {
+                    cancel.ThrowIfCancellationRequested();
+                    Finish(s, new(zone));
+                    return;
+                }
             }
-            var changed = GroundTiles.RebuildTouched(inputs, tiles, existing, true, s.LiveCache, s.JumpWorkers, out _, out var reused, cancel);
+            var finished = changed != null;
+            var reused = changed?.Count ?? 0;
+            changed ??= FinishedTiles.WithoutScenery(zone, s.Seeds, s.State.SupportsFlight,
+                GroundTiles.RebuildTouched(inputs, tiles, zone.Meshes, true, s.LiveCache, s.JumpWorkers, out _, out reused, cancel), s.JumpWorkers, cancel);
             if (!PublishLive(s, _ => changed, true, cancel, s.PendingJumps.Clear)) return;
             NavigationRecording.Active?.Record("Ground jump update", $"{tiles.Length} tiles, {reused} transfer sets reused, {watch.ElapsedMilliseconds} ms");
-            Svc.Log.Information("Ground live jumps for territory {Territory}: {Tiles} tiles, {Reused} transfer sets reused, {Seconds} s",
-                s.Territory, tiles.Length, reused, Fmt(watch.Elapsed.TotalSeconds, "F2"));
-            if (current is { } snapshot)
-            {
-                var totals = TransferTotals.Count(snapshot.World);
-                lock (s.Gate) s.Totals = totals;
-            }
+            Svc.Log.Information("Ground live jumps for territory {Territory}: {Tiles} tiles, {Reused} transfer sets reused{Finished}, {Seconds} s",
+                s.Territory, tiles.Length, reused, finished ? ", all finished before" : "", Fmt(watch.Elapsed.TotalSeconds, "F2"));
+            Finish(s, new(zone));
+            CountJumps(s);
         }
         catch (OperationCanceledException) { }
         catch (Exception ex)
@@ -396,14 +405,24 @@ public sealed partial class GroundMeshManager
     }
 
     private bool PublishLive(Session s, Func<IReadOnlyDictionary<(int X, int Z), NavTile?>, List<((int X, int Z) Tile, NavTile Mesh)>> change,
-        bool store, CancellationToken cancel, Action apply)
+        bool store, CancellationToken cancel, Action apply, ZoneState? only = null)
     {
         cancel.ThrowIfCancellationRequested();
         lock (s.Links)
         {
             Dictionary<(int X, int Z), NavTile?> latest;
-            lock (s.Gate) latest = new(s.Meshes);
+            lock (s.Gate)
+            {
+                if (only != null && (s.StaleTiles.Count > 0 || !ReferenceEquals(only.Inputs, s.LiveInputs ?? s.State.Inputs)))
+                    return false;
+                latest = new(s.Meshes);
+            }
             var changed = change(latest);
+            if (only != null && changed.Count == 0)
+            {
+                lock (s.Gate) apply();
+                return true;
+            }
             s.Links.Add(changed);
             var snapshot = LinkedSnapshot(s, s.Publication.Done, s.Cts.Token);
             lock (s.Gate)
@@ -423,14 +442,6 @@ public sealed partial class GroundMeshManager
             }
         }
         return true;
-    }
-
-    internal (Vector2 Min, Vector2 Max)[] ReuseGuards(string navmeshKey)
-    {
-        if (session is not { } s)
-            return [];
-        lock (s.Gate)
-            return ReferenceEquals(session, s) && s.NavmeshKey == navmeshKey && s.ReuseGuards.Count > 0 ? [.. s.ReuseGuards] : [];
     }
 
     private static (TileTransfers Normal, GapFillState State) GenerateTransfers(Session s, (int X, int Z) tile, NavTile mesh, List<NavTile> around, CancellationToken cancel)

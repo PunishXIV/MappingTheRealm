@@ -21,6 +21,7 @@ internal static class FlightCache
     internal static void Repack(string path, int expected, CancellationToken token)
     {
         using var guard = new MeshFileLock(path, token);
+        var parts = TerritoryNavigation.ReadColliderBaseline(new(path));
         var temp = path + $".{System.Guid.NewGuid():N}.repack.tmp";
         try
         {
@@ -36,6 +37,7 @@ internal static class FlightCache
             }
             token.ThrowIfCancellationRequested();
             File.Replace(temp, path, null);
+            TerritoryNavigation.WriteColliderBaseline(new(path), parts);
         }
         finally
         {

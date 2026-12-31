@@ -85,8 +85,7 @@ public static class TileReuse
         var settled = live;
         if (layout is { } placement && WithinPose(live, placement, 0.5f, 0.05f)) settled = placement;
         return new(instance.Key, instance.Kind, instance.Path, instance.Source, instance.Material, instance.MaterialMask,
-            instanceSet, instanceClear, overrides, meshHash, settled,
-            layout is { } filePose && !WithinPose(live, filePose, 1e-3f, 1e-4f));
+            instanceSet, instanceClear, overrides, meshHash, settled, instance.Moving);
     }
 
     internal static bool WithinPose(Matrix4x4 live, Matrix4x4 placement, float translationTolerance, float linearTolerance)
@@ -140,6 +139,11 @@ public static class TileReuse
 
     private const ulong ConditionalBit = 0x400;
 
+    internal static bool MatchesGround(TileFingerprint a, TileFingerprint b) => Matches(WithoutLimits(a), WithoutLimits(b));
+
+    private static TileFingerprint WithoutLimits(TileFingerprint print) =>
+        print.Items is null ? print : new(Array.FindAll(print.Items, item => !GroundLimits.IsRange(item.Source)));
+
     public static bool Matches(TileFingerprint a, TileFingerprint b)
     {
         if (a.Items is null || b.Items is null || a.Items.Length != b.Items.Length) return false;
@@ -152,7 +156,7 @@ public static class TileReuse
                 x.InstanceSet != y.InstanceSet || x.InstanceClear != y.InstanceClear || x.TriangleSetHash != y.TriangleSetHash ||
                 x.MeshHash != y.MeshHash)
                 return false;
-            if (x.Animated || y.Animated)
+            if (y.Animated)
                 continue;
             if (WithinPose(x.Transform, y.Transform, 1e-3f, 1e-4f)) continue;
             if (!WithinPose(x.Transform, y.Transform, 1e-3f, 5e-4f) ||
@@ -163,6 +167,7 @@ public static class TileReuse
     }
 
     internal static bool IsCosmicProgressGroup(ulong id) => id >> 48 == 0xFFEB;
+    internal static bool IsTemporary(ulong id) => id >= 0xFE00_0000_0000_0000UL && !IsCosmicProgressGroup(id);
 
     private static bool HousingPart(FingerprintItem item, FingerprintItem[] items)
     {
@@ -177,18 +182,6 @@ public static class TileReuse
             if (other.Key >> 32 == group && other.Source == InstanceSource.BgPart && Exterior(other.Path))
                 return true;
         return false;
-    }
-
-    public static void MovedAnimated(TileFingerprint cached, TileFingerprint live, List<(ulong Key, Matrix4x4 Cached)> moved)
-    {
-        if (cached.Items is null || live.Items is null || cached.Items.Length != live.Items.Length) return;
-        for (var i = 0; i < cached.Items.Length; i++)
-        {
-            var x = cached.Items[i];
-            var y = live.Items[i];
-            if ((x.Animated || y.Animated) && !WithinPose(y.Transform, x.Transform, 1e-3f, 1e-4f))
-                moved.Add((y.Key, x.Transform));
-        }
     }
 
     public static string Difference(FingerprintItem a, FingerprintItem b)

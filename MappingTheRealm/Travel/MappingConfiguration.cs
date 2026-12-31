@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using MappingTheRealm.Ipc;
 
@@ -28,8 +29,13 @@ internal sealed record MappingConfiguration
     public HashSet<uint> ExcludedAetheryteIds { get; init; } = [];
     public bool PreferCheapest { get; init; }
     public bool PreferFastest { get; init; }
+    [System.Text.Json.Serialization.JsonInclude]
     internal bool RequireGroundTravel { get; init; }
+    [System.Text.Json.Serialization.JsonInclude]
     internal bool RequireUnmountedTravel { get; init; }
+    internal bool JumpsRequested { get; init; }
+
+    internal bool PlansJumps => UseJumps && (JumpsRequested || Navigation.NavigationPreferences.Current.Ground.AllowJumps);
 
     internal bool NeedsTeleportRefresh(WorldTravel.Runtime.RuntimeQueryContext state, WorldTravel.Models.Aetheryte[] crystals)
     {
@@ -43,6 +49,9 @@ internal sealed record MappingConfiguration
 
     internal bool ShouldMountForDive(float distance, bool dismountBeforeMove) =>
         UseMount && !RequireUnmountedTravel && !dismountBeforeMove && distance >= MinMountDistance;
+
+    internal MappingConfiguration ForRequest(MovementOptions? options, bool fromPlugin) =>
+        WithMovementOptions(options) with { JumpsRequested = fromPlugin && options?.UseJumps == true };
 
     internal MappingConfiguration WithMovementOptions(MovementOptions? options)
     {
@@ -70,6 +79,7 @@ internal sealed record MappingConfiguration
             UseChocoboPorter = options.UseChocoboPorter ?? UseChocoboPorter,
             UseConnectionCheck = options.UseConnectionCheck ?? UseConnectionCheck,
             MinimumGilReserve = options.MinimumGilReserve ?? MinimumGilReserve,
+            MinimumTeleportDistance = Math.Max(0, options.MinimumTeleportDistance ?? MinimumTeleportDistance),
             ExcludedAetheryteIds = options.ExcludedAetheryteIds is { } excluded
                 ? new HashSet<uint>(excluded)
                 : ExcludedAetheryteIds,

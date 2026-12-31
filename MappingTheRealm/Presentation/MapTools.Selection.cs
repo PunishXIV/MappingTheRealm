@@ -38,7 +38,7 @@ internal sealed partial class MapTools
         CancelSelection();
         if (action is MapAction.Travel or MapAction.Preview && Busy)
         {
-            Svc.Chat.Print("[MTR] Navigation is busy. Stop the current route or wait for the preview.");
+            Svc.Chat.Print(L.T("[MTR] Navigation is busy. Stop the current route or wait for the preview."));
             return;
         }
 
@@ -100,8 +100,8 @@ internal sealed partial class MapTools
             if (session.Territory.FindMapDestinationFloor(target.Point) is not { } nearby)
             {
                 var message = session.Ground.WalkSnapshot(session.Territory.CurrentKey) is null
-                    ? "The ground mesh for this map is unavailable."
-                    : "No walkable floor near the clicked point.";
+                    ? L.T("The ground mesh for this map is unavailable.")
+                    : L.T("No walkable floor near the clicked point.");
                 Svc.Chat.Print($"[MTR] {message}");
                 CancelSelection();
                 return;
@@ -117,7 +117,7 @@ internal sealed partial class MapTools
         }
         else if (target.Action == MapAction.Save && choices.Length == 0)
         {
-            Svc.Chat.Print("[MTR] Saving an address needs a ground height. Open this zone and build its ground mesh first.");
+            Svc.Chat.Print(L.T("[MTR] Saving an address needs a ground height. Open this zone and build its ground mesh first."));
             CancelSelection();
         }
         else if (choices.Length > 1 || target.Ward is < 1 or > 30)
@@ -138,7 +138,7 @@ internal sealed partial class MapTools
         CancelSelection();
         if (target.Action is MapAction.Travel or MapAction.Preview && Busy)
         {
-            Svc.Chat.Print("[MTR] Navigation is busy. Stop the current route or wait for the preview.");
+            Svc.Chat.Print(L.T("[MTR] Navigation is busy. Stop the current route or wait for the preview."));
             return;
         }
         switch (target.Action)
@@ -152,7 +152,7 @@ internal sealed partial class MapTools
                 break;
             case MapAction.Save:
                 SaveAddress(AddressName(target), target.Territory, location, housingWard);
-                Svc.Chat.Print("[MTR] Saved to address book.");
+                Svc.Chat.Print(L.T("[MTR] Saved to address book."));
                 break;
         }
     }

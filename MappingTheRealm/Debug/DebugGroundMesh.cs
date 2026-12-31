@@ -55,10 +55,10 @@ internal sealed partial class DebugGroundMesh(WorldOverlay drawer, TerritoryNavi
         if (ground != null)
         {
             var progress = ground.Progress;
-            ImGui.TextWrapped(ground.Status);
-            ImGui.TextDisabled($"{progress.Meshed:N0} / {progress.Total:N0} tiles    {progress.Polygons:N0} polygons");
+            ImGui.TextWrapped(L.Message(ground.Status));
+            ImGui.TextDisabled(L.F($"{progress.Meshed:N0} / {progress.Total:N0} tiles    {progress.Polygons:N0} polygons"));
         }
-        else ImGui.TextDisabled("No ground data available.");
+        else ImGui.TextDisabled(L.T("No ground data available."));
         var world = snapshot?.World;
         if (snapshot != null)
             Inspect(snapshot);
@@ -76,56 +76,56 @@ internal sealed partial class DebugGroundMesh(WorldOverlay drawer, TerritoryNavi
                 var poly = PolyRef.Poly(located);
                 var height = snapshot.Locator.HeightAt(located, position.X, position.Z);
                 var raster = tile.DetailRasters.Length > poly && tile.DetailRasters[poly].Offset >= 0;
-                ImGui.TextWrapped($"Player    Tile {tile.Id}    Polygon {poly}    Height {height:F2} m    Offset {position.Y - height:+0.00;-0.00;0.00} m    Detail raster");
+                ImGui.TextWrapped(L.F($"Player    Tile {tile.Id}    Polygon {poly}    Height {height:F2} m    Offset {position.Y - height:+0.00;-0.00;0.00} m    Detail raster"));
                 ImGui.SameLine();
                 DestinationTable.StatusIcon(raster, inline: true);
             }
             else
             {
-                ImGui.TextUnformatted("Locate (2 m): none");
+                ImGui.TextUnformatted(L.T("Locate (2 m): none"));
                 if (snapshot.Locator.Nearest(position, new Vector2(5), 5, out var nearest, out var point) &&
                     Vector3.DistanceSquared(position, point) <= 25)
-                    ImGui.TextUnformatted($"Locate here: none; nearest within 5 m: tile {world!.Tiles[PolyRef.Tile(nearest)].Id}, polygon {PolyRef.Poly(nearest)}, height {point.Y:F2}");
+                    ImGui.TextUnformatted(L.F($"Locate here: none; nearest within 5 m: tile {world!.Tiles[PolyRef.Tile(nearest)].Id}, polygon {PolyRef.Poly(nearest)}, height {point.Y:F2}"));
                 else
-                    ImGui.TextUnformatted("Locate here: none; no polygon within 5 m");
+                    ImGui.TextUnformatted(L.T("Locate here: none; no polygon within 5 m"));
             }
         }
         else
-            ImGui.TextUnformatted("Locate here: no player or ground snapshot");
+            ImGui.TextUnformatted(L.T("Locate here: no player or ground snapshot"));
 
         ImGui.Separator();
-        UiWidgets.SwitchLabel("Tile boundaries", ref boundaries);
-        UiWidgets.SwitchLabel("Polygon outlines", ref outlines);
-        UiWidgets.SwitchLabel("Polygon fill", ref fill);
-        UiWidgets.SwitchLabel("Transfers", ref transfers);
+        UiWidgets.SwitchLabel(L.T("Tile boundaries"), ref boundaries);
+        UiWidgets.SwitchLabel(L.T("Polygon outlines"), ref outlines);
+        UiWidgets.SwitchLabel(L.T("Polygon fill"), ref fill);
+        UiWidgets.SwitchLabel(L.T("Transfers"), ref transfers);
         var preferences = NavigationPreferences.Current;
-        if (UiWidgets.SwitchLabel("Fishing stands", ref preferences.Display.ShowFishingInWorld))
+        if (UiWidgets.SwitchLabel(L.T("Fishing stands"), ref preferences.Display.ShowFishingInWorld))
             preferences.NotifyModified();
         if (preferences.Display.ShowFishingInWorld)
         {
             var stands = ground?.GetFishingPreview();
             if (stands is { IsCompletedSuccessfully: true })
-                ImGui.TextDisabled($"{stands.Result.Length:N0} cast-checked positions. Pink: unconfirmed spot. Lines show facing.");
+                ImGui.TextDisabled(L.F($"{stands.Result.Length:N0} cast-checked positions. Pink: unconfirmed spot. Lines show facing."));
             else if (stands?.Exception is { } error)
-                ImGui.TextWrapped(error.GetBaseException().Message);
+                ImGui.TextWrapped(L.Message(error.GetBaseException().Message));
             else
                 ImGui.TextDisabled(stands == null
-                    ? ground?.HasArchive == true ? "No fishing preview for this zone." : "Waiting for the ground cache..."
-                    : "Preparing fishing stands...");
+                    ? ground?.HasArchive == true ? L.T("No fishing preview for this zone.") : L.T("Waiting for the ground cache...")
+                    : L.T("Preparing fishing stands..."));
         }
-        UiWidgets.SwitchLabel("Collider guard areas", ref guards);
-        UiWidgets.SwitchLabel("Show furniture AABBs", ref furnitureBounds);
+        UiWidgets.SwitchLabel(L.T("Collider guard areas"), ref guards);
+        UiWidgets.SwitchLabel(L.T("Show furniture AABBs"), ref furnitureBounds);
         if (furnitureBounds)
-            ImGui.TextDisabled(ground?.Furniture is null ? "No housing collision data loaded." :
-                "Orange shows placed items. Cyan shows plot exteriors. Boxes show bounds only.");
-        UiWidgets.SwitchLabel("Following route", ref followingRoute);
-        UiWidgets.SwitchLabel("Last ground jump preview route", ref preview);
-        UiWidgets.SwitchLabel("Located polygon detail heights", ref detail);
-        UiWidgets.SwitchLabel("Keep drawing when closed", ref keepDrawing);
-        ImGui.SliderFloat("Radius (m)", ref radius, 5, 150, "%.0f");
-        if (outlines) ImGui.TextWrapped("Edges    White internal, green seam, red wall, orange ledge, yellow step, blue water");
-        if (transfers) ImGui.TextWrapped("Transfers    Orange drop, magenta jump, cyan walking, yellow standing, red sprint");
-        ImGui.TextUnformatted($"Last world draw: {frameMs:F2} ms; {edgesDrawn} lines/edges{(capped ? " (20,000 overlay cap hit)" : "")}");
+            ImGui.TextDisabled(ground?.Furniture is null ? L.T("No housing collision data loaded.") :
+                L.T("Orange shows placed items. Cyan shows plot exteriors. Boxes show bounds only."));
+        UiWidgets.SwitchLabel(L.T("Following route"), ref followingRoute);
+        UiWidgets.SwitchLabel(L.T("Last ground jump preview route"), ref preview);
+        UiWidgets.SwitchLabel(L.T("Located polygon detail heights"), ref detail);
+        UiWidgets.SwitchLabel(L.T("Keep drawing when closed"), ref keepDrawing);
+        ImGui.SliderFloat(L.T("Radius (m)"), ref radius, 5, 150, "%.0f");
+        if (outlines) ImGui.TextWrapped(L.T("Edges    White internal, green seam, red wall, orange ledge, yellow step, blue water"));
+        if (transfers) ImGui.TextWrapped(L.T("Transfers    Orange drop, magenta jump, cyan walking, yellow standing, red sprint"));
+        ImGui.TextUnformatted(L.F($"Last world draw: {frameMs:F2} ms; {edgesDrawn} lines/edges") + (capped ? L.T(" (20,000 overlay cap hit)") : ""));
     }
 
     internal void ReleaseInactive()
@@ -298,7 +298,7 @@ internal sealed partial class DebugGroundMesh(WorldOverlay drawer, TerritoryNavi
         frameMs = watch.Elapsed.TotalMilliseconds;
     }
 
-    private int DrawFishingStands()
+    internal int DrawFishingStands()
     {
         if (!NavigationPreferences.Current.Display.ShowFishingInWorld || Svc.Objects.LocalPlayer is not { } player ||
             manager.Ground?.GetFishingPreview(Svc.ClientState.TerritoryType) is not { IsCompletedSuccessfully: true } stands)

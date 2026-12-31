@@ -21,13 +21,13 @@ internal sealed class FailurePanel(NavigationSession session, Action currents, A
         if (session.Travel.LatestReport is not {} report || report==dismissed ||
             report.Read() is not { Active:false,Status:"Route failed" } snapshot) return;
         using var id=ImRaii.PushId("failure");
-        ImGui.TextColored(new Vector4(1,0.65f,0.36f,1),"Travel stopped");
+        ImGui.TextColored(new Vector4(1,0.65f,0.36f,1),L.T("Travel stopped"));
         ImGui.SameLine();
-        if (ImGui.SmallButton("Dismiss")) { dismissed=report; return; }
+        if (ImGui.SmallButton(L.T("Dismiss"))) { dismissed=report; return; }
         ImGui.SameLine();
         export.Draw();
-        var reason=snapshot.Entries.LastOrDefault()?.Detail ?? "No route found.";
-        ImGui.TextWrapped(reason);
+        var reason=snapshot.Entries.LastOrDefault()?.Detail ?? L.T("No route found.");
+        ImGui.TextWrapped(L.Message(reason));
         if (report.Goal is {} goal)
         {
             var (territory,point)=goal;
@@ -43,29 +43,29 @@ internal sealed class FailurePanel(NavigationSession session, Action currents, A
                     diagnosis=Task.Run(()=>Diagnose(mesh,origin,point,areas),mesh.Lifetime);
                 }
             }
-            if (diagnosis is {IsCompletedSuccessfully:true} && diagnosis.Result.Length>0) ImGui.TextWrapped(diagnosis.Result);
+            if (diagnosis is {IsCompletedSuccessfully:true} && diagnosis.Result.Length>0) ImGui.TextWrapped(L.T(diagnosis.Result));
             if (session.Travel.Transport is {IsCompletedSuccessfully:true} stops)
             {
                 var flight=stops.Result.FirstOrDefault(r=>r.Territory==territory && r.Kind=="Flight");
                 if (flight?.Unlocked()==false)
                 {
-                    ImGui.TextWrapped("Flight is locked in the destination zone.");
-                    if (flight.Quests.Length==0 && ImGui.SmallButton("View aether currents")) currents();
+                    ImGui.TextWrapped(L.T("Flight is locked in the destination zone."));
+                    if (flight.Quests.Length==0 && ImGui.SmallButton(L.T("View aether currents"))) currents();
                 }
                 if (stops.Result.Any(r=>r.Territory==territory && r.Kind=="Aetheryte" && r.Unlocked()==false))
-                    ImGui.TextDisabled("This zone has unattuned aetherytes.");
+                    ImGui.TextDisabled(L.T("This zone has unattuned aetherytes."));
             }
             var map=Svc.Data.GetExcelSheet<TerritoryType>().GetRowOrDefault(territory)?.Map.RowId ?? 0;
             if (map!=0)
             {
-                if (ImGui.SmallButton("Show on map")) DestinationTable.ShowOnMap(territory,map,new(point.X,point.Z));
+                if (ImGui.SmallButton(L.T("Show on map"))) DestinationTable.ShowOnMap(territory,map,new(point.X,point.Z));
                 ImGui.SameLine();
             }
             using (ImRaii.Disabled(session.Travel.IsPathing || partial is {IsCompleted:false} || TravelTerritories.IsHousing(territory)))
-                if (ImGui.SmallButton("Travel as close as possible")) partial=session.Travel.ApproachPartialAsync(territory,point);
+                if (ImGui.SmallButton(L.T("Travel as close as possible"))) partial=session.Travel.ApproachPartialAsync(territory,point);
             ImGui.SameLine();
         }
-        if (ImGui.SmallButton("View unlocks")) unlocks();
+        if (ImGui.SmallButton(L.T("View unlocks"))) unlocks();
         ImGui.Separator();
     }
 

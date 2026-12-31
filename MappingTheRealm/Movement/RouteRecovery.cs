@@ -11,6 +11,7 @@ internal sealed class RouteRecovery(TerritoryNavigation territory)
     private MeshSnapshot? snapshot;
     private string key = "";
     private int falls, wrongLevel, rescues;
+    private bool openGates;
     internal string Status => $"{(Retrying ? "Replanning" : "Monitoring")}    Falls {falls}    Wrong level {wrongLevel}    Rescues {rescues}    Failed transfers {recent.Count}";
     internal bool Retrying { get; private set; }
     private TransferOutcome? pendingFailure;
@@ -23,8 +24,9 @@ internal sealed class RouteRecovery(TerritoryNavigation territory)
         key = "";
     }
 
-    internal void Begin()
+    internal void Begin(bool ignoreGates)
     {
+        openGates = ignoreGates;
         recent.Clear();
         attempts.Clear();
         rescues = 0;
@@ -81,7 +83,7 @@ internal sealed class RouteRecovery(TerritoryNavigation territory)
 
     private void Refresh()
     {
-        var current = territory.Ground?.WalkSnapshot(territory.CurrentKey);
+        var current = openGates ? territory.Ground?.OpenGateSnapshot(territory.CurrentKey) : territory.Ground?.WalkSnapshot(territory.CurrentKey);
         if (key == territory.CurrentKey && ReferenceEquals(snapshot, current)) return;
         ChangeMap();
         snapshot = current;

@@ -309,7 +309,7 @@ public sealed partial class TransferGenerator
 
     // Walls block from the front only, so a run-up that starts behind one passes through it and the jump falls back
     // to the far side. Nobody at the takeoff can walk to such a start.
-    private bool WallBehind(Vector3 takeoff, Vector3 start) => body.WallBetween(takeoff, start);
+    private bool WallBehind(Vector3 takeoff, Vector3 start) => !GroundLimits.Disabled && body.WallBetween(takeoff, start);
 
     private ReplayResult ReplayFrom(Replay replay, TransferKind kind, Vector3 runStart, float runUp, Vector2 direction,
         float dt, float reserve, float? dropDepth, Vector3? goal)

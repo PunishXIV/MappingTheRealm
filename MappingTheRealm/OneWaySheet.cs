@@ -30,6 +30,23 @@ public readonly struct OneWaySheet
 			Bounds.Min.Y -= CeilingClearance;
 	}
 
+	internal bool Covers(Vector3 min, Vector3 max)
+	{
+		var center = (min + max) * 0.5f - Center;
+		var half = (max - min) * 0.5f;
+		return Within(Transform.Row0) && Within(Transform.Row1);
+
+		bool Within(Vector3 axis) =>
+			MathF.Abs(Vector3.Dot(center, axis)) + Vector3.Dot(half, Vector3.Abs(axis)) < axis.LengthSquared() * 0.9999f;
+	}
+
+	internal int Side(Vector3 min, Vector3 max)
+	{
+		var distance = Vector3.Dot((min + max) * 0.5f - Center, Normal);
+		var reach = Vector3.Dot((max - min) * 0.5f, Vector3.Abs(Normal)) + 0.01f;
+		return distance > reach ? 1 : distance < -reach ? -1 : 0;
+	}
+
 	public bool Blocks(Vector3 a, Vector3 b)
 	{
 		var d = b - a;

@@ -43,6 +43,7 @@ public class SceneExtractor
 		public TriangleFlags ClearFlags = clearFlags;
 		public ulong MaterialMask { get; set; } = materialMask;
 		public InstanceOrigin Origin { get; set; } = origin;
+		public bool Moving { get; init; }
 		public Matrix4x3? LayoutTransform => (this as LayoutPart)?.Transform;
 		public AABB? LayoutBounds => (this as LayoutPart)?.Bounds;
 	}
@@ -109,10 +110,10 @@ public class SceneExtractor
 			if (layoutPoses != null && layoutPoses.TryGetValue(part.Key, out var original))
 			{
 				var layout = ExtractBgPartInfo(scene, part.Key, original, part.Crc, part.Analytic);
-				Meshes[pose.path].Instances.Add(new LayoutPart(part.Key, part.Material, part.Mask, pose, layout));
+				Meshes[pose.path].Instances.Add(new LayoutPart(part.Key, part.Material, part.Mask, pose, layout) { Moving = part.Moving });
 			}
 			else
-				Place(pose, part.Key, part.Material, part.Mask, InstanceOrigin.BgPart);
+				Place(pose, part.Key, part.Material, part.Mask, InstanceOrigin.BgPart, part.Moving);
 		}
 
 		foreach (var box in scene.Colliders)
@@ -122,7 +123,7 @@ public class SceneExtractor
 				continue;
 			var pose = ExtractColliderInfo(scene, box.Key, box.Transform, box.Crc, box.Type);
 			if (pose.path.Length != 0)
-				Place(pose, box.Key, material ?? box.Material, box.Mask, InstanceOrigin.Collider);
+				Place(pose, box.Key, material ?? box.Material, box.Mask, InstanceOrigin.Collider, box.Moving);
 		}
 
 		ExitRangeBounds.EnsureCapacity(scene.ExitRanges.Count);
@@ -130,9 +131,9 @@ public class SceneExtractor
 			ExitRangeBounds.Add(CollisionBounds.Corners(new Matrix4x3(exit.Transform.Compose()), false));
 	}
 
-	private void Place((string path, Matrix4x3 transform, AABB bounds) pose, ulong id, ulong material, ulong mask, InstanceOrigin origin)
+	private void Place((string path, Matrix4x3 transform, AABB bounds) pose, ulong id, ulong material, ulong mask, InstanceOrigin origin, bool moving)
 	{
-		var instance = new MeshInstance(id, pose.transform, pose.bounds, material, MaterialRules.Flags(material), default, mask, origin);
+		var instance = new MeshInstance(id, pose.transform, pose.bounds, material, MaterialRules.Flags(material), default, mask, origin) { Moving = moving };
 		Meshes[pose.path].Instances.Add(instance);
 	}
 

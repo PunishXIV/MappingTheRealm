@@ -32,7 +32,7 @@ internal sealed partial class ZonePage
         EnsureInventory();
         if (catalog!.IsFaulted)
         {
-            ImGui.TextWrapped(catalog.Exception!.GetBaseException().Message);
+            ImGui.TextWrapped(L.Message(catalog.Exception!.GetBaseException().Message));
             if (ImGui.Button(L.T("Retry"))) catalog = null;
             return;
         }

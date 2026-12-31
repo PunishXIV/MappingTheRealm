@@ -13,6 +13,7 @@ internal interface IZoneBuilder
     uint Territory { get; }
     bool GroundEnabled { get; }
     bool JumpsEnabled { get; }
+    bool JumpsReady { get; }
     bool CanStart { get; }
     BuildState Flight { get; }
     BuildState Ground { get; }
@@ -20,7 +21,7 @@ internal interface IZoneBuilder
     object? GroundOwner { get; }
     void BuildFlight();
     void RefreshGround();
-    void BuildGround(bool transfersOnly);
+    void BuildGround(bool transfersOnly, bool reuseJumps);
     bool RestoreFlight();
     void RestoreGround();
 }
@@ -30,7 +31,7 @@ internal sealed class ZoneGeneration(IZoneBuilder zone)
     private string key = "";
     private uint territory;
     private object? flight, ground;
-    private bool includeGround, includeJumps;
+    private bool includeGround, includeJumps, reuseJumps;
     private long started;
     private double elapsed;
     private TaskCompletionSource? jumpsCompletion;
@@ -56,7 +57,7 @@ internal sealed class ZoneGeneration(IZoneBuilder zone)
         return "Ground refresh requested. Checking the current layout for changes.";
     }
 
-    internal string Start(RebuildScope scope)
+    internal string Start(RebuildScope scope, bool jumpsRequested = false)
     {
         if (Active != null) return "A rebuild is already running.";
         if (!zone.CanStart || zone.Territory == 0 || zone.Flight == BuildState.Busy)
@@ -64,9 +65,10 @@ internal sealed class ZoneGeneration(IZoneBuilder zone)
         if (zone.Key.Length == 0) return "Select “Load or build zone data” or use /mtr reload before rebuilding.";
         bool flightFirst = scope is RebuildScope.All or RebuildScope.Flight;
         if (!flightFirst && !zone.GroundEnabled) return "Ground generation is disabled here.";
-        if (scope == RebuildScope.Jumps && !zone.JumpsEnabled) return "Enable jumps before rebuilding transfers.";
+        if (scope == RebuildScope.Jumps && !jumpsRequested && !zone.JumpsEnabled) return "Enable jumps before rebuilding transfers.";
         includeGround = scope != RebuildScope.Flight && zone.GroundEnabled;
-        includeJumps = zone.JumpsEnabled;
+        includeJumps = jumpsRequested || zone.JumpsEnabled;
+        reuseJumps = jumpsRequested;
         if (includeGround && zone.Ground is BuildState.Busy or BuildState.Unavailable)
             return "Wait for the ground session to finish loading.";
         key = zone.Key;
@@ -93,7 +95,8 @@ internal sealed class ZoneGeneration(IZoneBuilder zone)
         }
         else
         {
-            var message = Start(RebuildScope.Jumps);
+            if (Active == null && zone.GroundEnabled && zone.JumpsReady) return Task.CompletedTask;
+            var message = Start(RebuildScope.Jumps, jumpsRequested: true);
             if (Active != RebuildScope.Jumps)
                 throw new InvalidOperationException(message);
         }
@@ -103,9 +106,9 @@ internal sealed class ZoneGeneration(IZoneBuilder zone)
     private void BeginGround()
     {
         bool transfers = Active == RebuildScope.Jumps;
-        zone.BuildGround(transfers);
+        zone.BuildGround(transfers, reuseJumps);
         ground = zone.GroundOwner;
-        Status = transfers ? "Regenerating transfers" : includeJumps ? "Building ground and transfers" : "Building ground";
+        Status = transfers ? reuseJumps ? "Loading or building transfers" : "Regenerating transfers" : includeJumps ? "Building ground and transfers" : "Building ground";
     }
 
     private bool OwnsZone => territory == zone.Territory && key == zone.Key && ReferenceEquals(flight, zone.FlightOwner);

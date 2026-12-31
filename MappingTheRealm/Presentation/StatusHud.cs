@@ -79,7 +79,7 @@ internal sealed partial class StatusHud : Window
         if (activity.Running)
         {
             var title = build is { Phase: not "Queued" } ? build.SimpleTitle : null;
-            if (layout.HudCollapsed) DrawBubble(title ?? activity.Title);
+            if (layout.HudCollapsed) DrawBubble(title ?? L.Message(activity.Title));
             else DrawBar(title);
         }
         else if (build != null && activity.Outcome != NavigationActivity.Result.Failed)
@@ -114,7 +114,7 @@ internal sealed partial class StatusHud : Window
         draw.AddRect(start, start + new Vector2(side), U32(Line2), Rounding);
         Spinner(start + new Vector2(side / 2), Px(8), Px(2));
         if (ImGui.IsItemHovered())
-            ImGui.SetTooltip($"{title}\nClick to expand. Right-click opens MappingTheRealm.");
+            ImGui.SetTooltip(L.F($"{title}\nClick to expand. Right-click opens MappingTheRealm."));
         if (clicked) SetCollapsed(false);
         if (ImGui.IsItemClicked(ImGuiMouseButton.Right)) openMain();
     }
@@ -170,32 +170,32 @@ internal sealed partial class StatusHud : Window
         var textX = start.X + height + Px(2);
         var slotX = end.X - Px(6) - buttons - Px(6) - slot;
         draw.PushClipRect(new Vector2(textX, start.Y), new Vector2(slotX - Px(6), end.Y), true);
-        Bold(draw, new Vector2(textX, textY), Text, simpleTitle ?? (running ? activity.Title : activity.OutcomeTitle));
+        Bold(draw, new Vector2(textX, textY), Text, simpleTitle ?? L.Message(running ? activity.Title : activity.OutcomeTitle));
         draw.PopClipRect();
         draw.AddText(new Vector2(slotX + slot - ImGui.CalcTextSize(info).X, textY), U32(Text3), info);
 
         ImGui.Dummy(new Vector2(width - buttons - Px(4), height));
         if (ImGui.IsItemHovered() && ImGui.IsMouseClicked(ImGuiMouseButton.Right)) openMain();
         if (ImGui.IsItemHovered())
-            ImGui.SetTooltip(running ? $"{activity.Title}\nRight-click opens MappingTheRealm."
-                : $"{activity.OutcomeTitle}\n{activity.OutcomeDetail}\nRight-click opens MappingTheRealm.");
+            ImGui.SetTooltip(running ? L.F($"{L.Message(activity.Title)}\nRight-click opens MappingTheRealm.")
+                : L.F($"{L.Message(activity.OutcomeTitle)}\n{L.Message(activity.OutcomeDetail)}\nRight-click opens MappingTheRealm."));
 
         ImGui.SetCursorScreenPos(new Vector2(end.X - buttons - Px(6), start.Y + (height - buttonHeight) / 2));
         if (running)
         {
-            if (Button("Stop##hud", ButtonKind.Danger, Px(56), buttonHeight)) stop();
-            if (ImGui.IsItemHovered()) ImGui.SetTooltip("Stop travel, local movement, guidance and route previews.  /mtr stop");
+            if (Button(L.T("Stop") + "##hud", ButtonKind.Danger, Px(56), buttonHeight)) stop();
+            if (ImGui.IsItemHovered()) ImGui.SetTooltip(L.T("Stop travel, local movement, guidance and route previews.  /mtr stop"));
             ImGui.SameLine(0, Px(4));
-            if (IconButton("##collapse", FontAwesomeIcon.ChevronDown, "Shrink to a square", size: 24)) SetCollapsed(true);
+            if (IconButton("##collapse", FontAwesomeIcon.ChevronDown, L.T("Shrink to a square"), size: 24)) SetCollapsed(true);
         }
         else
         {
             if (failed)
             {
-                if (Button("Open##hud", ButtonKind.Normal, Px(52), buttonHeight)) openMain();
+                if (Button(L.T("Open") + "##hud", ButtonKind.Normal, Px(52), buttonHeight)) openMain();
                 ImGui.SameLine(0, Px(4));
             }
-            if (Button("Dismiss##hud", ButtonKind.Quiet, Px(66), buttonHeight)) activity.Dismiss();
+            if (Button(L.T("Dismiss") + "##hud", ButtonKind.Quiet, Px(66), buttonHeight)) activity.Dismiss();
         }
     }
 

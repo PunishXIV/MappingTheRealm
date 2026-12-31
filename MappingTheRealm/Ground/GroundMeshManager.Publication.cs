@@ -141,10 +141,13 @@ public sealed partial class GroundMeshManager
                         perch?.RemovedWalkJump ?? 0, perch?.RemovedStandingJump ?? 0, perch?.RemovedSprintJump ?? 0,
                         perch?.Searches ?? 0, perch?.NodeLimitHits ?? 0, Fmt(perch?.WallSeconds ?? 0, "F3"),
                         Fmt(perch?.CpuSeconds ?? 0, "F3"), process.PrivateMemorySize64);
-                    if (s.RestoredVariants > 0)
-                        Svc.Log.Information("Restored {Count} ground tile variants in T{Territory}", s.RestoredVariants, s.Territory);
-                    var write = s.RestoredVariants > 0 || s.Built > 0 || s.Entries.Count != s.OriginalEntryCount || s.IgnoreTransfers;
+                    if (s.LayerTiles.Count > 0 || s.LayerJumps > 0)
+                        Svc.Log.Information("Ground layer for territory {Territory}: {Tiles} tiles and {Jumps} finished jump sets reused, {Built} built",
+                            s.Territory, s.LayerTiles.Count, s.LayerJumps, s.Built);
+                    var write = s.Built > 0 || s.Store is not { Complete: true } || s.IgnoreTransfers ||
+                        s.FinishLater && !s.CacheOnly && BeforeGameUpdate(s.CacheFile) == true;
                     if (write && !s.LocalPatch) WriteCache(s);
+                    lock (s.Gate) s.SceneMeshes = new(s.Meshes);
                     var buildFishing = NavigationPreferences.Current.Ground.AutoBuildFishing;
                     if (s.Prebuild && buildFishing)
                     {
@@ -154,7 +157,11 @@ public sealed partial class GroundMeshManager
                         catch (Exception ex) when (ex is not OperationCanceledException)
                         { Svc.Log.Warning(ex, "Fishing cache for territory {Territory} could not be prepared", s.Territory); }
                     }
+                    ZoneState? later = null;
+                    if (s.FinishLater && !s.Prebuild && !s.CacheOnly)
+                        lock (s.Gate) later = new(s.State.Inputs, new(s.Meshes), new(s.Entries));
                     if (!FinishZone(s)) return;
+                    if (later != null) Finish(s, new(later));
                     if (!s.Prebuild && s.Early == null && !s.CacheFailed && s.Failed.Count == 0 && (buildFishing || File.Exists(s.CacheFile + "fishingstands")))
                         _ = StartFishing(s, snapshot, buildFishing);
                     if (!write && s.Failed.Count == 0)

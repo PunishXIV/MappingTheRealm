@@ -39,7 +39,7 @@ internal static class DestinationTable
             else clicked = ImGui.SmallButton($"{glyph}##{buttonId}");
         }
         if (ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled))
-            ImGui.SetTooltip(state switch { true => yes, false => no, null => unknown });
+            ImGui.SetTooltip(state switch { true => L.T(yes), false => L.T(no), null => L.T(unknown) });
         return clicked;
     }
 
@@ -48,13 +48,13 @@ internal static class DestinationTable
 
     internal static void ExpansionFilter(IEnumerable<(uint Id, string Name)> expansions, ref uint? filter)
     {
-        var widest = ImGui.CalcTextSize("All expansions").X;
+        var widest = ImGui.CalcTextSize(L.T("All expansions")).X;
         foreach (var expansion in expansions) widest = MathF.Max(widest, ImGui.CalcTextSize(expansion.Name).X);
         UiWidgets.FitComboWidth(widest);
         var selected = filter;
-        using var combo = ImRaii.Combo("##expansion", expansions.FirstOrDefault(e => e.Id == selected).Name ?? "All expansions");
+        using var combo = ImRaii.Combo("##expansion", expansions.FirstOrDefault(e => e.Id == selected).Name ?? L.T("All expansions"));
         if (!combo) return;
-        if (ImGui.Selectable("All expansions", filter == null)) filter = null;
+        if (ImGui.Selectable(L.T("All expansions"), filter == null)) filter = null;
         foreach (var expansion in expansions.DistinctBy(e => e.Id))
             if (ImGui.Selectable(expansion.Name, filter == expansion.Id)) filter = expansion.Id;
     }

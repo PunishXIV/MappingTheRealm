@@ -30,8 +30,6 @@ public sealed partial class WorldOverlay : IDisposable
     public Vector2 ViewportSize { get; private set; }
     public Matrix4x4 ViewProj { get; private set; }
 
-    internal bool OccludeByScene = true;
-    internal bool HideBehindGameUI = true;
     public bool ResolutionScaled => haveDepth && depth.Size != ViewportSize;
 
     public WorldOverlay()
@@ -72,8 +70,9 @@ public sealed partial class WorldOverlay : IDisposable
         CaptureCamera();
         offset = ImGuiHelpers.MainViewport.Pos;
         haveDepth = pipeline != null && depth.Update(render);
-        occlusion = OccludeByScene && haveDepth;
-        hideUI = HideBehindGameUI && !ResolutionScaled;
+        var display = NavigationPreferences.Current.Display;
+        occlusion = display.OccludeByScene && haveDepth;
+        hideUI = display.HideBehindGameUI && !ResolutionScaled;
     }
 
     private unsafe void CaptureCamera()

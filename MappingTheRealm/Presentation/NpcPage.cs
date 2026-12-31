@@ -50,7 +50,7 @@ internal sealed class NpcPage(NavigationSession session)
         load ??= session.Travel.ReadNpcsAsync();
         if (!load.IsCompletedSuccessfully)
         {
-            ImGui.TextWrapped(load.Exception?.GetBaseException().Message ?? "Reading NPC placements and quest links...");
+            ImGui.TextWrapped(L.Message(load.Exception?.GetBaseException().Message) ?? L.T("Reading NPC placements and quest links..."));
             if (load.IsCompleted && ImGui.Button(L.T("Retry"))) load = null;
             return;
         }
@@ -58,7 +58,7 @@ internal sealed class NpcPage(NavigationSession session)
             .OrderBy(z => z.Label).ToArray();
         uint current = Svc.ClientState.TerritoryType;
         if (pickedZone == current) pickedZone = null;
-        var currentLabel = $"Current zone · {TravelTerritories.TerritoryName(current)} (T{current})";
+        var currentLabel = $"{L.T("Current zone")} · {TravelTerritories.TerritoryName(current)} (T{current})";
         var widest = ImGui.CalcTextSize(currentLabel).X;
         foreach (var z in zones) widest = MathF.Max(widest, ImGui.CalcTextSize(z.Label).X);
         UiWidgets.FitComboWidth(widest);
@@ -69,7 +69,7 @@ internal sealed class NpcPage(NavigationSession session)
             {
                 if (ImGui.IsWindowAppearing()) { zoneSearch = ""; ImGui.SetKeyboardFocusHere(); }
                 ImGui.SetNextItemWidth(-1);
-                ImGui.InputTextWithHint("##zoneSearch", "Zone name or territory ID", ref zoneSearch, 100);
+                ImGui.InputTextWithHint("##zoneSearch", L.T("Zone name or territory ID"), ref zoneSearch, 100);
                 if (ImGui.Selectable(currentLabel, pickedZone == null)) pickedZone = null;
                 foreach (var z in zones)
                     if (z.Id != current && z.Label.Contains(zoneSearch, StringComparison.OrdinalIgnoreCase) &&
@@ -78,7 +78,7 @@ internal sealed class NpcPage(NavigationSession session)
         }
         uint zone = pickedZone ?? current;
         ImGui.SetNextItemWidth(-1);
-        bool changed = ImGui.InputTextWithHint("##npcFilter", "NPC name, ID or quest", ref search, 100);
+        bool changed = ImGui.InputTextWithHint("##npcFilter", L.T("NPC name, ID or quest"), ref search, 100);
         if (changed || filterZone != zone)
         {
             page = 0;
@@ -102,22 +102,22 @@ internal sealed class NpcPage(NavigationSession session)
         }
         if (rows.Length == 0)
         {
-            ImGui.TextDisabled(load.Result.Contains(zone) ? "No matching NPCs." : "No NPC placements indexed for this zone.");
+            ImGui.TextDisabled(load.Result.Contains(zone) ? L.T("No matching NPCs.") : L.T("No NPC placements indexed for this zone."));
             return;
         }
         using (ImRaii.Disabled(page == 0)) if (ImGui.SmallButton(L.T("Previous"))) page--;
         ImGui.SameLine();
         using (ImRaii.Disabled((page+1)*PageSize >= rows.Length)) if (ImGui.SmallButton(L.T("Next"))) page++;
         ImGui.SameLine();
-        ImGui.TextDisabled($"{rows.Length} placements   Page {page+1} of {Math.Max(1,(rows.Length+PageSize-1)/PageSize)}");
-        if (travel?.Exception is { } failure) ImGui.TextWrapped(failure.GetBaseException().Message);
+        ImGui.TextDisabled(L.F($"{rows.Length} placements   Page {page+1} of {Math.Max(1,(rows.Length+PageSize-1)/PageSize)}"));
+        if (travel?.Exception is { } failure) ImGui.TextWrapped(L.Message(failure.GetBaseException().Message));
         using (var table = ImRaii.Table("##npcResults", 3, DestinationTable.Flags,
             new Vector2(0, selected == null ? -1 : Math.Max(135, ImGui.GetContentRegionAvail().Y * .48f))))
         {
             if (table)
             {
                 ImGui.TableSetupScrollFreeze(0, 1);
-                ImGui.TableSetupColumn("NPC name", ImGuiTableColumnFlags.WidthStretch);
+                ImGui.TableSetupColumn(L.T("NPC name"), ImGuiTableColumnFlags.WidthStretch);
                 ImGui.TableSetupColumn("ID", ImGuiTableColumnFlags.WidthFixed, ImGui.GetFontSize()*6);
                 ImGui.TableSetupColumn(L.T("Map"), ImGuiTableColumnFlags.WidthFixed, ImGui.GetFontSize()*8);
                 ImGui.TableHeadersRow();
@@ -146,30 +146,30 @@ internal sealed class NpcPage(NavigationSession session)
             .Where(o => o.BaseId == npc.Id && Vector3.DistanceSquared(o.Position, position) < 100)
             .MinBy(o => (o.IsTargetable ? 0 : 1, Vector3.DistanceSquared(o.Position, position))) : null;
         int range = live?.IsTargetable == true ? ClientStructsRuntime.IsObjectInInteractRange(live.GameObjectId) : -1;
-        ImGui.TextColored(DestinationTable.StatusColor(live?.IsTargetable), live == null ? "No loaded match within 10 yalms of this placement" :
-            !live.IsTargetable ? "Loaded but untargetable" : range > 0 ? "Targetable · In interaction range" :
-            range == 0 ? "Targetable · Out of interaction range" : "Targetable · Range unknown");
+        ImGui.TextColored(DestinationTable.StatusColor(live?.IsTargetable), live == null ? L.T("No loaded match within 10 yalms of this placement") :
+            !live.IsTargetable ? L.T("Loaded but untargetable") : range > 0 ? L.T("Targetable · In interaction range") :
+            range == 0 ? L.T("Targetable · Out of interaction range") : L.T("Targetable · Range unknown"));
         using (ImRaii.Disabled(travel is { IsCompleted: false } || session.Travel.IsPathing || live?.IsTargetable == false))
-            if (ImGui.Button("Approach NPC")) travel = session.Travel.VisitNpcAsync(npc);
+            if (ImGui.Button(L.T("Approach NPC"))) travel = session.Travel.VisitNpcAsync(npc);
         ImGui.SameLine();
         using (ImRaii.Disabled(npc.Map == 0))
             if (ImGui.Button(L.T("Map"))) DestinationTable.ShowOnMap(npc.Territory,npc.Map,new(position.X,position.Z));
         ImGui.SameLine();
-        if (ImGui.Button("Copy ID")) ImGui.SetClipboardText(npc.Id.ToString());
-        ImGui.TextWrapped("Quest links describe possible appearances. Only the live game confirms targetability.");
+        if (ImGui.Button(L.T("Copy ID"))) ImGui.SetClipboardText(npc.Id.ToString());
+        ImGui.TextWrapped(L.T("Quest links describe possible appearances. Only the live game confirms targetability."));
         var manager = QuestManager.Instance();
-        if (npc.Quests.Length == 0) ImGui.TextDisabled("No indexed quest links.");
+        if (npc.Quests.Length == 0) ImGui.TextDisabled(L.T("No indexed quest links."));
         foreach (var q in npc.Quests)
         {
             bool accepted = manager != null && manager->IsQuestAccepted(q.Id);
-            var state = accepted ? $"Active · sequence {QuestManager.GetQuestSequence(q.Id)}" :
-                QuestManager.IsQuestComplete(q.Id) ? "Completed" : "Not active";
+            var state = accepted ? L.F($"Active · sequence {QuestManager.GetQuestSequence(q.Id)}") :
+                QuestManager.IsQuestComplete(q.Id) ? L.T("Completed") : L.T("Not active");
             ImGui.TextWrapped($"{q.Name} ({q.Id}) · {state}");
-            if (q.SpawnSequences.Length != 0) ImGui.TextDisabled($"Visible actor sequences   {string.Join(", ", q.SpawnSequences)}");
+            if (q.SpawnSequences.Length != 0) ImGui.TextDisabled(L.F($"Visible actor sequences   {string.Join(", ", q.SpawnSequences)}"));
             foreach (var pre in q.Previous)
             {
                 var name = Svc.Data.GetExcelSheet<Quest>().GetRowOrDefault(pre)?.Name.ExtractText();
-                ImGui.TextColored(DestinationTable.StatusColor(QuestManager.IsQuestComplete(pre)), $"  Previous quest   {name} ({pre})");
+                ImGui.TextColored(DestinationTable.StatusColor(QuestManager.IsQuestComplete(pre)), L.F($"  Previous quest   {name} ({pre})"));
             }
         }
     }

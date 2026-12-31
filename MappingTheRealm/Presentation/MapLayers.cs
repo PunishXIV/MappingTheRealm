@@ -15,7 +15,7 @@ internal readonly record struct MapView(Vector2 Origin, Vector2 Span, Vector2 Of
     internal Vector2 Screen(Vector2 xz) => Origin + Span * MapUtils.WorldToMapUv(xz, Offset, Scale);
     internal Vector2 At(Vector3 p) => Screen(new(p.X,p.Z));
     internal Vector2 World => ((Mouse - Origin) / Span - new Vector2(0.5f)) * (2048f / Scale) - Offset;
-    internal ImDrawListPtr Draw => ImGui.GetBackgroundDrawList(ImGui.GetMainViewport());
+    internal ImDrawListPtr Draw => ImGui.GetWindowDrawList();
 
     internal bool Line(Vector2 a, Vector2 b, uint color, bool dashed)
     {
@@ -138,15 +138,15 @@ internal sealed partial class GameFishingMap
             {
                 if (step.IsWardChange)
                 {
-                    ImGui.SetTooltip($"Select ward {step.MetadataId[5..]}. Arrival estimated from district data.");
+                    ImGui.SetTooltip(L.F($"Select ward {step.MetadataId[5..]}. Arrival estimated from district data."));
                     continue;
                 }
-                var mode = walking ? step.GroundMovement.ToString() : step.Mode.ToString();
-                var detail = result.Length is { } cachedLength ? $"{cachedLength:F0} y along path" :
-                    walking ? $"{Vector3.Distance(step.From,step.PreviewDestination):F0} y direct" : $"T{step.FromTerritoryId} to T{step.ToTerritoryId}";
-                var note = result.Disconnected ? "No continuous walk in the cached mesh." :
-                    result.Points != null ? local ? "Calculated on the current mesh." : "Cached terrain may differ from the live zone." : "Dashed lines connect planned stops.";
-                ImGui.SetTooltip($"Leg {i+1}   {mode}   {detail}   ~{step.Cost:F0} s\n{note}");
+                var mode = TravelUI.WorldTravelUI.StepViaLabel(step);
+                var detail = result.Length is { } cachedLength ? L.F($"{cachedLength:F0} y along path") :
+                    walking ? L.F($"{Vector3.Distance(step.From,step.PreviewDestination):F0} y direct") : L.F($"T{step.FromTerritoryId} to T{step.ToTerritoryId}");
+                var note = result.Disconnected ? L.T("No continuous walk in the cached mesh.") :
+                    result.Points != null ? local ? L.T("Calculated on the current mesh.") : L.T("Cached terrain may differ from the live zone.") : L.T("Dashed lines connect planned stops.");
+                ImGui.SetTooltip(L.F($"Leg {i+1}   {mode}   {detail}   ~{step.Cost:F0} s\n{note}"));
             }
         }
         if (!active || !local || Svc.Objects.LocalPlayer is not { } player) return;
@@ -162,7 +162,7 @@ internal sealed partial class GameFishingMap
                 fly ? Fly : mounted ? Mount : Foot;
             length += Vector3.Distance(previous,next.Position);
             if (view.Line(view.At(previous),view.At(next.Position),mode,false))
-                ImGui.SetTooltip($"Waypoint {i+1} / {path.Count}   {length:F0} y along route");
+                ImGui.SetTooltip(L.F($"Waypoint {i+1} / {path.Count}   {length:F0} y along route"));
             previous = next.Position;
         }
     }

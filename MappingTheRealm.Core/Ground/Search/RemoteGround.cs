@@ -168,6 +168,34 @@ public sealed class RemoteGround(bool includeGeometry = false)
             .Select(h => h.Point).OrderByDescending(p => p.Y).DistinctBy(p => MathF.Round(p.Y,1)).ToArray();
     }
 
+    public static Vector3[] FloorsInside(string path, ZoneFileHeader expected, float seamTolerance, Vector3 center,
+        float radius, float halfHeight, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        if (!InBounds(center) || expected.TileSize <= 0 || !File.Exists(path)) return [];
+        using var reader = ZoneFile.Open(File.Open(path, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete));
+        if (reader.Header != expected) return [];
+        int Tile(float value) => (int)MathF.Floor(value / expected.TileSize);
+        var area = new Bounds(Tile(center.X - radius) - 1, Tile(center.X + radius) + 1,
+            Tile(center.Z - radius) - 1, Tile(center.Z + radius) + 1);
+        if (Load(reader, path, 0, 0, expected, seamTolerance, area, null, out _, token) is not { } window) return [];
+        var found = new List<Vector3>();
+        var hits = new List<(long Poly, Vector3 Point)>();
+        for (int ring = 0; ring <= 4; ring++)
+        for (int i = 0; i < (ring == 0 ? 1 : 8); i++)
+        {
+            var (sin, cos) = MathF.SinCos(i * MathF.PI / 4);
+            var at = center + new Vector3(cos, 0, sin) * (radius * ring / 4);
+            hits.Clear();
+            window.Locator.Floors(at with { Y = float.MaxValue }, 0, hits);
+            foreach (var (_, point) in hits)
+                if (MathF.Abs(point.Y - center.Y) <= halfHeight &&
+                    Vector2.DistanceSquared(new(point.X, point.Z), new(at.X, at.Z)) < .001f)
+                    found.Add(point);
+        }
+        return found.OrderBy(point => Vector3.DistanceSquared(point, center)).ToArray();
+    }
+
     public RemoteWalkResult Measure(string path, ZoneFileHeader expected, float seamTolerance, Vector3 start, Vector3 goal,
         CancellationToken token = default) =>
         Measure(path, expected, seamTolerance, start, goal, false, token);
@@ -203,7 +231,13 @@ public sealed class RemoteGround(bool includeGeometry = false)
                     reader ??= ZoneFile.Open(File.Open(path, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete));
                     if (reader.Header != expected) return default;
                     window = Load(reader, path, stamp, fileLength, expected, seamTolerance, area, window, out var overBudget, token);
-                    if (window == null) return overBudget && IsCurrent() ? estimate : default;
+                    if (window == null)
+                    {
+                        if (!overBudget || !IsCurrent()) return default;
+                        return resolveFloor && estimate.ResolvedFloor == null &&
+                            Floors(path, expected, seamTolerance, goal, token) is [var floor, ..]
+                            ? new(null) { ResolvedFloor = floor } : estimate;
+                    }
                     cached = window;
                 }
                 if (ReferenceEquals(window, lastSearch)) continue;

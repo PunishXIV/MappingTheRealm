@@ -73,6 +73,7 @@ internal sealed class RouteCursor : IReadOnlyList<Waypoint>
         {
             var point = source[i];
             if (point.Type == WaypointKind.Surface) surface = i;
+            if (point.Type == WaypointKind.Dive) surface = source.Count;
             if (point.Transfer is not { } transfer) continue;
             if (transfer.Plan.Kind != TransferKind.Drop || transfer.Tile == -1) HasTransfers = true;
             if (transfer.Plan.Sprint) sprint = i;
@@ -142,14 +143,22 @@ internal sealed class RouteCursor : IReadOnlyList<Waypoint>
         var end = Index + count;
         for (; Index < end; ++Index)
         {
-            if (Source[Index].Type == WaypointKind.Dive) Diving = true;
+            if (Source[Index].Type == WaypointKind.Dive)
+            {
+                Diving = true;
+                surface = Index;
+            }
             else if (Source[Index].Type == WaypointKind.Surface) Diving = false;
         }
 
         if (surface < Index)
         {
             surface = Index;
-            while (surface < Source.Count && Source[surface].Type != WaypointKind.Surface) ++surface;
+            while (surface < Source.Count && Source[surface].Type != WaypointKind.Surface)
+            {
+                if (Source[surface].Type == WaypointKind.Dive) { surface = Source.Count; break; }
+                ++surface;
+            }
         }
         if (sprint < Index)
         {

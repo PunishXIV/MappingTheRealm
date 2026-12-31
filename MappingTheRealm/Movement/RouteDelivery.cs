@@ -13,6 +13,7 @@ internal sealed class RouteDelivery(Func<RouteDelivery.Request, CancellationToke
     {
         internal long GateDeadline { get; init; }
         internal bool Direct { get; init; }
+        internal bool OpenGates { get; init; }
     }
     internal readonly record struct Pending(Request Request, Task<List<Waypoint>> Path, CancellationTokenSource Cancellation);
 
@@ -149,6 +150,8 @@ internal sealed class RouteDelivery(Func<RouteDelivery.Request, CancellationToke
     {
         if (Active) rebuilt.AddRange(tiles);
     }
+
+    internal void ForgetRebuilds() => rebuilt.Clear();
 
     internal bool Defer(Request request)
     {

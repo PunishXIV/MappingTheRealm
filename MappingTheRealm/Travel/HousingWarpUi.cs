@@ -7,10 +7,24 @@ namespace MappingTheRealm;
 
 internal struct HousingWarpUi
 {
+    internal static (EstateType Type, HouseId Id)? FindPlotOwner(uint? world, uint territory, int ward, int plot,
+        HouseId personal = default, HouseId company = default, HouseId apartment = default, int room = -1)
+    {
+        bool Matches(HouseId id) => id.WorldId != 0 && id.WorldId == world && id.TerritoryTypeId == territory &&
+            id.WardIndex + 1 == ward && (room < 0
+                ? !id.IsApartment && id.PlotIndex + 1 == plot
+                : id.IsApartment && id.ApartmentDivision == plot - 61 && id.RoomNumber > 0 && (room == 0 || id.RoomNumber == room));
+        if (room >= 0) return Matches(apartment) ? (EstateType.ApartmentRoom, apartment) : null;
+        if (Matches(personal)) return (EstateType.PersonalEstate, personal);
+        if (Matches(company)) return (EstateType.FreeCompanyEstate, company);
+        return null;
+    }
+
     internal static TeleportInfo? FindTeleport(ReadOnlySpan<TeleportInfo> destinations, EstateType type, HouseId id)
     {
         foreach (ref readonly var entry in destinations)
-            if (entry.AetheryteId != 0 && entry.TerritoryId == id.TerritoryTypeId && entry.EstateType == type && entry.HouseId == id)
+            if (entry.AetheryteId != 0 && entry.TerritoryId == id.TerritoryTypeId && entry.EstateType == type && entry.HouseId == id &&
+                (type != EstateType.ApartmentRoom || entry.IsApartment))
                 return entry;
         return null;
     }

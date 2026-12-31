@@ -126,6 +126,8 @@ internal sealed partial class RouteExecutor
         var useDiveMovement = diving || diveExitApproach;
         var swimExitId = diving && followingExit is { } swimExit && swimExit.FromTerritoryId == swimExit.ToTerritoryId
             ? exitId : 0;
+        var zoneExitId = !useDiveMovement && followingExit is { } zoneExit && zoneExit.FromTerritoryId != zoneExit.ToTerritoryId
+            ? exitId : 0;
         if (!useDiveMovement && !Svc.Condition[ConditionFlag.Swimming] &&
             (groundMovement == 2 && (restrictions.FlightDisabled || restrictions.MountsDisabled) ||
              groundMovement == 1 && restrictions.MountsDisabled))
@@ -389,6 +391,16 @@ internal sealed partial class RouteExecutor
             {
                 if (groundExitPath is null)
                 {
+                    if (!localNavigation.CanSampleArea(Svc.ClientState.TerritoryType))
+                    {
+                        commandStarted = DateTime.UtcNow;
+                        if (localNavigation.MeshWaitFailure(ref groundExitMeshWait, commandStarted, $"exit {exitId}") is { } error)
+                        {
+                            outcome.Failed = true;
+                            outcome.FailureReason = error.Message;
+                        }
+                        return;
+                    }
                     var probes = core.GetReachabilityProbes(command.TargetTerritoryId);
                     var candidates = ReachabilityProbe.ExitPositions(probes, command.Position);
                     groundExitCancellation = CancellationTokenSource.CreateLinkedTokenSource(queryLifetime.Token);
@@ -443,7 +455,8 @@ internal sealed partial class RouteExecutor
                                 (target?.Position ?? command.Position, target?.HitboxRadius ?? 0f));
                 }
                 var flightPath = npcFlight ? npcLandingPath! :
-                    flightMovePath ??= FindFlightMoveAsync(flyer.Position, destination, command.FallbackPosition, swimExitId);
+                    flightMovePath ??= FindFlightMoveAsync(flyer.Position, destination, command.FallbackPosition,
+                        swimExitId != 0 ? swimExitId : zoneExitId, exitOnly: swimExitId != 0);
                 if (!flightPath.IsCompleted)
                     return;
 
@@ -469,13 +482,14 @@ internal sealed partial class RouteExecutor
                     return;
                 }
 
+                var alternate = swimExitId == 0 && zoneExitId == 0 && flightMove.Destination != destination;
                 commandIssued = TrySubmitMove(flightMove.Destination, groundMovement,
-                    fallback: swimExitId == 0 && flightMove.Destination != destination, path: flightMove.Path,
+                    fallback: alternate, path: flightMove.Path,
                     retryPath: swimExitId == 0);
                 if (commandIssued)
                 {
                     triedPlannedApproach = true;
-                    if (swimExitId == 0 && flightMove.Destination != destination) commandPhase = 1;
+                    if (alternate) commandPhase = 1;
                     if (npcFlight)
                         Svc.Log.Information("MappingTheRealm flying to a landing spot beside NPC {BaseId} at {Position}",
                             interactionRangeBaseId, flightMove.Destination);
@@ -491,6 +505,20 @@ internal sealed partial class RouteExecutor
                     flightMovePath = null;
                     npcLandingPath = null;
                 }
+                return;
+            }
+
+            if (CurrentRouteStepIndex == 0 && groundMovement != 2 && !triedPlannedApproach &&
+                plannedWalk is { Path.IncludesDive: true } crossing && crossing.Destination == command.Position)
+            {
+                if (Svc.Objects.LocalPlayer?.Position != crossing.Start || !localNavigation.IsCurrent(crossing.Path) ||
+                    DateTime.UtcNow - commandStarted > TimeSpan.FromSeconds(30))
+                {
+                    outcome.ReplanFromLiveOrigin = outcome.Failed = true;
+                    outcome.FailureReason = "The dive crossing needs a new route from the current position.";
+                    return;
+                }
+                commandIssued = triedPlannedApproach = TrySubmitMove(command.Position, groundMovement, path: crossing.Path);
                 return;
             }
 
@@ -721,7 +749,7 @@ internal sealed partial class RouteExecutor
 
     private bool TryJumpAfterGroundStall(Vector3? position)
     {
-        if (!movementConfiguration.UseJumps || triedGroundStallJump || !IsLocalPlayerGrounded())
+        if (!movementConfiguration.PlansJumps || triedGroundStallJump || !IsLocalPlayerGrounded())
             return false;
 
         triedGroundStallJump = true;

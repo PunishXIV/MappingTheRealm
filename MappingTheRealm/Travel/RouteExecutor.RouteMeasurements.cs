@@ -211,6 +211,7 @@ internal sealed partial class RouteExecutor
         if (pending.Length == 0) return false;
         var results = new MappingTheRealm.Ground.Search.RemoteWalkResult[pending.Length];
         var flights = new float?[pending.Length];
+        var exitFloors = new Vector3[pending.Length][];
         var requested = checks.Planned.ToHashSet();
         token.ThrowIfCancellationRequested();
         var groups = Enumerable.Range(0, pending.Length)
@@ -236,6 +237,10 @@ internal sealed partial class RouteExecutor
                                 (pending[index].ExactEndpoints ? 0 : Navigation.Terrain.GroundRoutes.InteractionRadius);
                             results[index] = mesh.Measure(cache.Path, cache.Header, cache.SeamTolerance,
                                 leg.From, leg.To, resolveFloor, token, radius);
+                            if (checks.PlannedZoneExits.TryGetValue(leg, out var exitId) &&
+                                TravelData.GetExitRanges().TryGetValue(exitId, out var exit))
+                                exitFloors[index] = MappingTheRealm.Ground.Search.RemoteGround.FloorsInside(cache.Path, cache.Header,
+                                    cache.SeamTolerance, exit.Position, MathF.Min(exit.Scale.X, exit.Scale.Z), exit.Scale.Y, token);
                         }
                     }
                 }
@@ -254,7 +259,15 @@ internal sealed partial class RouteExecutor
                     foreach (int i in groups[group].Where(NeedsFlight))
                     {
                         var leg = pending[i].Leg;
-                        flights[i] = volume.Measure(leg.From, results[i].ResolvedFloor ?? leg.To, token);
+                        bool unfinished;
+                        flights[i] = exitFloors[i] is { Length: > 0 } floors
+                            ? volume.MeasureToAny(leg.From, floors, out unfinished, token)
+                            : volume.Measure(leg.From, results[i].ResolvedFloor ?? leg.To, out unfinished, token);
+                        if (!unfinished) continue;
+                        if (pending[i].ResolveFloor && results[i].ResolvedFloor is { } floor)
+                            flights[i] = Vector3.Distance(leg.From, floor);
+                        Svc.Log.Information("Remote flight T{Territory} {From} to {To}: stopped at the step limit, straight distance {Length:F2}",
+                            territory, leg.From, leg.To, flights[i]);
                     }
                 }
                 catch (Exception exception) when (exception is not OperationCanceledException)
@@ -342,14 +355,21 @@ internal sealed partial class RouteExecutor
             var diving = localNavigation.IsDivePosition(leg.From);
             float? length = null;
             if (diving && checks.PlannedSameZoneExits.TryGetValue(leg, out var exitId) && exitId != 0)
-            {
-                var swim = await localNavigation.Pathfind(leg.From, leg.To, fly: true, token, exitId).ConfigureAwait(false);
-                if (swim.Count != 0 && MovementRestrictionVolume.FindFirst(
-                    checks.Restrictions, MovementRestriction.Flight, leg.From, swim) is null)
-                    length = RouteLength.Measure(swim, leg.From, leg.To);
-            }
+                length = await MeasureExitFlightAsync(exitId).ConfigureAwait(false);
             else if (!checks.IsDryArrival(leg, localNavigation.IsDivePosition))
-                length = await MeasureGoalFlightAsync(territory, leg.From, leg.To, token, checks: checks).ConfigureAwait(false);
+            {
+                if (!diving && checks.PlannedZoneExits.TryGetValue(leg, out var zoneExit))
+                    length = await MeasureExitFlightAsync(zoneExit).ConfigureAwait(false);
+                length ??= await MeasureGoalFlightAsync(territory, leg.From, leg.To, token, checks: checks).ConfigureAwait(false);
+            }
+
+            async Task<float?> MeasureExitFlightAsync(uint exit)
+            {
+                var path = await localNavigation.Pathfind(leg.From, leg.To, fly: true, token, exit).ConfigureAwait(false);
+                return path.Count != 0 && MovementRestrictionVolume.FindFirst(
+                    checks.Restrictions, MovementRestriction.Flight, leg.From, path) is null
+                    ? RouteLength.Measure(path, leg.From, diving ? leg.To : path[^1]) : null;
+            }
             if (length is { } distance && float.IsFinite(distance))
             {
                 if (checks.Landings.ContainsKey(leg))
@@ -375,17 +395,56 @@ internal sealed partial class RouteExecutor
         return false;
     }
 
+    private readonly Dictionary<FlightLeg, (MeasuredPath Path, object Areas, object? Collision)> measuredConnections = [];
+
+    private MeasuredPath? MeasuredConnection(FlightLeg leg) =>
+        measuredConnections.TryGetValue(leg, out var cached) &&
+        ReferenceEquals(cached.Areas, localNavigation.AvoidanceAreas) &&
+        ReferenceEquals(cached.Collision, localNavigation.Ground?.CollisionVersion()) &&
+        localNavigation.IsCurrent(cached.Path) ? cached.Path : null;
+
+    private async Task<bool> RepriceWarpCrossingAsync(FlightRouteChecks checks, uint territory, CancellationToken token)
+    {
+        if (checks.WarpApproach is not { } leg || leg.TerritoryId != territory ||
+            !checks.WarpCrossings.TryAdd(leg, null)) return false;
+
+        var areas = localNavigation.AvoidanceAreas;
+        var collision = localNavigation.Ground?.CollisionVersion();
+        var crossing = await FindDiveCrossingAsync(leg.From, leg.To, token, disconnectedOnly: true).ConfigureAwait(false);
+        if (crossing == null) return false;
+
+        var length = PriceCrossing(checks, leg, crossing);
+        checks.WarpCrossings[leg] = length;
+        if (ReferenceEquals(checks, routeFlightChecks))
+        {
+            measuredConnections[leg] = (crossing, areas, collision);
+            ActiveReport?.Record("Measured dive to warp", $"{leg.From} to {leg.To}, {length:F1} m", updateStatus: false);
+        }
+        return true;
+    }
+
     private async Task<bool> RepriceMountedLegAsync(FlightRouteChecks checks, uint territory, CancellationToken token)
     {
-        if ((!PlanningOptions.UseJumps || !Navigation.NavigationPreferences.Current.Ground.AllowJumps) &&
+        if (!PlanningOptions.PlansJumps &&
             !checks.Restrictions.Any(volume => (volume.Restrictions & MovementRestriction.Mount) != 0))
             return false;
         foreach (var leg in checks.PlannedMounted)
         {
             if (leg.TerritoryId != territory || !checks.CheckedMounted.Add(leg))
                 continue;
-            var path = await FindCompleteWalkingPathAsync(leg.From, leg.To, token).ConfigureAwait(false);
+            var areas = localNavigation.AvoidanceAreas;
+            var collision = localNavigation.Ground?.CollisionVersion();
+            var began = System.Diagnostics.Stopwatch.GetTimestamp();
+            var cached = ReferenceEquals(checks, routeFlightChecks) ? MeasuredConnection(leg) : null;
+            var path = cached ?? await FindCompleteWalkingPathAsync(leg.From, leg.To, token).ConfigureAwait(false);
             if (path.Count == 0) continue;
+            if (ReferenceEquals(checks, routeFlightChecks) && path is MeasuredPath { HasMeasuredGroundEnd: true } complete)
+            {
+                measuredConnections[leg] = (complete, areas, collision);
+                var elapsed = System.Diagnostics.Stopwatch.GetElapsedTime(began);
+                if (elapsed.TotalSeconds >= 1)
+                    ActiveReport?.Record("Measured ground connection", $"{leg.From} to {leg.To} in {elapsed.TotalSeconds:F2}s", updateStatus: false);
+            }
             var length = RouteLength.Measure(path, leg.From, leg.To);
             bool Restricted(List<Vector3> points) =>
                 MovementRestrictionVolume.FindFirst(checks.Restrictions, MovementRestriction.Mount, leg.From, points) != null;

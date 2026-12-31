@@ -17,9 +17,8 @@ public sealed partial class GroundMeshManager
         {
             ReadMode(s);
             Load(s);
-            if (s.CacheOnly && (s.OriginalEntryCount != s.Total ||
-                !GroundTiles.CanLoadWithoutBuilding(s.State.Inputs, s.CandidateEntries, s.X0, s.Z0,
-                    s.X1, s.Z1, s.WithJumps, s.JumpsComplete, s.Fingerprints, s.Cts.Token)))
+            if (s.CacheOnly && !GroundTiles.CanLoadWithoutBuilding(s.State.Inputs, s.CandidateEntries, s.X0, s.Z0,
+                s.X1, s.Z1, s.WithJumps, s.JumpsComplete, s.Fingerprints, s.Cts.Token, s.Store))
             {
                 s.CacheMiss = true;
                 return;
@@ -76,22 +75,14 @@ public sealed partial class GroundMeshManager
 
     private static void Load(Session s)
     {
-        if (s.IgnoreCache || !File.Exists(s.CacheFile) || !File.Exists(s.TilesFile))
+        if (s.IgnoreCache)
             return;
         var cancel = s.Cts.Token;
         try
         {
             using var guard = new MeshFileLock(s.CacheFile, cancel);
-            using var reader = ZoneFile.Open(File.OpenRead(s.CacheFile));
-            if (reader.Header != GroundTiles.Header(s.Territory, s.State.Hash))
+            if (ReadBase(s, s.IgnoreTransfers, out var entries, out var loaded, out var jumpsComplete, out var oldFormat, cancel) is not { } store)
                 return;
-            var jumpsHeader = GroundTiles.TransferHeader(s.Territory, s.SceneHash);
-            using var jumps = s.WithJumps && !s.IgnoreTransfers ? OpenJumps(s.JumpsFile, jumpsHeader) : null;
-            Dictionary<(int X, int Z), TileEntry> entries;
-            using (var stream = File.OpenRead(s.TilesFile))
-                entries = TileReuse.ReadEntries(stream);
-            var loaded = GroundTiles.ReadCached(s.CacheFile, reader, entries, s.InRange, s.WithJumps, jumps,
-                s.Workers, cancel, out var jumpsComplete, out var mismatched);
             lock (s.Gate)
             {
                 if (s.Ended)
@@ -103,11 +94,9 @@ public sealed partial class GroundMeshManager
                 }
                 s.OriginalEntryCount = entries.Count;
                 s.JumpsComplete = jumpsComplete;
-                s.RepackGround = reader.Format is 1 or 2 && loaded.Count == reader.Tiles.Count;
+                s.RepackGround = oldFormat;
+                s.Store = store;
             }
-            if (mismatched > 0)
-                Svc.Log.Warning("Mesh cache {File}: rebuilding {Tiles} tiles that do not match their entries",
-                    Path.GetFileName(s.CacheFile), mismatched);
         }
         catch (OperationCanceledException)
         {
@@ -119,20 +108,34 @@ public sealed partial class GroundMeshManager
         }
     }
 
-    private static Dictionary<(int X, int Z), TileReuse.WaveEntry>? ReadWaveCache(Session s)
+    private static GroundStore? ReadBase(Session s, bool ignoreJumps, out Dictionary<(int X, int Z), TileEntry> entries,
+        out Dictionary<(int X, int Z), NavTile?> loaded, out bool jumpsComplete, out bool oldFormat, System.Threading.CancellationToken cancel)
     {
-        if (s.IgnoreCache || s.IgnoreTransfers || !File.Exists(s.WavesFile)) return null;
-        try
-        {
-            using var stream = File.Open(s.WavesFile, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete);
-            return TileReuse.ReadWaves(stream, GroundTiles.TransferHeader(s.Territory, s.SceneHash));
-        }
-        catch (Exception ex) when (ex is IOException or InvalidDataException or FormatException or ArgumentException)
-        {
-            Svc.Log.Warning(ex, "Failed to read {File}, regenerating wave jobs", Path.GetFileName(s.WavesFile));
+        (entries, loaded, jumpsComplete, oldFormat) = ([], [], false, false);
+        if (!File.Exists(s.CacheFile) || !File.Exists(s.TilesFile))
             return null;
-        }
+        using var reader = ZoneFile.Open(File.OpenRead(s.CacheFile));
+        if (reader.Header != GroundTiles.Header(s.Territory, s.State.Hash))
+            return null;
+        using var jumps = s.WithJumps && !ignoreJumps
+            ? OpenJumps(s.JumpsFile, GroundTiles.TransferHeader(s.Territory, s.SceneHash)) : null;
+        using (var stream = File.OpenRead(s.TilesFile))
+            entries = TileReuse.ReadEntries(stream);
+        loaded = GroundTiles.ReadCached(s.CacheFile, reader, entries, s.InRange, s.WithJumps, jumps,
+            s.Workers, cancel, out jumpsComplete, out var mismatched);
+        oldFormat = reader.Format is 1 or 2 && loaded.Count == reader.Tiles.Count;
+        if (mismatched > 0)
+            Svc.Log.Warning("Mesh cache {File}: rebuilding {Tiles} tiles that do not match their entries",
+                Path.GetFileName(s.CacheFile), mismatched);
+        var complete = entries.Count > 0 && (jumpsComplete || !s.WithJumps) && entries.Count ==
+            (entries.Keys.Max(t => t.X) - entries.Keys.Min(t => t.X) + 1) * (entries.Keys.Max(t => t.Z) - entries.Keys.Min(t => t.Z) + 1);
+        return NewStore(s, entries, loaded, complete);
     }
+
+    private static GroundStore NewStore(Session s, Dictionary<(int X, int Z), TileEntry> entries,
+        Dictionary<(int X, int Z), NavTile?> tiles, bool complete) =>
+        new(s.CacheFile, GroundTiles.Header(s.Territory, s.State.Hash), GroundTiles.TransferHeader(s.Territory, s.SceneHash),
+            entries, tiles, complete, error => Svc.Log.Warning(error, "Saved ground tiles for territory {Territory} could not be read", s.Territory));
 
     private static TileLayerReader? OpenJumps(string file, ZoneFileHeader header)
     {
@@ -154,7 +157,8 @@ public sealed partial class GroundMeshManager
 
     private void SaveWalkingTiles(Session s)
     {
-        if (s.OriginalEntryCount >= s.Total || s.IgnoreCache) return;
+        if (s.IgnoreCache || s.CacheOnly) return;
+        var store = s.Store is { } saved && (saved.Complete || s.OriginalEntryCount >= s.Total) ? saved : null;
         try
         {
             Dictionary<(int X, int Z), TileEntry> entries;
@@ -170,6 +174,16 @@ public sealed partial class GroundMeshManager
                     entries[tile] = new(fingerprint, s.MeshHashes[tile], pending);
                     meshes[tile] = s.Meshes[tile];
                 }
+            }
+            if (store != null)
+            {
+                var added = store.Save(entries.ToDictionary(t => t.Key, t => new SavedTile(t.Value, meshes[t.Key], false)), null,
+                    s.SavedStates, System.Threading.CancellationToken.None);
+                if (added == 0) return;
+                s.WalkingSaved = true;
+                Svc.Log.Information("Saved {Count} new walking tiles for territory {Territory} before jumps finished; the base mesh stays unchanged",
+                    added, s.Territory);
+                return;
             }
             using var guard = new MeshFileLock(s.CacheFile, System.Threading.CancellationToken.None);
             if (!GroundTiles.WriteWalkingTiles(s.Folder, s.State.CacheKey,
@@ -247,17 +261,37 @@ public sealed partial class GroundMeshManager
             var header = GroundTiles.TransferHeader(s.Territory, s.SceneHash);
             using var guard = new MeshFileLock(s.CacheFile, s.Cts.Token);
             var groundHeader = GroundTiles.Header(s.Territory, s.State.Hash);
+            var fresh = s.IgnoreCache || s.IgnoreTransfers;
+            var store = s.Store is { Complete: true } && File.Exists(s.CacheFile) ? s.Store : null;
             try
             {
-                using var jumps = s.Housing && s.WithJumps && !s.IgnoreCache && !s.IgnoreTransfers
-                    ? OpenJumps(s.JumpsFile, header) : null;
-                GroundVariants.Preserve(s.CacheFile, groundHeader, entries, s.Cts.Token, header,
-                    s.Reachable ? () => ReadWaveCache(s) : null, keepLatestOnly: s.Housing, housingJumps: jumps);
+                store ??= ReadBase(s, false, out _, out _, out _, out _, s.Cts.Token);
             }
             catch (Exception ex) when (ex is InvalidDataException or EndOfStreamException or FormatException or ArgumentException)
             {
                 Svc.Log.Warning(ex, "Invalid prior cache for {File}; saving the new snapshot", s.CacheFile);
             }
+            if (!fresh && store is { Complete: true } && BeforeGameUpdate(s.CacheFile) != true)
+            {
+                s.Store = store;
+                var withJumps = s.WithJumps && store.Transfers == header;
+                var finished = tiles.Where(t => entries.ContainsKey((t.X, t.Z))).ToDictionary(t => (t.X, t.Z), t =>
+                    new SavedTile(entries[(t.X, t.Z)], t.Tile, withJumps,
+                        waves != null && waves.TryGetValue((t.X, t.Z), out var wave) ? wave : null));
+                var saved = store.Save(finished, store.ReadWaves(), s.SavedStates, s.Cts.Token);
+                lock (s.Gate) s.WaveEntries = null;
+                Svc.Log.Information("Saved {Count} ground tiles of this state for territory {Territory}; the base mesh stays unchanged", saved, s.Territory);
+                return;
+            }
+            if (waves == null && s.Reachable && store?.Transfers == header)
+            {
+                using var layer = store.OpenLayer();
+                var prior = store.ReadWaves();
+                waves = [];
+                foreach (var (tile, entry) in entries)
+                    if (store.Find(layer, tile, entry, prior)?.Wave is { } wave) waves.Add(tile, wave);
+            }
+            store?.Archive(entries, s.SavedStates, s.Cts.Token);
             GroundTiles.Write(s.Folder, s.State.CacheKey, groundHeader,
                 s.WithJumps ? header : null, tiles, entries);
             if (waves is not null)
@@ -268,6 +302,7 @@ public sealed partial class GroundMeshManager
                 GroundTiles.Publish(tmp, s.WavesFile);
                 lock (s.Gate) s.WaveEntries = null;
             }
+            s.Store = NewStore(s, entries, tiles.ToDictionary(t => (t.X, t.Z), t => t.Tile), s.Failed.Count == 0);
         }
         catch (Exception ex)
         {

@@ -26,7 +26,7 @@ internal unsafe sealed class CollisionProbe : IDisposable
     internal void Controls()
     {
         bool enabled = hook?.IsEnabled == true;
-        if (UiWidgets.SwitchLabel("Log raycasts", ref enabled))
+        if (UiWidgets.SwitchLabel(L.T("Log raycasts"), ref enabled))
         {
             if (enabled && hook == null)
             {
@@ -40,7 +40,7 @@ internal unsafe sealed class CollisionProbe : IDisposable
             if (enabled) hook?.Enable();
             else hook?.Disable();
         }
-        if (Saved.HasValue && ImGui.Button("Clear pinned hit")) Saved = null;
+        if (Saved.HasValue && ImGui.Button(L.T("Clear pinned hit"))) Saved = null;
     }
 
     private bool Log(SceneWrapper* scene, RaycastHit* result, ulong layers, RaycastParams* query)

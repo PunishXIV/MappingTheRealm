@@ -2,10 +2,12 @@ using MappingTheRealm.Navigation.TravelUI;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Utility.Raii;
 using MappingTheRealm.Ground.Build;
+using MappingTheRealm.Navigation.NavVolume;
 using MappingTheRealm.Navigation.Terrain;
 using System;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -14,7 +16,7 @@ namespace MappingTheRealm.Navigation;
 internal sealed partial class ZonePage(NavigationSession session, Action inspectGround, Action inspectFlight, FishingMapWindow fishingMap) : IDisposable
 {
     private sealed record Files(string? Ground, string? Flight, BuildState GroundState, BuildState FlightState);
-    private sealed record Sizes(string Ground, string Jumps, string Flight, string? Fishing);
+    private sealed record Sizes(string Ground, string Jumps, string Flight, string? Fishing, string? States);
     private Files? files;
     private object? flightOwner, groundOwner;
     private CancellationTokenSource? reading;
@@ -39,18 +41,30 @@ internal sealed partial class ZonePage(NavigationSession session, Action inspect
         reading = null;
     }
 
-    private static string Size(string? file, string? extra = null, string? variants = null)
+    private static void StatesRow(string size)
+    {
+        ImGui.TableNextRow();
+        ImGui.TableNextColumn();
+        ImGui.TextUnformatted(L.T("Saved states"));
+        if (ImGui.IsItemHovered()) ImGui.SetTooltip(L.T("Tiles saved for other states of this zone, such as open or closed doors, so they load without rebuilding."));
+        ImGui.TableNextColumn();
+        ImGui.TextDisabled("-");
+        ImGui.TableNextColumn();
+        ImGui.TextUnformatted(size);
+        ImGui.TableNextColumn();
+    }
+
+    private static string Size(string? file, string? extra = null)
     {
         if (file == null) return "-";
         try
         {
             long length = new FileInfo(file).Length;
             if (extra != null && File.Exists(extra)) length += new FileInfo(extra).Length;
-            if (variants != null && File.Exists(variants)) length += new FileInfo(variants).Length;
             return $"{length / 1048576d:N2} MB";
         }
-        catch (FileNotFoundException) { return "Missing"; }
-        catch (Exception) { return "Unavailable"; }
+        catch (FileNotFoundException) { return L.T("Missing"); }
+        catch (Exception) { return L.T("Unavailable"); }
     }
 
     private void Refresh(Files next)
@@ -62,10 +76,13 @@ internal sealed partial class ZonePage(NavigationSession session, Action inspect
         sizes = Task.Run(() =>
         {
             var fishing = next.Ground + "fishing";
-            return new Sizes(Size(next.Ground, next.Ground + "tiles", next.Ground + "variants"),
+            string?[] states = [next.Ground + "variants", next.Flight == null ? null : FlightVariants.FileFor(next.Flight)];
+            states = states.Where(File.Exists).ToArray();
+            return new Sizes(Size(next.Ground, next.Ground + "tiles"),
                 Size(next.Ground == null ? null : next.Ground + "jumps", next.Ground + "waves"),
                 Size(next.Flight, Path.ChangeExtension(next.Flight, ".colliders")),
-                next.Ground != null && File.Exists(fishing) ? Size(fishing, fishing + "stands") : null);
+                next.Ground != null && File.Exists(fishing) ? Size(fishing, fishing + "stands") : null,
+                states.Length > 0 ? Size(states[0], states.ElementAtOrDefault(1)) : null);
         });
     }
 
@@ -75,17 +92,17 @@ internal sealed partial class ZonePage(NavigationSession session, Action inspect
         {
             archive?.Validate(token);
             token.ThrowIfCancellationRequested();
-            using var reader = new BinaryReader(File.OpenRead(flight));
+            using var reader = new BinaryReader(GroundTiles.OpenShared(flight));
             var map = TerritoryMap.Deserialize(reader, version);
             token.ThrowIfCancellationRequested();
             TerritoryNavigation.ValidateColliderFile(flight);
-            if (map.VolumeHash() != hash) return "Flight data differs from the loaded map.";
-            return archive == null ? "Territory cache verified. No active ground archive." :
-                $"Territory and {archive.ExpectedTiles:N0} ground tiles verified." +
-                (archive.WithJumps ? " Jump dependencies verified." : " Jumps disabled.");
+            if (map.VolumeHash() != hash) return L.T("Flight data differs from the loaded map.");
+            return archive == null ? L.T("Territory cache verified. No active ground archive.") :
+                L.F($"Territory and {archive.ExpectedTiles:N0} ground tiles verified.") +
+                (archive.WithJumps ? L.T(" Jump dependencies verified.") : L.T(" Jumps disabled."));
         }
-        catch (OperationCanceledException) { return "Validation stopped."; }
-        catch (Exception error) { return $"Cache validation failed. {error.Message}"; }
+        catch (OperationCanceledException) { return L.T("Validation stopped."); }
+        catch (Exception error) { return L.F($"Cache validation failed. {error.Message}"); }
     }
 
     internal bool? SelectQueue;
@@ -119,13 +136,13 @@ internal sealed partial class ZonePage(NavigationSession session, Action inspect
             BuildState.Busy => L.T(work.ToString()),
             _ when miss => L.T("Needs build"),
             BuildState.Unavailable => L.T("Not loaded"),
-            _ => state.ToString()
+            _ => L.T(state.ToString())
         });
 
-        private static ComponentStatus Disabled => new(BuildState.Unavailable, "Disabled");
+        private static ComponentStatus Disabled => new(BuildState.Unavailable, L.T("Disabled"));
         internal ComponentStatus Ground => !Enabled ? Disabled :
-            State != BuildState.Failed && Progress.WalkReadySeconds >= 0 ? new(BuildState.Ready, "Walkable") : Status(State, GroundMiss, Progress.Work);
-        internal ComponentStatus Jumps => !Enabled || !NavigationPreferences.Current.Ground.AllowJumps ? Disabled : Status(State, GroundMiss, Progress.Work);
+            State != BuildState.Failed && Progress.WalkReadySeconds >= 0 ? new(BuildState.Ready, L.T("Walkable")) : Status(State, GroundMiss, Progress.Work);
+        internal ComponentStatus Jumps => !Enabled || !Stats.WithJumps && !NavigationPreferences.Current.Ground.AllowJumps ? Disabled : Status(State, GroundMiss, Progress.Work);
         internal ComponentStatus Flight => Status(FlightState, FlightMiss, FlightWork);
     }
 
@@ -152,7 +169,7 @@ internal sealed partial class ZonePage(NavigationSession session, Action inspect
         }
         if (fishingBuild is { IsCompleted: true } completed)
         {
-            notice = completed.IsCompletedSuccessfully ? null : completed.Exception?.GetBaseException().Message ?? "Fishing build stopped.";
+            notice = completed.IsCompletedSuccessfully ? null : L.Message(completed.Exception?.GetBaseException().Message) ?? L.T("Fishing build stopped.");
             fishingBuild = null;
             files = null;
         }
@@ -175,28 +192,29 @@ internal sealed partial class ZonePage(NavigationSession session, Action inspect
         ImGui.TextUnformatted($"{name}   /   T{id}");
         var loadLabel = L.T("Load or build zone data");
         if (!NavigationPreferences.Current.AutoLoad && nav.CurrentKey.Length == 0)
-            ImGui.TextWrapped($"Automatic loading is off. Select “{loadLabel}” or use /mtr reload.");
+            ImGui.TextWrapped(L.F($"Automatic loading is off. Select “{loadLabel}” or use /mtr reload."));
         else if (nav.CacheMiss)
-            ImGui.TextWrapped($"Zone data is missing or outdated. Select “{loadLabel}” or use /mtr reload.");
-        ImGui.TextDisabled($"Ground builder {BuilderHash.Version}    Flight format {TerritoryMap.Version}");
-        if (ImGui.CollapsingHeader("Layout and cache keys"))
+            ImGui.TextWrapped(L.F($"Zone data is missing or outdated. Select “{loadLabel}” or use /mtr reload."));
+        ImGui.TextDisabled(L.F($"Ground builder {BuilderHash.Version}    Flight format {TerritoryMap.Version}"));
+        if (ImGui.CollapsingHeader(L.T("Layout and cache keys")))
         {
             ImGui.TextWrapped(nav.CurrentKey);
-            ImGui.TextWrapped(stats.File ?? "No ground archive");
-            ImGui.TextWrapped(nav.FlightFile ?? "No territory archive");
+            ImGui.TextWrapped(stats.File ?? L.T("No ground archive"));
+            ImGui.TextWrapped(nav.FlightFile ?? L.T("No territory archive"));
         }
         ImGui.Spacing();
         using (var table = ImRaii.Table("##components", 4, ImGuiTableFlags.RowBg | ImGuiTableFlags.BordersInnerH))
         {
             if (table)
             {
-                ImGui.TableSetupColumn("Component");
+                ImGui.TableSetupColumn(L.T("Component"));
                 ImGui.TableSetupColumn(L.T("State"));
-                ImGui.TableSetupColumn("Cache", ImGuiTableColumnFlags.WidthFixed, ImGui.GetFontSize() * 6);
+                ImGui.TableSetupColumn(L.T("Cache"), ImGuiTableColumnFlags.WidthFixed, ImGui.GetFontSize() * 6);
                 ImGui.TableSetupColumn(L.T("Actions"), ImGuiTableColumnFlags.WidthFixed, ImGui.GetFontSize() * 11);
                 ImGui.TableHeadersRow();
                 Row(L.T("Ground"), current.Ground,
                     bytes?.Ground, RebuildScope.Ground, inspectGround, busy || !enabled);
+                if (bytes?.States is { } saved) StatesRow(saved);
                 Row(L.T("Jumps and drops"), current.Jumps,
                     bytes?.Jumps, RebuildScope.Jumps, inspectGround, busy || !enabled || !stats.WithJumps);
                 FishingRow(id, name, bytes?.Fishing, busy);
@@ -205,30 +223,30 @@ internal sealed partial class ZonePage(NavigationSession session, Action inspect
             }
         }
         ImGui.Spacing();
-        ImGui.TextUnformatted($"{progress.Total:N0} tiles    {progress.Polygons:N0} polygons    {stats.Reused:N0} reused    {stats.Rebuilt:N0} rebuilt");
-        ImGui.TextDisabled($"{stats.TransfersOnly:N0} tiles with new transfers    {stats.Failed:N0} failed    Territory load {nav.LoadSeconds:F2} s");
+        ImGui.TextUnformatted(L.F($"{progress.Total:N0} tiles    {progress.Polygons:N0} polygons    {stats.Reused:N0} reused    {stats.Rebuilt:N0} rebuilt"));
+        ImGui.TextDisabled(L.F($"{stats.TransfersOnly:N0} tiles with new transfers    {stats.Failed:N0} failed    Territory load {nav.LoadSeconds:F2} s"));
         if (stats.WithJumps && stats.Transfers is { } t)
         {
-            ImGui.TextUnformatted($"{t.Jumps:N0} jumps    {t.Drop:N0} drops    {t.Links:N0} links");
-            ImGui.TextDisabled($"Running {t.Jump:N0}    Walking {t.Walk:N0}    Standing {t.Standing:N0}    Sprint {t.Sprint:N0}");
+            ImGui.TextUnformatted(L.F($"{t.Jumps:N0} jumps    {t.Drop:N0} drops    {t.Links:N0} links"));
+            ImGui.TextDisabled(L.F($"Running {t.Jump:N0}    Walking {t.Walk:N0}    Standing {t.Standing:N0}    Sprint {t.Sprint:N0}"));
         }
         ImGui.Spacing();
         ImGui.Separator();
-        ImGui.TextUnformatted("Generation activity");
-        if (generation.Status.Length > 0) ImGui.TextWrapped($"{generation.Status}   {generation.Seconds:F1} s");
-        if (nav.LoadTaskProgress >= 0) UiWidgets.Progress(nav.LoadTaskProgress, "Territory and flight");
+        ImGui.TextUnformatted(L.T("Generation activity"));
+        if (generation.Status.Length > 0) ImGui.TextWrapped($"{L.Message(generation.Status)}   {generation.Seconds:F1} s");
+        if (nav.LoadTaskProgress >= 0) UiWidgets.Progress(nav.LoadTaskProgress, L.T("Territory and flight"));
         if (enabled)
         {
-            ImGui.TextWrapped(ground.Status);
+            ImGui.TextWrapped(L.Message(ground.Status));
             if (state == BuildState.Busy && progress.Total > 0)
             {
                 bool walking = progress.WalkReadySeconds >= 0;
                 var fraction = walking ? progress.TransferFraction : (float)progress.Meshed / progress.Total;
-                var label = progress.Finalizing ? "Finalizing" : !walking ? $"Ground   {progress.Meshed:N0} / {progress.Total:N0}"
-                    : $"Transfers   {progress.TransferDone:N0} / {progress.TransferTotal:N0}" + (progress.WaveCompleted.HasValue ? " polygons" : "");
+                var label = progress.Finalizing ? L.T("Finalizing") : !walking ? L.F($"Ground   {progress.Meshed:N0} / {progress.Total:N0}")
+                    : L.F($"Transfers   {progress.TransferDone:N0} / {progress.TransferTotal:N0}") + (progress.WaveCompleted.HasValue ? L.T(" polygons") : "");
                 UiWidgets.Progress(fraction, label);
             }
-            ImGui.TextDisabled($"{stats.Workers} workers    {progress.Seconds:F1} s elapsed    {progress.Rate:F1} tiles/s");
+            ImGui.TextDisabled(L.F($"{stats.Workers} workers    {progress.Seconds:F1} s elapsed    {progress.Rate:F1} tiles/s"));
         }
         DrawFishingProgress(ground.FishingProgress);
         ImGui.Spacing();
@@ -237,20 +255,20 @@ internal sealed partial class ZonePage(NavigationSession session, Action inspect
             using (ImRaii.Disabled(!enabled || state == BuildState.Unavailable || flightState != BuildState.Ready))
                 if (ImGui.Button(L.T("Refresh changed ground tiles"))) notice = generation.RefreshGround();
             if (ImGui.IsItemHovered())
-                ImGui.SetTooltip("Rescan ground geometry and reuse matching tiles and jump jobs. Flight data stays unchanged.");
+                ImGui.SetTooltip(L.T("Rescan ground geometry and reuse matching tiles and jump jobs. Flight data stays unchanged."));
             if (ImGui.Button(L.T("Rebuild zone from scratch"))) Start(RebuildScope.All);
             NextButton(loadLabel);
             if (ImGui.Button(loadLabel)) notice = generation.Reload();
             if (ImGui.IsItemHovered())
-                ImGui.SetTooltip("Use matching cached data and build what is missing or outdated, even when automatic building is off.");
+                ImGui.SetTooltip(L.T("Use matching cached data and build what is missing or outdated, even when automatic building is off."));
         }
         if (active)
         {
-            NextButton("Cancel rebuild");
-            if (ImGui.Button("Cancel rebuild")) { generation.Cancel(); notice = null; }
+            NextButton(L.T("Cancel rebuild"));
+            if (ImGui.Button(L.T("Cancel rebuild"))) { generation.Cancel(); notice = null; }
         }
         using (ImRaii.Disabled(!canCheck))
-            if (ImGui.Button("Validate cache") && nav.Map is { } map && nav.FlightFile is { } path)
+            if (ImGui.Button(L.T("Validate cache")) && nav.Map is { } map && nav.FlightFile is { } path)
             {
                 Refresh(files!);
                 var token = reading!.Token;
@@ -265,21 +283,21 @@ internal sealed partial class ZonePage(NavigationSession session, Action inspect
             try { Process.Start(new ProcessStartInfo(nav.CacheDirectory) { UseShellExecute = true }); }
             catch (Exception error) { notice = error.Message; }
         }
-        if (validation != null) ImGui.TextWrapped(validation.IsCompletedSuccessfully ? validation.Result : "Verifying files...");
-        if (notice != null) ImGui.TextWrapped(notice);
+        if (validation != null) ImGui.TextWrapped(validation.IsCompletedSuccessfully ? validation.Result : L.T("Verifying files..."));
+        if (notice != null) ImGui.TextWrapped(L.Message(notice));
     }
 
     private static void DrawFishingProgress(FishingBuildActivity.Snapshot? progress, bool background = false)
     {
         if (progress is not { } fishing) return;
-        var stage = background ? $"T{fishing.Territory} · {fishing.Stage}" : fishing.Stage;
+        var stage = background ? $"T{fishing.Territory} · {L.T(fishing.Stage)}" : L.T(fishing.Stage);
         if (fishing.Finished)
         {
             ImGui.TextWrapped($"{stage}   {fishing.Seconds:F2} s");
             return;
         }
 
-        var units = fishing.Total > 0 ? $"   {fishing.Done:N0} / {fishing.Total:N0} tiles" : "";
+        var units = fishing.Total > 0 ? L.F($"   {fishing.Done:N0} / {fishing.Total:N0} tiles") : "";
         var fraction = fishing.Total > 0 ? (float)fishing.Done / fishing.Total : -(float)ImGui.GetTime();
         UiWidgets.Progress(fraction, $"{stage}{units}   {fishing.Seconds:F1} s");
     }
@@ -297,10 +315,10 @@ internal sealed partial class ZonePage(NavigationSession session, Action inspect
         var ready = preview is { IsCompletedSuccessfully: true } && preview.Result.Length > 0;
         ImGui.TableNextRow();
         ImGui.TableNextColumn();
-        ImGui.TextUnformatted("Ground fishing");
+        ImGui.TextUnformatted(L.T("Ground fishing"));
         ImGui.TableNextColumn();
         if (building) ImGui.TextUnformatted(L.T("Building"));
-        else DestinationTable.StatusIcon(ready, "Ready", "No preview");
+        else DestinationTable.StatusIcon(ready, L.T("Ready"), L.T("No preview"));
         ImGui.TableNextColumn();
         using (ImRaii.Disabled(busy || building || !session.Ground.HasArchive || session.Ground.GenerationState != BuildState.Ready))
             if (ImGui.SmallButton(L.T("Build"))) fishingBuild = session.BuildFishingAsync();
@@ -309,12 +327,12 @@ internal sealed partial class ZonePage(NavigationSession session, Action inspect
         ImGui.TableNextColumn();
         if (fishingMap.IsOpen && fishingMap.Territory == id)
         {
-            if (ImGui.SmallButton("Hide map")) fishingMap.IsOpen = false;
+            if (ImGui.SmallButton(L.T("Hide map"))) fishingMap.IsOpen = false;
         }
         else
         {
             using (ImRaii.Disabled(!ready))
-                if (ImGui.SmallButton("Show map")) fishingMap.Open(id, name);
+                if (ImGui.SmallButton(L.T("Show map"))) fishingMap.Open(id, name);
         }
     }
 
@@ -339,9 +357,9 @@ internal sealed partial class ZonePage(NavigationSession session, Action inspect
         ImGui.TableNextColumn();
         ImGui.TextUnformatted(size ?? "...");
         ImGui.TableNextColumn();
-        if (ImGui.SmallButton("Inspect")) inspect();
+        if (ImGui.SmallButton(L.T("Inspect"))) inspect();
         ImGui.SameLine();
         using (ImRaii.Disabled(disabled))
-            if (ImGui.SmallButton("Rebuild")) Start(scope);
+            if (ImGui.SmallButton(L.T("Rebuild"))) Start(scope);
     }
 }

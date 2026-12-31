@@ -19,9 +19,11 @@ public static class FishingFile
         public List<AreaTile> Areas { get; } = [];
     }
 
-    public static void Write(Stream stream, uint territory, ReadOnlySpan<byte> groundHash, IReadOnlyList<Spot> spots)
+    public static void Write(Stream stream, uint territory, ReadOnlySpan<byte> groundHash, IReadOnlyList<Spot> spots,
+        ReadOnlySpan<byte> state = default)
     {
         ValidateHash(groundHash);
+        if (!state.IsEmpty) ValidateHash(state);
         using var writer = new BinaryWriter(stream, Encoding.UTF8, leaveOpen: true);
         writer.Write(Magic);
         writer.Write(Version);
@@ -51,9 +53,12 @@ public static class FishingFile
                     writer.Write7BitEncodedInt(polygon);
             }
         }
+        writer.Write(state);
     }
 
-    public static Spot[] Read(Stream stream, uint territory, ReadOnlySpan<byte> groundHash)
+    public static Spot[] Read(Stream stream, uint territory, ReadOnlySpan<byte> groundHash) => Read(stream, territory, groundHash, out _);
+
+    public static Spot[] Read(Stream stream, uint territory, ReadOnlySpan<byte> groundHash, out byte[] state)
     {
         ValidateHash(groundHash);
         using var reader = new BinaryReader(stream, Encoding.UTF8, leaveOpen: true);
@@ -94,6 +99,7 @@ public static class FishingFile
                     spot.Areas.Add(new(x, z, polygons));
                 }
             }
+            state = stream.Length - stream.Position == SHA256.HashSizeInBytes ? reader.ReadBytes(SHA256.HashSizeInBytes) : [];
             if (stream.Position != stream.Length) throw new InvalidDataException("Extra fishing file data.");
             return spots;
         }

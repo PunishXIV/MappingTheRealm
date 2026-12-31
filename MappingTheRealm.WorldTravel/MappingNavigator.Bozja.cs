@@ -18,7 +18,7 @@ internal partial class MappingNavigator
     internal sealed record BozjaShard(TerritoryNode Node, uint PlaceNameId, uint UnlockQuest) : InstanceShard(Node, PlaceNameId)
     {
         internal override string MetadataType => "bozja";
-        internal override bool IsAttuned(RuntimeQueryContext runtime) => true; // TODO
+        internal override bool IsAttuned(RuntimeQueryContext runtime) => true; // fix...
     }
 
     // customtalk 721578 has all the bozja stuff
@@ -26,6 +26,7 @@ internal partial class MappingNavigator
     {
         var shards = new List<BozjaShard>();
 
+        // TODO: don't think we need to track the quest ID, just the unlocked flags
         (uint objId, uint placeName, uint questId)[] shardData = [
             // bozja
             (2011160, 3529,     0),

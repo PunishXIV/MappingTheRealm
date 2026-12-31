@@ -50,7 +50,7 @@ internal unsafe sealed class CollisionSelection
         bool present = false;
         foreach (var scene in Framework.Instance()->BGCollisionModule->SceneManager->Scenes)
         {
-            if (scene == null || scene->Scene == null) continue;
+            if (scene == null || scene->Scene == null || scene->Scene->FirstCollider == null) continue;
             foreach (var obj in scene->Scene->Colliders)
             {
                 if (obj == null) continue;

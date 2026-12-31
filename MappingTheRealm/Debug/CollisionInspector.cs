@@ -42,7 +42,7 @@ public unsafe sealed partial class CollisionInspector : IDisposable
     {
         var framework = Framework.Instance();
         var module = framework == null ? null : framework->BGCollisionModule;
-        if (module == null || module->SceneManager == null) return;
+        if (module == null || module->SceneManager == null || module->SceneManager->FirstScene == null) return;
         if (!scanned) Selection.Scan(Selection.Mask, ref probe.Saved);
         foreach (var scene in module->SceneManager->Scenes)
             if (scene != null && scene->Scene != null)
@@ -51,6 +51,7 @@ public unsafe sealed partial class CollisionInspector : IDisposable
 
     private void HighlightScene(FFXIVClientStructs.FFXIV.Common.Component.BGCollision.Scene* scene)
     {
+        if (scene->FirstCollider == null) return;
         foreach (var obj in scene->Colliders)
             if (Selection.Includes(obj))
                 overlay.Highlight(obj, false);
@@ -73,7 +74,7 @@ public unsafe sealed partial class CollisionInspector : IDisposable
         var framework = Framework.Instance();
         var module = framework == null ? null : framework->BGCollisionModule;
         var manager = module == null ? null : module->SceneManager;
-        if (manager == null)
+        if (manager == null || manager->FirstScene == null)
         {
             probe.Saved = null;
             ImGui.TextDisabled(L.T("Waiting for collision data."));
@@ -121,7 +122,7 @@ public unsafe sealed partial class CollisionInspector : IDisposable
         using var entry = Tree.Node($"Scene {index}: {scene->NumColliders} colliders, {scene->NumLoading} loading, streaming={Sphere(scene->StreamingSphere)}###scene_{index}");
         if (entry.Highlighted && !NavigationPreferences.Current.Display.ShowCollision)
             HighlightScene(scene);
-        if (entry.Opened)
+        if (entry.Opened && scene->FirstCollider != null)
             foreach (var obj in scene->Colliders)
                 Inspect(obj);
     }

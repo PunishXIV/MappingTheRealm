@@ -103,6 +103,8 @@ internal sealed class CoreRouteExecution
                         "housing" => 4u,
                         "occult" => 8u,
                         "firmament" => 16u,
+                        "bozja" => 32u,
+                        "eureka" => 64u,
                         _ => 0u,
                     }),
             CoreTravelMode.Warp when TryThree(step.MetadataId, out var warpId, out var ownerId, out var ownerType) =>

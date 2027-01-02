@@ -98,7 +98,7 @@ internal partial class MappingNavigator
             if (flags == 0) continue;
             if (Graph.IsAethernetArrival(nodeId))
                 flags |= 32;
-            if (type is NodeType.OccultAethernet or NodeType.FirmamentAethernet)
+            if (type is NodeType.OccultAethernet or NodeType.FirmamentAethernet or NodeType.BozjaAethernet or NodeType.EurekaAethernet)
                 flags |= 4;
             if (type == NodeType.ExitRange && GetExitRanges().TryGetValue(node.MetadataId, out var exit) &&
                 exit.ToTerritory != territoryId)

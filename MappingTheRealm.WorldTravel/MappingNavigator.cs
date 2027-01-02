@@ -11,6 +11,7 @@ using AetheryteSheet = Lumina.Excel.Sheets.Aetheryte;
 using Warp = MappingTheRealm.WorldTravel.Models.Warp;
 using WarpSheet = Lumina.Excel.Sheets.Warp;
 using QuestSheet = Lumina.Excel.Sheets.Quest;
+using MappingTheRealm.WorldTravel.Runtime;
 
 namespace MappingTheRealm.WorldTravel;
 
@@ -74,6 +75,11 @@ internal partial class MappingNavigator : IDisposable
             ? territory.PlaceName.Value.Name.ExtractText()
             : string.Empty;
 
+    internal string GetPlaceName(uint placeNameId) =>
+        _gameData.GetExcelSheet<PlaceName>()?.TryGetRow(placeNameId, out var placeName) == true
+            ? placeName.Name.ExtractText()
+            : string.Empty;
+
     internal uint DistrictPlaceId(uint territoryId) =>
         _territorySheet.TryGetRow(territoryId, out var territory) ? territory.PlaceName.RowId : 0;
 
@@ -90,6 +96,38 @@ internal partial class MappingNavigator : IDisposable
         _gameData.GetExcelSheet<RawRow>(name: sheetName) is { } sheet && sheet.TryGetRow(rowId, out var row)
             ? row.ReadStringColumn(1).ExtractText().Trim()
             : string.Empty;
+
+
+    internal abstract record InstanceShard(TerritoryNode Node, uint PlaceNameId)
+    {
+        internal abstract string MetadataType { get; }
+        internal abstract bool IsAttuned(RuntimeQueryContext runtime);
+    }
+
+    public bool IsInstanceContentWarp(uint warpId, out uint eventId)
+    {
+        eventId = 0;
+
+        if (IsOccultCrescentWarp(warpId))
+        {
+            eventId = OccultCrescentEntranceEventId;
+            return true;
+        }
+
+        if (IsBozjaWarp(warpId))
+        {
+            eventId = BozjaEntranceEventId;
+            return true;
+        }
+
+        if (IsEurekaWarp(warpId))
+        {
+            eventId = EurekaEntranceEventId;
+            return true;
+        }
+
+        return false;
+    }
 
     public MappingNavigator(string gameDir, string? localOverridePath = null, bool useEmbeddedSnapshot = true,
         int clientLanguage = (int)Lumina.Data.Language.English, string? snapshotOutput = null)
@@ -135,8 +173,12 @@ internal partial class MappingNavigator : IDisposable
         AddSharedEventWarpSources();
         ReadEntrances();
         OccultAethernetShards = ReadOccultAethernetShards();
+        BozjaAethernetShards = ReadBozjaAethernetShards();
+        EurekaAethernetShards = ReadEurekaAethernetShards();
         AddOccultCrescentWarps();
         AddIslandSanctuaryWarp();
+        AddBozjaWarps();
+        AddEurekaWarps();
         AddScriptedQuestWarps(1000460, 133, 205);
         AddScriptedQuestWarps(1016234, 419, 427);
         AddScriptedQuestWarps(1006585, 153, 204);
@@ -192,6 +234,8 @@ internal partial class MappingNavigator : IDisposable
             new WksAethernetProvider(this),
             new OccultAethernetProvider(OccultAethernetShards),
             new FirmamentAethernetProvider(FirmamentShards),
+            new BozjaAethernetProvider(BozjaAethernetShards),
+            new EurekaAethernetProvider(EurekaAethernetShards),
             new AetheryteProvider(this),
             new WarpProvider(this),
             new ExitRangeProvider(this),

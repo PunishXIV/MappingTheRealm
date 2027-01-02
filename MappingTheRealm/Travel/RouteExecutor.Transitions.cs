@@ -20,14 +20,14 @@ namespace MappingTheRealm;
 
 internal sealed partial class RouteExecutor
 {
-    private static unsafe string? OccultCrescentEntryError(uint territoryId)
+    private static unsafe string? InstanceContentEntryError(uint territoryId)
     {
         if (Svc.Objects.LocalPlayer is not { } player || !player.ClassJob.IsValid)
             return null;
 
         var duty = Svc.Data.GetExcelSheet<Lumina.Excel.Sheets.TerritoryType>().GetRowOrDefault(territoryId)?.ContentFinderCondition.ValueNullable;
         var ui = UIState.Instance();
-        return MappingCommand.OccultCrescentEntryError(player.Level, player.ClassJob.Value.Role,
+        return MappingCommand.InstanceContentEntryError(duty?.Name.ToString() ?? "(unknown duty)", player.Level, player.ClassJob.Value.Role,
             ui == null ? 0 : ui->CurrentItemLevel, duty?.ClassJobLevelRequired ?? 100, duty?.ItemLevelRequired ?? 0);
     }
 
@@ -63,17 +63,17 @@ internal sealed partial class RouteExecutor
             commandPhase = 0;
             commandStarted = warpNow;
         }
-        var occultCrescentEntry = MappingNavigator.IsOccultCrescentWarp(command.PrimaryId);
-        if (occultCrescentEntry && !commandIssued)
+        var instanceContentEntry = core.IsInstanceContentWarp(command.PrimaryId, out var entranceEventId);
+        if (instanceContentEntry && !commandIssued)
         {
-            if (OccultCrescentEntryError(command.TargetTerritoryId) is { } error)
+            if (InstanceContentEntryError(command.TargetTerritoryId) is { } error)
             {
                 outcome.Failed = true;
                 outcome.FailureReason = error;
                 return;
             }
 
-            commandIssued = IsEntranceOpen(core.OccultCrescentEntranceEventId);
+            commandIssued = IsEntranceOpen(entranceEventId);
             if (commandIssued)
             {
                 commandPhase = 1;
@@ -85,7 +85,7 @@ internal sealed partial class RouteExecutor
                 if (now - commandStarted >= TimeSpan.FromSeconds(10))
                 {
                     outcome.Failed = true;
-                    outcome.FailureReason = "The Occult Crescent entrance menu did not open.";
+                    outcome.FailureReason = "The duty entrance menu did not open.";
                 }
                 else if (now - commandLastAttempt >= TimeSpan.FromSeconds(2) &&
                          IsReadyForMovement(requireNavmesh: false) && !TravelPlayer.IsMoving)
@@ -132,8 +132,8 @@ internal sealed partial class RouteExecutor
                 }
                 return;
             }
-            var occultCrescentDialogHandled = occultCrescentEntry && AddonHelper.ConfirmDuty();
-            var result = commandPhase == 2 ? -5 : occultCrescentDialogHandled ? 1 : AdvanceRouteWarpUi(command);
+            var instanceDialogHandled = instanceContentEntry && AddonHelper.ConfirmDuty();
+            var result = commandPhase == 2 ? -5 : instanceDialogHandled ? 1 : AdvanceRouteWarpUi(command);
             if (result == -5)
             {
                 commandPhase = 2;

@@ -31,6 +31,8 @@ internal class RuntimeQueryContext
     public uint WksAethernetAttunements;
     public bool HasWksFunctionState;
     public uint? OccultAethernetAttunements;
+    public uint? BozjaAethernetAttunements;
+    public uint? EurekaAethernetAttunements;
     public bool TeleportUnlocked;
     public bool TeleportBlocked;
     public uint ReturnActionId;
@@ -77,6 +79,8 @@ internal class RuntimeQueryContext
         WksAethernetAttunements = WksAethernetAttunements,
         HasWksFunctionState = HasWksFunctionState,
         OccultAethernetAttunements = OccultAethernetAttunements,
+        BozjaAethernetAttunements = BozjaAethernetAttunements,
+        EurekaAethernetAttunements = EurekaAethernetAttunements,
         TeleportUnlocked = TeleportUnlocked,
         TeleportBlocked = TeleportBlocked,
         ReturnActionId = ReturnActionId,

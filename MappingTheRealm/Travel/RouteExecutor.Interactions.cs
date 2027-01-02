@@ -131,6 +131,8 @@ internal sealed partial class RouteExecutor
                 (uint)NodeType.WksAethernet or
                 (uint)NodeType.OccultAethernet or
                 (uint)NodeType.FirmamentAethernet or
+                (uint)NodeType.BozjaAethernet or
+                (uint)NodeType.EurekaAethernet or
                 (uint)NodeType.Warp or
                 (uint)NodeType.Portal or
                 (uint)NodeType.ChocoboPorter or

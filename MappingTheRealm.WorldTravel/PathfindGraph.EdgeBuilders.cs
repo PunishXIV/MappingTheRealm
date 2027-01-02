@@ -103,10 +103,9 @@ internal partial class PathfindGraph
         }
     }
 
-    private void BuildOccultAethernetEdges(MappingNavigator nav, WalkProvider walkProv)
+    private void BuildInstanceAethernetEdges(IEnumerable<MappingNavigator.InstanceShard> allShards, WalkProvider walkProv)
     {
-        var shards = nav.OccultAethernetShards
-            .Select(shard => (Shard: shard, Node: walkProv.GetAnchorInstance(shard.Node)))
+        var shards = allShards.Select(shard => (Shard: shard, Node: walkProv.GetAnchorInstance(shard.Node)))
             .Where(entry => _nodeToId.ContainsKey(entry.Node)).ToArray();
         foreach (var (source, sourceNode) in shards)
         foreach (var (target, targetNode) in shards)
@@ -116,8 +115,8 @@ internal partial class PathfindGraph
 
             _adjacency[_nodeToId[sourceNode]].Add(new GraphEdge(
                 _nodeToId[targetNode], MappingNavigator.TravelCostModel.AethernetFixedCost,
-                TravelMode.Aethernet, NodeType.OccultAethernet,
-                $"{source.Node.MetadataId}:{target.PlaceNameId}:occult",
+                TravelMode.Aethernet, targetNode.Type,
+                $"{source.Node.MetadataId}:{target.PlaceNameId}:{target.MetadataType}",
                 () => GlobalState.Current is { } state && source.IsAttuned(state) && target.IsAttuned(state) &&
                     state.ExcludedWarp != ((ulong)uint.MaxValue << 32 | source.Node.MetadataId)));
             EdgeCount++;

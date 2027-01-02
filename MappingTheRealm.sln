@@ -1,9 +1,13 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 18
-VisualStudioVersion = 18.7.11903.348 stable
+VisualStudioVersion = 18.7.11903.348
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MappingTheRealm", "MappingTheRealm\MappingTheRealm.csproj", "{A15D7C63-D8B7-4433-9F05-4832BB2F29C0}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MappingTheRealm.Core", "MappingTheRealm.Core\MappingTheRealm.Core.csproj", "{AC8125E9-1355-7C81-2B44-D768C997E712}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MappingTheRealm.WorldTravel", "MappingTheRealm.WorldTravel\MappingTheRealm.WorldTravel.csproj", "{43BE8193-9ACB-7C33-7126-5E9B6D102E86}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -21,6 +25,22 @@ Global
 		{A15D7C63-D8B7-4433-9F05-4832BB2F29C0}.Release|Any CPU.Build.0 = Release|x64
 		{A15D7C63-D8B7-4433-9F05-4832BB2F29C0}.Release|x64.ActiveCfg = Release|x64
 		{A15D7C63-D8B7-4433-9F05-4832BB2F29C0}.Release|x64.Build.0 = Release|x64
+		{AC8125E9-1355-7C81-2B44-D768C997E712}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{AC8125E9-1355-7C81-2B44-D768C997E712}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{AC8125E9-1355-7C81-2B44-D768C997E712}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{AC8125E9-1355-7C81-2B44-D768C997E712}.Debug|x64.Build.0 = Debug|Any CPU
+		{AC8125E9-1355-7C81-2B44-D768C997E712}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{AC8125E9-1355-7C81-2B44-D768C997E712}.Release|Any CPU.Build.0 = Release|Any CPU
+		{AC8125E9-1355-7C81-2B44-D768C997E712}.Release|x64.ActiveCfg = Release|Any CPU
+		{AC8125E9-1355-7C81-2B44-D768C997E712}.Release|x64.Build.0 = Release|Any CPU
+		{43BE8193-9ACB-7C33-7126-5E9B6D102E86}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{43BE8193-9ACB-7C33-7126-5E9B6D102E86}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{43BE8193-9ACB-7C33-7126-5E9B6D102E86}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{43BE8193-9ACB-7C33-7126-5E9B6D102E86}.Debug|x64.Build.0 = Debug|Any CPU
+		{43BE8193-9ACB-7C33-7126-5E9B6D102E86}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{43BE8193-9ACB-7C33-7126-5E9B6D102E86}.Release|Any CPU.Build.0 = Release|Any CPU
+		{43BE8193-9ACB-7C33-7126-5E9B6D102E86}.Release|x64.ActiveCfg = Release|Any CPU
+		{43BE8193-9ACB-7C33-7126-5E9B6D102E86}.Release|x64.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

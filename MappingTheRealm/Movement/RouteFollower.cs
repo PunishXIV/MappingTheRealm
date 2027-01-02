@@ -270,7 +270,7 @@ public sealed class RouteFollower : IDisposable
             RetireRoute();
             return;
         }
-        if (route.Planar && !controller.Active && !frame.Jumping &&
+        if (route.Planar && (route.CanRetry || route.Source is GroundRoute) && !controller.Active && !frame.Jumping &&
             territory.Ground?.Furniture is { } furniture && !ReferenceEquals(checkedFurniture, furniture.Version))
         {
             checkedFurniture = furniture.Version;

@@ -31,7 +31,7 @@ internal partial class MappingNavigator
         var shards = new List<EurekaShard>();
 
         // EurekaAethernet stores all the place names; these need to be in the same order as that sheet
-        // all object IDs are all hardcoded in the client
+        // all object IDs are hardcoded in the client
         (uint objId, byte unlockIndex)[] shardsOrdered = [
             // anemos
             (2009421, 0), (2009432, 1), (2009433, 2),

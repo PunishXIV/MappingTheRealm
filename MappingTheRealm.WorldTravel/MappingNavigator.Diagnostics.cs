@@ -39,6 +39,10 @@ internal partial class MappingNavigator
                 $"{i.BaseId}={i.IsAvailable(a.TerritoryId)}")));
         var occult = OccultAethernetShards.Where(a => IsLocal(a.Node.TerritoryId)).OrderBy(a => a.UnlockIndex)
             .ThenBy(a => a.Node.MetadataId).Select(a => $"{a.Node.MetadataId}:attuned={a.IsAttuned(state)}");
+        var bozja = BozjaAethernetShards.Where(a => IsLocal(a.Node.TerritoryId)).OrderBy(a => a.UnlockIndex)
+            .ThenBy(a => a.Node.MetadataId).Select(a => $"{a.Node.MetadataId}:attuned={a.IsAttuned(state)}");
+        var eureka = EurekaAethernetShards.Where(a => IsLocal(a.Node.TerritoryId)).OrderBy(a => a.UnlockIndex)
+            .ThenBy(a => a.Node.MetadataId).Select(a => $"{a.Node.MetadataId}:attuned={a.IsAttuned(state)}");
         var porters = ChocoboPorters.Values.Where(p => p.Location.Any(l => IsLocal(l.TerritoryId)))
             .OrderBy(p => p.StandId).Select(p => $"{p.StandId}:unlocked={p.IsUnlocked}");
 
@@ -91,6 +95,8 @@ internal partial class MappingNavigator
             $"cosmicGrade={state.WksDevGrade},cosmicStateTerritory={state.WksFunctionTerritoryId}," +
             $"cosmicShards=[{string.Join(",", wks)}],occultStateLoaded={state.OccultAethernetAttunements.HasValue}," +
             $"occultShards=[{string.Join(",", occult)}]; porters=[{string.Join(",", porters)}]; " +
+            $"bozjaStateLoaded=[{state.BozjaAethernetAttunements.HasValue}],bozjaShards=[{string.Join(",", bozja)}]; " +
+            $"eurekaStateLoaded=[{state.EurekaAethernetAttunements.HasValue}],eurekaShards=[{string.Join(",", eureka)}]; " +
             $"excludedTransition={state.ExcludedWarp:X}; warps=[{string.Join(",", warps)}]; " +
             $"portals=[{string.Join(",", portals)}]; exits=[{string.Join(",", exits)}]; " +
             $"quests=[{string.Join(",", quests.Where(id => id != 0).Order().Select(id =>

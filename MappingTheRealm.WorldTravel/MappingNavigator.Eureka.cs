@@ -17,10 +17,13 @@ internal partial class MappingNavigator
     internal static bool IsEurekaWarp(uint id) => (id & 0xFFFF0000u) == EurekaWarpPrefix;
     internal uint EurekaEntranceEventId { get; private set; }
 
-    internal sealed record EurekaShard(TerritoryNode Node, uint PlaceNameId) : InstanceShard(Node, PlaceNameId)
+    internal sealed record EurekaShard(TerritoryNode Node, uint PlaceNameId, byte UnlockIndex) : InstanceShard(Node, PlaceNameId)
     {
         internal override string MetadataType => "eureka";
-        internal override bool IsAttuned(RuntimeQueryContext runtime) => true; // fix...
+        internal override bool IsAttuned(RuntimeQueryContext runtime) =>
+            runtime.CurrentTerritory == Node.TerritoryId &&
+            runtime.EurekaAethernetAttunements is { } mask &&
+            (mask & (1u << UnlockIndex)) != 0;
     }
 
     private List<EurekaShard> ReadEurekaAethernetShards()
@@ -28,22 +31,22 @@ internal partial class MappingNavigator
         var shards = new List<EurekaShard>();
 
         // EurekaAethernet stores all the place names; these need to be in the same order as that sheet
-        // the object IDs do not appear to be cross-referenced anywhere except in the Level sheet and in level data
-        uint[] shardsOrdered = [
+        // all object IDs are all hardcoded in the client
+        (uint objId, byte unlockIndex)[] shardsOrdered = [
             // anemos
-            2009421, 2009432, 2009433,
+            (2009421, 0), (2009432, 1), (2009433, 2),
             // pagos
-            2009562, 2009563, 2009564, 2009565,
+            (2009562, 8), (2009563, 9), (2009564, 10), (2009565, 11),
             // pyros
-            2009615, 2009616, 2009617, 2009618,
+            (2009615, 12), (2009616, 13), (2009617, 14), (2009618, 15),
             // hydatos
-            2009713, 2009714, 2009715,
+            (2009713, 21), (2009714, 22), (2009715, 23),
         ];
 
         if (_gameData.GetExcelSheet<EurekaAethernet>() is not { } eurekaAethernet)
             return shards;
 
-        foreach (var (objId, placeName) in shardsOrdered.Zip(eurekaAethernet.Skip(1))) // skip row 0
+        foreach (var ((objId, unlockIndex), placeName) in shardsOrdered.Zip(eurekaAethernet.Skip(1))) // skip row 0
         {
             if (!EObjs.TryGetValue(objId, out var eobj))
                 continue;
@@ -56,7 +59,7 @@ internal partial class MappingNavigator
                     DistancedPosition = location.PositionInFront(3),
                     Type = NodeType.EurekaAethernet,
                     MetadataId = eobj.Id
-                }, placeName.Location.RowId));
+                }, placeName.Location.RowId, unlockIndex));
         }
 
         return shards;
@@ -91,13 +94,14 @@ internal partial class MappingNavigator
 
             var warpId = EurekaWarpPrefix | territory;
             var arrival = camp.Node.DistancedPosition ?? camp.Node.Position;
-            var warp = new Warp(warpId, GetTerritoryPlaceName(territory), string.Empty, 1, [duty.UnlockCriteria.RowId], 0, 0, 0, false)
+            var territoryPlaceName = GetTerritoryPlaceName(territory);
+            var warp = new Warp(warpId, territoryPlaceName, string.Empty, 1, [duty.UnlockCriteria.RowId], 0, 0, 0, false)
             {
                 DataId = npc.Id,
                 PopRange = new PopRange(warpId) { Location = new Location(territory, arrival.X, arrival.Y, arrival.Z, 0) },
                 WarpType = WarpType.ENpc,
-                // confirmation window is long and full of bullshit
-                Prompts = [new(GetTerritoryPlaceName(territory))]
+                // confirmation prompt is long and full of bullshit, but always contains the placename
+                Prompts = [new(territoryPlaceName)]
             };
             foreach (var source in npc.Location)
                 warp.Instances.Add(new WarpInstance(source, npc.Id, "npc"));

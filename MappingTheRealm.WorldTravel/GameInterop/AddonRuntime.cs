@@ -430,7 +430,7 @@ internal static unsafe class AddonRuntime
         }
     }
 
-    private static nint FindSignature(string signature)
+    internal static nint FindSignature(string signature)
     {
         var tokens = signature.Split(' ', StringSplitOptions.RemoveEmptyEntries);
         var pattern = new byte[tokens.Length];

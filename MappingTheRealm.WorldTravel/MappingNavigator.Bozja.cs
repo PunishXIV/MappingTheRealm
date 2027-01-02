@@ -14,10 +14,13 @@ internal partial class MappingNavigator
     internal static bool IsBozjaWarp(uint id) => (id & 0xFFFF0000u) == BozjaWarpPrefix;
     internal uint BozjaEntranceEventId { get; private set; }
 
-    internal sealed record BozjaShard(TerritoryNode Node, uint PlaceNameId, uint UnlockQuest) : InstanceShard(Node, PlaceNameId)
+    internal sealed record BozjaShard(TerritoryNode Node, uint PlaceNameId, ushort UnlockIndex) : InstanceShard(Node, PlaceNameId)
     {
         internal override string MetadataType => "bozja";
-        internal override bool IsAttuned(RuntimeQueryContext runtime) => true; // fix...
+        internal override bool IsAttuned(RuntimeQueryContext runtime) =>
+            runtime.CurrentTerritory == Node.TerritoryId &&
+            runtime.BozjaAethernetAttunements is { } mask &&
+            (UnlockIndex == ushort.MaxValue || (mask & (1u << UnlockIndex)) != 0);
     }
 
     // customtalk 721578 has all the bozja stuff
@@ -25,22 +28,21 @@ internal partial class MappingNavigator
     {
         var shards = new List<BozjaShard>();
 
-        // TODO: don't think we need to track the quest ID, just the unlocked flags
-        (uint objId, uint placeName, uint questId)[] shardData = [
+        (uint objId, uint placeName, ushort unlockIndex)[] shardData = [
             // bozja
-            (2011160, 3529,     0),
-            (2011162, 3530, 69481),
-            (2011163, 3531, 69484),
-            (2011142, 3575, 69484),
+            (2011160, 3529, ushort.MaxValue),
+            (2011162, 3530, 1),
+            (2011163, 3531, 2),
+            (2011142, 3575, 3),
 
             // zad
-            (2011572, 3664,     0),
-            (2011573, 3665, 69628),
-            (2011574, 3666, 69629),
-            (2011575, 3667, 69629)
+            (2011572, 3664, ushort.MaxValue),
+            (2011573, 3665, 5),
+            (2011574, 3666, 6),
+            (2011575, 3667, 7)
         ];
 
-        foreach (var (objId, placeName, questId) in shardData)
+        foreach (var (objId, placeName, unlockIndex) in shardData)
         {
             if (!EObjs.TryGetValue(objId, out var eobj))
                 continue;
@@ -53,7 +55,7 @@ internal partial class MappingNavigator
                     DistancedPosition = location.PositionInFront(3),
                     Type = NodeType.BozjaAethernet,
                     MetadataId = eobj.Id,
-                }, placeName, questId));
+                }, placeName, unlockIndex));
         }
 
         return shards;

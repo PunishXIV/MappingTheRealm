@@ -224,6 +224,26 @@ internal static unsafe class ClientStructsRuntime
             catch { }
         }
 
+        if (TerritoryAccess.IsBozjaTerritory(context.CurrentTerritory))
+        {
+            try
+            {
+                var state = (LocalBozjaState*)PublicContentBozja.GetState();
+                context.BozjaAethernetAttunements = state == null ? null : state->UnlockedAethernetMask;
+            }
+            catch { }
+        }
+
+        if (TerritoryAccess.IsEurekaTerritory(context.CurrentTerritory))
+        {
+            try
+            {
+                var manager = LocalEurekaStoryProgressManager.Instance();
+                context.EurekaAethernetAttunements = manager == null || manager->Data == null ? null : manager->Data->Flags;
+            }
+            catch { }
+        }
+
         try
         {
             var player = Control.GetLocalPlayer();
